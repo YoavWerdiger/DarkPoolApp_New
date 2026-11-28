@@ -43,7 +43,6 @@ import { MarketsErrorBoundary } from '../Markets/MarketsErrorBoundary';
 import { PortfolioSwitcher } from '../Portfolios/components/PortfolioSwitcher';
 import UIButton from '../../components/ui/UIButton';
 import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
-import MarketStatusPill from '../../components/ui/MarketStatusPill';
 
 function hapticDragStart() {
   void HapticFeedback.medium();
@@ -588,7 +587,6 @@ export default function WatchlistScreen() {
         <MainDrawerScreenHeader
           title={i18n.t('auto.screens__Watchlist__WatchlistScreen.s23')}
           onMenuPress={openMainDrawer}
-          titleAccessory={<MarketStatusPill />}
           // בורר רשימות — כמו בורר התיקים ביומן המסחר
           sectionContainerStyle={{
             paddingTop: 0,

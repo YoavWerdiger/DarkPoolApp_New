@@ -126,6 +126,7 @@ export function StoryVideo({
 /* ── סטורי טקסט ── */
 export function StoryTextCard({ content, backgroundColor }: { content: string | null; backgroundColor: string | null }) {
   return (
+    // eslint-disable-next-line no-restricted-syntax -- ברירת מחדל לרקע סטורי טקסט (תוכן)
     <View style={[mediaStyles.textBg, { backgroundColor: backgroundColor || '#1B5E20' }]} pointerEvents="none">
       <Text style={mediaStyles.textContent}>{content || ''}</Text>
     </View>
@@ -183,6 +184,7 @@ export function StoryOverlays({ content }: { content: string | null | undefined 
         const bgColor = isEmoji
           ? 'transparent'
           : o.bgStyle === 'solid'
+            // eslint-disable-next-line no-restricted-syntax -- צבע הטקסט בסטורי הוא נתון שהמשתמש בחר
             ? (o.color === '#FFFFFF' ? '#000000' : '#FFFFFF')
             : o.bgStyle === 'semi'
               ? blackAlpha(0.45)

@@ -4,6 +4,7 @@ import { View, Pressable, StyleSheet, Platform } from 'react-native';
 import UICard from '../ui/UICard';
 import { APP_TYPE } from '../ui/appType';
 
+import { recordRedAlpha } from '../ui/designTokensStatic';
 export const createStyles = (tokens: any, paddingBottom: number) => StyleSheet.create({
   container: {
     flexDirection: 'row',
@@ -294,7 +295,7 @@ export const createStyles = (tokens: any, paddingBottom: number) => StyleSheet.c
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 59, 48, 0.16)',
+    backgroundColor: recordRedAlpha(0.16),
     justifyContent: 'center',
     alignItems: 'center',
   },

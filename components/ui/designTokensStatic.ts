@@ -156,6 +156,26 @@ export function blackAlpha(alpha: number): string {
 export function brandGreenAlpha(alpha: number): string {
   return `rgba(0, 200, 5, ${alpha})`;
 }
+/** לב «אהבתי» (#FF3B5C) בשקיפות */
+export function likePinkAlpha(alpha: number): string {
+  return `rgba(255, 59, 92, ${alpha})`;
+}
+/** אדום הקלטה (#FF3B30, onMedia.record) בשקיפות */
+export function recordRedAlpha(alpha: number): string {
+  return `rgba(255, 59, 48, ${alpha})`;
+}
+/** אפור ניטרלי בשקיפות — שלד / צ'יפ שקט שעובד על שתי הערכות */
+export function greyAlpha(alpha: number): string {
+  return `rgba(127, 127, 127, ${alpha})`;
+}
+/** דיו (טקסט ראשי בבהיר, #1E1A24) בשקיפות */
+export function inkAlpha(alpha: number): string {
+  return `rgba(30, 26, 36, ${alpha})`;
+}
+/** ענבר (#FFB800) בשקיפות — הודעות אזהרה */
+export function amberAlpha(alpha: number): string {
+  return `rgba(255, 184, 0, ${alpha})`;
+}
 /** אדום ירידה (#EF4444) בשקיפות — רקעי תגיות / הדגשת ירידה ושגיאה */
 export function lossRedAlpha(alpha: number): string {
   return `rgba(239, 68, 68, ${alpha})`;
@@ -170,6 +190,25 @@ export const BRAND_GREEN = '#00C805';
 export const LIKE_PINK = '#FF3B5C';
 /** אדום ירידה = market.loss = status.danger (שתי הערכות) */
 export const LOSS_RED = '#EF4444';
+
+/** שחור-פחם: טקסט על כפתור ירוק / זהב, רקע שגיאה ונגן (קבוע בשתי הערכות) */
+export const NEAR_BLACK = '#111111';
+/** אפור ניטרלי (iOS systemGray) — סטטוס «לא ידוע», פרוסת «אחר» */
+export const NEUTRAL_GRAY = '#8E8E93';
+/** זהב Premium — תגית / כפתור קבוצה בתשלום, והטקסט עליו */
+export const PREMIUM_GOLD = '#C7950F';
+export const ON_PREMIUM_GOLD = '#1A1918';
+/** חשיבות אירוע (לוח כלכלי / הטמעת חדשות) */
+export const IMPORTANCE_COLORS = { high: '#E5484D', medium: '#FF8A00', low: '#1FA855' } as const;
+/** באנר חיבור: אין אינטרנט / החיבור חזר */
+export const CONNECTION_BANNER = { off: '#3A3A3C', back: '#1F7A3A' } as const;
+/** מתג (Android מצויר + אגודל iOS בבהיר) — צבעי המערכת */
+export const SWITCH_COLORS = { thumbLight: '#1C1C1E', on: '#34C759', off: '#78788029' } as const;
+/** משטחי זכוכית כהים: שיט (BottomSheet) ופאנל עורך הסטורי */
+export const GLASS_SHEET_DARK = 'rgba(38, 38, 38, 0.72)';
+export const STORY_PANEL_BG = 'rgba(24,24,28,0.98)';
+/** לב «אהבתי» בהיר (על רקע ורוד) */
+export const LIKE_PINK_LIGHT = '#FF6B8A';
 
 /** קנבס מסך במצב בהיר */
 export const LIGHT_CANVAS = '#F4F2F1';

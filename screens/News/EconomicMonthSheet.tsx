@@ -18,15 +18,15 @@ import { APP_LAYOUT } from '../../components/ui/appLayout';
 import { APP_TYPE } from '../../components/ui/appType';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 
-import { PURE_WHITE } from '../../components/ui/designTokensStatic';
+import { PURE_WHITE, IMPORTANCE_COLORS } from '../../components/ui/designTokensStatic';
 export type DayTier = 'high' | 'medium' | 'low';
 
 export type MonthDayEvent = { id: string; title: string; time: string; tier: DayTier; country: string };
 
 const TIER_COLORS: Record<DayTier, string> = {
-  high: '#E5484D',
-  medium: '#FF8A00',
-  low: '#1FA855',
+  high: IMPORTANCE_COLORS.high,
+  medium: IMPORTANCE_COLORS.medium,
+  low: IMPORTANCE_COLORS.low,
 };
 
 function dateKey(d: Date): string {

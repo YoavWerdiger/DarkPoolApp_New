@@ -2105,6 +2105,7 @@ function LearningScreen() {
             <View style={styles.modalContent}>
               <Text style={styles.modalTitle}>{i18n.t('auto.screens__Learning__LearningScreen.s61')}</Text>
               <View style={styles.colorPicker}>
+                {/* eslint-disable-next-line no-restricted-syntax -- פלטת צבעי טקסט בעורך השיעור (תוכן, לא כרום) */}
                 {[DesignTokens.colors.text.primary, '#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', '#00FFFF', '#FFA500'].map((color) => (
                   <TouchableOpacity
                     key={color}

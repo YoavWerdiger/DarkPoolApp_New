@@ -11,7 +11,7 @@ import Animated, {
 import { useTheme } from '../../context/ThemeContext';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 
-import { PURE_BLACK, PURE_WHITE } from './designTokensStatic';
+import { PURE_BLACK, PURE_WHITE, SWITCH_COLORS } from './designTokensStatic';
 const TRACK_W = 51;
 const TRACK_H = 31;
 const THUMB = 27;
@@ -30,7 +30,7 @@ const TRAVEL = TRACK_W - THUMB - PAD * 2;
 export function AppSwitch(props: SwitchProps) {
   const { isDarkMode } = useTheme();
   // ניגוד לערכה: בדארק אגודל בהיר, בלייט אגודל כהה
-  const thumbColor = isDarkMode ? PURE_WHITE : '#1C1C1E';
+  const thumbColor = isDarkMode ? PURE_WHITE : SWITCH_COLORS.thumbLight;
   if (Platform.OS === 'ios') return <Switch {...props} thumbColor={thumbColor} />;
   return <AndroidSwitch {...props} thumbColor={thumbColor} />;
 }
@@ -56,8 +56,8 @@ function AndroidSwitch({
       : withTiming(target, { duration: 200, easing: Easing.out(Easing.cubic) });
   }, [value, reduceMotion, progress]);
 
-  const offColor = (trackColor?.false as string | undefined) ?? (ios_backgroundColor as string | undefined) ?? '#78788029';
-  const onColor = (trackColor?.true as string | undefined) ?? '#34C759';
+  const offColor = (trackColor?.false as string | undefined) ?? (ios_backgroundColor as string | undefined) ?? SWITCH_COLORS.off;
+  const onColor = (trackColor?.true as string | undefined) ?? SWITCH_COLORS.on;
   const thumb = (thumbColor as string | undefined) ?? PURE_WHITE;
 
   const trackStyle = useAnimatedStyle(() => ({

@@ -40,6 +40,11 @@ import { legacyAlert } from '../../utils/appDialog';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
 
+
+/* eslint-disable no-restricted-syntax -- צבעי מותג של Vimeo / YouTube ליד הלוגו שלהם */
+const VIMEO_BLUE = '#1AB7EA';
+const YOUTUBE_RED = '#FF0000';
+/* eslint-enable no-restricted-syntax */
 type Tokens = ReturnType<typeof useDesignTokens>;
 
 /** שדה טקסט בסגנון הטופו — תווית מעל, מעטפת עם מסגרת פוקוס */
@@ -260,9 +265,9 @@ export default function AdminCourseEditScreen({ navigation, route }: any) {
                       </Text>
                       <View style={styles.lessonMetaRow}>
                         {l.has_vimeo ? (
-                          <Ionicons name="logo-vimeo" size={14} color="#1AB7EA" />
+                          <Ionicons name="logo-vimeo" size={14} color={VIMEO_BLUE} />
                         ) : l.youtube_url ? (
-                          <Ionicons name="logo-youtube" size={14} color="#FF0000" />
+                          <Ionicons name="logo-youtube" size={14} color={YOUTUBE_RED} />
                         ) : (
                           <Text style={[styles.lessonMeta, { color: tokens.colors.text.danger }]}>{i18n.t('auto.screens__Admin__AdminCourseEditScreen.s24')}</Text>
                         )}

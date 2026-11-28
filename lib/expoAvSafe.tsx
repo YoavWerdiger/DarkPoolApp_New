@@ -22,6 +22,7 @@ import {
 } from 'react-native';
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
+import { NEAR_BLACK, NEUTRAL_GRAY } from '../components/ui/designTokensStatic';
 export const ResizeMode = {
   CONTAIN: 'contain',
   COVER: 'cover',
@@ -594,7 +595,7 @@ class StubVideo extends React.Component<{
       <View
         style={[
           {
-            backgroundColor: '#111111',
+            backgroundColor: NEAR_BLACK,
             alignItems: 'center',
             justifyContent: 'center',
           },
@@ -604,7 +605,7 @@ class StubVideo extends React.Component<{
       >
         <Text
           style={{
-            color: '#888888',
+            color: NEUTRAL_GRAY,
             fontSize: 13,
             textAlign: 'center',
             paddingHorizontal: 16,

@@ -2,7 +2,7 @@ import { UI_DIR } from '../../../lib/i18n/direction';
 import i18n from '../../../lib/i18n';
 import { TEXT_DIR } from '../../../lib/i18n/language';
 import { appLocale } from '../../../lib/i18n/locale';
-import { LIGHT_CANVAS, PURE_WHITE } from '../../../components/ui/designTokensStatic';
+import { LIGHT_CANVAS, PURE_WHITE, inkAlpha } from '../../../components/ui/designTokensStatic';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import Svg, { Path, Defs, LinearGradient, Stop, Circle } from 'react-native-svg';
@@ -581,7 +581,7 @@ export function PortfolioValueChart({
     backgroundColor: interpolateColor(downSV.value, [0, 1], [upColor, downColor]),
   }));
   const lightChart = String(tokens.colors.background.primary) === LIGHT_CANVAS;
-  const cursorLineColor = lightChart ? 'rgba(30,26,36,0.38)' : whiteAlpha(0.45);
+  const cursorLineColor = lightChart ? inkAlpha(0.38) : whiteAlpha(0.45);
   const cursorRingColor = lightChart ? PURE_WHITE : tokens.colors.background.primary;
   const headerAmountColor = (amount: number) =>
     portfolioAmountDisplayColor(amount, tokens.colors.text.primary, tokens.colors.text.danger);

@@ -9,6 +9,7 @@ import { useDesignTokens } from '../ui/DesignTokens';
 import { APP_TYPE } from '../ui/appType';
 import { brandfetchTickerLogoUri } from '../../utils/brandfetch';
 
+import { greyAlpha } from '../ui/designTokensStatic';
 /** תואם ללוגיקה ב־TradesListTab — קודם מהמסד, אחרת חישוב ממחירים */
 export function resolveTradeReturnPercent(trade: {
   return_percentage?: number | null;
@@ -158,13 +159,13 @@ export default function TradeMessage({ trade: tradeRaw, isMe }: TradeMessageProp
           symbol={trade.symbol}
           size={36}
           fallbackColor={ink}
-          backgroundColor="rgba(127,127,127,0.18)"
+          backgroundColor={greyAlpha(0.18)}
         />
         <View style={styles.headerText}>
           <Text style={[styles.symbol, { color: ink }]} numberOfLines={1}>
             {trade.symbol}
           </Text>
-          <View style={[styles.sideChip, { backgroundColor: 'rgba(127,127,127,0.16)' }]}>
+          <View style={[styles.sideChip, { backgroundColor: greyAlpha(0.16) }]}>
             <Text style={[styles.sideText, { color: isLong ? up : down }]}>{isLong ? 'Long' : 'Short'}</Text>
           </View>
         </View>

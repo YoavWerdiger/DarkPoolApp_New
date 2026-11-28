@@ -18,6 +18,7 @@ import { silent } from '../../../utils/silentError';
 import StaticDesignTokens from '../../ui/DesignTokens';
 import { blackAlpha, whiteAlpha } from '../../../components/ui/designTokensStatic';
 
+import { recordRedAlpha, STORY_PANEL_BG } from '../../ui/designTokensStatic';
 /** כרום מעל מדיה (מצלמה / סטורי) — טוקנים קבועים, פריט 44 */
 export const M = StaticDesignTokens.colors.onMedia;
 
@@ -702,7 +703,7 @@ export const emojiStyles = StyleSheet.create({
     backgroundColor: StaticDesignTokens.colors.onMedia.scrimHalf,
   },
   sheet: {
-    backgroundColor: 'rgba(24,24,28,0.98)',
+    backgroundColor: STORY_PANEL_BG,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     maxHeight: SH * 0.55,
@@ -920,7 +921,7 @@ export function TrashZone({
       <LinearGradient colors={['transparent', blackAlpha(0.72)]} style={StyleSheet.absoluteFill} />
     </Reanimated.View>
     <Reanimated.View pointerEvents="none" style={[trashStyles.fade, dangerStyle]}>
-      <LinearGradient colors={['transparent', 'rgba(229,57,53,0.38)']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['transparent', recordRedAlpha(0.38)]} style={StyleSheet.absoluteFill} />
     </Reanimated.View>
     <Reanimated.View
       pointerEvents="none"
@@ -990,7 +991,7 @@ export const trashStyles = StyleSheet.create({
     alignItems: 'center',
   },
   circleActive: {
-    backgroundColor: 'rgba(255,59,48,0.95)',
+    backgroundColor: recordRedAlpha(0.95),
     borderColor: M.text,
     borderWidth: 3,
   },

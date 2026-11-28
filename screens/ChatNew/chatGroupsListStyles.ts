@@ -8,7 +8,7 @@ import { Search } from '../../components/ui/icons';
 import { CHAT_LAYOUT, chatSectionTitleStyle } from '../../components/chat/chatLayout';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
 import { APP_TYPE, appPhysicalRightText } from '../../components/ui/appType';
-import { blackAlpha, PURE_WHITE, brandGreenAlpha, lossRedAlpha } from '../../components/ui/designTokensStatic';
+import { blackAlpha, PURE_WHITE, brandGreenAlpha, lossRedAlpha, PREMIUM_GOLD } from '../../components/ui/designTokensStatic';
 
 export const HP = APP_LAYOUT.screenPaddingHorizontal;
 
@@ -422,7 +422,7 @@ export const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => Styl
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    backgroundColor: '#C7950F',
+    backgroundColor: PREMIUM_GOLD,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 6,

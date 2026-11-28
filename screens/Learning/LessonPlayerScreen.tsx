@@ -39,6 +39,7 @@ const M = StaticDesignTokens.colors.onMedia;
 const { width: screenWidth } = Dimensions.get('window');
 
 /** רקע אטום (לא rgba חצי־שקוף) — אחרת רואים את הגרדיאנט הירוק של מסכי האקדמיה מתחת */
+// eslint-disable-next-line no-restricted-syntax -- רקע נגן אטום (כמו onMedia), גרדיאנט עדין
 const LESSON_BG_GRADIENT = ['#080808', '#0A0A0A', '#0B0B0B', '#0B0B0B', '#0A0A0A', '#080808'] as const;
 
 const SPEEDS = [0.5, 1, 1.25, 1.5, 2] as const;

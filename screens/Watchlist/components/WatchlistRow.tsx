@@ -20,7 +20,7 @@ import {
 } from '../watchlistTheme';
 import { formatPrice, formatSigned, formatVolume } from '../../../utils/format/number';
 
-import { PURE_BLACK } from '../../../components/ui/designTokensStatic';
+import { PURE_BLACK, NEAR_BLACK } from '../../../components/ui/designTokensStatic';
 type Props = {
   row: WatchlistRowData;
   index: number;
@@ -173,7 +173,7 @@ function WatchlistRowInner({ row, onPress, onDrag, isActive }: Props) {
             <TickerLogo symbol={symbol} size={LOGO_SIZE} />
             {hasAlert ? (
               <View style={styles.alertBadge} accessibilityLabel={i18n.t('auto.screens__Watchlist__components__WatchlistRow.s2')}>
-                <Ionicons name="notifications" size={9} color="#041204" />
+                <Ionicons name="notifications" size={9} color={NEAR_BLACK} />
               </View>
             ) : null}
           </View>

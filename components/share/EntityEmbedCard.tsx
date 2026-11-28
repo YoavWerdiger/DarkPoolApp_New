@@ -19,7 +19,7 @@ import { brandfetchTickerLogoUri } from '../../utils/brandfetch';
 import { TickerLogo } from '../ui/TickerLogo';
 import { PortfolioSharePreview } from './PortfolioSharePreview';
 
-import { PURE_WHITE } from '../ui/designTokensStatic';
+import { PURE_WHITE, IMPORTANCE_COLORS } from '../ui/designTokensStatic';
 type Props = {
   attachment: ShareableAttachment;
   onPress?: () => void;
@@ -152,7 +152,7 @@ function economicImportanceColor(
   if (attachment.ref.type !== 'economic_event') return null;
   const imp = attachment.preview.metrics?.importance;
   if (imp === 'high') return tokens.colors.danger.main;
-  if (imp === 'medium') return '#FF8A00';
+  if (imp === 'medium') return IMPORTANCE_COLORS.medium;
   return null;
 }
 

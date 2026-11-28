@@ -181,6 +181,7 @@ function PersonProfileHeroInner({
       ) : (
         <LinearGradient
           // חברה (לוגו): אותו רקע כהה-מקצועי של כרטיס החברה; אדם בלי דיוקן — הגוון הירקרק הקודם
+          // eslint-disable-next-line no-restricted-syntax -- גרדיאנט אמנותי מעל הפורטרט
           colors={logoTicker?.trim() ? companyBrandGradient(logoTicker, isDarkMode) : ['rgba(26,38,26,0.55)', 'rgba(15,22,15,0.28)', 'transparent']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}

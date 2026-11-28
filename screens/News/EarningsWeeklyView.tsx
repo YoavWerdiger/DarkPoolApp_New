@@ -33,6 +33,7 @@ import { sessionPillColors, SESSION_ACCENT } from './sessionPillColors';
 import { useTheme } from '../../context/ThemeContext';
 import type { ScrollViewInstance } from 'react-native';
 
+import { NEUTRAL_GRAY } from '../../components/ui/designTokensStatic';
 // ניקוי סימבול לתצוגה — מסיר סיומת ".US" ומינוס מתחילת הקוד. משותף עם התצוגה היומית.
 export function getSymbolDisplay(code: string | null | undefined): string {
   let cleanCode = String(code ?? '').replace('.US', '');
@@ -101,7 +102,7 @@ function getTimingMeta(value: string | null | undefined): {
   const n = normalizeTiming(value);
   if (n === 'BeforeMarket') return { label: i18n.t('auto.screens__News__EarningsWeeklyView.s1'), color: PRE_COLOR, icon: Sun };
   if (n === 'AfterMarket') return { label: i18n.t('auto.screens__News__EarningsWeeklyView.s2'), color: POST_COLOR, icon: Moon };
-  return { label: value?.trim() || i18n.t('auto.screens__News__EarningsWeeklyView.s3'), color: '#8E8E93', icon: Sun };
+  return { label: value?.trim() || i18n.t('auto.screens__News__EarningsWeeklyView.s3'), color: NEUTRAL_GRAY, icon: Sun };
 }
 
 // אריח לוגו בודד — memo כדי למנוע רינדור מחדש של עשרות אריחים.

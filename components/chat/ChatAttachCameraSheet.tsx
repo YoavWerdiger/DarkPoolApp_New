@@ -41,6 +41,7 @@ import type { MediaFile } from '../../services/mediaService';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { NEAR_BLACK } from '../ui/designTokensStatic';
 /** כרום מעל מדיה (מצלמה / סטורי) — טוקנים קבועים, פריט 44 */
 const M = StaticDesignTokens.colors.onMedia;
 
@@ -555,7 +556,7 @@ const styles = StyleSheet.create({
   permissionBtnLabel: {
     fontSize: APP_TYPE.body.fontSize,
     fontWeight: '600',
-    color: '#111',
+    color: NEAR_BLACK,
   },
   mask: {
     position: 'absolute',

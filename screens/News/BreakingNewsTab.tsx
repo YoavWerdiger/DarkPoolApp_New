@@ -47,7 +47,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { FlashList } from '@shopify/flash-list';
 import { silent } from '../../utils/silentError';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
-import { PURE_BLACK, LIKE_PINK } from '../../components/ui/designTokensStatic';
+import { PURE_BLACK, LIKE_PINK, likePinkAlpha, LIKE_PINK_LIGHT } from '../../components/ui/designTokensStatic';
 // Fear & Greed מוצג בטאב "עיקרי מדדים" בלבד
 
 const NEWS_DETAIL_IMAGE_HEIGHT = 240;
@@ -384,7 +384,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
             paddingVertical: 12,
             paddingHorizontal: 16,
             borderRadius: 24,
-            backgroundColor: isLiked ? 'rgba(255, 59, 92, 0.22)' : DesignTokens.colors.background.primary,
+            backgroundColor: isLiked ? likePinkAlpha(0.22) : DesignTokens.colors.background.primary,
             borderWidth: 0,
           }}
           onPress={() => {
@@ -419,7 +419,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
           <Ionicons
             name={isLiked ? 'heart' : 'heart-outline'}
             size={18}
-            color={isLiked ? '#FF6B8A' : DesignTokens.colors.text.secondary}
+            color={isLiked ? LIKE_PINK_LIGHT : DesignTokens.colors.text.secondary}
           />
         </TouchableOpacity>
 
@@ -762,7 +762,7 @@ export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, on
                 borderRadius: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: isLiked ? 'rgba(255, 59, 92, 0.15)' : DesignTokens.colors.background.primary,
+                backgroundColor: isLiked ? likePinkAlpha(0.15) : DesignTokens.colors.background.primary,
               }}
               onPress={(e) => {
                 e?.stopPropagation?.();

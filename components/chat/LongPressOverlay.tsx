@@ -14,7 +14,7 @@ import { APP_LAYOUT } from '../ui/appLayout';
 import { SHEET_CLOSE_MS, SHEET_OPEN_MS, SHEET_EASE_OUT } from '../ui/BottomSheet/sheetMotion';
 import Reanimated, { FadeInDown } from 'react-native-reanimated';
 import { useDesignTokens } from '../ui/DesignTokens';
-import { LIGHT_CANVAS, PURE_BLACK, PURE_WHITE } from '../ui/designTokensStatic';
+import { LIGHT_CANVAS, PURE_BLACK, PURE_WHITE, greyAlpha } from '../ui/designTokensStatic';
 import { Ionicons } from '@expo/vector-icons';
 import { format } from 'date-fns';
 import TradeMessage from './TradeMessage';
@@ -38,7 +38,7 @@ function PreviewThumb({ src, style }: { src?: string | null; style: any }) {
   return uri ? (
     <ExpoImage source={{ uri }} style={style} contentFit="cover" transition={120} cachePolicy="memory-disk" />
   ) : (
-    <View style={[style, { backgroundColor: 'rgba(127,127,127,0.18)' }]} />
+    <View style={[style, { backgroundColor: greyAlpha(0.18) }]} />
   );
 }
 

@@ -14,6 +14,7 @@ import { useDesignTokens } from '../ui/DesignTokens';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../ui/appLayout';
 import { APP_TYPE, appPhysicalRightText } from '../ui/appType';
 
+import { greyAlpha } from '../ui/designTokensStatic';
 const ROW_MIN_HEIGHT = 68;
 const ICON_TILE = 44;
 /** כניסה מדורגת — כל כרטיס 60ms אחרי הקודם */
@@ -121,7 +122,7 @@ const OnboardingChoiceRow: React.FC<OnboardingChoiceRowProps> = ({
                 styles.iconTile,
                 {
                   backgroundColor: selected
-                    ? 'rgba(127,127,127,0.22)'
+                    ? greyAlpha(0.22)
                     : tokens.colors.background.tertiary,
                 },
               ]}

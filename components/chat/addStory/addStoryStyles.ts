@@ -6,6 +6,7 @@ import { M, SW, SH, GALLERY_THUMB, CAPTURE_SIZE, CAPTURE_RING, PILL_W, PILL_GAP,
 import StaticDesignTokens from '../../../components/ui/DesignTokens';
 import { blackAlpha, whiteAlpha } from '../../../components/ui/designTokensStatic';
 
+import { recordRedAlpha } from '../../ui/designTokensStatic';
 export const s = StyleSheet.create({
   fullFlex: { flex: 1 },
   recordedVideo: {
@@ -513,7 +514,7 @@ export const s = StyleSheet.create({
     alignItems: 'center',
   },
   trashCircleActive: {
-    backgroundColor: 'rgba(255,59,48,0.85)',
+    backgroundColor: recordRedAlpha(0.85),
     borderColor: M.text,
     transform: [{ scale: 1.15 }],
   },

@@ -400,7 +400,7 @@ export default function ChatGroupSettingsScreen() {
               onChangeText={setPromptValue}
               autoFocus
               multiline={promptMultiline}
-              placeholderTextColor="rgba(148,163,184,0.6)"
+              placeholderTextColor={DesignTokens.colors.text.tertiary}
             />
             <View style={styles.promptButtons}>
               <TouchableOpacity onPress={() => setPromptVisible(false)} style={styles.promptBtn}>

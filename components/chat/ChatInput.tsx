@@ -79,7 +79,7 @@ import type { TextInputInstance } from 'react-native';
 import { createStyles } from './chatInputStyles';
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
-import { PURE_WHITE } from '../ui/designTokensStatic';
+import { PURE_WHITE, inkAlpha } from '../ui/designTokensStatic';
 const PREVIEW_PLAYER_ID = 'chat-input-preview';
 const MAX_CHAT_MENTIONS = 10;
 
@@ -2578,8 +2578,8 @@ function ChatInputImpl({
                     onScrubEnd={onPreviewScrubEnd}
                     thumbColor={isDarkMode ? whiteAlpha(0.92) : DesignTokens.colors.text.primary}
                     activeColor={isDarkMode ? whiteAlpha(0.72) : DesignTokens.colors.text.primary}
-                    inactiveColor={isDarkMode ? whiteAlpha(0.28) : 'rgba(30, 26, 36, 0.9)'}
-                    nearActiveColor={isDarkMode ? whiteAlpha(0.5) : 'rgba(30, 26, 36, 0.72)'}
+                    inactiveColor={isDarkMode ? whiteAlpha(0.28) : inkAlpha(0.9)}
+                    nearActiveColor={isDarkMode ? whiteAlpha(0.5) : inkAlpha(0.72)}
                   />
                 </View>
                 <View style={styles.timerContainer}>

@@ -2,6 +2,7 @@ import i18n from '../../../lib/i18n';
 import { DISTRIBUTION_PALETTE } from '../../Portfolios/portfolioConstants';
 import type { DistributionSlice } from '../../Portfolios/portfolioTypes';
 
+import { NEUTRAL_GRAY } from '../../../components/ui/designTokensStatic';
 export type HoldingWeightStyle = 'congress' | 'form4' | 'filing';
 
 export interface HoldingAllocationInput {
@@ -46,7 +47,7 @@ export function holdingsToDistributionSlices(
       value: otherPct,
       percentage: Math.round(otherPct * 10) / 10,
       // אפור ניטרלי שנראה גם על רקע בהיר וגם על כהה (לבן שקוף נעלם על כרטיס בהיר)
-      color: '#8E8E93',
+      color: NEUTRAL_GRAY,
     });
   }
 

@@ -19,12 +19,12 @@ import { APP_TYPE, appSectionTitleStyle } from '../ui/appType';
 import { APP_LAYOUT } from '../ui/appLayout';
 import UIButton from '../ui/UIButton';
 
+import { ON_PREMIUM_GOLD, PREMIUM_GOLD } from '../ui/designTokensStatic';
 const AVATAR = 84;
 /** גובה התוכן הקבוע (טבעת + שם + חברים + כפתור) — הערכה מדויקת כדי שהשיט ייפתח ישר לגובה הנכון בלי «קפיצה» */
 const CONTENT_EST_PX = 8 + (AVATAR + 12) + 16 + 30 + 28 + 36 + 150 + 56;
 
 /** זהב Premium — כמו תגית מסחר מוקדם */
-const PREMIUM_GOLD = '#C7950F';
 
 interface GroupInfo {
   id: string;
@@ -336,7 +336,7 @@ export default function JoinGroupBottomSheet({
               size="lg"
               fullWidth
               style={{ backgroundColor: PREMIUM_GOLD }}
-              textStyle={{ color: '#1A1918' }}
+              textStyle={{ color: ON_PREMIUM_GOLD }}
               onPress={() => onUpgrade?.()}
             />
             <Text style={styles.footnote}>{i18n.t('auto.components__chat__JoinGroupBottomSheet.p6')}</Text>

@@ -81,7 +81,7 @@ import type { ScrollViewInstance, TextInputInstance } from 'react-native';
 import { silent } from '../../utils/silentError';
 import { createStyles, HP } from './chatGroupsListStyles';
 
-import { PURE_WHITE } from '../../components/ui/designTokensStatic';
+import { PURE_WHITE, lossRedAlpha } from '../../components/ui/designTokensStatic';
 // RTL is configured once inside the component via useEffect (not at module level)
 
 // Tab types
@@ -529,7 +529,7 @@ export default function ChatGroupsListScreen() {
         style={[
           StyleSheet.absoluteFill,
           styles.pendingStoryOverlay,
-          failed && { backgroundColor: 'rgba(229,57,53,0.55)' },
+          failed && { backgroundColor: lossRedAlpha(0.55) },
         ]}
         pointerEvents="none"
       >

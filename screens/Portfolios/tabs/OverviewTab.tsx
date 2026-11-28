@@ -41,7 +41,7 @@ import {
 import type { PortfolioAnalyticsResult } from '../../../services/portfolios';
 import { loadTrades } from '../../../services/portfolios/portfolioTradeDerive';
 import UICard from '../../../components/ui/UICard';
-import { LIGHT_CANVAS } from '../../../components/ui/designTokensStatic';
+import { LIGHT_CANVAS, amberAlpha } from '../../../components/ui/designTokensStatic';
 import { DayDividerPill, SlidingPillGroup } from '../../../components/ui/DayDividerPill';
 import { HapticFeedback } from '../../../utils/hapticFeedback';
 import {
@@ -637,8 +637,8 @@ export default function OverviewTab({
           alignItems: 'center',
           gap: 10,
           padding: 12,
-          backgroundColor: 'rgba(255, 184, 0, 0.10)',
-          borderColor: 'rgba(255, 184, 0, 0.30)',
+          backgroundColor: amberAlpha(0.1),
+          borderColor: amberAlpha(0.3),
           borderWidth: 0,
           borderRadius: 14,
           marginBottom: 16,

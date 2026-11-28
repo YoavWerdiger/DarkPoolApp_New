@@ -39,7 +39,7 @@ import {
 import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
 import { EmptyState } from '../../components/ui/EmptyState';
 
-import { PURE_WHITE } from '../../components/ui/designTokensStatic';
+import { PURE_WHITE, IMPORTANCE_COLORS } from '../../components/ui/designTokensStatic';
 /** חלון קצר אחרי זמן האירוע — מציגים "עכשיו" לפני מעבר לקאונטדאון הבא. */
 const COUNTDOWN_GRACE_MS = 45_000;
 
@@ -155,7 +155,7 @@ const EconomicEventCard: React.FC<{
         return DesignTokens.colors.danger.main; // 🔴 אדום
       case 'medium':
         // כתום אמיתי — warning.main של הערכה זהוב מדי לחשיבות בינונית
-        return '#FF8A00'; // 🟠 כתום
+        return IMPORTANCE_COLORS.medium; // 🟠 כתום
       case 'low':
       default:
         return DesignTokens.colors.border.primary; // נייטרלי — לא דגל

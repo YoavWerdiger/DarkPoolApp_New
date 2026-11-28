@@ -22,7 +22,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useDesignTokens } from '../ui/DesignTokens';
-import { LIGHT_CANVAS, LOSS_RED, PURE_WHITE } from '../ui/designTokensStatic';
+import { LIGHT_CANVAS, LOSS_RED, PURE_WHITE, whiteAlpha, NEUTRAL_GRAY } from '../ui/designTokensStatic';
 import { ChatMessage as ChatMessageType, ChatMessageType as MessageType } from '../../types/chat.types';
 import { format } from 'date-fns';
 import { Ionicons } from '@expo/vector-icons';
@@ -69,7 +69,6 @@ import { silent } from '../../utils/silentError';
 import { createStyles, BUBBLE_TAIL_W } from './chatMessageStyles';
 import { voiceWaveColors } from './chatDesignTokens';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
-import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
 import { formatClock as formatDuration } from '../../utils/format/date';
 /** יחס תמונה בבועה — טווח רחב (פנורמי עד 2:1, אנכי עד 0.6) */
@@ -1618,7 +1617,7 @@ function PollMessageContent({
     return (
       <View style={{ paddingVertical: 8, alignItems: 'center' }}>
         {loadError ? (
-          <Text style={{ color: isMe ? whiteAlpha(0.85) : '#9CA3AF', textAlign: 'right' }}>{i18n.t('auto.components__chat__ChatMessage.s32')}</Text>
+          <Text style={{ color: isMe ? whiteAlpha(0.85) : NEUTRAL_GRAY, textAlign: 'right' }}>{i18n.t('auto.components__chat__ChatMessage.s32')}</Text>
         ) : (
           <ActivityIndicator size="small" color={isMe ? PURE_WHITE : undefined} />
         )}

@@ -83,7 +83,7 @@ import {
 import type { ViewInstance } from 'react-native';
 import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
 
-import { PURE_WHITE } from '../ui/designTokensStatic';
+import { PURE_WHITE, NEAR_BLACK } from '../ui/designTokensStatic';
 export type { PickedRecentMedia };
 
 const ATTACH_SNAP_POINTS: number[] = [...MEDIA_ATTACH_SNAP_POINTS];
@@ -908,7 +908,7 @@ const createStyles = (
       borderColor: tokens.colors.primary.main,
     },
     checkNum: {
-      color: '#111',
+      color: NEAR_BLACK,
       fontSize: 11,
       fontWeight: '700',
     },

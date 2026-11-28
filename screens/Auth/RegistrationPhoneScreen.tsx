@@ -21,6 +21,7 @@ import {
 } from '../../hooks/useExitRegistration';
 
 import { logger } from '../../utils/logger';
+import { lossRedAlpha } from '../../components/ui/designTokensStatic';
 const RegistrationPhoneScreen = ({ navigation }: { navigation: any }) => {
   const { data, setData } = useRegistration();
   const exitRegistration = useRegistrationExitOptional();
@@ -140,9 +141,9 @@ const RegistrationPhoneScreen = ({ navigation }: { navigation: any }) => {
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            backgroundColor: 'rgba(248,81,73,0.08)',
+            backgroundColor: lossRedAlpha(0.08),
             borderWidth: 1,
-            borderColor: 'rgba(248,81,73,0.35)',
+            borderColor: lossRedAlpha(0.35),
             borderRadius: 12,
             padding: 16,
             marginBottom: tokens.spacing.lg,

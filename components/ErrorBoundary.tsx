@@ -3,7 +3,7 @@ import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { logger } from '../utils/logger';
 
-import { BRAND_GREEN, LOSS_RED, PURE_BLACK, PURE_WHITE } from './ui/designTokensStatic';
+import { BRAND_GREEN, LOSS_RED, PURE_BLACK, PURE_WHITE, NEAR_BLACK, whiteAlpha } from './ui/designTokensStatic';
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
@@ -95,7 +95,7 @@ export class ErrorBoundary extends Component<Props, State> {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#111111',
+    backgroundColor: NEAR_BLACK,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   },
   stackContainer: {
     maxHeight: 400,
-    backgroundColor: '#1A1E1A',
+    backgroundColor: whiteAlpha(0.06),
     borderRadius: 8,
     padding: 12,
     marginBottom: 24,
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   },
   stackText: {
     fontSize: 12,
-    color: '#AAAAAA',
+    color: whiteAlpha(0.67),
     fontFamily: 'monospace',
   },
   button: {

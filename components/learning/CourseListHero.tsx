@@ -80,6 +80,7 @@ function CourseListHeroInner({
         />
       ) : (
         <LinearGradient
+          // eslint-disable-next-line no-restricted-syntax -- גרדיאנט אמנותי מעל תמונת הקורס
           colors={['rgba(26,38,26,0.55)', 'rgba(15,22,15,0.28)', 'rgba(8,12,8,0.92)']}
           style={StyleSheet.absoluteFill}
         />

@@ -25,7 +25,7 @@ import { HapticFeedback } from '../../utils/hapticFeedback';
 import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { FlashList } from '@shopify/flash-list';
-import { blackAlpha, whiteAlpha, PURE_WHITE, LIKE_PINK } from '../../components/ui/designTokensStatic';
+import { blackAlpha, whiteAlpha, PURE_WHITE, LIKE_PINK, likePinkAlpha } from '../../components/ui/designTokensStatic';
 
 interface LikedArticleCardProps {
   article: LikedArticle;
@@ -137,7 +137,7 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                   borderRadius: 18,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: 'rgba(255, 59, 92, 0.15)',
+                  backgroundColor: likePinkAlpha(0.15),
                 }}
                 onPress={(e) => {
                   e?.stopPropagation?.();
@@ -175,7 +175,7 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                   borderRadius: 18,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: 'rgba(255, 59, 92, 0.15)',
+                  backgroundColor: likePinkAlpha(0.15),
                 }}
                 onPress={(e) => {
                   e?.stopPropagation?.();
@@ -220,7 +220,7 @@ const LikedArticleCardSkeleton: React.FC = () => {
               borderRadius: 18,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: 'rgba(255, 59, 92, 0.15)',
+              backgroundColor: likePinkAlpha(0.15),
             }}
           >
             <Ionicons name="heart" size={18} color={LIKE_PINK} />
@@ -367,9 +367,9 @@ export default function LikedArticlesScreen() {
           borderRadius: 23,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: 'rgba(255, 59, 92, 0.12)',
+          backgroundColor: likePinkAlpha(0.12),
           borderWidth: StyleSheet.hairlineWidth * 2,
-          borderColor: 'rgba(255, 59, 92, 0.28)',
+          borderColor: likePinkAlpha(0.28),
         }}
       >
         <Trash2 size={18} color={LIKE_PINK} strokeWidth={2} />

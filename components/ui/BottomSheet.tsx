@@ -28,6 +28,7 @@ import {
 import { SheetSurfaceProvider } from "./BottomSheet/sheetSurface";
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { GLASS_SHEET_DARK } from './designTokensStatic';
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 // כמה צריך לגרור כדי לסגור
@@ -217,7 +218,7 @@ const styles = StyleSheet.create({
   },
   sheetContainer: {
     width: "100%",
-    backgroundColor: "rgba(38, 38, 38, 0.72)",
+    backgroundColor: GLASS_SHEET_DARK,
     paddingBottom: 30,
     paddingTop: 15,
     minHeight: SCREEN_HEIGHT * 0.3,

@@ -391,6 +391,7 @@ const RegistrationSummaryScreen = ({ navigation }: { navigation: any }) => {
       </View>
       <Confetti
         fire={done}
+        // eslint-disable-next-line no-restricted-syntax -- צבעי קונפטי (חגיגה)
         colors={[tokens.colors.primary.main, tokens.colors.text.primary, '#FFC531', '#8E8E93', '#00E63D']}
       />
     </CashAppScreen>

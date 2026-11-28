@@ -58,7 +58,7 @@ import { DeviceConflictScreen } from './components/DeviceConflictScreen';
 import { checkActiveDevice, installDeviceClaimOnSignIn, subscribeActiveDevice } from './services/deviceSession';
 import { track } from './lib/analytics';
 import { silent } from './utils/silentError';
-import { whiteAlpha, BRAND_GREEN, PURE_BLACK, PURE_WHITE } from './components/ui/designTokensStatic';
+import { whiteAlpha, BRAND_GREEN, PURE_BLACK, PURE_WHITE, brandGreenAlpha } from './components/ui/designTokensStatic';
 // מסכים לא-פעילים (כל ה-stacks ב-Drawer נשארים טעונים) מוקפאים ולא מתרנדרים ברקע —
 // משחרר את ה-JS thread ומשפר משמעותית את חלקות הניווט והאינטראקציות.
 enableScreens(true);
@@ -507,7 +507,7 @@ function AppContent() {
               width: 80,
               height: 80,
               borderRadius: 40,
-              backgroundColor: 'rgba(0, 230, 84, 0.15)',
+              backgroundColor: brandGreenAlpha(0.15),
               alignItems: 'center',
               justifyContent: 'center',
             }}>

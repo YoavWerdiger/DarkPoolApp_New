@@ -15,7 +15,7 @@ import { useTheme } from '../context/ThemeContext';
 import { silent } from '../utils/silentError';
 import { blackAlpha, whiteAlpha } from '../components/ui/designTokensStatic';
 
-import { PURE_BLACK } from './ui/designTokensStatic';
+import { PURE_BLACK, LIGHT_CANVAS } from './ui/designTokensStatic';
 /**
  * מסך פתיחה מינימלי — Lottie (assets/launch, נבנה ע"י scripts/build-launch-lottie.py).
  * הקומפוזיציה 300×600 ממורכזת במסך: הפריים הראשון זהה ל-splash הנייטיב (אמבלם 200×200 על שחור),
@@ -26,7 +26,7 @@ import { PURE_BLACK } from './ui/designTokensStatic';
  * = רקע ה-splash הנייטיב (app.json) — תמיד לייט (ברירת המחדל של האפליקציה).
  * ה-splash של המערכת לא יודע איזו ערכה נבחרה; משתמשי דארק מקבלים דעיכה רכה לכהה.
  */
-const SPLASH_BG = '#F4F2F1';
+const SPLASH_BG = LIGHT_CANVAS;
 const SPLASH_BG_DARK = PURE_BLACK;
 const COMP_W = 300;
 const COMP_H = 600;

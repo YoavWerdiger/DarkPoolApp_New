@@ -65,6 +65,21 @@ module.exports = defineConfig([
       // צבעי מותג של חברות (נתונים), ותמונת עסקה לשיתוף (עיצוב קבוע מחוץ לאפליקציה)
       'screens/DarkPool/utils/companyBrandColors.ts',
       // פלטות תוכן: צבעי דרגות (תגי משתמש) וסלייסים בגרף הפיזור — נתונים, לא כרום
+      // פלטות תוכן נוספות: צבעי קטגוריות בתפריט צירוף, מדליות וסולם ניסיון בהרשמה, צבעי מפלגה,
+      // רקע ראשי תיבות לפורטרטים וללוגו מניות, קורסי האקדמיה, מותג YouTube, ווידג'טים של TradingView, רקע אורורה
+      'components/chat/AttachMenuSheet.tsx',
+      'components/onboarding/StopSlider.tsx',
+      'components/onboarding/ExperienceStairs.tsx',
+      'screens/DarkPool/components/PartyTag.tsx',
+      'screens/DarkPool/components/InvestorPortrait.tsx',
+      'screens/Portfolios/components/TickerLogo.tsx',
+      'components/learning/academyCourses.ts',
+      'components/learning/academyCardLayout.ts',
+      'components/learning/AcademyYouTubeCTA.tsx',
+      'screens/Markets/embeds/tradingViewEmbeds.ts',
+      'components/ui/DarkGreenAuroraBackground.tsx',
+      // הגדרת ערכת הנושא עצמה
+      'context/ThemeContext.tsx',
       'components/ui/badges/userRank.ts',
       'screens/Portfolios/portfolioConstants.ts',
       'components/Journal/ExportTradeImage.tsx',

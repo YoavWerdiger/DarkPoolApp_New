@@ -32,7 +32,7 @@ import { APP_TYPE, appFormFieldLabelStyle } from '../../components/ui/appType';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { silent } from '../../utils/silentError';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
-import { blackAlpha, PURE_WHITE } from '../../components/ui/designTokensStatic';
+import { blackAlpha, PURE_WHITE, NEAR_BLACK } from '../../components/ui/designTokensStatic';
 
 export type EditableNews = {
   id: string;
@@ -301,9 +301,9 @@ export default function CreateNewsSheet({ visible, onClose, onCreated, editArtic
             ]}
           >
             {isSubmitting ? (
-              <ActivityIndicator size="small" color="#0B0B0B" />
+              <ActivityIndicator size="small" color={NEAR_BLACK} />
             ) : (
-              <Ionicons name="checkmark" size={22} color={canSubmit ? '#0B0B0B' : DesignTokens.colors.text.tertiary} />
+              <Ionicons name="checkmark" size={22} color={canSubmit ? NEAR_BLACK : DesignTokens.colors.text.tertiary} />
             )}
           </TouchableOpacity>
         </View>
@@ -655,7 +655,7 @@ function PublishSteps({ phase, hasImage }: { phase: 'image' | 'save' | 'done' | 
                 ]}
               >
                 {done ? (
-                  <Ionicons name="checkmark" size={12} color="#0B0B0B" />
+                  <Ionicons name="checkmark" size={12} color={NEAR_BLACK} />
                 ) : active ? (
                   <ActivityIndicator size="small" color={t.colors.text.primary} style={{ transform: [{ scale: 0.6 }] }} />
                 ) : null}

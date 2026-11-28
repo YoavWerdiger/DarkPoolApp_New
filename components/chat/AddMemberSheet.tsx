@@ -23,6 +23,7 @@ import { chatRtlRow } from './chatDesignTokens';
 import { APP_TYPE, appPhysicalRightText, appSectionTitleStyle } from '../ui/appType';
 import { EmptyState } from '../../components/ui/EmptyState';
 
+import {  } from '../ui/designTokensStatic';
 interface User {
   id: string;
   display_name: string | null;
@@ -108,7 +109,7 @@ export default function AddMemberSheet({
               style={[
                 styles.onlineDot,
                 {
-                  backgroundColor: tokens.colors.text.success ?? '#4CAF50',
+                  backgroundColor: tokens.colors.status.success,
                   borderColor: tokens.colors.bubbleOther,
                 },
               ]}

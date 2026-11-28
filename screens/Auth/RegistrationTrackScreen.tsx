@@ -6,6 +6,12 @@ import CashAppScreen from '../../components/ui/CashAppScreen';
 import { APP_LAYOUT } from '../../components/ui/appLayout';
 import PlanPicker, { getSelectablePlans } from '../../components/subscription/PlanPicker';
 import { HapticFeedback } from '../../utils/hapticFeedback';
+import { IAP_ENABLED } from '../../lib/iapProducts';
+import { purchasePlan } from '../../services/iapService';
+import { useAuth } from '../../context/AuthContext';
+import { useQueryClient } from '@tanstack/react-query';
+import { appQueryKeys } from '../../lib/appQueryKeys';
+import { legacyAlert } from '../../utils/appDialog';
 import { ONBOARDING_STEPS, ONBOARDING_TOTAL_STEPS } from '../../constants/onboardingFlow';
 import {
   safeRegistrationBack,
@@ -24,6 +30,9 @@ const RegistrationTrackScreen = ({ navigation }: { navigation: any }) => {
       ? data.accountType
       : defaultPremium;
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(initial);
+  const [purchasing, setPurchasing] = useState(false);
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   const handleContinue = () => {
     if (!selectedPlanId) return;
@@ -50,12 +59,39 @@ const RegistrationTrackScreen = ({ navigation }: { navigation: any }) => {
       trackPrice: plan.price,
       accountType: selectedPlanId,
     });
+    // Mobile: the Apple / Google sheet opens right here over the plans, when the account already exists
+    const accountId = data.pendingAuthUserId || data.googleUserId || user?.id || null;
+    if (IAP_ENABLED && accountId) {
+      void buyInStore(selectedPlanId, accountId);
+      return;
+    }
     navigation.navigate('CreditCardCheckout', {
       planId: selectedPlanId,
       trackName: plan.name,
       trackPrice: plan.price,
       fromRegistration: true,
     });
+  };
+
+  const buyInStore = async (planId: string, accountId: string) => {
+    if (purchasing) return;
+    setPurchasing(true);
+    try {
+      const outcome = await purchasePlan(planId, accountId);
+      if (outcome.kind === 'success') {
+        void HapticFeedback.success();
+        void queryClient.invalidateQueries({ queryKey: appQueryKeys.userSubscription(accountId) });
+        setData((prev) => ({ ...prev, accountType: planId }));
+        navigation.navigate('RegistrationSummary');
+      } else if (outcome.kind === 'pending') {
+        legacyAlert('התשלום ממתין לאישור', 'המנוי ייפתח אוטומטית ברגע שהחנות תאשר את התשלום.');
+      } else if (outcome.kind === 'error') {
+        void HapticFeedback.error();
+        legacyAlert('הרכישה לא הושלמה', outcome.message);
+      }
+    } finally {
+      setPurchasing(false);
+    }
   };
 
   return (
@@ -86,6 +122,7 @@ const RegistrationTrackScreen = ({ navigation }: { navigation: any }) => {
           selectedPlanId={selectedPlanId}
           onSelect={setSelectedPlanId}
           onContinue={handleContinue}
+          loading={purchasing}
         />
       </ScrollView>
     </CashAppScreen>

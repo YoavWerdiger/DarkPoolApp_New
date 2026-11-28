@@ -5516,7 +5516,10 @@
   },
   "components__OtaUpdateBanner": {
     "ready": "גרסה חדשה מוכנה",
-    "restart": "הפעלה מחדש"
+    "restart": "עדכון עכשיו",
+    "title": "גרסה חדשה מוכנה",
+    "body": "הכנו לך שיפורים ותיקונים. ההפעלה מחדש לוקחת שנייה.",
+    "later": "אחר כך"
   },
   "components__onboarding__PortfolioCurve": {
     "hint": "גררו על הגרף"

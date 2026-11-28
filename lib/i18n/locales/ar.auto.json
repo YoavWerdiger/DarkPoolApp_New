@@ -5346,7 +5346,10 @@
   },
   "components__OtaUpdateBanner": {
     "ready": "إصدار جديد جاهز",
-    "restart": "إعادة التشغيل"
+    "restart": "التحديث الآن",
+    "title": "إصدار جديد جاهز",
+    "body": "التحسينات والإصلاحات جاهزة. إعادة التشغيل تستغرق ثانية.",
+    "later": "لاحقًا"
   },
   "components__onboarding__PortfolioCurve": {
     "hint": "اسحب على الرسم البياني"

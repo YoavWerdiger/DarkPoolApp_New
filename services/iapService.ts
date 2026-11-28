@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { requireOptionalNativeModule } from 'expo';
 import {
   deepLinkToSubscriptions,
@@ -146,7 +146,12 @@ export async function startIapListeners(): Promise<void> {
     if (!resolve) return;
     waiters.clear();
     if (err.code === ErrorCode.UserCancelled) resolve({ kind: 'cancelled' });
-    else resolve({ kind: 'error', message: 'הרכישה לא הושלמה. נסה שוב.' });
+    else if (err.code === ErrorCode.AlreadyOwned) {
+      // Already subscribed in the store (e.g. renewed but the server missed it) — sync instead of failing
+      void restorePurchases().then(({ restored }) =>
+        resolve(restored > 0 ? { kind: 'success', planId: planForSku(sku) ?? '', expiresAt: null } : { kind: 'error', message: 'המנוי כבר פעיל בחשבון החנות. נסה «שחזור רכישות».' }),
+      );
+    } else resolve({ kind: 'error', message: 'הרכישה לא הושלמה. נסה שוב.' });
   });
   // רכישות שממתינות לסיום מהפעלה קודמת
   try {
@@ -154,6 +159,25 @@ export async function startIapListeners(): Promise<void> {
     for (const p of pending) void handlePurchase(p);
   } catch (e) {
     logger.warn(TAG, 'getAvailablePurchases on start failed', e);
+  }
+  // Renewals: until store notifications reach the server, re-verify active store subscriptions
+  // whenever the app comes back to the foreground, so expires_at moves forward with each renewal.
+  AppState.addEventListener('change', (s) => {
+    if (s === 'active') void syncStoreSubscriptions();
+  });
+}
+
+let lastSync = 0;
+/** Re-verify what the store says is owned (throttled). Server keeps the subscription current. */
+export async function syncStoreSubscriptions(): Promise<void> {
+  if (!IAP_ENABLED || !IAP_NATIVE_AVAILABLE || Date.now() - lastSync < 60_000) return;
+  lastSync = Date.now();
+  if (!(await ensureConnection())) return;
+  try {
+    const owned = await getAvailablePurchases();
+    for (const p of owned) await verifyOnServer(p);
+  } catch (e) {
+    logger.warn(TAG, 'syncStoreSubscriptions failed', e);
   }
 }
 

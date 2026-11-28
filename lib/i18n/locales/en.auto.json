@@ -5346,7 +5346,10 @@
   },
   "components__OtaUpdateBanner": {
     "ready": "A new version is ready",
-    "restart": "Restart"
+    "restart": "Update now",
+    "title": "A new version is ready",
+    "body": "Improvements and fixes are ready. Restarting takes a second.",
+    "later": "Later"
   },
   "components__onboarding__PortfolioCurve": {
     "hint": "Drag along the chart"

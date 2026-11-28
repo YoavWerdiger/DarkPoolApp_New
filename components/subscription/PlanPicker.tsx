@@ -131,6 +131,8 @@ export type PlanPickerProps = {
   currentPlanId?: string | null;
   onSelect: (planId: string) => void;
   onContinue: () => void;
+  /** Store purchase sheet is opening */
+  loading?: boolean;
   continueLabel?: string;
   continueDisabled?: boolean;
   /** הודעת עזרה מעל הרשימה */
@@ -145,6 +147,7 @@ export default function PlanPicker({
   currentPlanId,
   onSelect,
   onContinue,
+  loading = false,
   continueLabel,
   continueDisabled,
   intro,
@@ -387,7 +390,8 @@ export default function PlanPicker({
         title={ctaText}
         variant="primary"
         fullWidth
-        disabled={isDisabled}
+        disabled={isDisabled || loading}
+        loading={loading}
         onPress={onContinue}
         style={styles.cta}
       />

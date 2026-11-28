@@ -12,7 +12,11 @@ import { APP_LAYOUT } from '../../components/ui/appLayout';
 import { legacyAlert } from '../../utils/appDialog';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { IAP_ENABLED } from '../../lib/iapProducts';
-import { restorePurchases } from '../../services/iapService';
+import { purchasePlan, restorePurchases } from '../../services/iapService';
+import { useAuth } from '../../context/AuthContext';
+import { useQueryClient } from '@tanstack/react-query';
+import { appQueryKeys } from '../../lib/appQueryKeys';
+import { recordPositiveMoment } from '../../utils/storeReview';
 
 function resolveCurrentPlanId(
   planId: string | null,
@@ -41,6 +45,9 @@ export default function SubscriptionPlansScreen({ navigation }: any) {
     [planId, planName, isPremium],
   );
 
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [purchasing, setPurchasing] = useState(false);
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(
     currentPlanId === 'free' ? null : currentPlanId,
   );
@@ -61,10 +68,38 @@ export default function SubscriptionPlansScreen({ navigation }: any) {
       );
       return;
     }
+    // Mobile: the Apple / Google sheet opens right here, over the plans — no checkout page in between
+    if (IAP_ENABLED) {
+      void buyInStore(selectedPlanId);
+      return;
+    }
     navigation.navigate('CreditCardCheckout', {
       planId: selectedPlanId,
       fromRegistration: false,
     });
+  };
+
+  const buyInStore = async (id: string) => {
+    if (purchasing || !user?.id) return;
+    setPurchasing(true);
+    try {
+      const outcome = await purchasePlan(id, user.id);
+      if (outcome.kind === 'success') {
+        void HapticFeedback.success();
+        void queryClient.invalidateQueries({ queryKey: appQueryKeys.userSubscription(user.id) });
+        void recordPositiveMoment();
+        const plan = getSelectablePlans('upgrade').find((p) => p.id === id);
+        navigation.replace('SubscriptionWelcome', { planId: id, planName: plan?.name });
+      } else if (outcome.kind === 'pending') {
+        legacyAlert('התשלום ממתין לאישור', 'המנוי ייפתח אוטומטית ברגע שהחנות תאשר את התשלום.');
+      } else if (outcome.kind === 'error') {
+        void HapticFeedback.error();
+        legacyAlert('הרכישה לא הושלמה', outcome.message);
+      }
+      // cancelled: the user closed the store sheet — stay on the plans
+    } finally {
+      setPurchasing(false);
+    }
   };
 
   return (
@@ -92,6 +127,7 @@ export default function SubscriptionPlansScreen({ navigation }: any) {
           currentPlanId={currentPlanId === 'free' ? undefined : currentPlanId}
           onSelect={setSelectedPlanId}
           onContinue={handleContinue}
+          loading={purchasing}
           intro={
             planName
               ? i18n.t('auto.screens__Profile__SubscriptionPlansScreen.s5', { v0: planName })

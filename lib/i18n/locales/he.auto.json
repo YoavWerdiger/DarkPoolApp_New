@@ -2572,7 +2572,9 @@
     "s38": "החיוב הבא",
     "s39": "אין",
     "free": "חינמי",
-    "historyTitle": "היסטוריית תשלומים"
+    "historyTitle": "היסטוריית תשלומים",
+    "manageStore": "ניהול המנוי ב-{{store}}",
+    "storeNote": "החיוב, החידוש והביטול מתבצעים דרך {{store}}"
   },
   "screens__Profile__UserProfileScreen": {
     "s1": "עריכת פרופיל",

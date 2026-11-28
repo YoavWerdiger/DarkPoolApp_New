@@ -1494,7 +1494,9 @@
     "s38": "Next charge",
     "s39": "None",
     "free": "Free",
-    "historyTitle": "Payment history"
+    "historyTitle": "Payment history",
+    "manageStore": "Manage in {{store}}",
+    "storeNote": "Billing, renewal and cancellation are handled by {{store}}"
   },
   "screens__Profile__UserProfileScreen": {
     "s1": "Edit profile",

@@ -404,24 +404,40 @@ export default function BillingScreen({ navigation }: any) {
             </View>
           ) : null}
 
+          {activeStore ? (
+            <Text style={[styles.heroNote, { color: tokens.colors.text.tertiary, marginTop: 12 }]}>
+              {i18n.t('auto.screens__Profile__BillingScreen.storeNote', { store: storeName(activeStore.platform) })}
+            </Text>
+          ) : null}
+
           <UIButton
             title={planActionLabel}
             variant={isPaidActive ? 'secondary' : 'primary'}
             size="lg"
             fullWidth
             onPress={goToPlans}
-            style={styles.heroCta}
+            // On the white card the secondary fill must be the page tone, or the button reads as plain text
+            style={isPaidActive ? { ...styles.heroCta, backgroundColor: tokens.colors.background.primary } : styles.heroCta}
           />
           {isPaidActive ? (
-            <TouchableOpacity onPress={() => void onCancelSubscription()} disabled={cancelling} hitSlop={8} style={styles.cancelLink}>
-              {cancelling ? (
-                <ActivityIndicator size="small" color={tokens.colors.text.tertiary} />
-              ) : (
-                <Text style={[styles.cancelText, { color: tokens.colors.text.danger }]}>
-                  {i18n.t('auto.screens__Profile__BillingScreen.s11')}
+            activeStore ? (
+              // Store subscriptions are managed (and cancelled) only in the store — say so, in a neutral tone
+              <TouchableOpacity onPress={() => void openStoreSubscriptionSettings()} hitSlop={8} style={styles.cancelLink}>
+                <Text style={[styles.cancelText, { color: tokens.colors.text.secondary }]}>
+                  {i18n.t('auto.screens__Profile__BillingScreen.manageStore', { store: storeName(activeStore.platform) })}
                 </Text>
-              )}
-            </TouchableOpacity>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity onPress={() => void onCancelSubscription()} disabled={cancelling} hitSlop={8} style={styles.cancelLink}>
+                {cancelling ? (
+                  <ActivityIndicator size="small" color={tokens.colors.text.tertiary} />
+                ) : (
+                  <Text style={[styles.cancelText, { color: tokens.colors.text.danger }]}>
+                    {i18n.t('auto.screens__Profile__BillingScreen.s11')}
+                  </Text>
+                )}
+              </TouchableOpacity>
+            )
           ) : null}
         </View>
         </SettingsGlassCard>

@@ -2572,7 +2572,9 @@
     "s38": "الخصم التالي",
     "s39": "لا يوجد",
     "free": "مجاني",
-    "historyTitle": "سجل المدفوعات"
+    "historyTitle": "سجل المدفوعات",
+    "manageStore": "إدارة الاشتراك في {{store}}",
+    "storeNote": "تتم الفوترة والتجديد والإلغاء عبر {{store}}"
   },
   "screens__Profile__UserProfileScreen": {
     "s1": "تعديل الملف الشخصي",

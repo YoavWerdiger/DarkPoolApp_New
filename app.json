@@ -38,7 +38,8 @@
     "extra": {
       "eas": {
         "projectId": "c6140546-bf96-4ca0-85a5-26807f0742f6"
-      }
+      },
+      "googleIosClientId": "964660420354-jng6kp1pkte8q9gs55q41c1i4ild6vla.apps.googleusercontent.com"
     },
     "plugins": [
       [
@@ -116,7 +117,13 @@
       "./plugins/withShareSuggestions",
       "expo-asset",
       "expo-apple-authentication",
-      "expo-iap"
+      "expo-iap",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.964660420354-jng6kp1pkte8q9gs55q41c1i4ild6vla"
+        }
+      ]
     ],
     "owner": "darkpoolapp",
     "runtimeVersion": "1.0.2",

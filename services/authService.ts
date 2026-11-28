@@ -99,8 +99,8 @@ const GOOGLE_OAUTH_REDIRECT_NATIVE = 'com.darkpool.app://oauth';
 /** מונע שני signInWithOAuth במקביל — מחליף code-verifier ב-AsyncStorage ושובר PKCE */
 let googleOAuthFlowLock = false;
 
-/** Google OAuth clients (Google Cloud project of the web client that Supabase uses) */
-const GOOGLE_WEB_CLIENT_ID = '37411689238-kth99qd9d3i8n2qmrvhiafj6u3qc225k.apps.googleusercontent.com';
+/** Google OAuth clients — Google Cloud project «DarkPool App» (darkpool-app-516012), consent screen branded DarkPool */
+const GOOGLE_WEB_CLIENT_ID = '964660420354-dlvvfbpvggfilmvsmdeo7ugi23q7vqpt.apps.googleusercontent.com';
 const GOOGLE_IOS_CLIENT_ID: string | undefined = Constants.expoConfig?.extra?.googleIosClientId;
 /**
  * Native runtimes built before Google Sign-In was configured (no URL scheme on iOS → the SDK would crash).

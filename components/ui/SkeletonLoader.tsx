@@ -1,3 +1,4 @@
+import { APP_TYPE } from './appType';
 import { UI_DIR } from '../../lib/i18n/direction';
 /**
  * SkeletonLoader - ספריית skeleton placeholders לכל סוגי התוכן
@@ -680,11 +681,18 @@ export const TextSkeleton: React.FC<TextSkeletonProps> = ({ lines = 3, delay = 0
 export const EarningsReportSkeleton: React.FC<CardSkeletonProps> = ({ delay = 0 }) => {
   const tokens = useDesignTokens();
   const divider = tokens.colors.border.divider;
-  const metric = (d: number) => (
-    <View style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-      <SkeletonBox width={44} height={10} delay={d} />
-      <SkeletonBox width={64} height={15} delay={d + 30} />
-      <SkeletonBox width={36} height={10} delay={d + 60} />
+  // Same text slots as EarningsReportCard: label (cardMetricLabel) → value (cardBody) → caption, each at its real line height
+  const metric = (side: 'left' | 'right') => (
+    <View style={{ flex: 1, alignItems: 'center', [side === 'left' ? 'paddingRight' : 'paddingLeft']: 8 }}>
+      <SkeletonLine lineHeight={APP_TYPE.cardMetricLabel.lineHeight} width={44} box={10} align="center" />
+      <SkeletonLine
+        lineHeight={APP_TYPE.cardBody.lineHeight}
+        width={68}
+        box={14}
+        align="center"
+        style={{ marginTop: APP_LAYOUT.cardTitleToSubtitleGap }}
+      />
+      <SkeletonLine lineHeight={APP_TYPE.caption.lineHeight} width={36} box={10} align="center" style={{ marginTop: 2 }} />
     </View>
   );
   return (
@@ -698,19 +706,25 @@ export const EarningsReportSkeleton: React.FC<CardSkeletonProps> = ({ delay = 0 
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', width: '100%' }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', flex: 1, marginRight: 8 }}>
               <SkeletonBox width={40} height={40} borderRadius={20} delay={delay} />
-              <View style={{ flex: 1, marginLeft: APP_LAYOUT.cardTitleToBodyGap, gap: 6, paddingTop: 2 }}>
-                <SkeletonBox width={52} height={15} delay={delay + 40} />
-                <SkeletonBox width="70%" height={12} delay={delay + 80} />
+              <View style={{ flex: 1, marginLeft: APP_LAYOUT.cardTitleToBodyGap }}>
+                <SkeletonLine lineHeight={APP_TYPE.cardTitle.lineHeight} width={52} box={15} />
+                <SkeletonLine
+                  lineHeight={APP_TYPE.cardSubtitle.lineHeight}
+                  width="65%"
+                  box={11}
+                  style={{ marginTop: APP_LAYOUT.cardTitleToSubtitleGap }}
+                />
               </View>
             </View>
-            <SkeletonBox width={96} height={24} borderRadius={999} delay={delay + 60} />
+            {/* Session pill — same height and shape as the «Pre Market» badge */}
+            <SkeletonBox width={92} height={24} borderRadius={999} delay={delay + 60} />
           </View>
           <View style={{ marginTop: APP_LAYOUT.cardTitleToBodyGap, width: '100%' }}>
             <View style={{ height: 1, backgroundColor: divider, marginBottom: APP_LAYOUT.cardTitleToBodyGap }} />
-            <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%' }}>
-              {metric(delay + 100)}
+            <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%', justifyContent: 'space-between' }}>
+              {metric('left')}
               <View style={{ width: 1, height: 48, backgroundColor: divider, marginHorizontal: 8 }} />
-              {metric(delay + 130)}
+              {metric('right')}
             </View>
           </View>
         </View>
@@ -770,9 +784,9 @@ export const EconomicEventSkeleton: React.FC<CardSkeletonProps> = ({ delay = 0 }
 
 export const EarningsReportsListSkeleton: React.FC<{ count?: number }> = ({ count = 5 }) => (
   <View>
-    {/* כמו הדיבידר «מסחר מוקדם» בראש הרשימה */}
-    <View style={{ alignItems: 'center', marginBottom: 12 }}>
-      <SkeletonBox width={120} height={32} borderRadius={999} />
+    {/* Same as the «Pre Market» divider at the top of the list (SectionDivider: 4 above, 16 below) */}
+    <View style={{ alignItems: 'center', marginTop: 4, marginBottom: 16 }}>
+      <SkeletonBox width={128} height={32} borderRadius={999} />
     </View>
     {Array.from({ length: count }).map((_, i) => (
       <EarningsReportSkeleton key={i} delay={i * 70} />

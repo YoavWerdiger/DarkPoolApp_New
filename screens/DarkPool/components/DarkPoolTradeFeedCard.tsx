@@ -16,6 +16,7 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useDesignTokens } from '../../../components/ui/DesignTokens';
 import { InsiderAvatar } from './InsiderAvatar';
+import { TickerLogo } from '../../Portfolios/components/TickerLogo';
 import { DarkPoolFeedCard } from './DarkPoolFeedCard';
 import {
   createTradeHeroCardStyles,
@@ -147,6 +148,7 @@ export function DarkPoolTradeFeedCard({
             />
           </Pressable>
           <View style={styles.textCol}>
+            {/* שורה 1: מי (בולט) ומה הנייר — טיקר עם לוגו קטן בקצה */}
             <View style={line.sentence}>
               <Pressable
                 onPress={onPersonPress}
@@ -159,24 +161,28 @@ export function DarkPoolTradeFeedCard({
                   {displayName}
                 </Text>
               </Pressable>
-              <Text style={line.wordSpace}>{'\u00A0'}</Text>
-              <Text style={[line.verb, { color: toneColor }]} numberOfLines={1}>
-                {summary.verb}
-              </Text>
               {summary.tickerDisplay ? (
-                <>
-                  <Text style={line.wordSpace}>{'\u00A0'}</Text>
+                <View style={line.tickerWrap}>
+                  <TickerLogo symbol={String(ticker ?? '').replace(/^\$/, '').toUpperCase()} size={18} />
                   <Text style={line.ticker} numberOfLines={1}>
                     {isolateData(summary.tickerDisplay)}
                   </Text>
-                </>
+                </View>
               ) : null}
             </View>
-            {detailLine ? (
-              <Text style={styles.actionMeta} numberOfLines={2}>
-                {detailLine}
-              </Text>
-            ) : null}
+            {/* שורה 2: הפעולה בגלולה צבועה (כמו בקבלה) והפרטים בשקט */}
+            <View style={line.metaRow}>
+              <View style={[line.verbPill, { backgroundColor: `${toneColor}1F` }]}>
+                <Text style={[line.verb, { color: toneColor }]} numberOfLines={1}>
+                  {summary.verb}
+                </Text>
+              </View>
+              {detailLine ? (
+                <Text style={[styles.actionMeta, line.metaText]} numberOfLines={2}>
+                  {detailLine}
+                </Text>
+              ) : null}
+            </View>
           </View>
         </View>
       </View>
@@ -197,6 +203,24 @@ function createLineStyles(tokens: ReturnType<typeof useDesignTokens>) {
       flexShrink: 1,
       minWidth: 0,
     },
+    tickerWrap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      flexShrink: 0,
+      marginStart: 'auto',
+      paddingStart: 8,
+    },
+    metaRow: {
+      direction: UI_DIR,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      marginTop: FEED_RHYTHM.metaAfterAction,
+      minWidth: 0,
+    },
+    verbPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, flexShrink: 0 },
+    metaText: { flexShrink: 1, minWidth: 0, marginTop: 0 },
     wordSpace: {
       flexShrink: 0,
       fontSize: FEED_CARD_TYPE.action.fontSize,

@@ -67,6 +67,8 @@ type Props = {
   onReplyCountChange?: (postId: string, replyCount: number) => void;
 };
 
+/** תגובה שנשלחה ועוד לא אושרה בשרת (עדכון אופטימי) */
+const PENDING_REPLY_PREFIX = 'pending-';
 const MAX_LEN = 1000;
 /**
  * fitContent + snapPoints = גובה השיט = גובה ה-snap (מעוגן לתחתית).
@@ -228,33 +230,54 @@ function PostRepliesSheetBody({
     const current = postRef.current;
     if (!canSubmit || !current) return;
     if (!(await ensureUgcTermsAccepted())) return;
+    if (!user) return;
     setBusy(true);
     setError(null);
     void HapticFeedback.impactLight();
+    // אופטימי: התגובה מופיעה מיד והשדה מתרוקן; כשל — יוצאת מהרשימה והטקסט חוזר לשדה
+    const text = body.trim();
+    const pendingId = `${PENDING_REPLY_PREFIX}${Date.now()}`;
+    const pending: CommunityPostReply = {
+      id: pendingId,
+      postId: current.id,
+      userId: user.id,
+      body: text,
+      createdAt: new Date().toISOString(),
+      author: {
+        id: user.id,
+        displayName: user.display_name || user.full_name || user.displayName || '',
+        avatarUrl: user.profile_picture ?? null,
+      },
+    };
+    const withPending = [...repliesRef.current, pending];
+    repliesRef.current = withPending;
+    setReplies(withPending);
+    notifyCount(current.id, withPending.length);
+    setBody('');
+    requestAnimationFrame(() => {
+      listRef.current?.scrollToEnd({ animated: true });
+    });
     try {
-      const reply = await createCommunityPostReply({
-        postId: current.id,
-        body: body.trim(),
-      });
-      const prevReplies = repliesRef.current;
-      if (!prevReplies.some((r) => r.id === reply.id)) {
-        const next = [...prevReplies, reply];
-        repliesRef.current = next;
-        setReplies(next);
-        notifyCount(current.id, next.length);
-      }
-      setBody('');
+      const reply = await createCommunityPostReply({ postId: current.id, body: text });
+      const next = repliesRef.current.some((r) => r.id === reply.id)
+        ? repliesRef.current.filter((r) => r.id !== pendingId)
+        : repliesRef.current.map((r) => (r.id === pendingId ? reply : r));
+      repliesRef.current = next;
+      setReplies(next);
+      notifyCount(current.id, next.length);
       void HapticFeedback.success();
-      requestAnimationFrame(() => {
-        listRef.current?.scrollToEnd({ animated: true });
-      });
     } catch (e: any) {
+      const next = repliesRef.current.filter((r) => r.id !== pendingId);
+      repliesRef.current = next;
+      setReplies(next);
+      notifyCount(current.id, next.length);
+      setBody((cur) => (cur ? cur : text));
       setError(e?.message || i18n.t('auto.screens__Tweets__PostRepliesSheet.s2'));
       void HapticFeedback.error();
     } finally {
       setBusy(false);
     }
-  }, [body, canSubmit, notifyCount]);
+  }, [body, canSubmit, notifyCount, user]);
 
   // זמן אמת: תגובה חדשה/נמחקה של אחרים בציוץ הפתוח — בלי לסגור ולפתוח את השיט
   useEffect(() => {
@@ -288,6 +311,7 @@ function PostRepliesSheetBody({
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const handleDelete = useCallback((reply: CommunityPostReply) => {
+    if (reply.id.startsWith(PENDING_REPLY_PREFIX)) return; // עוד לא נשמרה בשרת
     setDeleteError(null);
     setPendingDelete(reply);
   }, []);
@@ -296,16 +320,25 @@ function PostRepliesSheetBody({
     const current = postRef.current;
     if (!reply || !current) return;
     setDeleting(true);
+    // אופטימי: התגובה יוצאת והדיאלוג נסגר מיד; כשל — חוזרת למקומה עם הודעת שגיאה
+    const next = repliesRef.current.filter((r) => r.id !== reply.id);
+    repliesRef.current = next;
+    setReplies(next);
+    notifyCount(current.id, next.length);
+    setPendingDelete(null);
     try {
       await deleteCommunityPostReply(reply.id);
-      const next = repliesRef.current.filter((r) => r.id !== reply.id);
-      repliesRef.current = next;
-      setReplies(next);
-      notifyCount(current.id, next.length);
       void HapticFeedback.success();
-      setPendingDelete(null);
     } catch {
+      const restored = repliesRef.current.some((r) => r.id === reply.id)
+        ? repliesRef.current
+        : [...repliesRef.current, reply].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      repliesRef.current = restored;
+      setReplies(restored);
+      notifyCount(current.id, restored.length);
+      setPendingDelete(reply);
       setDeleteError(i18n.t('auto.screens__Tweets__PostRepliesSheet.s3'));
+      void HapticFeedback.error();
     } finally {
       setDeleting(false);
     }

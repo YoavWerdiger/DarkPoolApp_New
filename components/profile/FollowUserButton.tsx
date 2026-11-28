@@ -6,7 +6,6 @@ import {
   Text,
   TouchableOpacity,
 } from 'react-native';
-import { ActivityIndicator } from '../ui/AppSpinner';
 import { useAuth } from '../../context/AuthContext';
 import {
   followUser,
@@ -96,17 +95,10 @@ export default function FollowUserButton({
         { backgroundColor: tokens.colors.background.primary },
       ]}
     >
-      {busy ? (
-        <ActivityIndicator
-          size="small"
-          color={labelColor}
-          style={styles.spinner}
-        />
-      ) : (
-        <Text style={[styles.label, { color: labelColor }]}>
-          {following ? i18n.t('auto.components__profile__FollowUserButton.s7') : i18n.t('auto.components__profile__FollowUserButton.s6')}
-        </Text>
-      )}
+      {/* אופטימי: התווית מתחלפת מיד (בלי ספינר); כשל — חוזרת לקודמת */}
+      <Text style={[styles.label, { color: labelColor }]}>
+        {following ? i18n.t('auto.components__profile__FollowUserButton.s7') : i18n.t('auto.components__profile__FollowUserButton.s6')}
+      </Text>
     </TouchableOpacity>
   );
 }

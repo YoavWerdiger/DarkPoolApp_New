@@ -12,7 +12,7 @@ import {
   renameWatchlist,
   reorderWatchlistItems,
   updateWatchlistItem,
-  updateWatchlistItemNotes,
+  buildWatchlistItemPayload,
 } from '../services/watchlist/watchlistService';
 import {
   computeVsEntry,
@@ -494,20 +494,33 @@ export function useWatchlist() {
     [activeWatchlistId, invalidateItems, queryClient]
   );
 
-  const setNotes = useCallback(
-    async (itemId: string, notes: string | null) => {
-      await updateWatchlistItemNotes(itemId, notes);
-      await invalidateItems();
-    },
-    [invalidateItems]
-  );
-
+  // אופטימי: הערות / מחיר כניסה / יעד / התראות מתעדכנים בשורה מיד; כשל בשרת — חוזרים לערך הקודם
   const patchItem = useCallback(
     async (itemId: string, patch: WatchlistItemPatch) => {
-      await updateWatchlistItem(itemId, patch);
-      await invalidateItems();
+      const key = activeWatchlistId ? appQueryKeys.watchlistItems(activeWatchlistId) : null;
+      const previous = key ? queryClient.getQueryData<typeof items>(key) : undefined;
+      if (key && previous) {
+        void queryClient.cancelQueries({ queryKey: key });
+        const row = buildWatchlistItemPayload(patch);
+        queryClient.setQueryData<typeof items>(
+          key,
+          previous.map((it) => (it.id === itemId ? ({ ...it, ...row } as typeof it) : it))
+        );
+      }
+      try {
+        await updateWatchlistItem(itemId, patch);
+      } catch (e) {
+        if (key && previous) queryClient.setQueryData(key, previous);
+        throw e;
+      }
+      void invalidateItems();
     },
-    [invalidateItems]
+    [activeWatchlistId, invalidateItems, queryClient]
+  );
+
+  const setNotes = useCallback(
+    (itemId: string, notes: string | null) => patchItem(itemId, { notes }),
+    [patchItem]
   );
 
   const reorderSymbols = useCallback(
@@ -568,19 +581,48 @@ export function useWatchlist() {
     [queryClient]
   );
 
+  // אופטימי: השם החדש מופיע מיד; כשל — חוזר לשם הקודם
   const renameList = useCallback(
     async (id: string, name: string) => {
-      await renameWatchlist(id, name);
-      await queryClient.invalidateQueries({ queryKey: appQueryKeys.watchlists });
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      const key = appQueryKeys.watchlists;
+      void queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<StockWatchlist[]>(key);
+      if (previous) {
+        queryClient.setQueryData<StockWatchlist[]>(
+          key,
+          previous.map((w) => (w.id === id ? { ...w, name: trimmed } : w))
+        );
+      }
+      try {
+        await renameWatchlist(id, name);
+      } catch (e) {
+        if (previous) queryClient.setQueryData(key, previous);
+        throw e;
+      }
+      void queryClient.invalidateQueries({ queryKey: key });
     },
     [queryClient]
   );
 
+  // אופטימי: הרשימה יוצאת מיד; כשל — חוזרת (והבחירה חוזרת אליה)
   const removeList = useCallback(
     async (id: string) => {
-      await deleteWatchlist(id);
-      await queryClient.invalidateQueries({ queryKey: appQueryKeys.watchlists });
-      if (activeWatchlistId === id) setActiveWatchlistId(null);
+      const key = appQueryKeys.watchlists;
+      void queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<StockWatchlist[]>(key);
+      const wasActive = activeWatchlistId === id;
+      if (previous) queryClient.setQueryData<StockWatchlist[]>(key, previous.filter((w) => w.id !== id));
+      if (wasActive) setActiveWatchlistId(null);
+      try {
+        await deleteWatchlist(id);
+      } catch (e) {
+        if (previous) queryClient.setQueryData(key, previous);
+        if (wasActive) setActiveWatchlistId(id);
+        throw e;
+      }
+      void queryClient.invalidateQueries({ queryKey: key });
     },
     [activeWatchlistId, queryClient]
   );

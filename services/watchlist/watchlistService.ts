@@ -220,11 +220,8 @@ export async function updateWatchlistItemNotes(
   await updateWatchlistItem(itemId, { notes });
 }
 
-export async function updateWatchlistItem(
-  itemId: string,
-  patch: WatchlistItemPatch
-): Promise<void> {
-  const userId = await requireUserId();
+/** הפאץ' כשורה ב-DB (כולל השדות הנגזרים, כמו alert_above מתוך alert_above_prices) — גם לעדכון אופטימי */
+export function buildWatchlistItemPayload(patch: WatchlistItemPatch): Record<string, unknown> {
   const payload: Record<string, unknown> = {};
   if ('notes' in patch) payload.notes = patch.notes?.trim() || null;
   if ('entry_price' in patch) payload.entry_price = patch.entry_price;
@@ -292,6 +289,15 @@ export async function updateWatchlistItem(
   }
   if ('alert_target_hit' in patch) payload.alert_target_hit = !!patch.alert_target_hit;
   if ('alert_earnings' in patch) payload.alert_earnings = !!patch.alert_earnings;
+  return payload;
+}
+
+export async function updateWatchlistItem(
+  itemId: string,
+  patch: WatchlistItemPatch
+): Promise<void> {
+  const userId = await requireUserId();
+  const payload = buildWatchlistItemPayload(patch);
   if (Object.keys(payload).length === 0) return;
   const { error } = await supabase
     .from('stock_watchlist_items')

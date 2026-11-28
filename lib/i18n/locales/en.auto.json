@@ -1496,7 +1496,15 @@
     "free": "Free",
     "historyTitle": "Payment history",
     "manageStore": "Manage in {{store}}",
-    "storeNote": "Billing, renewal and cancellation are handled by {{store}}"
+    "storeNote": "Billing, renewal and cancellation are handled by {{store}}",
+    "premium": "Premium",
+    "renewsOn": "Renews on {{date}}",
+    "endsOn": "Active until {{date}}",
+    "details": "Subscription details",
+    "actions": "Manage",
+    "restore": "Restore purchases",
+    "restoreOk": "Purchases restored — your subscription is active.",
+    "restoreNone": "No active purchases found in your store account."
   },
   "screens__Profile__UserProfileScreen": {
     "s1": "Edit profile",

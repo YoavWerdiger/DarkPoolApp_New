@@ -16,13 +16,19 @@ import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
+  ArrowLeftRight,
   BadgeCheck,
   Calendar,
   CreditCard,
+  ExternalLink,
+  Gem,
   Receipt,
   RefreshCw,
+  RotateCcw,
+  XCircle,
   type LucideIcon,
 } from '../../components/ui/icons';
+import { PREMIUM_GOLD } from '../../components/ui/designTokensStatic';
 import { ChevronLeft } from '../../lib/i18n/dirIcons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
@@ -61,7 +67,7 @@ import {
 import { appQueryKeys } from '../../lib/appQueryKeys';
 import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
 import { IAP_ENABLED } from '../../lib/iapProducts';
-import { openStoreSubscriptionSettings } from '../../services/iapService';
+import { openStoreSubscriptionSettings, restorePurchases } from '../../services/iapService';
 import { supabase as supabaseClient } from '../../services/supabase';
 
 export default function BillingScreen({ navigation }: any) {
@@ -290,6 +296,62 @@ export default function BillingScreen({ navigation }: any) {
     cancelling,
   });
 
+  // One sentence under the plan: when it renews (or ends), and who bills it
+  const expiryLabel = formatBillingDateHe(expiresAt);
+  const heroLine = isPaidActive && expiryLabel
+    ? [
+        autoRenew
+          ? i18n.t('auto.screens__Profile__BillingScreen.renewsOn', { date: expiryLabel })
+          : i18n.t('auto.screens__Profile__BillingScreen.endsOn', { date: expiryLabel }),
+        activeStore ? i18n.t('auto.screens__Profile__BillingScreen.storeNote', { store: storeName(activeStore.platform) }) : null,
+      ]
+        .filter(Boolean)
+        .join('. ')
+    : null;
+
+  const [restoring, setRestoring] = useState(false);
+  const onRestore = async () => {
+    void HapticFeedback.selection();
+    setRestoring(true);
+    try {
+      const { restored, error } = await restorePurchases();
+      await onRefresh();
+      legacyAlert(
+        i18n.t('auto.screens__Profile__BillingScreen.restore'),
+        error ?? (restored > 0 ? i18n.t('auto.screens__Profile__BillingScreen.restoreOk') : i18n.t('auto.screens__Profile__BillingScreen.restoreNone')),
+      );
+    } finally {
+      setRestoring(false);
+    }
+  };
+
+  const actionRows: DetailRow[] = [
+    ...(isPaidActive
+      ? [{ key: 'plan', icon: ArrowLeftRight, label: planActionLabel, onPress: goToPlans }]
+      : []),
+    ...(isPaidActive && activeStore
+      ? [{
+          key: 'store',
+          icon: ExternalLink,
+          label: i18n.t('auto.screens__Profile__BillingScreen.manageStore', { store: storeName(activeStore.platform) }),
+          onPress: () => void openStoreSubscriptionSettings(),
+        }]
+      : []),
+    ...(IAP_ENABLED
+      ? [{ key: 'restore', icon: RotateCcw, label: i18n.t('auto.screens__Profile__BillingScreen.restore'), onPress: () => void onRestore(), busy: restoring }]
+      : []),
+    ...(isPaidActive && !activeStore
+      ? [{
+          key: 'cancel',
+          icon: XCircle,
+          label: i18n.t('auto.screens__Profile__BillingScreen.s11'),
+          labelColor: tokens.colors.text.danger,
+          onPress: () => void onCancelSubscription(),
+          busy: cancelling,
+        }]
+      : []),
+  ];
+
   if (subLoading || (historyQuery.isLoading && !historyQuery.data)) {
     return (
       <SafeAreaView
@@ -337,110 +399,106 @@ export default function BillingScreen({ navigation }: any) {
           <Text style={[styles.banner, { color: tokens.colors.warning.main }]}>{i18n.t('auto.screens__Profile__BillingScreen.s21')}</Text>
         ) : null}
 
-        {/* The plan at a glance: name, price, status, and when it renews */}
-        {/* Same card as every settings screen — the status pill carries the colour */}
+        {/* 1 — The plan at a glance: what you have, what it costs, when it renews */}
         <SettingsGlassCard>
-        <View style={styles.hero}>
-          <View style={styles.heroTop}>
-            <View
-              style={[
-                styles.statusPill,
-                {
-                  backgroundColor: isPaidActive
-                    ? `${tokens.colors.text.accent}22`
-                    : isInactivePaid
-                      ? `${tokens.colors.warning.main}22`
-                      : tokens.colors.background.primary,
-                },
-              ]}
-            >
-              <Text
+          <View style={styles.hero}>
+            <View style={styles.heroRow}>
+              <View
                 style={[
-                  styles.statusText,
+                  styles.statusPill,
                   {
-                    color: isPaidActive
-                      ? tokens.colors.text.accent
+                    backgroundColor: isPaidActive
+                      ? `${tokens.colors.text.accent}1F`
                       : isInactivePaid
-                        ? tokens.colors.warning.main
-                        : tokens.colors.text.secondary,
+                        ? `${tokens.colors.warning.main}1F`
+                        : tokens.colors.background.primary,
                   },
                 ]}
               >
-                {showSubscriptionCard ? statusLabel : i18n.t('auto.screens__Profile__BillingScreen.free')}
-              </Text>
+                <Text
+                  style={[
+                    styles.statusText,
+                    {
+                      color: isPaidActive
+                        ? tokens.colors.text.accent
+                        : isInactivePaid
+                          ? tokens.colors.warning.main
+                          : tokens.colors.text.secondary,
+                    },
+                  ]}
+                >
+                  {showSubscriptionCard ? statusLabel : i18n.t('auto.screens__Profile__BillingScreen.free')}
+                </Text>
+              </View>
+              <View style={styles.heroText}>
+                <Text style={[styles.heroName, { color: tokens.colors.text.primary }]} numberOfLines={1}>
+                  {showSubscriptionCard ? i18n.t('auto.screens__Profile__BillingScreen.premium') : planValue}
+                </Text>
+                {showSubscriptionCard ? (
+                  <Text style={[styles.heroPrice, { color: tokens.colors.text.secondary }]} numberOfLines={1}>
+                    {[planValue, priceLabel].filter(Boolean).join(' · ')}
+                  </Text>
+                ) : null}
+              </View>
+              <View
+                style={[
+                  styles.heroBadge,
+                  { backgroundColor: showSubscriptionCard ? `${PREMIUM_GOLD}24` : tokens.colors.background.primary },
+                ]}
+              >
+                <Gem size={22} color={showSubscriptionCard ? PREMIUM_GOLD : tokens.colors.text.secondary} strokeWidth={1.75} />
+              </View>
             </View>
-            <Text style={[styles.heroKicker, { color: tokens.colors.text.secondary }]}>
-              {i18n.t('auto.screens__Profile__BillingScreen.s20')}
-            </Text>
+
+            {heroLine ? (
+              <Text style={[styles.heroLine, { color: tokens.colors.text.primary, borderTopColor: tokens.colors.border.divider }]}>
+                {heroLine}
+              </Text>
+            ) : null}
+            {planNote ? (
+              <Text style={[styles.heroNote, { color: tokens.colors.text.secondary }]}>{planNote}</Text>
+            ) : null}
+            {!isPaidActive ? (
+              <UIButton title={planActionLabel} variant="primary" size="lg" fullWidth onPress={goToPlans} style={styles.heroCta} />
+            ) : null}
           </View>
+        </SettingsGlassCard>
 
-          <Text style={[styles.heroName, { color: tokens.colors.text.primary }]} numberOfLines={1}>
-            {planValue}
-          </Text>
-          {showSubscriptionCard && priceLabel ? (
-            <Text style={[styles.heroPrice, { color: tokens.colors.text.secondary }]}>{priceLabel}</Text>
-          ) : null}
-          {planNote ? (
-            <Text style={[styles.heroNote, { color: tokens.colors.text.secondary }]}>{planNote}</Text>
-          ) : null}
-
-          {detailRows.filter((r) => r.key !== 'status').length > 0 ? (
-            <View style={[styles.heroFacts, { borderTopColor: tokens.colors.border.divider }]}>
+        {/* 2 — The facts, one per row */}
+        {showSubscriptionCard && detailRows.some((r) => r.key !== 'status') ? (
+          <>
+            <SettingsSectionTitle title={i18n.t('auto.screens__Profile__BillingScreen.details')} style={{ color: tokens.colors.text.secondary }} />
+            <SettingsGlassCard>
               {detailRows
                 .filter((r) => r.key !== 'status')
-                .map((row) => (
-                  <View key={row.key} style={styles.heroFact}>
-                    <Text style={[styles.heroFactLabel, { color: tokens.colors.text.tertiary }]} numberOfLines={1}>
-                      {row.label}
-                    </Text>
-                    <Text
-                      style={[styles.heroFactValue, { color: row.valueColor ?? tokens.colors.text.primary }]}
-                      numberOfLines={1}
-                    >
-                      {row.value ?? ''}
-                    </Text>
+                .map((row, i, arr) => (
+                  <View key={row.key}>
+                    <FactLine icon={row.icon} label={row.label} value={row.value ?? ''} valueColor={row.valueColor} />
+                    {i < arr.length - 1 ? (
+                      <View style={[styles.divider, { backgroundColor: tokens.colors.border.divider }]} />
+                    ) : null}
                   </View>
                 ))}
-            </View>
-          ) : null}
+            </SettingsGlassCard>
+          </>
+        ) : null}
 
-          {activeStore ? (
-            <Text style={[styles.heroNote, { color: tokens.colors.text.tertiary, marginTop: 12 }]}>
-              {i18n.t('auto.screens__Profile__BillingScreen.storeNote', { store: storeName(activeStore.platform) })}
-            </Text>
-          ) : null}
-
-          <UIButton
-            title={planActionLabel}
-            variant={isPaidActive ? 'secondary' : 'primary'}
-            size="lg"
-            fullWidth
-            onPress={goToPlans}
-            // On the white card the secondary fill must be the page tone, or the button reads as plain text
-            style={isPaidActive ? { ...styles.heroCta, backgroundColor: tokens.colors.background.primary } : styles.heroCta}
-          />
-          {isPaidActive ? (
-            activeStore ? (
-              // Store subscriptions are managed (and cancelled) only in the store — say so, in a neutral tone
-              <TouchableOpacity onPress={() => void openStoreSubscriptionSettings()} hitSlop={8} style={styles.cancelLink}>
-                <Text style={[styles.cancelText, { color: tokens.colors.text.secondary }]}>
-                  {i18n.t('auto.screens__Profile__BillingScreen.manageStore', { store: storeName(activeStore.platform) })}
-                </Text>
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity onPress={() => void onCancelSubscription()} disabled={cancelling} hitSlop={8} style={styles.cancelLink}>
-                {cancelling ? (
-                  <ActivityIndicator size="small" color={tokens.colors.text.tertiary} />
-                ) : (
-                  <Text style={[styles.cancelText, { color: tokens.colors.text.danger }]}>
-                    {i18n.t('auto.screens__Profile__BillingScreen.s11')}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            )
-          ) : null}
-        </View>
-        </SettingsGlassCard>
+        {/* 3 — What you can do with it */}
+        {isPaidActive || IAP_ENABLED ? (
+          <>
+            <SettingsSectionTitle title={i18n.t('auto.screens__Profile__BillingScreen.actions')} style={{ color: tokens.colors.text.secondary }} />
+            <SettingsGlassCard>
+              {actionRows.map((row, i) => (
+                <View key={row.key}>
+                  <BillingLine icon={row.icon} label={row.label} labelColor={row.labelColor} onPress={row.onPress} busy={row.busy} />
+                  {i < actionRows.length - 1 ? (
+                    <View style={[styles.divider, { backgroundColor: tokens.colors.border.divider }]} />
+                  ) : null}
+                </View>
+              ))}
+            </SettingsGlassCard>
+          </>
+        ) : null}
 
         <SettingsSectionTitle
           title={i18n.t('auto.screens__Profile__BillingScreen.historyTitle')}
@@ -701,20 +759,23 @@ function BillingLine({
 
 const styles = StyleSheet.create({
   hero: { padding: APP_LAYOUT.cardPadding },
-  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  heroKicker: { ...APP_TYPE.groupLabel, writingDirection: TEXT_DIR },
-  statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  heroText: { flex: 1, minWidth: 0 },
+  heroBadge: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  statusPill: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   statusText: { ...APP_TYPE.cardMetricLabel },
-  heroName: { ...APP_TYPE.cardMetricValue, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 12 },
-  heroPrice: { ...APP_TYPE.body, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 2, fontVariant: ['tabular-nums'] },
-  heroNote: { ...APP_TYPE.cardBody, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 8 },
-  heroFacts: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 16, paddingTop: 14, gap: 10 },
-  heroFact: { flexDirection: 'row-reverse', justifyContent: 'space-between', gap: 12 },
-  heroFactLabel: { ...APP_TYPE.cardBody },
-  heroFactValue: { ...APP_TYPE.cardBody, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  heroName: { ...APP_TYPE.cardTitle, fontSize: 22, lineHeight: 28, textAlign: 'right', writingDirection: TEXT_DIR },
+  heroPrice: { ...APP_TYPE.cardSubtitle, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 2, fontVariant: ['tabular-nums'] },
+  heroLine: {
+    ...APP_TYPE.cardBody,
+    textAlign: 'right',
+    writingDirection: TEXT_DIR,
+    marginTop: 16,
+    paddingTop: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  heroNote: { ...APP_TYPE.cardBody, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 12 },
   heroCta: { marginTop: 18 },
-  cancelLink: { alignSelf: 'center', marginTop: 12, paddingVertical: 4 },
-  cancelText: { ...APP_TYPE.cardBody, fontWeight: '500' },
   root: { flex: 1 },
   loadingWrap: {
     flex: 1,

@@ -2574,7 +2574,15 @@
     "free": "مجاني",
     "historyTitle": "سجل المدفوعات",
     "manageStore": "إدارة الاشتراك في {{store}}",
-    "storeNote": "تتم الفوترة والتجديد والإلغاء عبر {{store}}"
+    "storeNote": "تتم الفوترة والتجديد والإلغاء عبر {{store}}",
+    "premium": "Premium",
+    "renewsOn": "يتجدد في {{date}}",
+    "endsOn": "ساري حتى {{date}}",
+    "details": "تفاصيل الاشتراك",
+    "actions": "إدارة",
+    "restore": "استعادة المشتريات",
+    "restoreOk": "تمت استعادة المشتريات واشتراكك نشط.",
+    "restoreNone": "لم يتم العثور على مشتريات نشطة في حساب المتجر."
   },
   "screens__Profile__UserProfileScreen": {
     "s1": "تعديل الملف الشخصي",

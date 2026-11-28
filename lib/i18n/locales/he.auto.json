@@ -2574,7 +2574,15 @@
     "free": "חינמי",
     "historyTitle": "היסטוריית תשלומים",
     "manageStore": "ניהול המנוי ב-{{store}}",
-    "storeNote": "החיוב, החידוש והביטול מתבצעים דרך {{store}}"
+    "storeNote": "החיוב, החידוש והביטול מתבצעים דרך {{store}}",
+    "premium": "Premium",
+    "renewsOn": "מתחדש ב-{{date}}",
+    "endsOn": "בתוקף עד {{date}}",
+    "details": "פרטי המנוי",
+    "actions": "ניהול",
+    "restore": "שחזור רכישות",
+    "restoreOk": "הרכישות שוחזרו והמנוי פעיל.",
+    "restoreNone": "לא נמצאו רכישות פעילות בחשבון החנות."
   },
   "screens__Profile__UserProfileScreen": {
     "s1": "עריכת פרופיל",

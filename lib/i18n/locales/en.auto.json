@@ -1706,11 +1706,11 @@
     "s3": "The blue check marks an account whose identity was verified by the app team."
   },
   "components__ui__badges__userRank": {
-    "s1": "Joined the community today!",
-    "s2": "A community member for one day!",
-    "s3": "A community member for {{v0}} days!",
+    "s1": "Joined the community today",
+    "s2": "A community member for one day",
+    "s3": "A community member for {{v0}} days",
     "s4": "One day",
-    "s5": "{{v0}} days!"
+    "s5": "{{v0}} days"
   },
   "components__ui__badges__VerifiedBadge": {
     "s1": "Verified user"

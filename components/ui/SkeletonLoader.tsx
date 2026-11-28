@@ -702,9 +702,10 @@ export const EarningsReportSkeleton: React.FC<CardSkeletonProps> = ({ delay = 0 
           pointerEvents="none"
           style={{ position: 'absolute', left: 0, top: 10, bottom: 10, width: 3, borderRadius: 3, backgroundColor: divider }}
         />
-        <View style={{ flex: 1, alignItems: 'flex-start', paddingLeft: 15 }}>
+        {/* Height comes from the content (no flex:1 here) — inside an auto-height card flex:1 collapses the rows */}
+        <View style={{ alignSelf: 'stretch', alignItems: 'flex-start', paddingLeft: 15 }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', width: '100%' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-start', flex: 1, marginRight: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', flexGrow: 1, flexShrink: 1, marginRight: 8 }}>
               <SkeletonBox width={40} height={40} borderRadius={20} delay={delay} />
               <View style={{ flex: 1, marginLeft: APP_LAYOUT.cardTitleToBodyGap }}>
                 <SkeletonLine lineHeight={APP_TYPE.cardTitle.lineHeight} width={52} box={15} />

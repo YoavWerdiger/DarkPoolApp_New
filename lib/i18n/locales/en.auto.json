@@ -5346,10 +5346,10 @@
   },
   "components__OtaUpdateBanner": {
     "ready": "A new version is ready",
-    "restart": "Update now",
-    "title": "A new version is ready",
-    "body": "Improvements and fixes are ready. Restarting takes a second.",
-    "later": "Later"
+    "restart": "Update",
+    "title": "A new version is available",
+    "body": "This version includes improvements and fixes. Tap “Update” to apply it; the app will restart in a few seconds.",
+    "later": "Not now"
   },
   "components__onboarding__PortfolioCurve": {
     "hint": "Drag along the chart"

@@ -1,16 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Modal, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, {
-  Easing,
-  FadeIn,
-  cancelAnimation,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import * as Updates from 'expo-updates';
 import i18n from '../lib/i18n';
@@ -27,28 +18,7 @@ const TAG = 'ota';
 const MIN_CHECK_GAP_MS = 10 * 60 * 1000;
 const LOGO_DARK = { uri: 'https://wpmrtczbfcijoocguime.supabase.co/storage/v1/object/public/app-media/image%20(3).png' };
 const LOGO_LIGHT = require('../assets/branding/welcome-logo-light.png');
-const RING = 220;
-
-/** Slow concentric pulses behind the logo — something is ready, calmly */
-function Pulse({ delay, color }: { delay: number; color: string }) {
-  const reduce = useReducedMotion();
-  const t = useSharedValue(0);
-  useEffect(() => {
-    if (reduce) return;
-    const id = setTimeout(() => {
-      t.value = withRepeat(withTiming(1, { duration: 2400, easing: Easing.out(Easing.quad) }), -1, false);
-    }, delay);
-    return () => {
-      clearTimeout(id);
-      cancelAnimation(t);
-    };
-  }, [delay, reduce, t]);
-  const style = useAnimatedStyle(() => ({
-    opacity: 0.5 * (1 - t.value),
-    transform: [{ scale: 0.6 + t.value * 0.6 }],
-  }));
-  return <Animated.View pointerEvents="none" style={[styles.pulse, { borderColor: color }, style]} />;
-}
+const LOGO = 260;
 
 /**
  * OTA updates without the store: on launch and whenever the app returns to the foreground, check
@@ -93,17 +63,13 @@ export default function OtaUpdateBanner() {
 
   if (!ready || dismissed) return null;
   const { colors } = tokens;
-  const accent = colors.text.accent;
 
   return (
     <Modal visible transparent={false} animationType="fade" statusBarTranslucent onRequestClose={() => setDismissed(true)}>
       <View style={[styles.root, { backgroundColor: colors.background.primary, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
         <View style={styles.center}>
           <View style={styles.stage}>
-            <Pulse delay={0} color={accent} />
-            <Pulse delay={800} color={accent} />
-            <Pulse delay={1600} color={accent} />
-            <Animated.View entering={FadeIn.duration(400)}>
+            <Animated.View entering={FadeIn.duration(500)}>
               <Image source={isDarkMode ? LOGO_DARK : LOGO_LIGHT} style={styles.logo} contentFit="contain" />
             </Animated.View>
           </View>
@@ -140,9 +106,8 @@ export default function OtaUpdateBanner() {
 const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  stage: { width: RING, height: RING, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
-  pulse: { position: 'absolute', width: RING, height: RING, borderRadius: RING / 2, borderWidth: 2 },
-  logo: { width: RING * 0.62, height: RING * 0.62 },
+  stage: { alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
+  logo: { width: LOGO, height: LOGO },
   title: { ...APP_TYPE.pageTitle, textAlign: 'center', writingDirection: TEXT_DIR },
   body: { ...APP_TYPE.body, textAlign: 'center', writingDirection: TEXT_DIR, maxWidth: 320 },
   actions: { gap: 8 },

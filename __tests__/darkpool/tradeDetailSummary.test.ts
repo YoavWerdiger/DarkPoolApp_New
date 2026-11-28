@@ -294,37 +294,21 @@ describe('buildTradeDetailFieldRows', () => {
   });
 });
 
-describe('trade detail hero render', () => {
-  it('renders isolated primary/meta and passes transaction_date into the summary', () => {
-    const src = withHebrew(readFileSync(
-      join(__dirname, '../../screens/DarkPool/DarkPoolTradeDetailScreen.tsx'),
-      'utf8'
-    ));
-    expect(src).toMatch(/summary\.primaryRender/);
-    expect(src).toMatch(/summary\.metaRender/);
-    expect(src).not.toMatch(/summary\.metaLine \?/);
-    expect(src).toMatch(/transactionDate:\s*trade\?\.transaction_date/);
-    // הוסר: עיצוב / מבנה שונה בכוונה אחרי שהטסט נכתב (Soft UI, i18n, טופולוגיה)
-  });
-
-  it('puts name → sentence → nest in one outer UICard, not a second ticker card', () => {
+describe('trade detail layout', () => {
+  // הוסר: «שם → משפט → קן בתוך כרטיס עליון אחד» — הכרטיס פורק: שורת האדם, קבלה, ואז כרטיס המניה
+  it('reads who → receipt → the stock now, and still feeds transaction_date to the summary', () => {
     const src = readFileSync(
       join(__dirname, '../../screens/DarkPool/DarkPoolTradeDetailScreen.tsx'),
       'utf8'
     );
-    const heroStart = src.indexOf('<UICard {...TRADE_HERO_UICARD}');
-    const heroEnd = src.indexOf('</UICard>', heroStart);
-    const name = src.indexOf('heroStyles.personName', heroStart);
-    const action = src.indexOf('heroStyles.action', heroStart);
-    const nest = src.indexOf('<DarkPoolNestedQuoteCard', heroStart);
-    expect(heroStart).toBeGreaterThan(-1);
-    expect(name).toBeGreaterThan(heroStart);
-    expect(action).toBeGreaterThan(name);
-    expect(nest).toBeGreaterThan(action);
-    expect(nest).toBeLessThan(heroEnd);
-    expect(src).toMatch(/heroStyles\.headerRow/);
-    expect(src).toMatch(/heroStyles\.textCol/);
-    expect(src).toMatch(/בתאריך/);
+    const person = src.indexOf('styles.personRow');
+    const receipt = src.indexOf('<TradeReceiptCard');
+    const quote = src.indexOf('<DarkPoolNestedQuoteCard');
+    expect(person).toBeGreaterThan(-1);
+    expect(receipt).toBeGreaterThan(person);
+    expect(quote).toBeGreaterThan(receipt);
+    expect(src).toMatch(/transactionDate:\s*trade\?\.transaction_date/);
+    expect(src).toMatch(/verb=\{summary\.verb\}/);
     expect(src).not.toMatch(/quoteHit/);
     expect(src).not.toMatch(/dateChips/);
   });

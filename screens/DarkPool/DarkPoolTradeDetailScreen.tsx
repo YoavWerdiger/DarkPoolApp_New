@@ -56,10 +56,7 @@ import { QuiverAttribution } from './components/QuiverAttribution';
 import {
   createTradeHeroCardStyles,
   FEED_AVATAR_SIZE,
-  TRADE_HERO_UICARD,
   FEED_RHYTHM,
-  tradeHeroGlassFrameStyle,
-  tradeHeroInnerCardStyle,
 } from './components/darkPoolFeedCardStyles';
 import { ltrNameText, toDataIsland, tradeActivitySubtitleParts } from './utils/bidi';
 import {
@@ -148,12 +145,6 @@ export default function DarkPoolTradeDetailScreen() {
         transactionDate: trade?.transaction_date,
       });
   const tone = summary.tone;
-  const toneColor =
-    tone === 'buy'
-      ? tokens.colors.primary.main
-      : tone === 'sell'
-        ? tokens.colors.text.danger
-        : tokens.colors.text.primary;
 
   const insiderNameRaw = insiderTrade?.insider_name?.trim() || i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s1');
   const personName = isCongress
@@ -379,73 +370,26 @@ export default function DarkPoolTradeDetailScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <View style={[styles.card, tradeHeroGlassFrameStyle(tokens)]}>
-            <UICard {...TRADE_HERO_UICARD} style={tradeHeroInnerCardStyle(tokens)} contentContainerStyle={styles.heroPad}>
-            <View style={heroStyles.heroBody}>
-              <View style={heroStyles.headerRow}>
-                <Pressable
-                  onPress={openPerson}
-                  style={heroStyles.avatarHit}
-                  accessibilityRole="button"
-                  accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s7', { v0: personName })}
-                >
-                  <InsiderAvatar
-                    name={personName}
-                    logoUrl={personImage}
-                    size={FEED_AVATAR_SIZE}
-                  />
-                </Pressable>
-                <View style={heroStyles.textCol}>
-                  <Pressable
-                    onPress={openPerson}
-                    accessibilityRole="button"
-                    accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s7', { v0: personName })}
-                  >
-                    <Text
-                      style={heroStyles.personName}
-                      numberOfLines={2}
-                      ellipsizeMode="tail"
-                    >
-                      {personName}
-                    </Text>
-                    {personHint ? (
-                      <Text
-                        style={[
-                          heroStyles.personHint,
-                          !isCongress ? heroStyles.personHintLtr : null,
-                        ]}
-                        numberOfLines={1}
-                      >
-                        {personHint}
-                      </Text>
-                    ) : null}
-                  </Pressable>
-                </View>
-              </View>
-
-              <Pressable
-                onPress={openTicker}
-                accessibilityRole="button"
-                accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s8', { v0: ticker })}
-              >
-                <DarkPoolNestedQuoteCard
-                  ticker={ticker}
-                  priceText={priceText}
-                  changeText={sinceTradeText}
-                  changeColor={sinceTradeColor}
-                  changeTone={sinceTradeText ? sinceTradeTone : undefined}
-                  loading={
-                    (quoteQuery.isLoading && !priceText) ||
-                    (isCongress && congressOpenQuery.isLoading && !sinceTradeText)
-                  }
-                  missingText={
-                    !quoteQuery.isLoading && !priceText ? DARK_POOL_UNAVAILABLE : null
-                  }
-                />
-              </Pressable>
+          {/* מי — שורה קלה בלי כרטיס; לחיצה פותחת את הפרופיל */}
+          <Pressable
+            onPress={openPerson}
+            style={({ pressed }) => [styles.personRow, pressed && { opacity: 0.7 }]}
+            accessibilityRole="button"
+            accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s7', { v0: personName })}
+          >
+            <InsiderAvatar name={personName} logoUrl={personImage} size={FEED_AVATAR_SIZE} />
+            <View style={styles.personText}>
+              <Text style={heroStyles.personName} numberOfLines={1} ellipsizeMode="tail">
+                {personName}
+              </Text>
+              {personHint ? (
+                <Text style={[heroStyles.personHint, !isCongress ? heroStyles.personHintLtr : null]} numberOfLines={1}>
+                  {personHint}
+                </Text>
+              ) : null}
             </View>
-          </UICard>
-          </View>
+            <Ionicons name={dirIcon('chevron-back')} size={18} color={tokens.colors.text.tertiary} />
+          </Pressable>
 
           {(() => {
             const fieldRows = buildTradeDetailFieldRows({
@@ -488,6 +432,24 @@ export default function DarkPoolTradeDetailScreen() {
               />
             );
           })()}
+
+          {/* המניה עכשיו — כרטיס נפרד אחרי הקבלה; לחיצה פותחת את דף המניה */}
+          <Pressable
+            onPress={openTicker}
+            style={styles.section}
+            accessibilityRole="button"
+            accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s8', { v0: ticker })}
+          >
+            <DarkPoolNestedQuoteCard
+              ticker={ticker}
+              priceText={priceText}
+              changeText={sinceTradeText}
+              changeColor={sinceTradeColor}
+              changeTone={sinceTradeText ? sinceTradeTone : undefined}
+              loading={(quoteQuery.isLoading && !priceText) || (isCongress && congressOpenQuery.isLoading && !sinceTradeText)}
+              missingText={!quoteQuery.isLoading && !priceText ? DARK_POOL_UNAVAILABLE : null}
+            />
+          </Pressable>
 
           {historyQuery.isError ? (
             <ErrorState compact onRetry={() => void historyQuery.refetch()} />
@@ -618,11 +580,13 @@ function HistoryRow({
 
   return (
     <View style={[styles.row, last && styles.rowLast]}>
+      {/* הפעולה בגלולה צבועה (כמו בקבלה), התאריך לידה בשקט, הסכום בצד השני */}
       <View style={styles.historyStart}>
-        <View style={[styles.dot, { backgroundColor: color }]} />
-        <Text style={[styles.historyVerb, { color }]} numberOfLines={1}>
-          {verb}
-        </Text>
+        <View style={[styles.historyPill, { backgroundColor: `${color}1F` }]}>
+          <Text style={[styles.historyVerb, { color }]} numberOfLines={1}>
+            {verb}
+          </Text>
+        </View>
         <Text style={styles.historyDate} numberOfLines={1}>
           {date ? toDataIsland(date) : DARK_POOL_UNAVAILABLE}
         </Text>
@@ -652,8 +616,8 @@ function rowStyles(tokens: ReturnType<typeof useDesignTokens>) {
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: APP_LAYOUT.cardTitleToBodyGap,
-      paddingVertical: APP_LAYOUT.cardTitleToBodyGap,
-      borderBottomWidth: 1,
+      paddingVertical: APP_LAYOUT.cardTitleToBodyGap + 2,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: tokens.colors.border.divider,
     },
     rowLast: { borderBottomWidth: 0 },
@@ -695,7 +659,7 @@ function rowStyles(tokens: ReturnType<typeof useDesignTokens>) {
       flexShrink: 1,
       minWidth: 0,
     },
-    dot: { width: 8, height: 8, borderRadius: 4, flexShrink: 0 },
+    historyPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, flexShrink: 0 },
     historyVerb: {
       ...darkPoolPhysicalRightText,
       fontSize: DARK_POOL_TYPE.cardBody.fontSize,
@@ -768,6 +732,15 @@ function createStyles(
     card: {
       marginBottom: APP_LAYOUT.sectionGap,
     },
+    personRow: {
+      direction: UI_DIR,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingHorizontal: 4,
+      marginBottom: APP_LAYOUT.componentGap + 8,
+    },
+    personText: { flex: 1, minWidth: 0, gap: 2 },
     heroPad: {
       paddingHorizontal: FEED_RHYTHM.cardPadH,
       paddingVertical: FEED_RHYTHM.cardPadV,

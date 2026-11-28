@@ -10,6 +10,7 @@ import ChangePasswordScreen from '../screens/Profile/ChangePasswordScreen';
 import BillingScreen from '../screens/Profile/BillingScreen';
 import ContactSupportScreen from '../screens/Profile/ContactSupportScreen';
 import LegalWebViewScreen from '../screens/Profile/LegalWebViewScreen';
+import PrivacyDataScreen from '../screens/Profile/PrivacyDataScreen';
 import InvoiceDocumentPreviewScreen from '../screens/Profile/InvoiceDocumentPreviewScreen';
 import DeleteAccountScreen from '../screens/Profile/DeleteAccountScreen';
 import CreditCardCheckoutScreen from '../screens/Payment/CreditCardCheckoutScreen';
@@ -41,6 +42,7 @@ const BillingWithShell = withProfileChatShell(BillingScreen);
 const ContactSupportWithShell = withProfileChatShell(ContactSupportScreen);
 const CompleteProfileWithShell = withProfileChatShell(CompleteProfileScreen);
 const LegalWebViewWithShell = withProfileChatShell(LegalWebViewScreen);
+const PrivacyDataWithShell = withProfileChatShell(PrivacyDataScreen);
 const InvoiceDocumentPreviewWithShell = withProfileChatShell(InvoiceDocumentPreviewScreen);
 const DeleteAccountWithShell = withProfileChatShell(DeleteAccountScreen);
 const CreditCardCheckoutWithShell = withProfileChatShell(CreditCardCheckoutScreen as any);
@@ -67,6 +69,7 @@ export default function ProfileStack() {
       <Stack.Screen name="Billing" component={BillingWithShell} />
       <Stack.Screen name="ContactSupport" component={ContactSupportWithShell} />
       <Stack.Screen name="LegalWebView" component={LegalWebViewWithShell} />
+      <Stack.Screen name="PrivacyData" component={PrivacyDataWithShell} />
       <Stack.Screen name="InvoiceDocumentPreview" component={InvoiceDocumentPreviewWithShell} />
       <Stack.Screen name="DeleteAccount" component={DeleteAccountWithShell} />
       <Stack.Screen name="SubscriptionPlans" component={SubscriptionPlansWithShell} />

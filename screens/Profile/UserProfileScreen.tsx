@@ -19,6 +19,7 @@ import {
   Bell,
   Trash2,
   LogOut,
+  ShieldCheck,
   type LucideIcon } from '../../components/ui/icons';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
@@ -148,6 +149,12 @@ export default function UserProfileScreen({ navigation }: any) {
     : [];
 
   const supportItems: MenuRow[] = [
+    {
+      id: 'privacy-data',
+      title: i18n.t('auto.screens__Profile__UserProfileScreen.privacyData'),
+      icon: ShieldCheck,
+      onPress: () => navigation.navigate('PrivacyData'),
+    },
     {
       id: 'privacy',
       title: i18n.t('auto.screens__Profile__UserProfileScreen.s7'),

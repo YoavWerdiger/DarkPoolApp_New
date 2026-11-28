@@ -1,7 +1,7 @@
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, Platform, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, Platform, StyleSheet, ScrollView, Linking, AppState } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
@@ -24,7 +24,7 @@ import {
 } from '../../services/coursePurchaseService';
 import { appQueryKeys } from '../../lib/appQueryKeys';
 import { HapticFeedback } from '../../utils/hapticFeedback';
-import { COURSE_IAP_ENABLED } from '../../lib/iapProducts';
+import { COURSE_IAP_ENABLED, COURSE_WEB_CHECKOUT, COURSE_WEB_URL } from '../../lib/iapProducts';
 import { purchasePlan } from '../../services/iapService';
 import { useStorePrices } from '../../hooks/useStorePrices';
 
@@ -89,6 +89,8 @@ export function CourseCheckoutScreen({ navigation, route }: any) {
   // מובייל: המחיר מהחנות; ווב: המחיר מהמסד (CardCom)
   const displayPrice = COURSE_IAP_ENABLED ? storePrice ?? '—' : `₪${(course?.price ?? 0).toLocaleString('he-IL')}`;
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
+  /** נפתח דף הקורס באתר — בחזרה לאפליקציה בודקים אם נרכש */
+  const openedWebRef = useRef(false);
   const [errorMessage, setErrorMessage] = useState('');
   const outcomeHandledRef = useRef(false);
   const pollSignal = useRef({ cancelled: false });
@@ -152,6 +154,18 @@ export function CourseCheckoutScreen({ navigation, route }: any) {
       setPhase('error');
       return;
     }
+    // מובייל: הרכישה באתר darkpool.site (דפדפן חיצוני) — לא CardCom בתוך האפליקציה.
+    // כשחוזרים לאפליקציה בודקים גישה (ה-effect של AppState למטה).
+    if (COURSE_WEB_CHECKOUT) {
+      void HapticFeedback.impactLight();
+      openedWebRef.current = true;
+      await Linking.openURL(COURSE_WEB_URL).catch(() => {
+        openedWebRef.current = false;
+        setErrorMessage(t('s2'));
+        setPhase('error');
+      });
+      return;
+    }
     setPhase('preparing');
     // מובייל: רכישה דרך Apple / Google — השרת (iap-verify) כותב course_purchases
     if (COURSE_IAP_ENABLED) {
@@ -205,8 +219,30 @@ export function CourseCheckoutScreen({ navigation, route }: any) {
   useEffect(() => {
     if (!courseLoaded || autoStartedRef.current) return;
     autoStartedRef.current = true;
+    // מובייל: לא פותחים דפדפן אוטומטית — מסך סיכום עם כפתור «לרכישה באתר»
+    if (COURSE_WEB_CHECKOUT) {
+      setPhase('summary');
+      return;
+    }
     void startPayment();
   }, [courseLoaded, startPayment]);
+
+  // חזרה מהאתר אחרי רכישה: הגישה נפתחת בלי לחפש את הקורס מחדש
+  useEffect(() => {
+    if (!COURSE_WEB_CHECKOUT) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' || !openedWebRef.current) return;
+      void fetchCourseAccess(courseId)
+        .then((ok) => {
+          if (ok) {
+            openedWebRef.current = false;
+            grantAndFinish();
+          }
+        })
+        .catch(() => undefined);
+    });
+    return () => sub.remove();
+  }, [courseId, grantAndFinish]);
 
   const handleRedirect = useCallback(
     (url: string): boolean => {
@@ -329,10 +365,10 @@ export function CourseCheckoutScreen({ navigation, route }: any) {
         </UICard>
         <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
           <Ionicons name="lock-closed-outline" size={16} color={colors.text.secondary} />
-          <Text style={[APP_TYPE.caption, textStyle, { color: colors.text.secondary, flex: 1 }]}>{COURSE_IAP_ENABLED ? `התשלום מתבצע דרך ${Platform.OS === 'ios' ? 'App Store' : 'Google Play'}. הגישה לקורס נפתחת מיד אחרי אישור הרכישה.` : t('s17')}</Text>
+          <Text style={[APP_TYPE.caption, textStyle, { color: colors.text.secondary, flex: 1 }]}>{COURSE_WEB_CHECKOUT ? 'הרכישה מתבצעת באתר DarkPool. אחרי התשלום חוזרים לאפליקציה — הגישה לקורס נפתחת אוטומטית.' : COURSE_IAP_ENABLED ? `התשלום מתבצע דרך ${Platform.OS === 'ios' ? 'App Store' : 'Google Play'}. הגישה לקורס נפתחת מיד אחרי אישור הרכישה.` : t('s17')}</Text>
         </View>
         <UIButton
-          title={course ? `לתשלום · ${displayPrice}` : t('s4')}
+          title={COURSE_WEB_CHECKOUT ? 'לרכישה באתר DarkPool' : course ? `לתשלום · ${displayPrice}` : t('s4')}
           variant="primary"
           fullWidth
           disabled={!course || !(course.price > 0) || (COURSE_IAP_ENABLED && !storePrice)}

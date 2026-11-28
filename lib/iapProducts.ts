@@ -8,8 +8,11 @@ import { Platform } from 'react-native';
  */
 // Subscriptions go through Apple / Google on mobile.
 export const IAP_ENABLED = Platform.OS === 'ios' || Platform.OS === 'android';
-// The course stays on CardCom (redirect): Apple caps the ILS price below the course price and has no installments.
+// The course is not sold through Apple / Google: Apple caps the ILS price below the course price and has no installments.
 export const COURSE_IAP_ENABLED = false;
+/** Mobile: the course purchase button opens the course page on the website (no in-app checkout). */
+export const COURSE_WEB_CHECKOUT = !COURSE_IAP_ENABLED && (Platform.OS === 'ios' || Platform.OS === 'android');
+export const COURSE_WEB_URL = 'https://www.darkpool.site/whalescourse';
 
 export const IAP_SUBSCRIPTION_SKUS: Record<string, string> = {
   monthly: 'com.darkpool.app.sub.monthly',

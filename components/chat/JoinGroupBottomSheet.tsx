@@ -103,7 +103,7 @@ export default function JoinGroupBottomSheet({
       width: AVATAR + 12,
       height: AVATAR + 12,
       borderRadius: (AVATAR + 12) / 2,
-      backgroundColor: DesignTokens.colors.background.cardSolid,
+      backgroundColor: DesignTokens.colors.background.primary,
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: APP_LAYOUT.componentGap,
@@ -169,7 +169,10 @@ export default function JoinGroupBottomSheet({
       alignSelf: 'stretch',
       gap: 14,
       marginTop: APP_LAYOUT.componentGap + 8,
-      paddingHorizontal: 4,
+      paddingVertical: 16,
+      paddingHorizontal: APP_LAYOUT.cardPadding,
+      borderRadius: 22,
+      backgroundColor: DesignTokens.colors.background.primary,
     },
     premiumPerkRow: {
       flexDirection: 'row',
@@ -182,7 +185,7 @@ export default function JoinGroupBottomSheet({
       paddingVertical: 4,
       paddingHorizontal: APP_LAYOUT.cardPadding,
       borderRadius: 22,
-      backgroundColor: DesignTokens.colors.background.cardSolid,
+      backgroundColor: DesignTokens.colors.background.primary,
     },
     perkRow: {
       flexDirection: 'row',
@@ -239,7 +242,7 @@ export default function JoinGroupBottomSheet({
       height: 28,
       paddingHorizontal: 10,
       borderRadius: 14,
-      backgroundColor: DesignTokens.colors.background.cardSolid,
+      backgroundColor: DesignTokens.colors.background.primary,
     },
     statText: {
       ...APP_TYPE.caption,
@@ -405,6 +408,8 @@ export default function JoinGroupBottomSheet({
       fitContent
       showBrandBackground={false}
       showBrandWatermark={false}
+      // The sheet takes the card colour so the group photo and chips stand out against it
+      backgroundColor={DesignTokens.colors.background.cardSolid}
       contentPaddingBottom={0}
     >
       <ChatSheetContent

@@ -7,6 +7,8 @@ import { openAuthSessionAsync, type WebBrowserAuthSessionResult } from '../lib/e
 import { makeRedirectUri } from 'expo-auth-session';
 import * as Linking from 'expo-linking';
 import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
+import { Platform, TurboModuleRegistry } from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import { logger } from '../utils/logger';
@@ -96,6 +98,22 @@ const GOOGLE_OAUTH_REDIRECT_NATIVE = 'com.darkpool.app://oauth';
 
 /** מונע שני signInWithOAuth במקביל — מחליף code-verifier ב-AsyncStorage ושובר PKCE */
 let googleOAuthFlowLock = false;
+
+/** Google OAuth clients (Google Cloud project of the web client that Supabase uses) */
+const GOOGLE_WEB_CLIENT_ID = '37411689238-kth99qd9d3i8n2qmrvhiafj6u3qc225k.apps.googleusercontent.com';
+const GOOGLE_IOS_CLIENT_ID: string | undefined = Constants.expoConfig?.extra?.googleIosClientId;
+/**
+ * Native runtimes built before Google Sign-In was configured (no URL scheme on iOS → the SDK would crash).
+ * Those keep the browser flow; newer builds get the native sheet that says «DarkPool» instead of the Supabase domain.
+ */
+const RUNTIMES_WITHOUT_NATIVE_GOOGLE = ['1.0.2'];
+
+function nativeGoogleAvailable(): boolean {
+  if (Constants.appOwnership === 'expo') return false;
+  if (!Updates.runtimeVersion || RUNTIMES_WITHOUT_NATIVE_GOOGLE.includes(Updates.runtimeVersion)) return false;
+  if (Platform.OS === 'ios' && !GOOGLE_IOS_CLIENT_ID) return false;
+  return TurboModuleRegistry.get('RNGoogleSignin') != null;
+}
 
 /** GoTrue מצפה ל-auth_code בלבד, לא ל-URL מלא (אחרת 422 / invalid flow state בפרודקשן) */
 function extractPkceCodeFromCallbackUrl(callbackUrl: string): string | null {
@@ -1500,6 +1518,11 @@ export class AuthService {
     isNewUser?: boolean;
     googleUser?: { id: string; email: string; fullName: string; profileImage: string | null };
   }> {
+    if (nativeGoogleAvailable()) {
+      const native = await this.signInWithGoogleNative();
+      // null → native sign-in isn't usable on this device (e.g. misconfigured client) — fall back to the browser
+      if (native) return native;
+    }
     if (googleOAuthFlowLock) {
       return { user: null, error: i18n.t('auto.services__authService.s40') };
     }
@@ -1665,6 +1688,40 @@ export class AuthService {
         profileImage: user?.profile_picture || null,
       },
     };
+  }
+
+  /**
+   * Native Google sheet («Sign in to DarkPool») → ID token → Supabase. Returns null when the native
+   * path can't be used here, so the caller falls back to the browser flow.
+   */
+  private static async signInWithGoogleNative(): Promise<{
+    user: AuthUser | null;
+    error: string | null;
+    isNewUser?: boolean;
+    googleUser?: { id: string; email: string; fullName: string; profileImage: string | null };
+  } | null> {
+    // Lazy: the module throws at import time when it isn't linked into the binary
+    const { GoogleSignin, isErrorWithCode, isSuccessResponse, statusCodes } =
+      require('@react-native-google-signin/google-signin') as typeof import('@react-native-google-signin/google-signin');
+    try {
+      GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID, iosClientId: GOOGLE_IOS_CLIENT_ID });
+      if (Platform.OS === 'android') await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      const res = await GoogleSignin.signIn();
+      if (!isSuccessResponse(res)) return { user: null, error: null }; // cancelled
+      const idToken = res.data.idToken;
+      if (!idToken) return null;
+      const { data, error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: idToken });
+      if (error || !data.user) {
+        return { user: null, error: error?.message || i18n.t('auto.services__authService.s41') };
+      }
+      return await this.finishOAuthSignIn(data.user);
+    } catch (e: unknown) {
+      if (isErrorWithCode(e) && (e.code === statusCodes.SIGN_IN_CANCELLED || e.code === statusCodes.IN_PROGRESS)) {
+        return { user: null, error: null };
+      }
+      logger.warn('AuthService', 'native Google sign-in failed, falling back to browser', e);
+      return null;
+    }
   }
 
   /** Sign in with Apple (iOS בלבד) — חובה לפי הנחיה 4.8 כשיש התחברות עם Google */

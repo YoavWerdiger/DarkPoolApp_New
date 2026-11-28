@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
+import { SkeletonBox } from '../../components/ui/SkeletonLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ArrowLeftRight,
@@ -344,8 +345,20 @@ export default function BillingScreen({ navigation }: any) {
             navigation.goBack();
           }}
         />
-        <View style={styles.loadingWrap}>
-          <ActivityIndicator color={tokens.colors.primary.main} />
+        {/* Same shapes as the loaded screen — card, a section label, three rows — so nothing jumps */}
+        <View style={styles.scroll}>
+          <View style={styles.skeletonCard}>
+            <SkeletonBox width="100%" borderRadius={22} style={{ flex: 1 }} />
+          </View>
+          <SkeletonBox width={56} height={12} borderRadius={6} style={styles.skeletonLabel} />
+          <SettingsGlassCard>
+            {[0, 1, 2].map((i) => (
+              <View key={i} style={styles.line}>
+                <SkeletonBox width={120} height={14} borderRadius={7} style={{ marginLeft: 'auto' }} />
+                <SkeletonBox width={20} height={20} borderRadius={10} style={{ marginLeft: 12 }} />
+              </View>
+            ))}
+          </SettingsGlassCard>
         </View>
       </SafeAreaView>
     );
@@ -457,7 +470,7 @@ export default function BillingScreen({ navigation }: any) {
                 <BillingLine
                   icon={Receipt}
                   label={new Date(p.created_at).toLocaleDateString(appLocale())}
-                  note={[planTrackLabel(p.plan_id, null, true), storeName(p.platform)].join(' · ')}
+                  note={[p.plan_id === planId ? priceLabel : null, planTrackLabel(p.plan_id, null, true), storeName(p.platform)].filter(Boolean).join(' · ')}
                 />
                 {index < storePurchases.length - 1 || history.length > 0 ? (
                   <View style={[styles.divider, { backgroundColor: tokens.colors.border.divider }]} />
@@ -609,6 +622,8 @@ const styles = StyleSheet.create({
   },
   // Section label: clear space above (new group), close to its own card
   sectionTitle: { marginTop: 20 },
+  skeletonCard: { aspectRatio: 1.7, marginBottom: APP_LAYOUT.cardStackGap },
+  skeletonLabel: { alignSelf: 'flex-end', marginTop: 20, marginBottom: APP_LAYOUT.groupLabelToContent, marginRight: APP_LAYOUT.cardPadding },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   // Wordmark keeps its own 637×64 proportions
   cardWordmark: { height: 14, width: 14 * (637 / 64) },
@@ -642,11 +657,6 @@ const styles = StyleSheet.create({
   heroNote: { ...APP_TYPE.cardBody, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 14, paddingHorizontal: 4 },
   heroCta: { marginTop: 18 },
   root: { flex: 1 },
-  loadingWrap: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   scroll: {
     paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
     paddingTop: APP_LAYOUT.sectionHeaderToContent,

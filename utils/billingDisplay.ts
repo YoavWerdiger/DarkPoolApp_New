@@ -193,7 +193,12 @@ export function formatPlanPriceHe(
         : period === 'one_time'
           ? i18n.t('auto.utils__billingDisplay.s23')
           : i18n.t('auto.utils__billingDisplay.s24');
-  return `₪${amount} / ${periodHe.replace(/^ל/, '')}`;
+  // «₪1,620 לשנה» — thousands separator, cents only when there are any
+  const formatted = amount.toLocaleString(appLocale(), {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
+  return `₪${formatted} ${periodHe}`;
 }
 
 export function subscriptionStatusLabelHe(

@@ -168,33 +168,26 @@ export default function JoinGroupBottomSheet({
       fontWeight: '600',
       color: PREMIUM_GOLD,
     },
+    // Rows straight on the sheet with hairline dividers — same list language as the story viewers sheet
     premiumPerks: {
       alignSelf: 'stretch',
-      gap: 14,
       marginTop: APP_LAYOUT.componentGap + 8,
-      paddingVertical: 16,
-      paddingHorizontal: APP_LAYOUT.cardPadding,
-      borderRadius: 22,
-      backgroundColor: DesignTokens.colors.background.primary,
     },
     premiumPerkRow: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
+      paddingVertical: 12,
     },
     perks: {
       alignSelf: 'stretch',
-      marginTop: APP_LAYOUT.sectionGap,
-      paddingVertical: 2,
-      paddingHorizontal: APP_LAYOUT.cardPadding,
-      borderRadius: 22,
-      backgroundColor: DesignTokens.colors.background.primary,
+      marginTop: APP_LAYOUT.componentGap + 8,
     },
     perkRow: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      paddingVertical: 14,
+      paddingVertical: 12,
     },
     perkDivider: {
       borderBottomWidth: StyleSheet.hairlineWidth,
@@ -224,12 +217,14 @@ export default function JoinGroupBottomSheet({
       marginTop: 2,
     },
     perkIcon: {
-      width: 32,
-      height: 32,
-      borderRadius: 16,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: DesignTokens.colors.background.tertiary,
+      backgroundColor: DesignTokens.colors.background.cardSolid,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: DesignTokens.colors.border.divider,
     },
     meta: {
       ...APP_TYPE.caption,
@@ -304,9 +299,11 @@ export default function JoinGroupBottomSheet({
         <>
           {/* מה מקבלים עם Premium — ערך מוחשי לפני הכפתור */}
           <View style={styles.premiumPerks}>
-            {(['p3', 'p4', 'p5'] as const).map((k) => (
-              <View key={k} style={styles.premiumPerkRow}>
-                <Ionicons name="checkmark" size={18} color={PREMIUM_GOLD} />
+            {(['p3', 'p4', 'p5'] as const).map((k, i, arr) => (
+              <View key={k} style={[styles.premiumPerkRow, i < arr.length - 1 && styles.perkDivider]}>
+                <View style={styles.perkIcon}>
+                  <Ionicons name="checkmark" size={18} color={PREMIUM_GOLD} />
+                </View>
                 <Text style={styles.perkText}>{i18n.t(`auto.components__chat__JoinGroupBottomSheet.${k}`)}</Text>
               </View>
             ))}
@@ -391,8 +388,8 @@ export default function JoinGroupBottomSheet({
       fitContent
       showBrandBackground={false}
       showBrandWatermark={false}
-      // The sheet takes the card colour so the group photo and chips stand out against it
-      backgroundColor={DesignTokens.colors.background.cardSolid}
+      // Page background, like the story viewers sheet — icon circles and the photo sit on it in card colour
+      backgroundColor={DesignTokens.colors.background.primary}
       contentPaddingBottom={0}
     >
       <ChatSheetContent

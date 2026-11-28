@@ -96,6 +96,24 @@ export default function BillingScreen({ navigation }: any) {
   });
 
   const history = historyQuery.data ?? [];
+
+  // Apple / Google subscriptions — billed by the store, so they never appear in the CardCom history
+  const storeQuery = useQuery({
+    queryKey: ['iapPurchases', userId ?? 'anon'],
+    queryFn: async () => {
+      const { data } = await supabaseClient
+        .from('iap_purchases')
+        .select('id, platform, plan_id, status, kind, created_at')
+        .eq('kind', 'subscription')
+        .order('created_at', { ascending: false });
+      return (data ?? []) as Array<{ id: number; platform: 'ios' | 'android'; plan_id: string; status: string; created_at: string }>;
+    },
+    enabled: !!userId && IAP_ENABLED,
+    staleTime: 60 * 1000,
+  });
+  const storePurchases = storeQuery.data ?? [];
+  const activeStore = storePurchases.find((p) => p.status === 'active' || p.status === 'grace') ?? null;
+  const storeName = (platform: 'ios' | 'android') => (platform === 'ios' ? 'App Store' : 'Google Play');
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -113,11 +131,13 @@ export default function BillingScreen({ navigation }: any) {
     isPaidActive,
     status,
   });
-  const paymentMethodLabel = formatPaymentMethodLabel({
-    last4: cardLast4,
-    brand: cardBrand,
-    hasToken: hasPaymentToken,
-  });
+  const paymentMethodLabel = activeStore
+    ? storeName(activeStore.platform)
+    : formatPaymentMethodLabel({
+        last4: cardLast4,
+        brand: cardBrand,
+        hasToken: hasPaymentToken,
+      });
 
   const planValue = planTrackLabel(planId, planName, showSubscriptionCard);
   const goToPlans = () => {
@@ -144,6 +164,7 @@ export default function BillingScreen({ navigation }: any) {
         queryClient.invalidateQueries({
           queryKey: appQueryKeys.userPaymentHistory(userId),
         }),
+        queryClient.invalidateQueries({ queryKey: ['iapPurchases', userId] }),
         queryClient.invalidateQueries({
           queryKey: appQueryKeys.userSubscription(userId),
         }),
@@ -410,13 +431,26 @@ export default function BillingScreen({ navigation }: any) {
           style={{ color: tokens.colors.text.secondary }}
         />
         <SettingsGlassCard>
-          {history.length === 0 ? (
+          {history.length === 0 && storePurchases.length === 0 ? (
             <View style={styles.emptyBlock}>
               <Text style={[styles.fieldLabel, { color: tokens.colors.text.primary }]}>{i18n.t('auto.screens__Profile__BillingScreen.s24')}</Text>
               <Text style={[styles.fieldNote, { color: tokens.colors.text.secondary }]}>{i18n.t('auto.screens__Profile__BillingScreen.s25')}</Text>
             </View>
           ) : (
-            history.map((tx, index) => {
+            <>
+            {storePurchases.map((p, index) => (
+              <View key={`store-${p.id}`}>
+                <BillingLine
+                  icon={Receipt}
+                  label={new Date(p.created_at).toLocaleDateString(appLocale())}
+                  note={[planTrackLabel(p.plan_id, null, true), storeName(p.platform)].join(' · ')}
+                />
+                {index < storePurchases.length - 1 || history.length > 0 ? (
+                  <View style={[styles.divider, { backgroundColor: tokens.colors.border.divider }]} />
+                ) : null}
+              </View>
+            ))}
+            {history.map((tx, index) => {
               const docNumber = tx.document_number ?? tx.cardcom_document_number;
               const docUrl = (tx.document_url || tx.cardcom_document_url || '').trim();
               const hasOpenable = Boolean(docUrl) || docNumber != null;
@@ -441,7 +475,8 @@ export default function BillingScreen({ navigation }: any) {
                   ) : null}
                 </View>
               );
-            })
+            })}
+            </>
           )}
         </SettingsGlassCard>
       </ScrollView>

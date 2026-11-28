@@ -309,10 +309,16 @@ export async function applyIapState(
     .eq('platform', state.platform)
     .eq('store_key', state.storeKey)
     .maybeSingle();
-  if (existing && existing.user_id !== userId) {
+  // A purchase belongs to whoever bought it — unless that account was deleted: the store subscription
+  // is still alive on the same Apple/Google account, so it moves to the account asking for it now.
+  const ownerGone = async (ownerId: string) => {
+    const { data } = await supabase.from('users').select('deleted_at').eq('id', ownerId).maybeSingle();
+    return !data || data.deleted_at != null;
+  };
+  if (existing && existing.user_id !== userId && !(await ownerGone(existing.user_id))) {
     return { ok: false, error: 'owned_by_other_account', entitled: false };
   }
-  if (state.boundUserId && state.boundUserId !== userId) {
+  if (state.boundUserId && state.boundUserId !== userId && !(await ownerGone(state.boundUserId))) {
     return { ok: false, error: 'owned_by_other_account', entitled: false };
   }
 

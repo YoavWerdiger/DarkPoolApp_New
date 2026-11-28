@@ -5352,7 +5352,11 @@
     "restart": "Update",
     "title": "A new update is ready for you",
     "body": "We improved performance and the overall experience so everything runs faster and smoother. Installing takes just a few seconds.",
-    "later": "Not now"
+    "later": "Not now",
+    "installing": "Installing the update…",
+    "installingSub": "Just a moment, almost there",
+    "done": "All set",
+    "restarting": "Opening the new version"
   },
   "components__onboarding__PortfolioCurve": {
     "hint": "Drag along the chart"

@@ -229,8 +229,6 @@ function TradesPositionView() {
           </View>
 
           <TradeReceiptCard
-            kicker={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s9')}
-            source={isCongress ? 'STOCK Act' : 'SEC Form 4'}
             tone="buy"
             verb={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s10')}
             amount={liveValue != null ? usd(liveValue) : null}
@@ -421,8 +419,6 @@ function FilingPositionView() {
           </View>
 
           <TradeReceiptCard
-            kicker={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s9')}
-            source="SEC 13F"
             tone={held ? 'buy' : 'sell'}
             verb={held ? i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s10') : i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s27')}
             amount={marketValue != null ? usd(marketValue) : null}

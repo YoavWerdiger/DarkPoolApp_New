@@ -139,6 +139,8 @@ export type PlanPickerProps = {
   intro?: string;
   /** באנר אזהרה עדין (למשל checkout לא מוכן) */
   banner?: string | null;
+  /** false when the host already shows the price (the membership card on the upgrade screen) */
+  showPrice?: boolean;
 };
 
 export default function PlanPicker({
@@ -152,6 +154,7 @@ export default function PlanPicker({
   continueDisabled,
   intro,
   banner,
+  showPrice = true,
 }: PlanPickerProps) {
   const tokens = useDesignTokens();
   const plans = useMemo(() => getSelectablePlans(mode), [mode]);
@@ -266,7 +269,7 @@ export default function PlanPicker({
               ) : null}
             </View>
 
-            {IAP_ENABLED ? (
+            {!showPrice ? null : IAP_ENABLED ? (
               // מובייל: המחיר והמטבע מהחנות (Apple / Google) — חיוב מראש לכל התקופה, חידוש אוטומטי
               <>
                 <View style={styles.priceRow}>

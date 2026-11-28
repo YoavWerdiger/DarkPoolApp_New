@@ -26,14 +26,8 @@ import {
   XCircle,
   type LucideIcon,
 } from '../../components/ui/icons';
-import { PREMIUM_GOLD } from '../../components/ui/designTokensStatic';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Image } from 'expo-image';
+import MembershipCard from '../../components/subscription/MembershipCard';
 
-const WORDMARK = require('../../assets/branding/darkpool-wordmark-green.png');
-const MARK = require('../../assets/branding/darkpool-mark-bullbear.png');
-/** The wordmark's own green — the mark is tinted to match so the logo reads as one colour */
-const WORDMARK_GREEN = '#00E654';
 import { ChevronLeft } from '../../lib/i18n/dirIcons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
@@ -421,43 +415,17 @@ export default function BillingScreen({ navigation }: any) {
           <Text style={[styles.banner, { color: tokens.colors.warning.main }]}>{i18n.t('auto.screens__Profile__BillingScreen.s21')}</Text>
         ) : null}
 
-        {/* 1 — The membership card: the one rich object on the screen. Dark in both themes, like a real card. */}
-        <LinearGradient
-          colors={showSubscriptionCard ? ['#1D2320', '#0C0E0D'] : ['#22262A', '#121417']}
-          start={{ x: 1, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={[styles.card, { borderColor: showSubscriptionCard ? `${PREMIUM_GOLD}55` : 'rgba(255,255,255,0.10)' }]}
-        >
-          <View style={styles.cardTop}>
-            <View style={styles.cardStatus}>
-              <View
-                style={[
-                  styles.cardDot,
-                  { backgroundColor: isPaidActive ? '#3DDC84' : isInactivePaid ? tokens.colors.warning.main : 'rgba(255,255,255,0.45)' },
-                ]}
-              />
-              <Text style={styles.cardStatusText}>
-                {showSubscriptionCard ? statusLabel : i18n.t('auto.screens__Profile__BillingScreen.free')}
-              </Text>
-            </View>
-            <View style={styles.cardBrand} accessibilityLabel="DarkPool">
-              <Image source={WORDMARK} style={styles.cardWordmark} contentFit="contain" />
-              <Image source={MARK} style={styles.cardMark} contentFit="contain" tintColor={WORDMARK_GREEN} />
-            </View>
-          </View>
-
-          <View style={styles.cardBody}>
-            <Text style={[styles.cardTier, { color: showSubscriptionCard ? PREMIUM_GOLD : '#FFFFFF' }]} numberOfLines={1}>
-              {showSubscriptionCard ? i18n.t('auto.screens__Profile__BillingScreen.premium') : planValue}
-            </Text>
-            {showSubscriptionCard ? (
-              <Text style={styles.cardPrice} numberOfLines={1}>
-                {[planValue, priceLabel].filter(Boolean).join(' · ')}
-              </Text>
-            ) : null}
-            {heroLine ? <Text style={styles.cardMeta} numberOfLines={2}>{heroLine}</Text> : null}
-          </View>
-        </LinearGradient>
+        {/* 1 — The membership card: the one rich object on the screen */}
+        <MembershipCard
+          premium={showSubscriptionCard}
+          tier={showSubscriptionCard ? i18n.t('auto.screens__Profile__BillingScreen.premium') : planValue}
+          line={showSubscriptionCard ? [planValue, priceLabel].filter(Boolean).join(' · ') : null}
+          meta={heroLine}
+          status={{
+            label: showSubscriptionCard ? statusLabel : i18n.t('auto.screens__Profile__BillingScreen.free'),
+            color: isPaidActive ? '#3DDC84' : isInactivePaid ? tokens.colors.warning.main : 'rgba(255,255,255,0.45)',
+          }}
+        />
 
         {planNote ? (
           <Text style={[styles.heroNote, { color: tokens.colors.text.secondary }]}>{planNote}</Text>
@@ -682,17 +650,6 @@ function BillingLine({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 22,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: 20,
-    alignSelf: 'stretch',
-    width: '100%',
-    aspectRatio: 1.7,
-    justifyContent: 'space-between',
-    overflow: 'hidden',
-    marginBottom: APP_LAYOUT.cardStackGap,
-  },
   // Section label: clear space above (new group), close to its own card
   sectionTitle: { marginTop: 20 },
   tx: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: APP_LAYOUT.cardPadding, paddingVertical: 14 },
@@ -708,36 +665,6 @@ const styles = StyleSheet.create({
   txDivider: { height: StyleSheet.hairlineWidth, marginRight: APP_LAYOUT.cardPadding + 52, marginLeft: APP_LAYOUT.cardPadding },
   skeletonCard: { aspectRatio: 1.7, marginBottom: APP_LAYOUT.cardStackGap },
   skeletonLabel: { alignSelf: 'flex-end', marginTop: 20, marginBottom: APP_LAYOUT.groupLabelToContent, marginRight: APP_LAYOUT.cardPadding },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  // Wordmark keeps its own 637×64 proportions
-  cardWordmark: { height: 14, width: 14 * (637 / 64) },
-  // Bull & bear mark to the right of the wordmark (215×158)
-  cardBrand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  cardMark: { height: 28, width: 28 * (215 / 158) },
-  cardStatus: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  cardDot: { width: 7, height: 7, borderRadius: 3.5 },
-  cardStatusText: { color: 'rgba(255,255,255,0.78)', fontSize: 13, lineHeight: 18, fontWeight: '500' },
-  cardBody: { alignItems: 'flex-end' },
-  cardTier: { fontSize: 30, lineHeight: 36, fontWeight: '700', letterSpacing: -0.4, textAlign: 'right' },
-  cardPrice: {
-    color: 'rgba(255,255,255,0.86)',
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '500',
-    marginTop: 2,
-    textAlign: 'right',
-    writingDirection: TEXT_DIR,
-    fontVariant: ['tabular-nums'],
-  },
-  cardMeta: {
-    color: 'rgba(255,255,255,0.56)',
-    fontSize: 13,
-    lineHeight: 18,
-    marginTop: 10,
-    textAlign: 'right',
-    writingDirection: TEXT_DIR,
-    fontVariant: ['tabular-nums'],
-  },
   heroNote: { ...APP_TYPE.cardBody, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 14, paddingHorizontal: 4 },
   heroCta: { marginTop: 18 },
   root: { flex: 1 },

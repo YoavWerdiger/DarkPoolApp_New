@@ -5,7 +5,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
-import PlanPicker, { getSelectablePlans } from '../../components/subscription/PlanPicker';
+import PlanPicker, { getSelectablePlans, monthlyEquivalent } from '../../components/subscription/PlanPicker';
+import MembershipCard from '../../components/subscription/MembershipCard';
+import { useStorePrices } from '../../hooks/useStorePrices';
+import { appLocale } from '../../lib/i18n/locale';
 import { isSubscriptionCheckoutEnabled } from '../../services/paymentService';
 import { useSubscription } from '../../hooks/useSubscription';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
@@ -103,6 +106,24 @@ export default function SubscriptionPlansScreen({ navigation }: any) {
     }
   };
 
+  const storePrices = useStorePrices();
+  const plans = useMemo(() => getSelectablePlans('upgrade'), []);
+  const previewPlan =
+    plans.find((p) => p.id === selectedPlanId) ?? plans.find((p) => p.popular) ?? plans[0] ?? null;
+  const previewMeta = (() => {
+    if (!previewPlan) return null;
+    if (previewPlan.period === 'monthly') return i18n.t('auto.screens__Profile__SubscriptionPlansScreen.monthlyMeta');
+    const save = previewPlan.description.match(/(\d+)%/)?.[1];
+    return [
+      i18n.t('auto.screens__Profile__SubscriptionPlansScreen.perMonth', {
+        v0: monthlyEquivalent(previewPlan.price, previewPlan.period).toLocaleString(appLocale()),
+      }),
+      save ? i18n.t('auto.screens__Profile__SubscriptionPlansScreen.save', { v0: save }) : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  })();
+
   return (
     <SafeAreaView
       style={[styles.root, { backgroundColor: tokens.colors.background.primary }]}
@@ -122,7 +143,21 @@ export default function SubscriptionPlansScreen({ navigation }: any) {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
+        {/* The card you'll carry — updates as you switch period */}
+        {previewPlan ? (
+          <View style={styles.preview}>
+            <MembershipCard
+              premium
+              tier="Premium"
+              line={`${previewPlan.name} · ${storePrices[previewPlan.id]?.displayPrice ?? `₪${previewPlan.price.toLocaleString(appLocale())}`}`}
+              meta={previewMeta}
+              status={previewPlan.id === currentPlanId ? { label: i18n.t('auto.screens__Profile__SubscriptionPlansScreen.yours'), color: '#3DDC84' } : null}
+              contentKey={previewPlan.id}
+            />
+          </View>
+        ) : null}
         <PlanPicker
+          showPrice={false}
           mode="upgrade"
           selectedPlanId={selectedPlanId}
           currentPlanId={currentPlanId === 'free' ? undefined : currentPlanId}
@@ -205,6 +240,7 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
     flexGrow: 1,
   },
+  preview: { marginBottom: APP_LAYOUT.componentGap + 4 },
   footer: { marginTop: 16, gap: 12, alignItems: 'center' },
   terms: { ...APP_TYPE.footnote, textAlign: 'center', writingDirection: TEXT_DIR },
   links: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },

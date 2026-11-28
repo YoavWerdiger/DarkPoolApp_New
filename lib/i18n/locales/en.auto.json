@@ -1594,7 +1594,11 @@
     "s5": "Currently: {{v0}} · choose a plan to upgrade",
     "s6": "Choose a plan to upgrade and continue to secure payment",
     "s7": "Payments coming soon — Cardcom billing isn't connected yet. You can only browse the plans.",
-    "s8": "Payment history & invoices"
+    "s8": "Payment history & invoices",
+    "yours": "Your plan",
+    "perMonth": "₪{{v0}} / month",
+    "save": "Save {{v0}}%",
+    "monthlyMeta": "Renews monthly · cancel anytime"
   },
   "screens__Profile__EditProfileScreen": {
     "s1": "No permission",

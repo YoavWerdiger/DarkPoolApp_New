@@ -99,7 +99,11 @@ async function appleToken(): Promise<string> {
 
 const APPLE_HOSTS = ['https://api.storekit.itunes.apple.com', 'https://api.storekit-sandbox.itunes.apple.com'];
 
-/** Production קודם; 404 → Sandbox (ההמלצה של Apple — כך גם TestFlight וגם App Review עובדים). */
+/**
+ * Production first, then Sandbox (Apple's recommendation — covers TestFlight and App Review).
+ * Production answers 404 for a sandbox transaction, and 401 while the app has never been live in the
+ * App Store — both mean «try Sandbox». Any other error stops here.
+ */
 async function appleGet(path: string): Promise<{ body: any; environment: string }> {
   const token = await appleToken();
   let lastStatus = 0;
@@ -107,7 +111,7 @@ async function appleGet(path: string): Promise<{ body: any; environment: string 
     const res = await fetch(`${host}${path}`, { headers: { Authorization: `Bearer ${token}` } });
     if (res.ok) return { body: await res.json(), environment: host.includes('sandbox') ? 'Sandbox' : 'Production' };
     lastStatus = res.status;
-    if (res.status !== 404) break;
+    if (res.status !== 404 && res.status !== 401) break;
   }
   throw new Error(`Apple API ${path} → HTTP ${lastStatus}`);
 }

@@ -1,3 +1,5 @@
+import { APP_TYPE } from '../../components/ui/appType';
+import { TEXT_DIR } from '../../lib/i18n/language';
 import i18n from '../../lib/i18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -204,9 +206,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   footer: { marginTop: 16, gap: 12, alignItems: 'center' },
-  terms: { fontSize: 12, lineHeight: 18, textAlign: 'center', writingDirection: 'rtl' },
+  terms: { ...APP_TYPE.footnote, textAlign: 'center', writingDirection: TEXT_DIR },
   links: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
-  linkText: { fontSize: 14, fontWeight: '500', textDecorationLine: 'underline', paddingVertical: 4 },
-  small: { fontSize: 12 },
-  sep: { fontSize: 14 },
+  linkText: { ...APP_TYPE.cardBody, fontWeight: '500', textDecorationLine: 'underline', paddingVertical: 4 },
+  small: { ...APP_TYPE.footnote },
+  sep: { ...APP_TYPE.cardBody },
 });

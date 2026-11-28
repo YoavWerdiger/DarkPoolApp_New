@@ -1,3 +1,4 @@
+import { APP_TYPE } from '../../components/ui/appType';
 import UIButton from '../../components/ui/UIButton';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import i18n from '../../lib/i18n';
@@ -316,15 +317,9 @@ export default function BillingScreen({ navigation }: any) {
         ) : null}
 
         {/* The plan at a glance: name, price, status, and when it renews */}
-        <View
-          style={[
-            styles.hero,
-            {
-              backgroundColor: tokens.colors.background.cardSolid,
-              borderColor: isPaidActive ? tokens.colors.text.accent : tokens.colors.border.divider,
-            },
-          ]}
-        >
+        {/* Same card as every settings screen — the status pill carries the colour */}
+        <SettingsGlassCard>
+        <View style={styles.hero}>
           <View style={styles.heroTop}>
             <View
               style={[
@@ -408,6 +403,7 @@ export default function BillingScreen({ navigation }: any) {
             </TouchableOpacity>
           ) : null}
         </View>
+        </SettingsGlassCard>
 
         <SettingsSectionTitle
           title={i18n.t('auto.screens__Profile__BillingScreen.historyTitle')}
@@ -653,21 +649,21 @@ function BillingLine({
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: 24, borderWidth: 1.5, padding: 20, marginTop: 8, marginBottom: 8 },
+  hero: { padding: APP_LAYOUT.cardPadding },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  heroKicker: { fontSize: 13, fontWeight: '500', writingDirection: TEXT_DIR },
+  heroKicker: { ...APP_TYPE.groupLabel, writingDirection: TEXT_DIR },
   statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  statusText: { fontSize: 12, fontWeight: '700' },
-  heroName: { fontSize: 30, lineHeight: 36, fontWeight: '800', textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 12 },
-  heroPrice: { fontSize: 16, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 2, fontVariant: ['tabular-nums'] },
-  heroNote: { fontSize: 14, lineHeight: 20, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 8 },
+  statusText: { ...APP_TYPE.cardMetricLabel },
+  heroName: { ...APP_TYPE.cardMetricValue, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 12 },
+  heroPrice: { ...APP_TYPE.body, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 2, fontVariant: ['tabular-nums'] },
+  heroNote: { ...APP_TYPE.cardBody, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 8 },
   heroFacts: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 16, paddingTop: 14, gap: 10 },
   heroFact: { flexDirection: 'row-reverse', justifyContent: 'space-between', gap: 12 },
-  heroFactLabel: { fontSize: 14 },
-  heroFactValue: { fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  heroFactLabel: { ...APP_TYPE.cardBody },
+  heroFactValue: { ...APP_TYPE.cardBody, fontWeight: '600', fontVariant: ['tabular-nums'] },
   heroCta: { marginTop: 18 },
   cancelLink: { alignSelf: 'center', marginTop: 12, paddingVertical: 4 },
-  cancelText: { fontSize: 14, fontWeight: '500' },
+  cancelText: { ...APP_TYPE.cardBody, fontWeight: '500' },
   root: { flex: 1 },
   loadingWrap: {
     flex: 1,

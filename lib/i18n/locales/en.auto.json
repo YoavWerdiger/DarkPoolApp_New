@@ -1655,7 +1655,12 @@
     "s25": "No tweets yet",
     "s26": "Open the tweet",
     "s27": "Not following anyone yet",
-    "s28": "No followers yet"
+    "s28": "No followers yet",
+    "more": "Options",
+    "report": "Report user",
+    "block": "Block",
+    "unblock": "Unblock",
+    "cancel": "Cancel"
   },
   "components__ui__WeekDayStrip": {
     "s1": "Sun",

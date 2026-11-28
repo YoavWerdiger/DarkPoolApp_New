@@ -1,4 +1,4 @@
-import { UI_DIR, dirIcon } from '../../lib/i18n/direction';
+import { UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { appLocale } from '../../lib/i18n/locale';
 /**
@@ -11,7 +11,8 @@ import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
-import { Ionicons } from '@expo/vector-icons';
+import { Heart, MessageCircle, MoreHorizontal } from '../../components/ui/icons';
+import { ChevronRight } from '../../lib/i18n/dirIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -47,7 +48,7 @@ import {
 import { fetchCommunityPostsByUser, formatPostTime } from '../../services/tweetsService';
 import type { CommunityPost } from '../../types/tweets.types';
 import { HapticFeedback } from '../../utils/hapticFeedback';
-import { legacyAlert } from '../../utils/appDialog';
+import { legacyAlert, showAppDialog } from '../../utils/appDialog';
 import { blockFlow, reportFlow, unblockFlow } from '../../components/moderation/contentActions';
 import ErrorState from '../../components/ui/ErrorState';
 import { useBlockedUsers } from '../../hooks/useBlockedUsers';
@@ -193,6 +194,23 @@ export default function PublicProfileScreen({ route, navigation }: any) {
     [navigation, userId]
   );
 
+  const openMoreMenu = useCallback(async () => {
+    void HapticFeedback.selection();
+    const displayName = profile?.displayName ?? '';
+    const choice = await showAppDialog({
+      title: displayName || i18n.t('auto.screens__Profile__PublicProfileScreen.more'),
+      buttons: [
+        { text: i18n.t('auto.screens__Profile__PublicProfileScreen.report') },
+        isBlocked
+          ? { text: i18n.t('auto.screens__Profile__PublicProfileScreen.unblock') }
+          : { text: i18n.t('auto.screens__Profile__PublicProfileScreen.block'), style: 'destructive' as const },
+        { text: i18n.t('auto.screens__Profile__PublicProfileScreen.cancel'), style: 'cancel' as const },
+      ],
+    });
+    if (choice === 0) await reportFlow({ targetType: 'user', targetId: userId, targetUserId: userId, targetName: displayName });
+    else if (choice === 1) await (isBlocked ? unblockFlow(userId) : blockFlow(userId, displayName));
+  }, [isBlocked, profile?.displayName, userId]);
+
   const name = profile?.displayName ?? '';
   const memberSince = formatMemberSince(profile?.memberSince ?? null);
 
@@ -210,8 +228,15 @@ export default function PublicProfileScreen({ route, navigation }: any) {
           }}
           accessibilityLabel={i18n.t('auto.screens__Profile__PublicProfileScreen.s12')}
         >
-          <Ionicons name={dirIcon('chevron-forward')} size={22} color={tokens.colors.text.primary} />
+          <ChevronRight size={22} color={tokens.colors.text.primary} strokeWidth={2} />
         </DayNavBlurButton>
+        <View style={{ flex: 1 }} />
+        {!isSelf && userId ? (
+          // Report / block live behind ⋯ — out of the profile's way, one tap away
+          <DayNavBlurButton size={DAY_NAV_BUTTON_SIZE} onPress={() => void openMoreMenu()} accessibilityLabel={i18n.t('auto.screens__Profile__PublicProfileScreen.more')}>
+            <MoreHorizontal size={22} color={tokens.colors.text.primary} strokeWidth={2} />
+          </DayNavBlurButton>
+        ) : null}
       </View>
 
       {loading && !profile ? (
@@ -306,60 +331,30 @@ export default function PublicProfileScreen({ route, navigation }: any) {
             </LinearGradient>
           </Pressable>
 
-          {/* מספרים */}
-          <View style={styles.statsRow}>
+          {/* One quiet row under the card: the numbers, and the one action */}
+          <View style={styles.socialRow}>
             <Stat label={i18n.t('auto.screens__Profile__PublicProfileScreen.s14')} value={stats.followerCount} onPress={() => openList('followers')} styles={styles} />
-            <View style={styles.statDivider} />
             <Stat label={i18n.t('auto.screens__Profile__PublicProfileScreen.s15')} value={stats.followingCount} onPress={() => openList('following')} styles={styles} />
-
+            <View style={{ flex: 1 }} />
+            {isSelf ? (
+              <UIButton
+                title={i18n.t('auto.screens__Profile__PublicProfileScreen.s16')}
+                variant="secondary"
+                size="md"
+                style={styles.followButton}
+                onPress={() => navigation.navigate('Profile')}
+              />
+            ) : (
+              <UIButton
+                title={following ? i18n.t('auto.screens__Profile__PublicProfileScreen.s17') : i18n.t('auto.screens__Profile__PublicProfileScreen.s18')}
+                variant={following ? 'secondary' : 'primary'}
+                size="md"
+                style={styles.followButton}
+                loading={followBusy}
+                onPress={() => void toggleFollow()}
+              />
+            )}
           </View>
-
-          {/* פעולה */}
-          {isSelf ? (
-            <UIButton
-              title={i18n.t('auto.screens__Profile__PublicProfileScreen.s16')}
-              variant="secondary"
-              size="md"
-              fullWidth
-              style={styles.pillButton}
-              onPress={() => navigation.navigate('Profile')}
-            />
-          ) : (
-            <UIButton
-              title={following ? i18n.t('auto.screens__Profile__PublicProfileScreen.s17') : i18n.t('auto.screens__Profile__PublicProfileScreen.s18')}
-              variant={following ? 'secondary' : 'primary'}
-              size="md"
-              fullWidth
-              style={styles.pillButton}
-              loading={followBusy}
-              onPress={() => void toggleFollow()}
-            />
-          )}
-
-          {/* דיווח וחסימה (Apple 1.2 / Google UGC) */}
-          {!isSelf && userId ? (
-            <View style={styles.moderationRow}>
-              <Pressable
-                onPress={() =>
-                  void reportFlow({ targetType: 'user', targetId: userId, targetUserId: userId, targetName: name })
-                }
-                accessibilityRole="button"
-                hitSlop={8}
-              >
-                <Text style={[styles.moderationLink, { color: tokens.colors.text.secondary }]}>דיווח על המשתמש</Text>
-              </Pressable>
-              <Text style={[styles.moderationLink, { color: tokens.colors.text.tertiary }]}>·</Text>
-              <Pressable
-                onPress={() => void (isBlocked ? unblockFlow(userId) : blockFlow(userId, name))}
-                accessibilityRole="button"
-                hitSlop={8}
-              >
-                <Text style={[styles.moderationLink, { color: isBlocked ? tokens.colors.text.primary : tokens.colors.danger.main }]}>
-                  {isBlocked ? 'ביטול חסימה' : 'חסימה'}
-                </Text>
-              </Pressable>
-            </View>
-          ) : null}
 
           {/* ציוצים — כמו בפיד: כרטיס לכל ציוץ, מרווח אחיד בין כרטיסים וכותרת עם מרווח קבוע לתוכן */}
           <View style={styles.section}>
@@ -390,10 +385,10 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                       <View style={styles.postMeta}>
                         <Text style={styles.postMetaText}>{formatPostTime(p.createdAt)}</Text>
                         <View style={styles.postMetaStats}>
-                          <Ionicons name="heart-outline" size={14} color={tokens.colors.text.tertiary} />
+                          <Heart size={14} color={tokens.colors.text.tertiary} strokeWidth={1.75} />
                           <Text style={styles.postMetaText}>{p.likeCount}</Text>
                           <View style={styles.postMetaGap} />
-                          <Ionicons name="chatbubble-outline" size={14} color={tokens.colors.text.tertiary} />
+                          <MessageCircle size={14} color={tokens.colors.text.tertiary} strokeWidth={1.75} />
                           <Text style={styles.postMetaText}>{p.replyCount}</Text>
                         </View>
                       </View>
@@ -489,17 +484,6 @@ function Stat({
 
 function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
   return StyleSheet.create({
-    moderationRow: {
-      flexDirection: 'row',
-      justifyContent: 'center',
-      alignItems: 'center',
-      gap: 10,
-      marginTop: 12,
-    },
-    moderationLink: {
-      fontSize: 13,
-      lineHeight: 18,
-    },
     // תת-עץ RTL (כמו Dark Pool): שורות מימין לשמאל; טקסט לימין דרך appPhysicalRightText
     root: {
       flex: 1,
@@ -549,26 +533,6 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     memberTrack: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.12)', overflow: 'hidden', transform: [{ scaleX: -1 }] },
     memberFill: { height: '100%', borderRadius: 2 },
     memberProgressText: { color: 'rgba(255,255,255,0.56)', fontSize: 12, lineHeight: 16, textAlign: 'right', fontVariant: ['tabular-nums'] },
-    identity: {
-      alignItems: 'center',
-      gap: 6,
-      marginTop: 4,
-    },
-    avatarRing: {
-      width: AVATAR + 8,
-      height: AVATAR + 8,
-      borderRadius: (AVATAR + 8) / 2,
-      borderWidth: 2,
-      borderColor: tokens.colors.border.divider,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginBottom: 6,
-    },
-    avatar: {
-      width: AVATAR,
-      height: AVATAR,
-      borderRadius: AVATAR / 2,
-    },
     avatarFallback: {
       backgroundColor: tokens.colors.background.cardSolid,
       alignItems: 'center',
@@ -579,41 +543,24 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       fontWeight: '700',
       color: tokens.colors.text.primary,
     },
-    nameRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      maxWidth: '100%',
-    },
-    name: {
-      textAlign: 'center',
-      ...APP_TYPE.screenTitle,
-      color: tokens.colors.text.primary,
-      flexShrink: 1,
-    },
     muted: {
       ...APP_TYPE.cardSubtitle,
       color: tokens.colors.text.secondary,
     },
-    statsRow: {
+    socialRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'center',
-      // מרווח בין «עוקבים» ל«עוקב אחרי» — שני עמודים צמודים למרכז ולא נמתחים לקצוות
-      gap: 28,
+      gap: 20,
+      marginBottom: APP_LAYOUT.sectionGap - 8,
     },
-    // כמו כפתור «עקוב/במעקב» בשאר הפרופילים — עגול מלא
-    pillButton: {
-      borderRadius: 999,
-    },
+    followButton: { borderRadius: 999, minWidth: 120 },
     stat: {
-      minWidth: 88,
       alignItems: 'center',
       paddingVertical: 4,
     },
     statValue: {
       textAlign: 'center',
-      ...APP_TYPE.cardMetricValue,
+      ...APP_TYPE.cardTitle,
       color: tokens.colors.text.primary,
       fontVariant: ['tabular-nums'],
     },
@@ -622,94 +569,6 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       ...APP_TYPE.cardSubtitle,
       color: tokens.colors.text.secondary,
       marginTop: 2,
-    },
-    statDivider: {
-      width: StyleSheet.hairlineWidth,
-      height: 28,
-      backgroundColor: tokens.colors.border.divider,
-    },
-    rankWrap: {
-      alignSelf: 'stretch',
-    },
-    rankCard: {
-      overflow: 'hidden',
-    },
-    rankInner: {
-      padding: APP_LAYOUT.cardPadding,
-      gap: 16,
-    },
-    rankRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 14,
-    },
-    rankMarkTile: {
-      width: 56,
-      height: 56,
-      borderRadius: 28,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    rankText: {
-      flex: 1,
-      minWidth: 0,
-      gap: 2,
-    },
-    rankLabel: {
-      ...appPhysicalRightText,
-      ...APP_TYPE.caption,
-      color: tokens.colors.text.secondary,
-    },
-    // «דרגת X» — 18 · 600 בריווח רגיל (היה 20 · 800 עם ריווח שלילי — כבד ומעוך בעברית)
-    rankTitle: {
-      ...appPhysicalRightText,
-      fontSize: 18,
-      lineHeight: 24,
-      fontWeight: '600',
-      letterSpacing: 0,
-    },
-    rankTenure: {
-      ...appPhysicalRightText,
-      ...APP_TYPE.cardSubtitle,
-      color: tokens.colors.text.secondary,
-    },
-    ladder: {
-      flexDirection: 'row',
-      alignItems: 'center',
-    },
-    ladderDot: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-    },
-    ladderDotCurrent: {
-      width: 14,
-      height: 14,
-      borderRadius: 7,
-      borderWidth: 3,
-    },
-    ladderSeg: {
-      flex: 1,
-      height: 3,
-      borderRadius: 2,
-      marginHorizontal: 3,
-      overflow: 'hidden',
-      flexDirection: 'row',
-    },
-    ladderSegFill: {
-      height: '100%',
-      borderRadius: 2,
-    },
-    rankFootRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-    },
-    rankFoot: {
-      ...appPhysicalRightText,
-      ...APP_TYPE.caption,
-      flex: 1,
-      color: tokens.colors.text.secondary,
     },
     section: {
       gap: APP_LAYOUT.sectionHeaderToContent,

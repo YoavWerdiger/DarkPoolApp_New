@@ -5348,7 +5348,7 @@
     "ready": "A new version is ready",
     "restart": "Update",
     "title": "A new version is available",
-    "body": "This version includes improvements and fixes. Tap “Update” to apply it; the app will restart in a few seconds.",
+    "body": "This version includes improvements and fixes. The update takes only a few seconds.",
     "later": "Not now"
   },
   "components__onboarding__PortfolioCurve": {

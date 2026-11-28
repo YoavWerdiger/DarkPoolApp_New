@@ -7,7 +7,7 @@ import { DesignTokens } from '../ui/DesignTokens';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
 
-import { BRAND_GREEN, PURE_BLACK, PURE_WHITE } from '../ui/designTokensStatic';
+import { BRAND_GREEN, PURE_BLACK, PURE_WHITE, brandGreenAlpha } from '../ui/designTokensStatic';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CARD_WIDTH = Math.min(SCREEN_WIDTH - 96, 300);
 
@@ -81,9 +81,9 @@ const OnboardingSwipeCards: React.FC<OnboardingSwipeCardsProps> = ({
         width: 52,
         height: 52,
         borderRadius: 26,
-        backgroundColor: disabled ? whiteAlpha(0.05) : 'rgba(0, 200, 5, 0.12)',
+        backgroundColor: disabled ? whiteAlpha(0.05) : brandGreenAlpha(0.12),
         borderWidth: 1,
-        borderColor: disabled ? whiteAlpha(0.08) : 'rgba(0, 200, 5, 0.3)',
+        borderColor: disabled ? whiteAlpha(0.08) : brandGreenAlpha(0.3),
         justifyContent: 'center',
         alignItems: 'center',
         opacity: pressed ? 0.7 : 1,
@@ -146,7 +146,7 @@ const OnboardingSwipeCards: React.FC<OnboardingSwipeCardsProps> = ({
                   width: 64,
                   height: 64,
                   borderRadius: 32,
-                  backgroundColor: 'rgba(0, 200, 5, 0.15)',
+                  backgroundColor: brandGreenAlpha(0.15),
                   justifyContent: 'center',
                   alignItems: 'center',
                   marginBottom: 20,

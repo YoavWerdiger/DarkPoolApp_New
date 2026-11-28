@@ -6,7 +6,7 @@ import UICard from '../../components/ui/UICard';
 import { DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
 import { MAIN_SCREEN_HEADER_HP } from '../../components/ui/MainDrawerScreenHeader';
 import { APP_TYPE } from '../../components/ui/appType';
-import { LIGHT_CANVAS, PURE_BLACK, PURE_WHITE } from '../../components/ui/designTokensStatic';
+import { LIGHT_CANVAS, PURE_BLACK, PURE_WHITE, lossRedAlpha } from '../../components/ui/designTokensStatic';
 import ChatInput from '../../components/chat/ChatInput';
 import { APP_LAYOUT } from '../../components/ui/appLayout';
 
@@ -116,7 +116,7 @@ export const createChatGroupStyles = (tokens: any) => {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(239,68,68,0.85)',
+    backgroundColor: lossRedAlpha(0.85),
     paddingVertical: 6,
     marginHorizontal: HP,
     marginVertical: 4,

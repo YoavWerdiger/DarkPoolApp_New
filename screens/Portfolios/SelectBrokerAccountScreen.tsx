@@ -32,7 +32,7 @@ import {
 import type { BrokerAccount } from '../../services/brokers';
 import type { PortfoliosStackParamList } from '../../navigation/PortfoliosStack';
 import { HapticFeedback } from '../../utils/hapticFeedback';
-import { whiteAlpha } from '../../components/ui/designTokensStatic';
+import { whiteAlpha, brandGreenAlpha } from '../../components/ui/designTokensStatic';
 
 type Nav = NativeStackNavigationProp<PortfoliosStackParamList, 'SelectBrokerAccount'>;
 type RouteParams = RouteProp<PortfoliosStackParamList, 'SelectBrokerAccount'>;
@@ -161,7 +161,7 @@ export default function SelectBrokerAccountScreen() {
           paddingVertical: 4,
           paddingHorizontal: 8,
           borderRadius: 12,
-          backgroundColor: 'rgba(0, 200, 5, 0.15)',
+          backgroundColor: brandGreenAlpha(0.15),
         },
         linkedBadgeText: {
           fontSize: 10,
@@ -203,7 +203,7 @@ export default function SelectBrokerAccountScreen() {
             styles.accountIcon,
             {
               backgroundColor: active
-                ? 'rgba(0, 200, 5, 0.20)'
+                ? brandGreenAlpha(0.20)
                 : tokens.colors.background.tertiary,
             },
           ]}

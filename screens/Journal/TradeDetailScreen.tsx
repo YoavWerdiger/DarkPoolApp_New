@@ -51,7 +51,7 @@ import { getTradingViewTradeChartHTML } from '../Markets/embeds/tradingViewEmbed
 import ExportTradeImage from '../../components/Journal/ExportTradeImage';
 import TradeShareButton from '../../components/Journal/TradeShareButton';
 
-import { PURE_WHITE } from '../../components/ui/designTokensStatic';
+import { PURE_WHITE, brandGreenAlpha } from '../../components/ui/designTokensStatic';
 import { formatDateTime as fmtDate } from '../../utils/format/date';
 type Nav = NativeStackNavigationProp<JournalStackParamList, 'TradeDetail'>;
 type Route = RouteProp<JournalStackParamList, 'TradeDetail'>;
@@ -493,7 +493,7 @@ export default function TradeDetailScreen() {
                       paddingVertical: 6,
                       borderRadius: 12,
                       backgroundColor: isProfit
-                        ? 'rgba(0,200,5,0.12)'
+                        ? brandGreenAlpha(0.12)
                         : 'rgba(255,60,60,0.12)',
                     }}
                   >

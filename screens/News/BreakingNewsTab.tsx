@@ -47,7 +47,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { FlashList } from '@shopify/flash-list';
 import { silent } from '../../utils/silentError';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
-import { PURE_BLACK } from '../../components/ui/designTokensStatic';
+import { PURE_BLACK, LIKE_PINK } from '../../components/ui/designTokensStatic';
 // Fear & Greed מוצג בטאב "עיקרי מדדים" בלבד
 
 const NEWS_DETAIL_IMAGE_HEIGHT = 240;
@@ -773,7 +773,7 @@ export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, on
               <Ionicons
                 name={isLiked ? 'heart' : 'heart-outline'}
                 size={16}
-                color={isLiked ? '#FF3B5C' : DesignTokens.colors.text.secondary}
+                color={isLiked ? LIKE_PINK : DesignTokens.colors.text.secondary}
               />
             </TouchableOpacity>
             <TouchableOpacity

@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import { DesignTokens } from '../DesignTokens';
 import { whiteAlpha } from '../../../components/ui/designTokensStatic';
 
-import { LOSS_RED } from '../designTokensStatic';
+import { LOSS_RED, lossRedAlpha } from '../designTokensStatic';
 /**
  * טוקני זכוכית אחידים לכל BottomSheet / ChatBottomSheet.
  * משטח = SwiftUI thin material: Blur + overlay לבן דק + highlight.
@@ -155,8 +155,8 @@ export function sheetActionColors(tokens: {
       borderWidth: 1,
     },
     destructive: {
-      backgroundColor: 'rgba(239,68,68,0.14)',
-      borderColor: 'rgba(239,68,68,0.4)',
+      backgroundColor: lossRedAlpha(0.14),
+      borderColor: lossRedAlpha(0.4),
       color: tokens.colors.text.danger,
       borderWidth: 1,
     },

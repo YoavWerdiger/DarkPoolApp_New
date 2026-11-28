@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from './DesignTokens';
 
+import { lossRedAlpha } from './designTokensStatic';
 export interface UIInputProps extends Omit<TextInputProps, 'style'> {
   label?: string;
   error?: string;
@@ -71,7 +72,7 @@ const UIInput: React.FC<UIInputProps> = ({
     borderRadius: borderRadius.md,
     borderWidth: 0,
     backgroundColor: error
-      ? 'rgba(239, 68, 68, 0.1)'
+      ? lossRedAlpha(0.1)
       : isFocused
         ? colors.background.tertiary
         : colors.background.input,

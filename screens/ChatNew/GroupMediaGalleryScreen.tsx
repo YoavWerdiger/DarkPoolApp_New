@@ -31,6 +31,7 @@ import { logger } from '../../utils/logger';
 import { EmptyState } from '../../components/ui/EmptyState';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 
+import { brandGreenAlpha } from '../../components/ui/designTokensStatic';
 /** כרום מעל מדיה — טוקנים קבועים (פריט 44) */
 const M = StaticDesignTokens.colors.onMedia;
 
@@ -358,7 +359,7 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
       paddingVertical: 7,
     },
     filterPillActive: {
-      backgroundColor: 'rgba(0, 200, 5, 0.12)',
+      backgroundColor: brandGreenAlpha(0.12),
     },
     filterPillText: {
       ...chatRtlText,

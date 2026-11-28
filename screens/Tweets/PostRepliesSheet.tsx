@@ -563,8 +563,8 @@ function PostRepliesSheetBody({
             style={[
               styles.banner,
               {
-                backgroundColor: (tokens.colors.danger?.main || '#FF3B5C') + '1f',
-                borderColor: (tokens.colors.danger?.main || '#FF3B5C') + '66',
+                backgroundColor: (tokens.colors.danger.main) + '1f',
+                borderColor: (tokens.colors.danger.main) + '66',
               },
             ]}
           >

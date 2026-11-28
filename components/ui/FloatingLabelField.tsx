@@ -21,6 +21,7 @@ import { useDesignTokens } from './DesignTokens';
 import { APP_TYPE, appPhysicalRightText } from './appType';
 import { formFieldPlaceholderColor } from './formControl';
 
+import { lossRedAlpha } from './designTokensStatic';
 const HEIGHT = 60;
 const PAD_H = 18;
 /** גודל התווית: באמצע = גוף (16), למעלה = 12 */
@@ -116,7 +117,7 @@ export function FloatingLabelField({
           multiline && { height: undefined, minHeight, justifyContent: 'flex-start', paddingTop: 10, paddingBottom: 12 },
           trailing ? { paddingLeft: 52 } : null,
           shellStyle,
-          error && { backgroundColor: 'rgba(239, 68, 68, 0.1)' },
+          error && { backgroundColor: lossRedAlpha(0.1) },
         ]}
       >
         <Animated.Text

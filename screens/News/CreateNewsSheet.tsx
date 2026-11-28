@@ -324,14 +324,14 @@ export default function CreateNewsSheet({ visible, onClose, onCreated, editArtic
               style={[
                 styles.banner,
                 {
-                  backgroundColor: (DesignTokens.colors.danger?.main || '#FF3B5C') + '1f',
+                  backgroundColor: (DesignTokens.colors.danger.main) + '1f',
                 },
               ]}
             >
               <Ionicons
                 name="alert-circle"
                 size={18}
-                color={DesignTokens.colors.danger?.main || '#FF3B5C'}
+                color={DesignTokens.colors.danger.main}
               />
               <Text selectable style={[styles.bannerText, { color: DesignTokens.colors.text.primary }]}>
                 {errorMessage}

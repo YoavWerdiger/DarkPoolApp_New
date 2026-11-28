@@ -43,6 +43,7 @@ import {
 import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
 import { EmptyState } from '../../components/ui/EmptyState';
 
+import { brandGreenAlpha } from '../../components/ui/designTokensStatic';
 type SortMode = 'default' | 'value_desc' | 'return_desc' | 'name_asc';
 
 const SORT_OPTIONS: Array<{
@@ -256,7 +257,7 @@ export default function PortfoliosTab() {
           width: 84,
           height: 84,
           borderRadius: 42,
-          backgroundColor: 'rgba(0, 200, 5, 0.10)',
+          backgroundColor: brandGreenAlpha(0.10),
           borderWidth: 1,
           borderColor: glassBorder,
           alignItems: 'center',

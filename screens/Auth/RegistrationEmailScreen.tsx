@@ -197,10 +197,10 @@ const RegistrationEmailScreen = ({ navigation }: { navigation: any }) => {
             marginBottom: tokens.spacing.lg,
           }}
         >
-          <Ionicons name="alert-circle" size={20} color="#F85149" style={{ marginLeft: 8 }} />
+          <Ionicons name="alert-circle" size={20} color={tokens.colors.status.danger} style={{ marginLeft: 8 }} />
           <Text
             style={{
-              color: '#F85149',
+              color: tokens.colors.status.danger,
               fontSize: 15,
               fontWeight: '600',
               textAlign: 'right',

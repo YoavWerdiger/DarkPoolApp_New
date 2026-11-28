@@ -202,7 +202,7 @@ export const createStyles = (tokens: any, paddingBottom: number) => StyleSheet.c
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#FF3B30',
+    backgroundColor: tokens.colors.onMedia.record,
   },
   recordingTime: {
     fontSize: tokens.typography.fontSize.sm,

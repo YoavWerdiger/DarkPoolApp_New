@@ -25,7 +25,7 @@ import { HapticFeedback } from '../../utils/hapticFeedback';
 import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { FlashList } from '@shopify/flash-list';
-import { blackAlpha, whiteAlpha, PURE_WHITE } from '../../components/ui/designTokensStatic';
+import { blackAlpha, whiteAlpha, PURE_WHITE, LIKE_PINK } from '../../components/ui/designTokensStatic';
 
 interface LikedArticleCardProps {
   article: LikedArticle;
@@ -146,7 +146,7 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                 activeOpacity={0.7}
                 accessibilityLabel={i18n.t('auto.screens__News__LikedArticlesScreen.s1')}
               >
-                <Ionicons name="heart" size={18} color="#FF3B5C" />
+                <Ionicons name="heart" size={18} color={LIKE_PINK} />
               </TouchableOpacity>
             </View>
           ) : (
@@ -184,7 +184,7 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                 activeOpacity={0.7}
                 accessibilityLabel={i18n.t('auto.screens__News__LikedArticlesScreen.s1')}
               >
-                <Ionicons name="heart" size={18} color="#FF3B5C" />
+                <Ionicons name="heart" size={18} color={LIKE_PINK} />
               </TouchableOpacity>
             </View>
           )}
@@ -223,7 +223,7 @@ const LikedArticleCardSkeleton: React.FC = () => {
               backgroundColor: 'rgba(255, 59, 92, 0.15)',
             }}
           >
-            <Ionicons name="heart" size={18} color="#FF3B5C" />
+            <Ionicons name="heart" size={18} color={LIKE_PINK} />
           </View>
         </View>
       </UICard>
@@ -372,7 +372,7 @@ export default function LikedArticlesScreen() {
           borderColor: 'rgba(255, 59, 92, 0.28)',
         }}
       >
-        <Trash2 size={18} color="#FF3B5C" strokeWidth={2} />
+        <Trash2 size={18} color={LIKE_PINK} strokeWidth={2} />
       </TouchableOpacity>
     ) : null;
 

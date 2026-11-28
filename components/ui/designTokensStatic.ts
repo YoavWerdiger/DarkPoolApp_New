@@ -152,16 +152,26 @@ export function whiteAlpha(alpha: number): string {
 export function blackAlpha(alpha: number): string {
   return `rgba(0, 0, 0, ${alpha})`;
 }
+/** ירוק המותג (#00C805) בשקיפות — רקעי תגיות / הדגשת עלייה */
+export function brandGreenAlpha(alpha: number): string {
+  return `rgba(0, 200, 5, ${alpha})`;
+}
+/** אדום ירידה (#EF4444) בשקיפות — רקעי תגיות / הדגשת ירידה ושגיאה */
+export function lossRedAlpha(alpha: number): string {
+  return `rgba(239, 68, 68, ${alpha})`;
+}
 
-/** קנבס מסך במצב בהיר */
 /** לבן / שחור מלאים — כרום מעל מדיה, טקסט על כפתור צבעוני, צל. אותו ערך בשתי הערכות */
 export const PURE_WHITE = '#FFFFFF';
 export const PURE_BLACK = '#000000';
 /** ירוק המותג = market.gain = success.main (שתי הערכות) */
 export const BRAND_GREEN = '#00C805';
+/** לב «אהבתי» (כתבות) — ורוד-אדום, לא אדום ירידה */
+export const LIKE_PINK = '#FF3B5C';
 /** אדום ירידה = market.loss = status.danger (שתי הערכות) */
 export const LOSS_RED = '#EF4444';
 
+/** קנבס מסך במצב בהיר */
 export const LIGHT_CANVAS = '#F4F2F1';
 /** כרטיס אטום במצב בהיר (UICard soft / דיאלוג) */
 export const LIGHT_CARD = '#FFFFFF';

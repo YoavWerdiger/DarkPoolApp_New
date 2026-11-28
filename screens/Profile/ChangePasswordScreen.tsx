@@ -34,6 +34,7 @@ import {
   settingsCaptionType,
 } from '../../components/profile/settingsType';
 
+import { lossRedAlpha } from '../../components/ui/designTokensStatic';
 type PasswordFieldProps = {
   label: string;
   value: string;
@@ -332,7 +333,7 @@ export default function ChangePasswordScreen({ navigation }: any) {
               <View
                 style={[
                   styles.errorBanner,
-                  { backgroundColor: 'rgba(239, 68, 68, 0.1)' },
+                  { backgroundColor: lossRedAlpha(0.1) },
                 ]}
               >
                 <Text

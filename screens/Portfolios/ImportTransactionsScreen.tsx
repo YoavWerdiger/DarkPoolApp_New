@@ -38,7 +38,7 @@ import {
 } from '../Journal/journalLayout';
 import { PORTFOLIO_FORM } from './portfolioLayout';
 import { HapticFeedback } from '../../utils/hapticFeedback';
-import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
+import { blackAlpha, whiteAlpha, brandGreenAlpha } from '../../components/ui/designTokensStatic';
 
 type Nav = NativeStackNavigationProp<PortfoliosStackParamList, 'ImportTransactions'>;
 type Route = RouteProp<PortfoliosStackParamList, 'ImportTransactions'>;
@@ -326,8 +326,8 @@ export default function ImportTransactionsScreen() {
                   style={[
                     styles.summaryCard,
                     {
-                      borderColor: 'rgba(0, 200, 5, 0.30)',
-                      backgroundColor: 'rgba(0, 200, 5, 0.06)',
+                      borderColor: brandGreenAlpha(0.30),
+                      backgroundColor: brandGreenAlpha(0.06),
                     },
                   ]}
                 >

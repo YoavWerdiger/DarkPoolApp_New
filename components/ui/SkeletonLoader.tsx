@@ -8,7 +8,7 @@ import { UI_DIR } from '../../lib/i18n/direction';
 import React, { useEffect } from 'react';
 import { View, Animated, StyleSheet, ViewStyle } from 'react-native';
 import { useDesignTokens } from './DesignTokens';
-import { LIGHT_CANVAS } from './designTokensStatic';
+import { LIGHT_CANVAS, brandGreenAlpha } from './designTokensStatic';
 import UICard from './UICard';
 import { APP_LAYOUT, UI_CARD_RADIUS } from './appLayout';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
@@ -465,7 +465,7 @@ export const MessageSkeleton: React.FC<MessageSkeletonProps> = ({ delay = 0, isM
         style={{
           maxWidth: '70%',
           backgroundColor: isMe
-            ? 'rgba(0, 200, 5, 0.15)'
+            ? brandGreenAlpha(0.15)
             : tokens.colors.background.secondary,
           borderRadius: 16,
           padding: 12,

@@ -37,7 +37,7 @@ import { useDesignTokens } from '../components/ui/DesignTokens';
 import { HapticFeedback } from '../utils/hapticFeedback';
 import StaticDesignTokens from '../components/ui/DesignTokens';
 
-import { BRAND_GREEN } from '../components/ui/designTokensStatic';
+import { BRAND_GREEN, brandGreenAlpha } from '../components/ui/designTokensStatic';
 const Drawer = createDrawerNavigator();
 
 /** קנבס מגירה — שקוף כדי שהאורורה בשורש תיראה */
@@ -330,7 +330,7 @@ function createDrawerStyles(tokens: ReturnType<typeof useDesignTokens>, isDarkMo
   },
   // בדארק: מילוי משטח של הערכה (ירוק שקוף על אפור יוצא «בוצי»); בלייט — הגוון הירוק העדין
   rowActive: {
-    backgroundColor: isDarkMode ? tokens.colors.background.tertiary : 'rgba(0, 200, 5, 0.10)',
+    backgroundColor: isDarkMode ? tokens.colors.background.tertiary : brandGreenAlpha(0.10),
   },
   label: {
     flex: 1,

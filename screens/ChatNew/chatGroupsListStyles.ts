@@ -8,7 +8,7 @@ import { Search } from '../../components/ui/icons';
 import { CHAT_LAYOUT, chatSectionTitleStyle } from '../../components/chat/chatLayout';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
 import { APP_TYPE, appPhysicalRightText } from '../../components/ui/appType';
-import { blackAlpha, PURE_WHITE } from '../../components/ui/designTokensStatic';
+import { blackAlpha, PURE_WHITE, brandGreenAlpha, lossRedAlpha } from '../../components/ui/designTokensStatic';
 
 export const HP = APP_LAYOUT.screenPaddingHorizontal;
 
@@ -404,7 +404,7 @@ export const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => Styl
   joinablePill: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0, 200, 5, 0.12)',
+    backgroundColor: brandGreenAlpha(0.12),
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -464,7 +464,7 @@ export const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => Styl
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(239,68,68,0.8)',
+    backgroundColor: lossRedAlpha(0.8),
     paddingVertical: 6,
     marginHorizontal: HP,
     marginVertical: 4,

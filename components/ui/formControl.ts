@@ -5,6 +5,7 @@ import { APP_TYPE, appPhysicalRightText } from './appType';
 import { SoftUI } from './softUiPalette';
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { lossRedAlpha } from './designTokensStatic';
 type Tokens = ReturnType<typeof useDesignTokens>;
 
 /** גבול שדה בפוקוס — לא ירוק; הדגשה נейтральית (Soft UI). */
@@ -28,7 +29,7 @@ export function formFieldShellStyle(input: {
 }): ViewStyle {
   const { tokens, focused, error, multiline } = input;
   const bg = error
-    ? 'rgba(239, 68, 68, 0.1)'
+    ? lossRedAlpha(0.1)
     : focused
       ? tokens.colors.background.tertiary
       : tokens.colors.background.input;

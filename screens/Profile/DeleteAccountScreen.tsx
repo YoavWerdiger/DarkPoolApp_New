@@ -19,7 +19,7 @@ import UIButton from '../../components/ui/UIButton';
 import { PasswordVisibilityToggle } from '../../components/ui/PasswordVisibilityToggle';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 
-import { PURE_WHITE } from '../../components/ui/designTokensStatic';
+import { PURE_WHITE, lossRedAlpha } from '../../components/ui/designTokensStatic';
 /**
  * מחיקת חשבון — שלושה שלבים (כמו Spotify / Instagram / Discord):
  *  1. «לפני שנפרדים» — שיחה עם ברוך בוואטסאפ (שימור), קישור משני להמשך
@@ -128,7 +128,7 @@ export default function DeleteAccountScreen({ navigation }: any) {
                   <ImpactRow icon="notifications-off-outline" title={t('s34')} text={t('s35')} />
                 </View>
               </SettingsGlassCard>
-              <View style={[styles.warn, { backgroundColor: 'rgba(239,68,68,0.08)', borderColor: 'rgba(239,68,68,0.25)' }]}>
+              <View style={[styles.warn, { backgroundColor: lossRedAlpha(0.08), borderColor: lossRedAlpha(0.25) }]}>
                 <Ionicons name="alert-circle-outline" size={18} color={colors.danger.main} />
                 <Text style={[body, { flex: 1, color: colors.danger.main }]}>{t('s36')}</Text>
               </View>

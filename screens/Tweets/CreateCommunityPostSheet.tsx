@@ -364,15 +364,15 @@ function CreateCommunityPostSheetBody({
               style={[
                 styles.banner,
                 {
-                  backgroundColor: (tokens.colors.danger?.main || '#FF3B5C') + '1f',
-                  borderColor: (tokens.colors.danger?.main || '#FF3B5C') + '66',
+                  backgroundColor: (tokens.colors.danger.main) + '1f',
+                  borderColor: (tokens.colors.danger.main) + '66',
                 },
               ]}
             >
               <Ionicons
                 name="alert-circle"
                 size={18}
-                color={tokens.colors.danger?.main || '#FF3B5C'}
+                color={tokens.colors.danger.main}
               />
               <Text style={[styles.bannerText, { color: tokens.colors.text.primary }]}>
                 {error}

@@ -2482,7 +2482,7 @@ function ChatInputImpl({
                   accessibilityRole="button"
                   accessibilityLabel={i18n.t('auto.components__chat__ChatInput.s20')}
                 >
-                  <Ionicons name="trash-outline" size={20} color="#FF3B30" />
+                  <Ionicons name="trash-outline" size={20} color={DesignTokens.colors.onMedia.record} />
                 </TouchableOpacity>
                 {isRecording ? (
                   <TouchableOpacity
@@ -2540,7 +2540,7 @@ function ChatInputImpl({
                   accessibilityRole="button"
                   accessibilityLabel={i18n.t('auto.components__chat__ChatInput.s20')}
                 >
-                  <Ionicons name="trash-outline" size={20} color="#FF3B30" />
+                  <Ionicons name="trash-outline" size={20} color={DesignTokens.colors.onMedia.record} />
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => {

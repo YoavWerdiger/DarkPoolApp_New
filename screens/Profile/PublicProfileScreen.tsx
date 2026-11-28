@@ -9,7 +9,6 @@ import { appLocale } from '../../lib/i18n/locale';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { Heart, MessageCircle, MoreHorizontal } from '../../components/ui/icons';
 import { ChevronRight } from '../../lib/i18n/dirIcons';
@@ -26,9 +25,9 @@ import UIButton from '../../components/ui/UIButton';
 import BottomSheet from '../../components/ui/BottomSheet/BottomSheet';
 import { UserBadges, badgeSizeForLineHeight } from '../../components/ui/badges/UserBadges';
 import { RankMarkIcon } from '../../components/ui/badges/RankMarkIcon';
+import AvatarRankRing from '../../components/profile/AvatarRankRing';
 import { RankSheet } from '../../components/ui/badges/RankSheet';
 import {
-  USER_RANK_LADDER,
   formatPaidTenure,
   rankColor,
   rankProgress,
@@ -54,9 +53,6 @@ import ErrorState from '../../components/ui/ErrorState';
 import { useBlockedUsers } from '../../hooks/useBlockedUsers';
 
 const AVATAR = 92;
-const WORDMARK = require('../../assets/branding/darkpool-wordmark-green.png');
-const MARK = require('../../assets/branding/darkpool-mark-bullbear.png');
-const WORDMARK_GREEN = '#00E654';
 
 /** שמות הדרגות — לפי צבע המתכת (העליונה בירוק המותג) */
 const RANK_NAMES: Record<RankMetal, string> = {
@@ -252,84 +248,52 @@ export default function PublicProfileScreen({ route, navigation }: any) {
         </View>
       ) : (
         <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]}>
-          {/* Member card — the one rich object on the profile: who, since when, which rank */}
-          <Pressable
-            disabled={!progress}
-            onPress={() => {
-              void HapticFeedback.selection();
-              setRankOpen(true);
-            }}
-            accessibilityRole={progress ? 'button' : 'text'}
-            accessibilityLabel={progress ? i18n.t('auto.screens__Profile__PublicProfileScreen.s19', { v0: RANK_NAMES[progress.rank.metal] }) : name}
-          >
-            <LinearGradient
-              colors={['#1D2320', '#0C0E0D']}
-              start={{ x: 1, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={[styles.memberCard, { borderColor: metalColor ? `${metalColor}66` : 'rgba(255,255,255,0.10)' }]}
+          {/* Identity: the photo inside the road to the next rank, then who and since when */}
+          <View style={styles.hero}>
+            <Pressable
+              disabled={!progress}
+              onPress={() => {
+                void HapticFeedback.selection();
+                setRankOpen(true);
+              }}
+              accessibilityRole={progress ? 'button' : 'image'}
+              accessibilityLabel={progress ? i18n.t('auto.screens__Profile__PublicProfileScreen.s19', { v0: RANK_NAMES[progress.rank.metal] }) : name}
             >
-              <View style={styles.memberTop}>
-                {progress && metalColor ? (
-                  <View style={styles.memberRank}>
-                    <RankMarkIcon metal={progress.rank.metal} size={22} />
-                    <Text style={[styles.memberRankText, { color: metalColor }]} numberOfLines={1}>
-                      {RANK_NAMES[progress.rank.metal]}
-                    </Text>
-                  </View>
-                ) : (
-                  <View />
-                )}
-                <View style={styles.memberBrand}>
-                  <Image source={WORDMARK} style={styles.memberWordmark} contentFit="contain" />
-                  <Image source={MARK} style={styles.memberMark} contentFit="contain" tintColor={WORDMARK_GREEN} />
-                </View>
-              </View>
+              <AvatarRankRing uri={profile.avatarUrl} name={name} progress={progress ? progress.progress : null} color={metalColor} />
+            </Pressable>
 
-              <View style={styles.memberWho}>
-                <View style={styles.memberNameCol}>
-                  <View style={styles.memberNameRow}>
-                    <UserBadges userId={userId} size={badgeSizeForLineHeight(26)} />
-                    <Text style={styles.memberName} numberOfLines={1}>
-                      {name}
-                    </Text>
-                  </View>
-                  <Text style={styles.memberMeta} numberOfLines={1}>
-                    {[memberSince, progress ? formatPaidTenure(badges?.paidDays ?? 0) : null].filter(Boolean).join(' · ')}
-                  </Text>
-                </View>
-                <View style={[styles.memberAvatarRing, { borderColor: metalColor ?? 'rgba(255,255,255,0.25)' }]}>
-                  {profile.avatarUrl ? (
-                    <Image source={{ uri: profile.avatarUrl }} style={styles.memberAvatar} />
-                  ) : (
-                    <View style={[styles.memberAvatar, styles.avatarFallback]}>
-                      <Text style={styles.avatarInitial}>{name.charAt(0) || '?'}</Text>
-                    </View>
-                  )}
-                </View>
-              </View>
+            {progress && metalColor ? (
+              <Pressable
+                onPress={() => {
+                  void HapticFeedback.selection();
+                  setRankOpen(true);
+                }}
+                style={[styles.rankChip, { backgroundColor: tokens.colors.background.cardSolid, borderColor: tokens.colors.border.divider }]}
+                accessibilityRole="button"
+              >
+                <RankMarkIcon metal={progress.rank.metal} size={16} />
+                <Text style={[styles.rankChipText, { color: metalColor }]} numberOfLines={1}>
+                  {RANK_NAMES[progress.rank.metal]}
+                </Text>
+                <Text style={[styles.rankChipMeta, { color: tokens.colors.text.secondary }]} numberOfLines={1}>
+                  {formatPaidTenure(badges?.paidDays ?? 0)}
+                </Text>
+              </Pressable>
+            ) : null}
 
-              {progress && metalColor ? (
-                <View style={styles.memberProgress}>
-                  <View style={styles.memberTrack}>
-                    <View
-                      style={[
-                        styles.memberFill,
-                        {
-                          backgroundColor: metalColor,
-                          width: `${Math.round(((progress.rank.level - 1 + progress.progress) / Math.max(1, USER_RANK_LADDER.length - 1)) * 100)}%`,
-                        },
-                      ]}
-                    />
-                  </View>
-                  <Text style={styles.memberProgressText} numberOfLines={1}>
-                    {progress.next && progress.daysToNext != null
-                      ? i18n.t('auto.screens__Profile__PublicProfileScreen.s22', { v0: progress.daysToNext, v1: RANK_NAMES[progress.next.metal] })
-                      : i18n.t('auto.screens__Profile__PublicProfileScreen.s23')}
-                  </Text>
-                </View>
-              ) : null}
-            </LinearGradient>
-          </Pressable>
+            <View style={styles.heroNameRow}>
+              <Text style={styles.heroName} numberOfLines={1}>
+                {name}
+              </Text>
+              <UserBadges userId={userId} size={badgeSizeForLineHeight(APP_TYPE.screenTitle.lineHeight)} />
+            </View>
+            {memberSince ? <Text style={styles.heroMeta}>{memberSince}</Text> : null}
+            {progress?.next && progress.daysToNext != null ? (
+              <Text style={styles.heroHint} numberOfLines={1}>
+                {i18n.t('auto.screens__Profile__PublicProfileScreen.s22', { v0: progress.daysToNext, v1: RANK_NAMES[progress.next.metal] })}
+              </Text>
+            ) : null}
+          </View>
 
           {/* One quiet row under the card: the numbers, and the one action */}
           <View style={styles.socialRow}>
@@ -505,34 +469,7 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
       gap: 20,
     },
-    // Member card: dark in both themes (a physical card); the rank's metal is the only colour on it
-    memberCard: {
-      width: '100%',
-      aspectRatio: 1.6,
-      borderRadius: 22,
-      borderWidth: StyleSheet.hairlineWidth,
-      padding: 20,
-      justifyContent: 'space-between',
-      overflow: 'hidden',
-      marginBottom: APP_LAYOUT.componentGap + 4,
-    },
-    memberTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    memberBrand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    memberWordmark: { height: 13, width: 13 * (637 / 64) },
-    memberMark: { height: 26, width: 26 * (215 / 158) },
-    memberRank: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
-    memberRankText: { fontSize: 14, lineHeight: 18, fontWeight: '700' },
-    memberWho: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-    memberNameCol: { flex: 1, minWidth: 0, alignItems: 'flex-end' },
-    memberNameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
-    memberName: { color: '#FFFFFF', fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3, flexShrink: 1, textAlign: 'right' },
-    memberMeta: { color: 'rgba(255,255,255,0.6)', fontSize: 13, lineHeight: 18, marginTop: 2, textAlign: 'right', fontVariant: ['tabular-nums'] },
-    memberAvatarRing: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-    memberAvatar: { width: 56, height: 56, borderRadius: 28 },
-    memberProgress: { gap: 6 },
     memberTrack: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.12)', overflow: 'hidden', transform: [{ scaleX: -1 }] },
-    memberFill: { height: '100%', borderRadius: 2 },
-    memberProgressText: { color: 'rgba(255,255,255,0.56)', fontSize: 12, lineHeight: 16, textAlign: 'right', fontVariant: ['tabular-nums'] },
     avatarFallback: {
       backgroundColor: tokens.colors.background.cardSolid,
       alignItems: 'center',
@@ -547,6 +484,23 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       ...APP_TYPE.cardSubtitle,
       color: tokens.colors.text.secondary,
     },
+    hero: { alignItems: 'center', marginBottom: 28 },
+    rankChip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      height: 28,
+      paddingHorizontal: 12,
+      borderRadius: 14,
+      borderWidth: StyleSheet.hairlineWidth,
+      marginTop: -14, // sits on the ring's lower edge, like a medal clasp
+    },
+    rankChipText: { ...APP_TYPE.caption, fontWeight: '600' },
+    rankChipMeta: { ...APP_TYPE.caption },
+    heroNameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, maxWidth: '100%' },
+    heroName: { ...APP_TYPE.screenTitle, color: tokens.colors.text.primary, flexShrink: 1, textAlign: 'center' },
+    heroMeta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
+    heroHint: { ...APP_TYPE.caption, color: tokens.colors.text.tertiary, marginTop: 2, textAlign: 'center', fontVariant: ['tabular-nums'] },
     socialRow: {
       flexDirection: 'row',
       alignItems: 'center',

@@ -903,7 +903,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                 />
               ) : (
                 <View style={[StyleSheet.absoluteFill, { backgroundColor: M.base, justifyContent: 'center', alignItems: 'center' }]}>
-                  <Camera size={64} color={whiteAlpha(0.2)} strokeWidth={2} />
+                  <Camera size={56} color={whiteAlpha(0.2)} strokeWidth={1.5} />
                 </View>
               )}
 

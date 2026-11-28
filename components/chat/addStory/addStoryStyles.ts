@@ -1,7 +1,6 @@
 /** סגנונות של AddStoryFullScreen.tsx — הועברו מקובץ המסך (פריט 52, פיצול קבצים ענקיים). */
 import { ROOT_DIR } from '../../../lib/i18n/direction';
 import { StyleSheet } from 'react-native';
-import { chatPalette } from '../chatDesignTokens';
 import { M, SW, SH, GALLERY_THUMB, CAPTURE_SIZE, CAPTURE_RING, PILL_W, PILL_GAP, CHROME_FILL, CHROME_LINE } from './storyEditorParts';
 import StaticDesignTokens from '../../../components/ui/DesignTokens';
 import { blackAlpha, whiteAlpha } from '../../../components/ui/designTokensStatic';
@@ -80,12 +79,6 @@ export const s = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  permissionBtnCompact: {
-    backgroundColor: chatPalette.primary,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 20,
-  },
 
   vignetteTop: {
     position: 'absolute',
@@ -149,7 +142,8 @@ export const s = StyleSheet.create({
   },
   gridVideoDuration: {
     color: M.text,
-    fontSize: 10,
+    fontSize: 11,
+    fontVariant: ['tabular-nums'],
     fontWeight: '600',
   },
 
@@ -164,10 +158,11 @@ export const s = StyleSheet.create({
   galleryBtn: {
     width: GALLERY_THUMB,
     height: GALLERY_THUMB,
-    borderRadius: 14,
+    borderRadius: 12,
     overflow: 'hidden',
-    borderWidth: 1.5,
-    borderColor: whiteAlpha(0.9),
+    // A quiet frame — the photo inside is the content, not the border
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: whiteAlpha(0.5),
     backgroundColor: CHROME_FILL,
     justifyContent: 'center',
     alignItems: 'center',
@@ -227,7 +222,7 @@ export const s = StyleSheet.create({
     backgroundColor: CHROME_FILL,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: CHROME_LINE,
-    borderRadius: 22,
+    borderRadius: 19, // pill radius 16 + padding 3
     padding: 3,
     gap: PILL_GAP,
   },
@@ -237,7 +232,7 @@ export const s = StyleSheet.create({
     left: 3,
     width: PILL_W,
     height: 32,
-    borderRadius: 19,
+    borderRadius: 16,
     backgroundColor: whiteAlpha(0.22),
   },
   modePill: {
@@ -245,7 +240,7 @@ export const s = StyleSheet.create({
     height: 32,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 19,
+    borderRadius: 16,
   },
   modePillText: {
     color: M.text,
@@ -256,19 +251,6 @@ export const s = StyleSheet.create({
     textShadowRadius: 2,
   },
 
-  /* ---- Permission fallback ---- */
-  permissionBtn: {
-    marginTop: 20,
-    backgroundColor: chatPalette.primary,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 24,
-  },
-  permissionBtnText: {
-    color: M.text,
-    fontSize: 15,
-    fontWeight: '700',
-  },
 
   /* ---- Text mode ---- */
   textInputArea: {
@@ -409,14 +391,6 @@ export const s = StyleSheet.create({
     gap: 8,
   },
   sharePillText: { fontSize: 16, lineHeight: 21, fontWeight: '600' },
-  sendChevronBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: chatPalette.primary,
-  },
 
   /* ---- Drawing mode ---- */
   drawTopBar: {

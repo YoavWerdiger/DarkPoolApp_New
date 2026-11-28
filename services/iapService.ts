@@ -185,6 +185,10 @@ export async function loadStorePrices(): Promise<Record<string, StorePrice>> {
 export async function purchasePlan(planId: string, userId: string): Promise<IapPurchaseOutcome> {
   const target = skuForPlan(planId);
   if (!target) return { kind: 'error', message: 'המסלול לא זמין לרכישה באפליקציה.' };
+  if (!IAP_NATIVE_AVAILABLE) {
+    // Expo Go / dev client without the store module — say so instead of a vague error
+    return { kind: 'error', message: 'רכישה עובדת רק באפליקציה שהותקנה מהחנות (TestFlight / Google Play), לא ב-Expo Go.' };
+  }
   if (!(await ensureConnection())) return { kind: 'error', message: 'החנות לא זמינה כרגע. נסה שוב.' };
   await startIapListeners();
 

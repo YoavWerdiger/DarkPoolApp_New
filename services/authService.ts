@@ -1251,7 +1251,8 @@ export class AuthService {
       const { data, error } = await supabase.rpc('complete_user_registration', {
         user_id: user.id,
         user_full_name: registrationData.full_name,
-        user_phone: registrationData.phone,
+        // טלפון אופציונלי: ריק → null (CHECK ^[0-9]{10,15}$ ב-users.phone)
+        user_phone: registrationData.phone?.trim() ? registrationData.phone.trim() : null,
         user_track_id: registrationData.track_id,
         user_intro_data: registrationData.intro_data
       });

@@ -32,6 +32,14 @@ const RegistrationPhoneScreen = ({ navigation }: { navigation: any }) => {
   const e164 = toE164IsraeliPhone(phone);
   const canContinue = !loading && !!e164;
 
+  // טלפון לא חובה: האימות במייל (OTP), והטלפון רק ליצירת קשר (Apple 5.1.1)
+  const handleSkip = () => {
+    void HapticFeedback.selection();
+    setError('');
+    setData({ ...data, phone: '' });
+    navigation.navigate('RegistrationEmail');
+  };
+
   const handleNext = async () => {
     setError('');
     if (!e164) {
@@ -108,14 +116,23 @@ const RegistrationPhoneScreen = ({ navigation }: { navigation: any }) => {
         });
       }}
       footer={
-        <CashAppButton
-          title={i18n.t('auto.screens__Auth__RegistrationPhoneScreen.s9')}
-          variant="primary"
-          size="lg"
-          onPress={handleNext}
-          loading={loading}
-          disabled={!canContinue}
-        />
+        <View>
+          <CashAppButton
+            title={i18n.t('auto.screens__Auth__RegistrationPhoneScreen.s9')}
+            variant="primary"
+            size="lg"
+            onPress={handleNext}
+            loading={loading}
+            disabled={!canContinue}
+          />
+          <CashAppButton
+            title={i18n.t('auto.screens__Auth__RegistrationIntroQuestionScreen.s4')}
+            variant="ghost"
+            size="lg"
+            onPress={handleSkip}
+            disabled={loading}
+          />
+        </View>
       }
     >
       {error ? (

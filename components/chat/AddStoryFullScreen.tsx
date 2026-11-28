@@ -27,7 +27,7 @@ import {
 } from '../../lib/mediaRecentsCache';
 import { Audio, Video, ResizeMode } from '../../lib/expoAvSafe';
 import * as FileSystem from 'expo-file-system/legacy';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CameraView, useCameraPermissions, CameraType } from 'expo-camera';
 import Reanimated, {
@@ -1252,7 +1252,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               <Ionicons name="happy-outline" size={22} color={M.text} />
             </TouchableOpacity>
             <TouchableOpacity style={s.topIconBtn} onPress={() => openTextEditor()} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s20')}>
-              <MaterialCommunityIcons name="format-text" size={22} color={M.text} />
+              <Ionicons name="text-outline" size={22} color={M.text} />
             </TouchableOpacity>
           </View>
           <TouchableOpacity

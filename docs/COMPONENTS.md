@@ -67,7 +67,7 @@ import DesignTokens from 'components/ui/DesignTokens'; // סטטי — רק onMe
 **ספרייה אחת: Ionicons** (`@expo/vector-icons`).
 `components/ui/icons.tsx` — השמות הישנים של lucide (`Trash2`, `Search`...) מצוירים ב-Ionicons, כך שאין יותר
 `lucide-react-native` בקוד האפליקציה. מסך חדש: `<Ionicons name="..." />` ישירות.
-נשאר: MaterialCommunityIcons / Feather בתפריט הצדדי ובעורך הסטורי.
+חריג יחיד: נעץ (pushpin) של MaterialCommunityIcons ברשימת הקבוצות — ל-Ionicons יש רק סיכת מפה.
 
 ## מצב ההגירה
 

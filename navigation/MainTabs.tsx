@@ -11,7 +11,7 @@ import { Image, Image as ExpoImage } from 'expo-image';
 import { createDrawerNavigator, DrawerContentComponentProps } from '@react-navigation/drawer';
 import { CommonActions } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { SUPABASE_URL } from '../config/publicEnv';
 import NewsScreen from '../screens/News';
 import NewsEconomicCalendarScreen from '../screens/News/NewsEconomicCalendarScreen';
@@ -67,7 +67,6 @@ const DRAWER_MENU_LOGO_LIGHT = require('../assets/branding/drawer-logo-light.png
 /** גובה מקורי של לוגו המגירה — לא להקטין (הריבוע המרוחק נראה כתמונה ממוזערת). */
 const DRAWER_MENU_LOGO_HEIGHT = 96;
 
-type DrawerIconFamily = 'ion' | 'mci' | 'feather';
 
 /** סדר מלמעלה למטה לפי חשיבות (מגירה) */
 const DRAWER_ITEMS: Array<{
@@ -84,14 +83,13 @@ const DRAWER_ITEMS: Array<{
     | 'MarketsHeatmap';
   title: string;
   icon: string;
-  iconFamily?: DrawerIconFamily;
 }> = [
   { name: 'Chat', title: i18n.t('drawer.chat'), icon: 'chatbubbles-outline' },
   { name: 'Courses', title: i18n.t('drawer.courses'), icon: 'school-outline' },
   { name: 'Portfolios', title: i18n.t('drawer.portfolios'), icon: 'book-outline' },
   { name: 'DarkPool', title: i18n.t('drawer.darkPool'), icon: 'eye-outline' },
   { name: 'News', title: i18n.t('drawer.news'), icon: 'newspaper-outline' },
-  { name: 'Tweets', title: i18n.t('drawer.tweets'), icon: 'twitter', iconFamily: 'feather' },
+  { name: 'Tweets', title: i18n.t('drawer.tweets'), icon: 'logo-twitter' },
   { name: 'NewsEarnings', title: i18n.t('drawer.earnings'), icon: 'notifications-outline' },
   { name: 'NewsCalendar', title: i18n.t('drawer.calendar'), icon: 'calendar-outline' },
   { name: 'Watchlist', title: i18n.t('drawer.watchlist'), icon: 'list-outline' },
@@ -242,25 +240,11 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
               accessibilityRole="button"
               accessibilityState={{ selected: focused }}
             >
-              {item.iconFamily === 'mci' ? (
-                <MaterialCommunityIcons
-                  name={item.icon as React.ComponentProps<typeof MaterialCommunityIcons>['name']}
-                  size={24}
-                  color={focused ? ACCENT : tokens.colors.text.primary}
-                />
-              ) : item.iconFamily === 'feather' ? (
-                <Feather
-                  name={item.icon as React.ComponentProps<typeof Feather>['name']}
-                  size={22}
-                  color={focused ? ACCENT : tokens.colors.text.primary}
-                />
-              ) : (
-                <Ionicons
-                  name={item.icon as React.ComponentProps<typeof Ionicons>['name']}
-                  size={24}
-                  color={focused ? ACCENT : tokens.colors.text.primary}
-                />
-              )}
+              <Ionicons
+                name={item.icon as React.ComponentProps<typeof Ionicons>['name']}
+                size={24}
+                color={focused ? ACCENT : tokens.colors.text.primary}
+              />
               <Text style={[drawerStyles.label, focused && drawerStyles.labelActive]}>{item.title}</Text>
               {focused ? (
                 <Ionicons

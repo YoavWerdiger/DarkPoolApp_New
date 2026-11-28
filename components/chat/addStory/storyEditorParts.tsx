@@ -5,7 +5,7 @@ import { logger } from '../../../utils/logger';
 import { View, Text, TouchableOpacity, StyleSheet, Modal, Pressable, Dimensions, TextInput, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as FileSystem from 'expo-file-system/legacy';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import Reanimated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, interpolate, Easing, runOnJS } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -476,7 +476,7 @@ export function TextEditorOverlay({
             style={editorStyles.toolBtn}
             onPress={() => setFontSize(prev => prev >= 42 ? 18 : prev + 4)}
           >
-            <MaterialCommunityIcons name="format-size" size={20} color={M.text} />
+            <Ionicons name="resize-outline" size={20} color={M.text} />
           </TouchableOpacity>
         </View>
       </View>

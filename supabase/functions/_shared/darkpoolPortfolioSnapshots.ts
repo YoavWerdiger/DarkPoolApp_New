@@ -239,17 +239,26 @@ export async function loadCachedPriceMaps(
   // בצ'אנקים: PostgREST מחזיר עד 1,000 שורות לבקשה — עם ~1,100 טיקרים (טראמפ) נפלו
   // ~100 טיקרים אקראיים בכל ריצה ונספרו כבלי מחיר
   const cutoff = Date.now() - maxAgeMs;
-  const CHUNK = 150;
-  for (let i = 0; i < unique.length; i += CHUNK) {
+  // 40 ולא 150: כל שורה היא סדרה של שנים (~13KB דחוס) — 150 בבקשה עברו את statement_timeout (8s)
+  // של PostgREST בכל ריצה של טראמפ (כל 20 דק׳), והטיקרים שנפלו נמשכו מחדש מהספק (WORKER_RESOURCE_LIMIT).
+  const CHUNK = 40;
+  const loadChunk = async (
+    tickersChunk: string[],
+  ): Promise<{ ticker: string; series: unknown; fetched_at: string | null }[]> => {
     const { data, error } = await supabase
       .from('market_daily_prices')
       .select('ticker, series, fetched_at')
-      .in('ticker', unique.slice(i, i + CHUNK));
-    if (error) {
-      console.warn('loadCachedPriceMaps', error.message);
-      continue;
-    }
-    for (const row of data ?? []) {
+      .in('ticker', tickersChunk);
+    if (!error) return (data ?? []) as { ticker: string; series: unknown; fetched_at: string | null }[];
+    console.warn('loadCachedPriceMaps', tickersChunk.length, error.message);
+    // timeout בצ'אנק — מנסים שוב בחצאים במקום לוותר על כל הטיקרים בו
+    if (tickersChunk.length <= 5) return [];
+    const mid = Math.ceil(tickersChunk.length / 2);
+    return [...(await loadChunk(tickersChunk.slice(0, mid))), ...(await loadChunk(tickersChunk.slice(mid)))];
+  };
+  for (let i = 0; i < unique.length; i += CHUNK) {
+    const data = await loadChunk(unique.slice(i, i + CHUNK));
+    for (const row of data) {
       const map = seriesMapFromJson(row.series);
       if (!map.size) continue;
       const sym = String(row.ticker).toUpperCase();

@@ -142,6 +142,9 @@ serve(async (req) => {
     ciks = Array.from(new Set([...newCiks, ...(data ?? []).map((r) => String(r.cik))]));
   }
 
+  // ה-cron רץ ב-35 */3 UTC — הריצה של 00:35 היא הראשונה של היום
+  const recheckLatest = new Date().getUTCHours() < 3;
+
   const results: Array<Record<string, unknown>> = [];
   for (const cik of ciks) {
     if (Date.now() - started > TIME_BUDGET_MS) {
@@ -187,7 +190,9 @@ serve(async (req) => {
       let skipped = 0;
       for (const [i, f] of filings.entries()) {
         if (Date.now() - started > TIME_BUDGET_MS) break;
-        if (i > 0 && !body.refresh && done.has(f.period)) {
+        // ההגשה האחרונה נקראת שוב (הגשה מתוקנת) רק בריצה הראשונה של היום — לא בכל 3 שעות:
+        // קריאה חוזרת של טבלת האחזקות של כל הקרנות הגדולות בכל ריצה חרגה מזיכרון ה-worker (546)
+        if ((i > 0 || !recheckLatest) && !body.refresh && done.has(f.period)) {
           skipped++;
           continue;
         }

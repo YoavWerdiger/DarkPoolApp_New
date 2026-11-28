@@ -2,12 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Modal, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { Image } from 'expo-image';
+import { BellRing } from 'lucide-react-native';
 import * as Updates from 'expo-updates';
 import i18n from '../lib/i18n';
 import { TEXT_DIR } from '../lib/i18n/language';
 import { useDesignTokens } from './ui/DesignTokens';
-import { useTheme } from '../context/ThemeContext';
 import { APP_TYPE } from './ui/appType';
 import { APP_LAYOUT } from './ui/appLayout';
 import UIButton from './ui/UIButton';
@@ -16,9 +15,7 @@ import { logger } from '../utils/logger';
 const TAG = 'ota';
 /** Don't ask the update server more than once in this window when the app comes back to the foreground */
 const MIN_CHECK_GAP_MS = 10 * 60 * 1000;
-const LOGO_DARK = { uri: 'https://wpmrtczbfcijoocguime.supabase.co/storage/v1/object/public/app-media/image%20(3).png' };
-const LOGO_LIGHT = require('../assets/branding/welcome-logo-light.png');
-const LOGO = 260;
+const BADGE = 120;
 
 /**
  * OTA updates without the store: on launch and whenever the app returns to the foreground, check
@@ -27,7 +24,6 @@ const LOGO = 260;
  */
 export default function OtaUpdateBanner() {
   const tokens = useDesignTokens();
-  const { isDarkMode } = useTheme();
   const insets = useSafeAreaInsets();
   const [ready, setReady] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -69,8 +65,11 @@ export default function OtaUpdateBanner() {
       <View style={[styles.root, { backgroundColor: colors.background.primary, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
         <View style={styles.center}>
           <View style={styles.stage}>
-            <Animated.View entering={FadeIn.duration(500)}>
-              <Image source={isDarkMode ? LOGO_DARK : LOGO_LIGHT} style={styles.logo} contentFit="contain" />
+            <Animated.View
+              entering={FadeIn.duration(500)}
+              style={[styles.badge, { backgroundColor: colors.background.cardSolid, borderColor: colors.border.divider }]}
+            >
+              <BellRing size={52} color={colors.text.accent} strokeWidth={1.75} />
             </Animated.View>
           </View>
           <Text style={[styles.title, { color: colors.text.primary }]}>{i18n.t('auto.components__OtaUpdateBanner.title')}</Text>
@@ -106,8 +105,8 @@ export default function OtaUpdateBanner() {
 const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  stage: { alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  logo: { width: LOGO, height: LOGO },
+  stage: { alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
+  badge: { width: BADGE, height: BADGE, borderRadius: BADGE / 2, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   title: { ...APP_TYPE.pageTitle, textAlign: 'center', writingDirection: TEXT_DIR },
   body: { ...APP_TYPE.body, textAlign: 'center', writingDirection: TEXT_DIR, maxWidth: 320 },
   actions: { gap: 8 },

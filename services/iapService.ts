@@ -151,7 +151,11 @@ export async function startIapListeners(): Promise<void> {
       void restorePurchases().then(({ restored }) =>
         resolve(restored > 0 ? { kind: 'success', planId: planForSku(sku) ?? '', expiresAt: null } : { kind: 'error', message: 'המנוי כבר פעיל בחשבון החנות. נסה «שחזור רכישות».' }),
       );
-    } else resolve({ kind: 'error', message: 'הרכישה לא הושלמה. נסה שוב.' });
+    } else {
+      logger.error(TAG, 'purchase error', err);
+      // The store's code in the message, so a failed test purchase says why (e.g. sku-not-found, network)
+      resolve({ kind: 'error', message: `הרכישה לא הושלמה. נסה שוב.\n(${err.code ?? 'unknown'}${err.message ? `: ${err.message}` : ''})` });
+    }
   });
   // רכישות שממתינות לסיום מהפעלה קודמת
   try {
@@ -221,7 +225,7 @@ export async function purchasePlan(planId: string, userId: string): Promise<IapP
     await loadStorePrices();
     price = priceCache.get(target.sku);
   }
-  if (!price) return { kind: 'error', message: 'המוצר לא נמצא בחנות. נסה שוב מאוחר יותר.' };
+  if (!price) return { kind: 'error', message: `המוצר לא נמצא בחנות. נסה שוב מאוחר יותר.\n(${target.sku})` };
 
   track('purchase_started', { plan: planId, platform: Platform.OS });
   const outcome = new Promise<IapPurchaseOutcome>((resolve) => waiters.set(target.sku, resolve)).then((o) => {
@@ -255,7 +259,7 @@ export async function purchasePlan(planId: string, userId: string): Promise<IapP
     waiters.delete(target.sku);
     if (e?.code === ErrorCode.UserCancelled) return { kind: 'cancelled' };
     logger.error(TAG, 'requestPurchase failed', e);
-    return { kind: 'error', message: 'הרכישה לא הושלמה. נסה שוב.' };
+    return { kind: 'error', message: `הרכישה לא הושלמה. נסה שוב.\n(${e?.code ?? 'unknown'}${e?.message ? `: ${e.message}` : ''})` };
   }
   return outcome;
 }

@@ -68,17 +68,22 @@ export function TradeReceiptCard(p: Props) {
               ) : null}
             </View>
           ) : null}
-          <View style={[s.verbPill, { backgroundColor: `${toneColor}1F` }]}>
-            <View style={[s.verbDot, { backgroundColor: toneColor }]} />
-            <Text style={[s.verbText, { color: toneColor }]}>{p.verb}</Text>
+          {/* למעלה הטיקר (על מה הקבלה), למטה הפעולה בצבע שלה */}
+          <View style={[s.verbPill, { backgroundColor: c.background.tertiary }]}>
+            <Text style={[s.verbText, s.tickerText, { color: c.text.primary }]}>{toDataIsland(p.ticker)}</Text>
           </View>
-          <Text style={s.amount} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-            {toDataIsland(p.amount ?? p.ticker)}
-          </Text>
-          <Text style={s.amountSub} numberOfLines={1}>
-            {p.amount ? (p.amountLabel ? `${p.amountLabel} · ` : '') : ''}
-            {toDataIsland(p.ticker)}
-          </Text>
+          {p.amount ? (
+            <Text style={s.amount} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+              {toDataIsland(p.amount)}
+            </Text>
+          ) : null}
+          {/* הפעולה בגלולה ברקע של הצבע שלה (ירוק לקנייה, אדום למכירה) — בלי תווית סכום */}
+          <View style={[s.actionPill, { backgroundColor: `${toneColor}1F`, direction: UI_DIR }]}>
+            <View style={[s.verbDot, { backgroundColor: toneColor }]} />
+            <Text style={[s.amountSub, { color: toneColor }]} numberOfLines={1}>
+              {p.verb}
+            </Text>
+          </View>
         </View>
 
         {sections.map((sec, si) => (
@@ -181,6 +186,8 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     // The action (buy / sell) and the ticker are what the receipt is about — they get the room
     verbPill: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6, marginTop: 4 },
     verbDot: { width: 8, height: 8, borderRadius: 4 },
+    tickerText: { writingDirection: 'ltr', letterSpacing: 0.4 },
+    actionPill: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6 },
     verbText: { fontSize: 17, lineHeight: 22, fontWeight: '700', writingDirection: TEXT_DIR },
     amount: {
       fontSize: 34,

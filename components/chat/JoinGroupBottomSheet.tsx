@@ -20,9 +20,9 @@ import { APP_LAYOUT } from '../ui/appLayout';
 import UIButton from '../ui/UIButton';
 
 import { ON_PREMIUM_GOLD, PREMIUM_GOLD } from '../ui/designTokensStatic';
-const AVATAR = 84;
+const AVATAR = 88;
 /** גובה התוכן הקבוע (טבעת + שם + חברים + כפתור) — הערכה מדויקת כדי שהשיט ייפתח ישר לגובה הנכון בלי «קפיצה» */
-const CONTENT_EST_PX = 8 + (AVATAR + 12) + 16 + 30 + 28 + 36 + 150 + 56;
+const CONTENT_EST_PX = 8 + AVATAR + 16 + 30 + 24 + 28 + 150 + 56;
 
 /** זהב Premium — כמו תגית מסחר מוקדם */
 
@@ -101,10 +101,12 @@ export default function JoinGroupBottomSheet({
       paddingTop: APP_LAYOUT.stackGapSmall,
     },
     avatarRing: {
-      width: AVATAR + 12,
-      height: AVATAR + 12,
-      borderRadius: (AVATAR + 12) / 2,
-      backgroundColor: DesignTokens.colors.background.primary,
+      width: AVATAR,
+      height: AVATAR,
+      borderRadius: AVATAR / 2,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: DesignTokens.colors.border.divider,
+      overflow: 'hidden',
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: APP_LAYOUT.componentGap,
@@ -182,8 +184,8 @@ export default function JoinGroupBottomSheet({
     },
     perks: {
       alignSelf: 'stretch',
-      marginTop: APP_LAYOUT.componentGap + 4,
-      paddingVertical: 4,
+      marginTop: APP_LAYOUT.sectionGap,
+      paddingVertical: 2,
       paddingHorizontal: APP_LAYOUT.cardPadding,
       borderRadius: 22,
       backgroundColor: DesignTokens.colors.background.primary,
@@ -192,7 +194,7 @@ export default function JoinGroupBottomSheet({
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      paddingVertical: 12,
+      paddingVertical: 14,
     },
     perkDivider: {
       borderBottomWidth: StyleSheet.hairlineWidth,
@@ -222,34 +224,20 @@ export default function JoinGroupBottomSheet({
       marginTop: 2,
     },
     perkIcon: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
+      width: 32,
+      height: 32,
+      borderRadius: 16,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: DesignTokens.colors.background.tertiary,
     },
-    stats: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: 8,
-      marginTop: APP_LAYOUT.stackGapSmall,
-    },
-    statChip: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 5,
-      height: 28,
-      paddingHorizontal: 10,
-      borderRadius: 14,
-      backgroundColor: DesignTokens.colors.background.primary,
-    },
-    statText: {
+    meta: {
       ...APP_TYPE.caption,
-      fontWeight: '600',
       color: DesignTokens.colors.text.secondary,
       fontVariant: ['tabular-nums'],
+      textAlign: 'center',
+      writingDirection: TEXT_DIR,
+      marginTop: 4,
     },
     footnote: {
       ...APP_TYPE.caption,
@@ -288,32 +276,26 @@ export default function JoinGroupBottomSheet({
       ) : null}
 
 
-      {/* חברים / הודעות — שהשיט לא ירגיש ריק כשאין תיאור */}
+      {/* Members · messages — one quiet line instead of chips */}
       {(group.members_count ?? 0) > 0 || (group.messages_count ?? 0) > 0 ? (
-        <View style={styles.stats}>
-          {(group.members_count ?? 0) > 0 ? (
-            <View style={styles.statChip}>
-              <Ionicons name="people-outline" size={14} color={DesignTokens.colors.text.secondary} />
-              <Text style={styles.statText}>
-                {group.members_count === 1
-                  ? i18n.t('auto.components__chat__JoinGroupBottomSheet.j8')
-                  : i18n.t('auto.components__chat__JoinGroupBottomSheet.j1', {
-                      v0: (group.members_count ?? 0).toLocaleString(appLocale()),
-                    })}
-              </Text>
-            </View>
-          ) : null}
-          {(group.messages_count ?? 0) > 0 ? (
-            <View style={styles.statChip}>
-              <Ionicons name="chatbubble-outline" size={13} color={DesignTokens.colors.text.secondary} />
-              <Text style={styles.statText}>
-                {i18n.t('auto.components__chat__JoinGroupBottomSheet.j2', {
+        <Text style={styles.meta}>
+          {[
+            (group.members_count ?? 0) > 0
+              ? group.members_count === 1
+                ? i18n.t('auto.components__chat__JoinGroupBottomSheet.j8')
+                : i18n.t('auto.components__chat__JoinGroupBottomSheet.j1', {
+                    v0: (group.members_count ?? 0).toLocaleString(appLocale()),
+                  })
+              : null,
+            (group.messages_count ?? 0) > 0
+              ? i18n.t('auto.components__chat__JoinGroupBottomSheet.j2', {
                   v0: (group.messages_count ?? 0).toLocaleString(appLocale()),
-                })}
-              </Text>
-            </View>
-          ) : null}
-        </View>
+                })
+              : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </Text>
       ) : null}
 
       {group.description ? <Text style={styles.description}>{group.description}</Text> : null}
@@ -349,16 +331,16 @@ export default function JoinGroupBottomSheet({
         {(isAnnouncement
           ? [
               { icon: 'megaphone-outline' as const, title: 'j3', sub: 'j4' },
-              { icon: 'notifications-off-outline' as const, title: null, sub: 'j7' },
+              { icon: 'notifications-off-outline' as const, title: 'j9', sub: 'j7' },
             ]
           : [
               { icon: 'chatbubbles-outline' as const, title: 'j5', sub: 'j6' },
-              { icon: 'notifications-off-outline' as const, title: null, sub: 'j7' },
+              { icon: 'notifications-off-outline' as const, title: 'j9', sub: 'j7' },
             ]
         ).map((row, i, arr) => (
           <View key={row.sub} style={[styles.perkRow, i < arr.length - 1 && styles.perkDivider]}>
             <View style={styles.perkIcon}>
-              <Ionicons name={row.icon} size={18} color={DesignTokens.colors.text.primary} />
+              <Ionicons name={row.icon} size={16} color={DesignTokens.colors.text.secondary} />
             </View>
             <View style={{ flex: 1 }}>
               {row.title ? (

@@ -3932,8 +3932,9 @@
     "j4": "Only admins post — you get every update",
     "j5": "Discussion group",
     "j6": "Every member can post, reply and share",
-    "j7": "You can mute or leave the group anytime",
-    "j8": "1 member"
+    "j7": "Mute or leave anytime",
+    "j8": "1 member",
+    "j9": "No commitment"
   },
   "components__chat__ForwardMessageModal": {
     "s1": "Group",

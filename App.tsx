@@ -35,7 +35,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { HapticFeedback } from './utils/hapticFeedback';
 import { Fingerprint } from 'lucide-react-native';
-import { rootNavigationRef } from './navigation/rootNavigationRef';
+import { rootNavigationRef, type NavigateByName } from './navigation/rootNavigationRef';
 import PublicProfileScreen from './screens/Profile/PublicProfileScreen';
 import StoryViewerScreen from './screens/Stories/StoryViewerScreen';
 import AddStoryScreen from './screens/Stories/AddStoryScreen';
@@ -356,7 +356,7 @@ function AppContent() {
         }
         try {
           if (args.params) {
-            rootNavigationRef.navigate(args.name as never, args.params as never);
+            (rootNavigationRef as unknown as NavigateByName).navigate(args.name, args.params);
           } else {
             rootNavigationRef.navigate(args.name as never);
           }

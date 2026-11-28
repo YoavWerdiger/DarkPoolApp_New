@@ -56,7 +56,7 @@ import {
 } from '../../navigation/mainDrawerNav';
 import { MainDrawerRegistration } from '../../navigation/MainDrawerRegistration';
 import { supabase } from '../../lib/supabase';
-import { ChatGroup } from '../../types/chat.types';
+import { ChatGroup, ChatMemberRole } from '../../types/chat.types';
 import { Bell, BellOff, Pin, PinOff } from 'lucide-react-native';
 import ChatListSwipeRow from '../../components/chat/ChatListSwipeRow';
 import { getCachedGroupMuteMap, setGroupMuted, subscribeGroupMutes, type GroupMuteMap } from '../../lib/notificationGroupMute';
@@ -873,7 +873,7 @@ export default function ChatGroupsListScreen() {
       setIsJoining(false);
       setAllGroups((prev) =>
         prev.map((g) =>
-          g.id === group.id ? { ...g, is_member: true, my_role: 'member' } : g,
+          g.id === group.id ? { ...g, is_member: true, my_role: ChatMemberRole.MEMBER } : g,
         ),
       );
       void HapticFeedback.impactLight();
@@ -1839,7 +1839,6 @@ export default function ChatGroupsListScreen() {
               data={listData}
               renderItem={renderRow}
               keyExtractor={(item) => item.id}
-              ListHeaderComponent={null}
               ListEmptyComponent={renderEmpty}
               refreshControl={
                 <RefreshControl hideNative

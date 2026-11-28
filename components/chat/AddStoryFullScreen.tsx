@@ -1397,7 +1397,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
   const body = (
     <>
       {/* expo-status-bar (לא של RN): ב-Info.plist UIViewControllerBasedStatusBarAppearance=true — StatusBar של RN מדווח שגיאה */}
-      <StatusBar style="light" backgroundColor="transparent" translucent />
+      <StatusBar style="light" />
       <GestureRoot style={s.fullFlex}>
         {/*
           dismissY animates this root, but dismiss Pan is NOT wrapped around chrome.

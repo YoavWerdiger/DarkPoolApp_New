@@ -254,9 +254,9 @@ function LearningScreen() {
   const [linkUrl, setLinkUrl] = useState('');
   const [linkText, setLinkText] = useState('');
   const [showColorPicker, setShowColorPicker] = useState(false);
-  const [selectedColor, setSelectedColor] = useState(DesignTokens.colors.text.primary);
+  const [selectedColor, setSelectedColor] = useState<string>(DesignTokens.colors.text.primary);
   const [richTextContent, setRichTextContent] = useState<any[]>([]);
-  const [currentFormatting, setCurrentFormatting] = useState({
+  const [currentFormatting, setCurrentFormatting] = useState<{ bold: boolean; color: string; link: string | null }>({
     bold: false,
     color: DesignTokens.colors.text.primary,
     link: null,
@@ -303,7 +303,7 @@ function LearningScreen() {
   const courseScrollYRef = useRef(0);
   const courseViewportHRef = useRef(0);
   const courseContentRef = useRef<ViewInstance>(null);
-  const lessonNodeRefs = useRef(new Map<string, View>());
+  const lessonNodeRefs = useRef(new Map<string, ViewInstance>());
   const progressTargetYRef = useRef<number | null>(null);
   const [courseJumpDir, setCourseJumpDir] = useState<'up' | 'down'>('up');
 
@@ -2384,7 +2384,7 @@ function LearningScreenGate() {
   }, [showPurchaseLock, navigation]);
   const locked = isCourseTeaserLocked(courseId);
   // Android: BlurView מטשטש רק תוכן שעטוף ב-BlurTargetView
-  const blurTargetRef = useRef<View>(null);
+  const blurTargetRef = useRef<ViewInstance>(null);
   return (
     <View style={{ flex: 1 }}>
       <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }} pointerEvents={locked || purchaseLocked ? 'none' : 'auto'}>

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, type ImageSourcePropType } from 'react-native';
-import { Image } from 'expo-image';
+import { Image, type ImageProps as ExpoImageProps } from 'expo-image';
 import Animated, {
   FadeInDown,
   useAnimatedStyle,
@@ -128,7 +128,7 @@ const OnboardingChoiceRow: React.FC<OnboardingChoiceRowProps> = ({
             >
               {logo ? (
                 <Image
-                  source={typeof logo === 'string' ? { uri: logo } : logo}
+                  source={(typeof logo === 'string' ? { uri: logo } : logo) as ExpoImageProps['source']}
                   style={styles.logo}
                   contentFit="cover"
                   cachePolicy="memory-disk"

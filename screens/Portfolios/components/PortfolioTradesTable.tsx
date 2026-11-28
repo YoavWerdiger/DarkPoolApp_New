@@ -274,7 +274,7 @@ export default function PortfolioTradesTable({
                 : null;
 
             let pnlDisplay = '—';
-            let pnlColor = tokens.colors.text.secondary;
+            let pnlColor: string = tokens.colors.text.secondary;
             let pnlPct: string | null = null;
 
             if (mode === 'open') {

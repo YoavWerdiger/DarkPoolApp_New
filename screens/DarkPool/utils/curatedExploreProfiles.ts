@@ -188,7 +188,7 @@ function ceoExplore(
     id,
     name,
     subtitle,
-    image_url: curatedCeoPortraitUrl(id) ?? undefined,
+    image_url: curatedCeoPortraitUrl(id) ?? null,
     kind: 'insider',
     ticker,
     activity_score,

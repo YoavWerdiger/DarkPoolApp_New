@@ -11,7 +11,7 @@ import {
   buildNotificationNavigateArgs,
   type NotificationNavTarget,
 } from '../lib/notificationRouting';
-import { rootNavigationRef } from '../navigation/rootNavigationRef';
+import { rootNavigationRef, type NavigateByName } from '../navigation/rootNavigationRef';
 import type { ShareableAttachment, ShareableEntityRef } from '../types/shareableEntity';
 
 export function entityRefToNavTarget(ref: ShareableEntityRef): NotificationNavTarget | null {
@@ -65,5 +65,5 @@ export function openShareableEntity(attachment: ShareableAttachment): void {
 
   const args = buildNotificationNavigateArgs(target);
   if (!rootNavigationRef.isReady()) return;
-  rootNavigationRef.navigate(args.name as never, args.params as never);
+  (rootNavigationRef as unknown as NavigateByName).navigate(args.name, args.params);
 }

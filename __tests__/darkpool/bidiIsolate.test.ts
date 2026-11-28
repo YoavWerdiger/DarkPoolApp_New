@@ -18,7 +18,6 @@ import {
 import { formatInsiderDisplayName } from '../../screens/DarkPool/utils/investorPlaceholder';
 import {
   DARK_POOL_TYPE,
-  darkPoolHebrewTitleStyle,
   darkPoolPhysicalLeftText,
   darkPoolPhysicalRightText,
   darkPoolSectionTitle,

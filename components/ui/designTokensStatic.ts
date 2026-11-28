@@ -875,7 +875,8 @@ function buildGlassCardPrimaryStyle(
 
 /** בונה טוקנים לפי theme — ללא React (ל-hook נפרד). */
 export function createDesignTokensForTheme(isDarkMode: boolean): DesignTokensThemeBundle {
-  const themeColors = isDarkMode ? darkColors : lightColors;
+  // אותם מפתחות בשתי הערכות; הטיפוס נלקח מהכהה (ערכי ה-hex הליטרליים שונים)
+  const themeColors = (isDarkMode ? darkColors : lightColors) as typeof darkColors;
   return {
     colors: {
       ...themeColors,

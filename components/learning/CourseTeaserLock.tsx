@@ -2,7 +2,7 @@ import { UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useEffect, useMemo, useState, type RefObject } from 'react';
-import { View, Text, StyleSheet, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, Platform, useWindowDimensions, type ViewInstance } from 'react-native';
 import { DayNavBlurButton, DRAWER_MENU_BUTTON_SIZE } from '../ui/DayNavBlurButton';
 import { useNavigation } from '@react-navigation/native';
 import { HapticFeedback } from '../../utils/hapticFeedback';
@@ -79,7 +79,7 @@ export function CourseTeaserLock({
   courseId: string;
   onBack: () => void;
   /** Android: התוכן לטשטוש (BlurTargetView) — בלי זה BlurView ב-Android הוא רק שכבה שקופה */
-  blurTarget?: RefObject<View | null>;
+  blurTarget?: RefObject<ViewInstance | null>;
 }) {
   const navigation = useNavigation<any>();
   const tokens = useDesignTokens();

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Pressable, ViewStyle, StyleSheet, Platform, StyleProp } from 'react-native';
+import { View, Pressable, ViewStyle, StyleSheet, Platform, StyleProp, type AccessibilityRole, type AccessibilityState } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useDesignTokens, DesignTokens as StaticDesignTokens } from './DesignTokens';
 import { LIGHT_CANVAS } from './designTokensStatic';
@@ -44,6 +44,9 @@ export interface UICardProps {
   contentContainerStyle?: StyleProp<ViewStyle>;
   pressable?: boolean;
   accessibilityLabel?: string;
+  /** ברירת מחדל button (כשיש onPress) — למשל switch לכרטיס מתג */
+  accessibilityRole?: AccessibilityRole;
+  accessibilityState?: AccessibilityState;
   /** השבתת מסגרת הזכוכית הפנימית כשיש מסגרת accent חיצונית */
   showGlassBorder?: boolean;
   /** השבתת רטט בלחיצה (ברירת מחדל: רטט קל פעיל אם יש onPress) */
@@ -70,6 +73,8 @@ const UICard: React.FC<UICardProps> = ({
   contentContainerStyle,
   pressable = false,
   accessibilityLabel,
+  accessibilityRole = 'button',
+  accessibilityState,
   showGlassBorder = false,
   haptic = true,
   disableBlur = false,
@@ -128,21 +133,6 @@ const UICard: React.FC<UICardProps> = ({
           borderColor: StaticDesignTokens.onboardingInputSurface.borderColor,
           ...shadows.none,
         };
-      case 'glass':
-      case 'blur':
-      case 'default':
-        if (isDarkMode && !useNativeBlur) {
-          return {
-            backgroundColor: darkCardSurface(glassIntensity),
-            borderWidth: 0,
-            ...shadows.none,
-          };
-        }
-        return {
-          backgroundColor: 'transparent',
-          borderWidth: 0,
-          ...shadows.none,
-        };
       default:
         return {
           backgroundColor: 'transparent',
@@ -167,12 +157,8 @@ const UICard: React.FC<UICardProps> = ({
 
   const flatOuterStyle = StyleSheet.flatten(style) as ViewStyle | undefined;
   const isInputGlass = resolvedVariant === 'inputGlass';
-  const legacyGlassVariant =
-    resolvedVariant === 'glass' ||
-    resolvedVariant === 'blur' ||
-    resolvedVariant === 'default';
-  const usesGlassLayers =
-    isInputGlass || (!isDarkMode && legacyGlassVariant) || (isDarkMode && useNativeBlur);
+  // glass / blur / default כבר הומרו ל-soft למעלה — שכבות זכוכית רק ל-inputGlass או לבלר נייטיב בכהה
+  const usesGlassLayers = isInputGlass || (isDarkMode && useNativeBlur);
   const inputSurface = StaticDesignTokens.onboardingInputSurface;
   /** ל־inputGlass: רקע עובר לשכבת overlay כדי ש־BlurView יעבוד מאחוריו */
   const inputOverlayColor =
@@ -318,7 +304,8 @@ const UICard: React.FC<UICardProps> = ({
           pressed && { opacity: 0.92, transform: [{ scale: 0.985 }] },
         ]}
         onPress={handlePress}
-        accessibilityRole="button"
+        accessibilityRole={accessibilityRole}
+        accessibilityState={accessibilityState}
         accessibilityLabel={accessibilityLabel}
       >
         {cardContent}

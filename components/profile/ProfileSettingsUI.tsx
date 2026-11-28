@@ -440,7 +440,7 @@ export function SettingsScopeChoice({
   const option = (
     scope: NotificationAlertScope,
     label: string,
-    labelStyle: TextStyle,
+    labelStyle: React.ComponentProps<typeof Animated.Text>['style'],
   ) => (
     <Pressable
       key={scope}

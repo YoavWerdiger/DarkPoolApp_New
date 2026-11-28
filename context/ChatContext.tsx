@@ -2068,8 +2068,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
                   ...m,
                   is_deleted: true,
                   deleted_for_everyone: true,
-                  content: null,
-                  media_url: null,
+                  content: undefined,
+                  media_url: undefined,
                 }
               : m,
           ),
@@ -2530,7 +2530,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      if (prevState.match(/inactive|background/) && nextState === 'active') {
+      if (prevState?.match(/inactive|background/) && nextState === 'active') {
         chatRealtimeService.updateOnlineStatus(user.id, true);
         if (viewingGroupRef.current) {
           void chatMessageService.setChatGroupViewing(viewingGroupRef.current, true);

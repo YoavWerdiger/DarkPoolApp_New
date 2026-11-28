@@ -67,7 +67,7 @@ export function useColmexSync(
   portfolioRef.current = portfolioId;
   enabledRef.current = enabled;
 
-  const appStateRef = useRef<AppStateStatus>(AppState.currentState);
+  const appStateRef = useRef<AppStateStatus>((AppState.currentState ?? 'active') as AppStateStatus);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const mountedRef = useRef(true);
 

@@ -14,6 +14,7 @@ import {
   ViewStyle,
   Image,
   TextInput,
+  type TextInputInstance,
   Platform,
   Dimensions,
   LayoutChangeEvent,
@@ -337,7 +338,7 @@ type ChatSheetSearchBarProps = {
   onSubmit?: () => void;
   onClear?: () => void;
   placeholder?: string;
-  inputRef?: React.RefObject<TextInput | null>;
+  inputRef?: React.RefObject<TextInputInstance | null>;
   loading?: boolean;
   onSearchPress?: () => void;
   searchDisabled?: boolean;

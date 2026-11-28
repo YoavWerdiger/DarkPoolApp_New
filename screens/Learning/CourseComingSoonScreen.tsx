@@ -43,6 +43,8 @@ export const CourseComingSoonScreen: React.FC = () => {
   const title = (params.title || i18n.t('auto.screens__Learning__CourseComingSoonScreen.s1')).trim();
   const courseRef = {
     id: params.courseId,
+    // כמו ב-learningService: בלי slug משתמשים ב-id
+    slug: params.courseId,
     title,
     description: '',
   };

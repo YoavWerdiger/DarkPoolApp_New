@@ -40,10 +40,10 @@ import type { StockWatchlistItem } from '../services/watchlist/watchlistTypes';
 
 const EMPTY_QUOTES: Record<string, PriceQuote> = Object.freeze({});
 const EMPTY_RANGE_STATS: Record<string, SymbolRangeStats> = Object.freeze({});
-const EMPTY_WATCHLISTS: StockWatchlist[] = Object.freeze([]) as StockWatchlist[];
+const EMPTY_WATCHLISTS: StockWatchlist[] = Object.freeze([]) as unknown as StockWatchlist[];
 const EMPTY_ITEMS: Awaited<ReturnType<typeof listWatchlistItems>> = Object.freeze(
   []
-) as Awaited<ReturnType<typeof listWatchlistItems>>;
+) as unknown as Awaited<ReturnType<typeof listWatchlistItems>>;
 
 function computeChange(quote: PriceQuote | undefined): {
   change: number | null;

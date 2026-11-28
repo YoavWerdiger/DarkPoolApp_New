@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Image, StyleSheet, View, Appearance } from 'react-native';
+import { Image, StyleSheet, View, Appearance, type ViewInstance } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { captureRef } from 'react-native-view-shot';
 import Animated, {
@@ -80,7 +80,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [hydrated, setHydrated] = useState(false);
   const [overlayUri, setOverlayUri] = useState<string | null>(null);
   const [blendEpoch, setBlendEpoch] = useState(0);
-  const shellRef = useRef<View>(null);
+  const shellRef = useRef<ViewInstance>(null);
   const toggleLock = useRef(false);
   const ignoreHydrate = useRef(false);
   const mounted = useRef(true);

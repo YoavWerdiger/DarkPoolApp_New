@@ -207,7 +207,7 @@ export const MyLearningScreen: React.FC = () => {
               tintColor={DesignTokens.colors.primary.main}
             />
           }
-          ListEmptyComponent={!isLoading && allowHeavy ? renderEmptyState : null}
+          ListEmptyComponent={!isLoading && allowHeavy ? renderEmptyState : undefined}
           showsVerticalScrollIndicator={false}
           />
 <RefreshRing ring={refreshRing} />

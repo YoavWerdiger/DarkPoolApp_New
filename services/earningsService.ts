@@ -584,7 +584,7 @@ export class EarningsService {
         .eq('id', id)
         .maybeSingle();
       if (error) throw error;
-      return (data as EarningsReport) || null;
+      return (data as unknown as EarningsReport | null) ?? null;
     } catch (error) {
       console.error('[earningsService.getById] failed:', error instanceof Error ? error.message : String(error));
       return null;

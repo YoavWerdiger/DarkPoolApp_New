@@ -1,7 +1,7 @@
 import i18n from '../../../lib/i18n';
 import React, { memo, useState } from 'react';
 import { StyleSheet, View, type ImageSourcePropType } from 'react-native';
-import { Image } from 'expo-image';
+import { Image, type ImageProps as ExpoImageProps } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from '../../../components/ui/DesignTokens';
 import {
@@ -32,7 +32,7 @@ export const InsiderAvatar = memo(function InsiderAvatar({
   const showFace = Boolean(face && !failed);
   const raw = showFace ? face! : INVESTOR_PORTRAIT_PLACEHOLDER_URI;
   const uri = portraitDisplayUrl(raw, Math.max(96, size * 3)) ?? raw;
-  const source = showFace || !fallbackSource ? { uri } : fallbackSource;
+  const source = (showFace || !fallbackSource ? { uri } : fallbackSource) as ExpoImageProps['source'];
 
   if (!showFace && !fallbackSource) {
     return (

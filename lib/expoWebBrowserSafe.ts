@@ -48,7 +48,7 @@ export async function openAuthSessionAsync(
   if (loaded?.openAuthSessionAsync) {
     return loaded.openAuthSessionAsync(url, redirectUrl, options);
   }
-  return { type: 'cancel' };
+  return { type: 'cancel' as WebBrowserAuthSessionResult['type'] } as WebBrowserAuthSessionResult;
 }
 
 export async function openBrowserAsync(url: string) {

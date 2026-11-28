@@ -43,10 +43,11 @@ async function loadFollowing(
     followingCount: following.length,
     quotes: seededQuotes,
   };
-  if (DARK_POOL_FEED_ENRICH_QUOTES && payload.items.length && opts?.queryKey) {
+  const queryKey = opts?.queryKey;
+  if (DARK_POOL_FEED_ENRICH_QUOTES && payload.items.length && queryKey) {
     void fetchAndCacheFeedQuotes(payload.items.map((item) => item.ticker))
       .then((map) => {
-        queryClient.setQueryData(opts.queryKey, {
+        queryClient.setQueryData(queryKey, {
           ...base,
           quotes: mergeFeedQuotePrices(seededQuotes, feedQuotesToPrices(map)),
         });

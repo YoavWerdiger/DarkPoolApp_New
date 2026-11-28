@@ -932,7 +932,7 @@ export function PersonPortfolioProfileScreen({
       if (raw.length >= 2) {
         const prepared = prepareReconstructedChartSeries(
           raw.map((p) => ({ date: p.date, value: p.value })),
-          { tradeCount: form4Trades.length, minSpanDays: 14 }
+          { tradeCount: form4Trades.length }
         );
         if (prepared.length >= 2) return prepared;
         return raw.map((p) => ({ date: p.date, value: p.value }));

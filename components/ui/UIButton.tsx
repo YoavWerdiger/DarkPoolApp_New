@@ -216,7 +216,7 @@ const UIButton: React.FC<UIButtonProps> = ({
       <Ionicons 
         name={icon} 
         size={sizeStyles.icon} 
-        color={iconColor}
+        color={iconColor as string}
         style={{
           marginRight: iconPosition === 'left' && (title || children) ? spacing.sm : 0,
           marginLeft: iconPosition === 'right' && (title || children) ? spacing.sm : 0,

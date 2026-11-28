@@ -370,7 +370,7 @@ const DigitCell = React.memo(function DigitCell({
         <Animated.Text
           style={[charStyle, flashStyle]}
           allowFontScaling={allowFontScaling}
-          maxFontSizeMultiplier={maxFontSizeMultiplier}
+          maxFontSizeMultiplier={maxFontSizeMultiplier ?? undefined}
         >
           {ch}
         </Animated.Text>
@@ -386,7 +386,7 @@ const DigitCell = React.memo(function DigitCell({
             key={d}
             style={[charStyle, { height }, flashStyle, tintColor ? tintStyle : null]}
             allowFontScaling={allowFontScaling}
-            maxFontSizeMultiplier={maxFontSizeMultiplier}
+            maxFontSizeMultiplier={maxFontSizeMultiplier ?? undefined}
           >
             {d}
           </Animated.Text>

@@ -11,7 +11,7 @@ import {
   readCachedChatGroup,
   seedMessagesForOpen,
 } from '../../lib/chatOpenPrime';
-import type { ChatGroup, ChatMessage } from '../../types/chat.types';
+import { ChatMemberRole, type ChatGroup, type ChatMessage } from '../../types/chat.types';
 
 const group = (over: Partial<ChatGroup> = {}): ChatGroup =>
   ({
@@ -61,7 +61,7 @@ describe('chatOpenPrime', () => {
       avatar_url: 'https://example.com/a.jpg',
       unread_count: 4,
       last_read_message_id: 'lr1',
-      my_role: 'admin',
+      my_role: ChatMemberRole.ADMIN,
     });
     expect(primed.id).toBe('g1');
     expect(primed.name).toBe('הכרזות');

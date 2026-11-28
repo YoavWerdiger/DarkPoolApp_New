@@ -89,5 +89,5 @@ export function isReturnMetric(metric: string | undefined): boolean {
 }
 
 export function isNegativeReturnMetric(metric: string | undefined): boolean {
-  return isReturnMetric(metric) && /-\d/.test(metric);
+  return isReturnMetric(metric) && /-\d/.test(metric ?? '');
 }

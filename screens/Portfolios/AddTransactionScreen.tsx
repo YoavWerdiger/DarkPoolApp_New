@@ -1017,7 +1017,6 @@ export default function AddTransactionScreen() {
                           locale="he-IL"
                           themeVariant={pickerTheme}
                           accentColor={tokens.colors.primary.main}
-                          is24Hour
                           onChange={(_, d) => { if (d) setTradeDate(d); }}
                         />
                       </View>

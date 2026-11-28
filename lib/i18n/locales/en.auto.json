@@ -1472,7 +1472,7 @@
     "s16": "Can't cancel the subscription right now. Try again or contact support.",
     "s17": "Subscription cancelled",
     "s18": "Your account is back on the free plan.",
-    "s19": "Subscription & Billing",
+    "s19": "My subscription",
     "s20": "Plan",
     "s21": "Payments coming soon — Cardcom billing isn't connected yet.",
     "s22": "Actions",
@@ -1492,7 +1492,9 @@
     "s36": "Payment method",
     "s37": "Valid until",
     "s38": "Next charge",
-    "s39": "None"
+    "s39": "None",
+    "free": "Free",
+    "historyTitle": "Payment history"
   },
   "screens__Profile__UserProfileScreen": {
     "s1": "Edit profile",
@@ -1519,7 +1521,7 @@
     "s22": "Personal",
     "s23": "Notifications",
     "s24": "Notification settings",
-    "s25": "Billing",
+    "s25": "My subscription",
     "s26": "Admin",
     "s27": "Support",
     "s28": "Account",

@@ -1,3 +1,5 @@
+import UIButton from '../../components/ui/UIButton';
+import { TEXT_DIR } from '../../lib/i18n/language';
 import i18n from '../../lib/i18n';
 import { appLocale } from '../../lib/i18n/locale';
 import { legacyAlert, showAppConfirm } from '../../utils/appDialog';
@@ -13,12 +15,9 @@ import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  ArrowLeftRight,
   BadgeCheck,
-  Ban,
   Calendar,
   CreditCard,
-  Layers,
   Receipt,
   RefreshCw,
   type LucideIcon,
@@ -312,79 +311,106 @@ export default function BillingScreen({ navigation }: any) {
           />
         }
       >
-        <SettingsSectionTitle
-          title={i18n.t('auto.screens__Profile__BillingScreen.s20')}
-          style={{ color: tokens.colors.text.secondary }}
-        />
-        <SettingsGlassCard>
-          <View style={styles.planCard}>
-            {!checkoutReady ? (
-              <Text style={[styles.banner, { color: tokens.colors.warning.main }]}>{i18n.t('auto.screens__Profile__BillingScreen.s21')}</Text>
-            ) : null}
-            <View style={styles.planTitleRow}>
-              {showSubscriptionCard && priceLabel ? (
-                <Text
-                  style={[styles.planPrice, { color: tokens.colors.text.secondary }]}
-                  numberOfLines={1}
-                >
-                  {priceLabel}
-                </Text>
-              ) : (
-                <View style={styles.planPriceSpacer} />
-              )}
-              <View style={styles.planNameGroup}>
-                <Text
-                  style={[styles.planName, { color: tokens.colors.text.primary }]}
-                  numberOfLines={1}
-                >
-                  {planValue}
-                </Text>
-                <View style={styles.leadingIcon}>
-                  <Layers size={20} color={tokens.colors.text.primary} strokeWidth={2} />
-                </View>
-              </View>
-            </View>
-            {planNote ? (
-              <Text style={[styles.planNote, { color: tokens.colors.text.secondary }]}>
-                {planNote}
-              </Text>
-            ) : null}
-          </View>
-          {detailRows.map((row, index) => (
-            <View key={row.key}>
-              <View style={[styles.divider, { backgroundColor: tokens.colors.border.divider }]} />
-              <FactLine
-                icon={row.icon}
-                label={row.label}
-                value={row.value ?? ''}
-                valueColor={row.valueColor}
-              />
-            </View>
-          ))}
-        </SettingsGlassCard>
+        {!checkoutReady ? (
+          <Text style={[styles.banner, { color: tokens.colors.warning.main }]}>{i18n.t('auto.screens__Profile__BillingScreen.s21')}</Text>
+        ) : null}
 
-        <SettingsSectionTitle
-          title={i18n.t('auto.screens__Profile__BillingScreen.s22')}
-          style={{ color: tokens.colors.text.secondary }}
-        />
-        <SettingsGlassCard>
-          <BillingLine icon={ArrowLeftRight} label={planActionLabel} onPress={goToPlans} />
-          {isPaidActive ? (
-            <View>
-              <View style={[styles.divider, { backgroundColor: tokens.colors.border.divider }]} />
-              <BillingLine
-                icon={Ban}
-                label={i18n.t('auto.screens__Profile__BillingScreen.s11')}
-                labelColor={tokens.colors.text.danger}
-                onPress={() => void onCancelSubscription()}
-                busy={cancelling}
-              />
+        {/* The plan at a glance: name, price, status, and when it renews */}
+        <View
+          style={[
+            styles.hero,
+            {
+              backgroundColor: tokens.colors.background.cardSolid,
+              borderColor: isPaidActive ? tokens.colors.text.accent : tokens.colors.border.divider,
+            },
+          ]}
+        >
+          <View style={styles.heroTop}>
+            <View
+              style={[
+                styles.statusPill,
+                {
+                  backgroundColor: isPaidActive
+                    ? `${tokens.colors.text.accent}22`
+                    : isInactivePaid
+                      ? `${tokens.colors.warning.main}22`
+                      : tokens.colors.background.primary,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.statusText,
+                  {
+                    color: isPaidActive
+                      ? tokens.colors.text.accent
+                      : isInactivePaid
+                        ? tokens.colors.warning.main
+                        : tokens.colors.text.secondary,
+                  },
+                ]}
+              >
+                {showSubscriptionCard ? statusLabel : i18n.t('auto.screens__Profile__BillingScreen.free')}
+              </Text>
+            </View>
+            <Text style={[styles.heroKicker, { color: tokens.colors.text.secondary }]}>
+              {i18n.t('auto.screens__Profile__BillingScreen.s20')}
+            </Text>
+          </View>
+
+          <Text style={[styles.heroName, { color: tokens.colors.text.primary }]} numberOfLines={1}>
+            {planValue}
+          </Text>
+          {showSubscriptionCard && priceLabel ? (
+            <Text style={[styles.heroPrice, { color: tokens.colors.text.secondary }]}>{priceLabel}</Text>
+          ) : null}
+          {planNote ? (
+            <Text style={[styles.heroNote, { color: tokens.colors.text.secondary }]}>{planNote}</Text>
+          ) : null}
+
+          {detailRows.filter((r) => r.key !== 'status').length > 0 ? (
+            <View style={[styles.heroFacts, { borderTopColor: tokens.colors.border.divider }]}>
+              {detailRows
+                .filter((r) => r.key !== 'status')
+                .map((row) => (
+                  <View key={row.key} style={styles.heroFact}>
+                    <Text style={[styles.heroFactLabel, { color: tokens.colors.text.tertiary }]} numberOfLines={1}>
+                      {row.label}
+                    </Text>
+                    <Text
+                      style={[styles.heroFactValue, { color: row.valueColor ?? tokens.colors.text.primary }]}
+                      numberOfLines={1}
+                    >
+                      {row.value ?? ''}
+                    </Text>
+                  </View>
+                ))}
             </View>
           ) : null}
-        </SettingsGlassCard>
+
+          <UIButton
+            title={planActionLabel}
+            variant={isPaidActive ? 'secondary' : 'primary'}
+            size="lg"
+            fullWidth
+            onPress={goToPlans}
+            style={styles.heroCta}
+          />
+          {isPaidActive ? (
+            <TouchableOpacity onPress={() => void onCancelSubscription()} disabled={cancelling} hitSlop={8} style={styles.cancelLink}>
+              {cancelling ? (
+                <ActivityIndicator size="small" color={tokens.colors.text.tertiary} />
+              ) : (
+                <Text style={[styles.cancelText, { color: tokens.colors.text.danger }]}>
+                  {i18n.t('auto.screens__Profile__BillingScreen.s11')}
+                </Text>
+              )}
+            </TouchableOpacity>
+          ) : null}
+        </View>
 
         <SettingsSectionTitle
-          title={i18n.t('auto.screens__Profile__BillingScreen.s23')}
+          title={i18n.t('auto.screens__Profile__BillingScreen.historyTitle')}
           style={{ color: tokens.colors.text.secondary }}
         />
         <SettingsGlassCard>
@@ -408,7 +434,7 @@ export default function BillingScreen({ navigation }: any) {
                         ? new Date(tx.created_at).toLocaleDateString(appLocale())
                         : '—'
                     }
-                    note={tx.amount != null ? `₪${tx.amount}` : undefined}
+                    note={[tx.amount != null ? `₪${Number(tx.amount).toLocaleString(appLocale())}` : null, tx.plan_id ? planTrackLabel(tx.plan_id, null, true) : null].filter(Boolean).join(' · ') || undefined}
                     busy={openingId === tx.id}
                     onPress={hasOpenable ? () => void openInvoice(tx) : undefined}
                   />
@@ -627,6 +653,21 @@ function BillingLine({
 }
 
 const styles = StyleSheet.create({
+  hero: { borderRadius: 24, borderWidth: 1.5, padding: 20, marginTop: 8, marginBottom: 8 },
+  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  heroKicker: { fontSize: 13, fontWeight: '500', writingDirection: TEXT_DIR },
+  statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  statusText: { fontSize: 12, fontWeight: '700' },
+  heroName: { fontSize: 30, lineHeight: 36, fontWeight: '800', textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 12 },
+  heroPrice: { fontSize: 16, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 2, fontVariant: ['tabular-nums'] },
+  heroNote: { fontSize: 14, lineHeight: 20, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 8 },
+  heroFacts: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 16, paddingTop: 14, gap: 10 },
+  heroFact: { flexDirection: 'row-reverse', justifyContent: 'space-between', gap: 12 },
+  heroFactLabel: { fontSize: 14 },
+  heroFactValue: { fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  heroCta: { marginTop: 18 },
+  cancelLink: { alignSelf: 'center', marginTop: 12, paddingVertical: 4 },
+  cancelText: { fontSize: 14, fontWeight: '500' },
   root: { flex: 1 },
   loadingWrap: {
     flex: 1,

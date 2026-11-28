@@ -1126,13 +1126,21 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
           </TouchableOpacity>
           <View style={{ flex: 1 }} />
           <TouchableOpacity
-            style={[s.sendChevronBtn, (!textContent.trim() || isUploading) && { opacity: 0.4 }]}
+            style={[
+              s.sharePill,
+              { backgroundColor: tokens.colors.background.cardSolid },
+              (!textContent.trim() || isUploading) && { opacity: 0.4 },
+            ]}
             onPress={handleShareText}
             disabled={!textContent.trim() || isUploading}
+            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s17')}
           >
-            <Ionicons name="arrow-up" size={26} color={M.text} />
+            <Text style={[s.sharePillText, { color: tokens.colors.text.primary }]}>
+              {i18n.t('auto.components__chat__AddStoryFullScreen.s17')}
+            </Text>
+            <Ionicons name="arrow-up" size={18} color={tokens.colors.text.primary} />
           </TouchableOpacity>
         </View>
       )}
@@ -1355,12 +1363,15 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
             <TouchableOpacity
               onPress={handleShareMedia}
               disabled={isUploading}
-              style={[s.sendChevronBtn, isUploading && { opacity: 0.82 }]}
-              activeOpacity={0.88}
+              style={[s.sharePill, { backgroundColor: tokens.colors.background.cardSolid }, isUploading && { opacity: 0.6 }]}
+              activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s17')}
             >
-              <Ionicons name="arrow-up" size={26} color={M.text} />
+              <Text style={[s.sharePillText, { color: tokens.colors.text.primary }]}>
+                {i18n.t('auto.components__chat__AddStoryFullScreen.s17')}
+              </Text>
+              <Ionicons name="arrow-up" size={18} color={tokens.colors.text.primary} />
             </TouchableOpacity>
           </View>
         </LinearGradient>

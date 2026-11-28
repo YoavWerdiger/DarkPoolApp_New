@@ -71,9 +71,9 @@ export const s = StyleSheet.create({
     elevation: 12,
   },
   topIconBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: CHROME_FILL,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: CHROME_LINE,
@@ -399,6 +399,16 @@ export const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-end',
   },
+  // «Share» — the same card-coloured pill as the story viewer's reactions bar and viewers button
+  sharePill: {
+    height: 48,
+    paddingHorizontal: 22,
+    borderRadius: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  sharePillText: { fontSize: 16, lineHeight: 21, fontWeight: '600' },
   sendChevronBtn: {
     width: 52,
     height: 52,
@@ -421,9 +431,9 @@ export const s = StyleSheet.create({
     zIndex: 25,
   },
   drawIconBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: CHROME_FILL,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: CHROME_LINE,

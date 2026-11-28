@@ -19,7 +19,7 @@ import { SkeletonBox } from '../../components/ui/SkeletonLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  ArrowLeftRight,
+  Layers,
   CreditCard,
   ExternalLink,
   RotateCcw,
@@ -308,7 +308,7 @@ export default function BillingScreen({ navigation }: any) {
 
   const actionRows: DetailRow[] = [
     ...(isPaidActive
-      ? [{ key: 'plan', icon: ArrowLeftRight, label: planActionLabel, onPress: goToPlans }]
+      ? [{ key: 'plan', icon: Layers, label: planActionLabel, onPress: goToPlans }]
       : []),
     ...(isPaidActive && activeStore
       ? [{

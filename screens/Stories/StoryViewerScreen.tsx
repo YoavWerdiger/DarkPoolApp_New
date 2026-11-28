@@ -23,6 +23,8 @@ import { RouteProp, useIsFocused, useNavigation, useRoute } from '@react-navigat
 import { Image, Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { Eye, MoreHorizontal, Trash2, X } from '../../components/ui/icons';
+import { appLocale } from '../../lib/i18n/locale';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Reanimated, {
@@ -787,7 +789,7 @@ function StoryViewerScreenInner() {
         <View style={styles.header} pointerEvents="box-none">
           {/* ויזואלי בלבד — הלחיצה בשכבת הכפתורים מחוץ למחוות */}
           <View style={styles.closeBtn}>
-            <Ionicons name="close" size={22} color={M.text} />
+            <X size={20} color={M.text} strokeWidth={2} />
           </View>
 
           <View style={styles.headerInfo} pointerEvents="none">
@@ -818,20 +820,27 @@ function StoryViewerScreenInner() {
         >
           <View style={styles.bottomActions} pointerEvents="box-none">
             <TouchableOpacity
-              style={[styles.actionBtnRound, { backgroundColor: designTokens.colors.background.primary }]}
+              style={[styles.viewersPill, { backgroundColor: designTokens.colors.background.cardSolid }]}
+              activeOpacity={0.8}
               onPress={openViewersSheet}
-              activeOpacity={0.75}
+              accessibilityRole="button"
               accessibilityLabel={i18n.t('auto.screens__Stories__StoryViewerScreen.s3')}
             >
-              <Ionicons name="eye-outline" size={20} color={designTokens.colors.text.primary} />
+              <Text style={[styles.viewersText, { color: designTokens.colors.text.primary }]}>
+                {viewersList.length > 0
+                  ? `${viewersList.length.toLocaleString(appLocale())} ${i18n.t('auto.screens__Stories__StoryViewerScreen.s3')}`
+                  : i18n.t('auto.screens__Stories__StoryViewerScreen.s3')}
+              </Text>
+              <Eye size={18} color={designTokens.colors.text.primary} strokeWidth={2} />
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.actionBtnRound, { backgroundColor: designTokens.colors.background.primary }]}
+              style={[styles.actionBtnRound, { backgroundColor: designTokens.colors.background.cardSolid }]}
+              activeOpacity={0.8}
               onPress={openDeleteConfirm}
-              activeOpacity={0.75}
+              accessibilityRole="button"
               accessibilityLabel={i18n.t('auto.screens__Stories__StoryViewerScreen.s4')}
             >
-              <Ionicons name="trash-outline" size={20} color={designTokens.colors.danger.main} />
+              <Trash2 size={19} color={designTokens.colors.danger.main} strokeWidth={2} />
             </TouchableOpacity>
           </View>
         </LinearGradient>
@@ -987,7 +996,10 @@ function StoryViewerScreenInner() {
             accessibilityRole="button"
             accessibilityLabel="אפשרויות: דיווח או חסימה"
           >
-            <Ionicons name="ellipsis-horizontal" size={22} color={M.text} />
+            {/* Same round chip as the close button — the two top controls read as one set */}
+            <View style={styles.closeBtn}>
+              <MoreHorizontal size={20} color={M.text} strokeWidth={2} />
+            </View>
           </TouchableOpacity>
         ) : null}
         <Reanimated.View style={[StyleSheet.absoluteFill, chromeAnim]} pointerEvents="box-none">
@@ -1152,9 +1164,9 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: blackAlpha(0.38),
@@ -1190,18 +1202,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'stretch',
-    gap: 14,
+    gap: 10,
   },
+  // Same height as the reactions bar on other people's stories (46 + 6×2 padding ≈ 48–58)
   actionBtnRound: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: M.base,
-    shadowOpacity: 0.22,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
   },
+  viewersPill: {
+    height: 48,
+    paddingHorizontal: 20,
+    borderRadius: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  viewersText: { fontSize: 15, lineHeight: 20, fontWeight: '600', fontVariant: ['tabular-nums'] },
 });

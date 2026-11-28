@@ -420,7 +420,7 @@ export default function BillingScreen({ navigation }: any) {
         {/* 3 — What you can do with it */}
         {isPaidActive || IAP_ENABLED ? (
           <>
-            <SettingsSectionTitle title={i18n.t('auto.screens__Profile__BillingScreen.actions')} style={{ color: tokens.colors.text.secondary }} />
+            <SettingsSectionTitle title={i18n.t('auto.screens__Profile__BillingScreen.actions')} style={styles.sectionTitle} />
             <SettingsGlassCard>
               {actionRows.map((row, i) => (
                 <View key={row.key}>
@@ -436,7 +436,7 @@ export default function BillingScreen({ navigation }: any) {
 
         <SettingsSectionTitle
           title={i18n.t('auto.screens__Profile__BillingScreen.historyTitle')}
-          style={{ color: tokens.colors.text.secondary }}
+          style={styles.sectionTitle}
         />
         <SettingsGlassCard>
           {history.length === 0 && storePurchases.length === 0 ? (
@@ -595,7 +595,10 @@ const styles = StyleSheet.create({
     aspectRatio: 1.7,
     justifyContent: 'space-between',
     overflow: 'hidden',
+    marginBottom: APP_LAYOUT.cardStackGap,
   },
+  // Section label: clear space above (new group), close to its own card
+  sectionTitle: { marginTop: 20 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   // Wordmark keeps its own 637×64 proportions
   cardWordmark: { height: 14, width: 14 * (637 / 64) },

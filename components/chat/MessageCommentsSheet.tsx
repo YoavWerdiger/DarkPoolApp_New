@@ -373,12 +373,19 @@ function MessageCommentsSheetBody({
         data={visibleReplies}
         keyExtractor={(item) => item.id}
         style={styles.list}
-        contentContainerStyle={styles.listContent}
+        // בלי תגובות: התוכן ממלא את השיט כדי שהמצב הריק יעמוד באמצע ולא ידבק למעלה
+        contentContainerStyle={[styles.listContent, visibleReplies.length === 0 && { flexGrow: 1 }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListEmptyComponent={
           !loading ? (
-            <EmptyState compact icon="chatbubble-outline" title={i18n.t('auto.components__chat__MessageCommentsSheet.s4')} />
+            <EmptyState
+              compact
+              onCard
+              icon="chatbubbles-outline"
+              title={i18n.t('auto.components__chat__MessageCommentsSheet.s4')}
+              subtitle={i18n.t('auto.components__chat__MessageCommentsSheet.emptySub')}
+            />
           ) : undefined
         }
         ListHeaderComponent={

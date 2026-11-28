@@ -2571,7 +2571,7 @@
     "s1": "Couldn't load replies",
     "s2": "Couldn't post the reply",
     "s3": "Couldn't delete the reply",
-    "s4": "No replies yet. Be the first to reply",
+    "s4": "No replies yet",
     "s5": "Delete reply",
     "s6": "Close",
     "s7": "Replies",
@@ -2582,7 +2582,8 @@
     "s12": "Delete reply",
     "s13": "Delete the reply?",
     "s14": "Delete",
-    "s15": "Cancel"
+    "s15": "Cancel",
+    "emptySub": "Be the first to reply"
   },
   "screens__Portfolios__components__PortfolioSummaryHeader": {
     "s1": "Portfolio value",
@@ -3863,7 +3864,7 @@
     "s1": "Couldn't load comments",
     "s2": "Couldn't post the comment",
     "s3": "Couldn't delete the comment",
-    "s4": "No comments on this message yet. Be the first to comment",
+    "s4": "No replies yet",
     "s5": "Delete comment",
     "s6": "Close",
     "s7": "Comments",
@@ -3874,7 +3875,8 @@
     "s12": "Delete comment",
     "s13": "Delete the comment?",
     "s14": "Delete",
-    "s15": "Cancel"
+    "s15": "Cancel",
+    "emptySub": "Be the first to reply"
   },
   "components__chat__StoryViewer": {
     "s1": "User",

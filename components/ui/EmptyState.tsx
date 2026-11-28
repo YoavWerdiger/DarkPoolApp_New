@@ -26,6 +26,8 @@ export type EmptyStateProps = {
   onAction?: () => void;
   /** compact — לשיטים ורשימות קצרות (פחות ריפוד אנכי) */
   compact?: boolean;
+  /** בתוך שיט / כרטיס: העיגול בצבע הקנבס (בצבע הכרטיס הוא נבלע ברקע) */
+  onCard?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
 };
@@ -40,6 +42,7 @@ export function EmptyState({
   actionIcon,
   onAction,
   compact = false,
+  onCard = false,
   style,
   children,
 }: EmptyStateProps) {
@@ -48,7 +51,7 @@ export function EmptyState({
   return (
     <View style={[styles.wrap, compact ? styles.wrapCompact : null, style]}>
       {icon || renderIcon ? (
-        <View style={[styles.circle, { backgroundColor: t.colors.background.cardSolid }]}>
+        <View style={[styles.circle, { backgroundColor: onCard ? t.colors.background.primary : t.colors.background.cardSolid }]}>
           {renderIcon ? renderIcon({ size: EMPTY_STATE_ICON, color }) : (
             <Ionicons name={icon!} size={EMPTY_STATE_ICON} color={color} />
           )}

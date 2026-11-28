@@ -71,5 +71,5 @@ import DesignTokens from 'components/ui/DesignTokens'; // סטטי — רק onMe
 
 ## מצב ההגירה
 
-- צבעים קשיחים: 863 → ~750 (`npm run lint`, כלל `no-restricted-syntax`). המסכים הבאים בתור: ChatMessage, Portfolios, DarkPool.
+- צבעים קשיחים: 946 → 0 (`npm run lint`). פלטות תוכן (קונפטי, מדליות, מפלגות, לוגו מניות, אקדמיה, TradingView) מוחרגות בשם ב-`eslint.config.js` או בהערה עם סיבה בשורה.
 - טסטי עיצוב ישנים שבדקו טקסט קוד של עיצובים שהוחלפו — הוסרו עם הערה «הוסר: <סיבה>».

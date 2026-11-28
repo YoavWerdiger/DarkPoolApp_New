@@ -14,6 +14,7 @@ import OnboardingChoiceRow, {
 } from '../../components/onboarding/OnboardingChoiceRow';
 import OnboardingSwipeCards from '../../components/onboarding/OnboardingSwipeCards';
 import { StopSlider } from '../../components/onboarding/StopSlider';
+import { PortfolioCurve } from '../../components/onboarding/PortfolioCurve';
 import { ExpandingTiles } from '../../components/onboarding/ExpandingTiles';
 import { ExperienceStairs } from '../../components/onboarding/ExperienceStairs';
 import { VerticalStopSlider } from '../../components/onboarding/VerticalStopSlider';
@@ -52,7 +53,7 @@ export type IntroQuestionConfig = {
   optional?: boolean;
   allowDeselect?: boolean;
   /** Display mode: 'list' (default), 'swipe', או סליידר עם עצירות */
-  displayMode?: 'list' | 'swipe' | 'sliderLevel' | 'sliderIcon' | 'sliderMoney' | 'sliderGauge' | 'sliderRank' | 'stairs' | 'sliderVertical' | 'tiles';
+  displayMode?: 'list' | 'swipe' | 'curve' | 'sliderLevel' | 'sliderIcon' | 'sliderMoney' | 'sliderGauge' | 'sliderRank' | 'stairs' | 'sliderVertical' | 'tiles';
   /** Multi-select question — the answer is stored as an array of values */
   multiple?: boolean;
 };
@@ -155,7 +156,12 @@ const RegistrationIntroQuestionScreen = ({ navigation, config }: Props) => {
         </View>
       }
     >
-      {displayMode === 'sliderVertical' ? (
+      {displayMode === 'curve' ? (
+        <>
+          <PortfolioCurve options={config.options} value={selected[0] ?? ''} onChange={handleValueChange} />
+          <View style={{ flex: 1 }} />
+        </>
+      ) : displayMode === 'sliderVertical' ? (
         <>
           <VerticalStopSlider
             options={config.options}

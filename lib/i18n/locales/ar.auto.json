@@ -5345,5 +5345,8 @@
   "components__OtaUpdateBanner": {
     "ready": "إصدار جديد جاهز",
     "restart": "إعادة التشغيل"
+  },
+  "components__onboarding__PortfolioCurve": {
+    "hint": "اسحب على الرسم البياني"
   }
 }

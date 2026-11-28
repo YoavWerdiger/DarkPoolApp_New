@@ -5515,5 +5515,8 @@
   "components__OtaUpdateBanner": {
     "ready": "גרסה חדשה מוכנה",
     "restart": "הפעלה מחדש"
+  },
+  "components__onboarding__PortfolioCurve": {
+    "hint": "גררו על הגרף"
   }
 }

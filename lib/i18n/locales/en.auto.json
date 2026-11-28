@@ -5345,5 +5345,8 @@
   "components__OtaUpdateBanner": {
     "ready": "A new version is ready",
     "restart": "Restart"
+  },
+  "components__onboarding__PortfolioCurve": {
+    "hint": "Drag along the chart"
   }
 }

@@ -142,7 +142,7 @@ export default function OtaUpdateBanner() {
         <View style={styles.center}>
           <View style={styles.stage}>
             <Animated.View entering={FadeIn.duration(500)} style={logoStyle}>
-              <Image source={isDarkMode ? LOGO_DARK : LOGO_LIGHT} style={styles.logo} contentFit="contain" />
+              <Image source={isDarkMode ? LOGO_DARK : LOGO_LIGHT} style={styles.logo} contentFit="contain" tintColor={colors.text.primary} />
             </Animated.View>
           </View>
           <Animated.Text key={phase} entering={FadeIn.duration(250)} style={[styles.title, { color: colors.text.primary }]}>
@@ -163,7 +163,7 @@ export default function OtaUpdateBanner() {
             <View style={styles.statusRow}>
               {phase === 'done' ? (
                 <Animated.View entering={FadeIn.duration(200)}>
-                  <Ionicons name="checkmark-circle" size={18} color={colors.primary.main} />
+                  <Ionicons name="checkmark-circle" size={18} color={colors.text.primary} />
                 </Animated.View>
               ) : null}
               <Text style={[styles.status, { color: colors.text.secondary }]}>

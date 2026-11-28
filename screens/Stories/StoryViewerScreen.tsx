@@ -1151,15 +1151,18 @@ const styles = StyleSheet.create({
   headerBadges: {
     marginRight: 6,
   },
+  // Same type scale as the rest of the app — card title for the name, caption for the time
   headerName: {
     color: M.text,
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: APP_TYPE.cardTitle.fontSize,
+    lineHeight: APP_TYPE.cardTitle.lineHeight,
+    fontWeight: APP_TYPE.cardTitle.fontWeight,
     maxWidth: 180,
   },
   headerTime: {
     color: whiteAlpha(0.6),
-    fontSize: 13,
+    ...APP_TYPE.caption,
+    fontVariant: ['tabular-nums'],
     marginRight: 8,
   },
   closeBtn: {

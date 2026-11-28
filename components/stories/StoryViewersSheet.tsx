@@ -4,8 +4,8 @@ import React, { useCallback, useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { ActivityIndicator } from '../ui/AppSpinner';
-import { Ionicons } from '@expo/vector-icons';
-import { User } from '../ui/icons';
+import { EyeOff, Heart, User } from '../ui/icons';
+import { formatPostTime } from '../../services/tweetsService';
 import Reanimated, {
   runOnJS,
   useAnimatedStyle,
@@ -19,9 +19,8 @@ import { SlidingPillGroup } from '../ui/DayDividerPill';
 import { useDesignTokens } from '../ui/DesignTokens';
 import { UserNameRow } from '../ui/badges/UserBadges';
 import { STORY_SCREEN_HEIGHT as H } from './storyLayout';
-import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
-import { PURE_BLACK, PURE_WHITE, blackAlpha } from '../ui/designTokensStatic';
+import { PURE_BLACK } from '../ui/designTokensStatic';
 /* ── Viewers / reactions sheet (inline, no nested Modal) ── */
 type ViewersSheetProps = {
   insetsBottom: number;
@@ -163,11 +162,14 @@ export function StoryViewersSheet({
             </View>
           ) : listData.length === 0 ? (
             <View style={sheetStyles.center}>
-              <Ionicons
-                name={tab === 'viewers' ? 'eye-off-outline' : 'heart-outline'}
-                size={40}
-                color={tokens.colors.text.tertiary}
-              />
+              {/* Same empty-state language as the app's placeholders: a quiet badge, then one line */}
+              <View style={[sheetStyles.emptyBadge, { backgroundColor: tokens.colors.background.cardSolid, borderColor: tokens.colors.border.divider }]}>
+                {tab === 'viewers' ? (
+                  <EyeOff size={28} color={tokens.colors.text.secondary} strokeWidth={1.75} />
+                ) : (
+                  <Heart size={28} color={tokens.colors.text.secondary} strokeWidth={1.75} />
+                )}
+              </View>
               <Text style={[sheetStyles.emptyText, { color: tokens.colors.text.secondary }]}>
                 {tab === 'viewers' ? i18n.t('auto.components__stories__StoryViewersSheet.s4') : i18n.t('auto.components__stories__StoryViewersSheet.s5')}
               </Text>
@@ -180,13 +182,22 @@ export function StoryViewersSheet({
             >
               {listData.map((row: any, idx) => {
                 const emoji = tab === 'viewers' ? row.emoji : row.emoji;
+                const at: string | undefined = row.viewed_at || row.updated_at || row.created_at;
                 return (
-                  <View key={`${row.viewer_id || row.reactor_id}-${idx}`} style={sheetStyles.row}>
+                  <View
+                    key={`${row.viewer_id || row.reactor_id}-${idx}`}
+                    style={[sheetStyles.row, idx > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: tokens.colors.border.divider }]}
+                  >
                     {emoji ? <Text style={sheetStyles.rowEmoji}>{emoji}</Text> : null}
-                    <View style={{ flex: 1 }}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
                       <UserNameRow userId={row.viewer_id || row.reactor_id || row.user?.id}>
                         <Text style={[sheetStyles.rowName, { flexShrink: 1, color: tokens.colors.text.primary }]} numberOfLines={1}>{displayName(row.user)}</Text>
                       </UserNameRow>
+                      {at ? (
+                        <Text style={[sheetStyles.rowWhen, { color: tokens.colors.text.secondary }]} numberOfLines={1}>
+                          {formatPostTime(at)}
+                        </Text>
+                      ) : null}
                     </View>
                     {row.user.profile_picture ? (
                       <Image source={{ uri: row.user.profile_picture }} style={sheetStyles.avatar} />
@@ -220,10 +231,6 @@ const sheetStyles = StyleSheet.create({
     right: 0,
     overflow: 'hidden',
   },
-  sheetTint: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: blackAlpha(0.82),
-  },
   grabberWrap: {
     alignItems: 'center',
     paddingTop: 10,
@@ -240,36 +247,22 @@ const sheetStyles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 12,
   },
-  tab: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 10,
-    borderRadius: 22,
-    backgroundColor: whiteAlpha(0.06),
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: whiteAlpha(0.1),
-    gap: 6,
-  },
-  tabActive: {
-    backgroundColor: whiteAlpha(0.14),
-    borderColor: whiteAlpha(0.28),
-  },
-  tabText: {
-    color: whiteAlpha(0.6),
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  tabTextActive: {
-    color: PURE_WHITE,
-  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    marginHorizontal: 16,
+    paddingVertical: 12,
     gap: 12,
+  },
+  rowWhen: { ...APP_TYPE.caption, textAlign: 'right', marginTop: 2 },
+  emptyBadge: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
   },
   avatar: {
     width: 40,

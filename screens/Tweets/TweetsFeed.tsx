@@ -10,7 +10,6 @@ import React, {
   useState,
 } from 'react';
 import {
-  FlatList,
   Pressable,
   Share,
   StyleSheet,
@@ -18,6 +17,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { Ionicons } from '@expo/vector-icons';
 import { legacyAlert, showAppConfirm } from '../../utils/appDialog';
@@ -69,7 +69,7 @@ function cacheKeyFor(mode: CommunityFeedMode) {
 }
 
 /** ref לרשימת הציוצים (alias — טסט המבנה מחפש את התגית של הרשימה בקובץ) */
-type PostListRef = import('react-native').FlatList<CommunityPost>;
+type PostListRef = FlashListRef<CommunityPost>;
 
 export type TweetsFeedHandle = {
   prependPost: (post: CommunityPost) => void;
@@ -797,15 +797,10 @@ export default function TweetsFeed({ handleRef }: TweetsFeedProps) {
     <>
       <View style={{ flex: 1 }}>
         <FeedTabToggle value={feedMode} onChange={handleFeedModeChange} />
-        <FlatList onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
+        <FlashList onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
           ref={listRef}
           data={visiblePosts}
           keyExtractor={(item) => item.id}
-          onScrollToIndexFailed={(info) => {
-            // גובה הכרטיסים משתנה — גוללים בערך ומנסים שוב
-            listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: true });
-            setTimeout(() => listRef.current?.scrollToIndex({ index: info.index, animated: true, viewPosition: 0.1 }), 250);
-          }}
           renderItem={({ item }) => (
             <PostCard
               post={item}

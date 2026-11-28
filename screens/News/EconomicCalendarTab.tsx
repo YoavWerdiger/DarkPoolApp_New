@@ -5,7 +5,8 @@ import { legacyAlert } from '../../utils/appDialog';
 import ShareDestinationSheet from '../../components/share/ShareDestinationSheet';
 import { buildEconomicEventAttachment } from '../../types/shareableEntity';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { Ionicons } from '@expo/vector-icons';
 import { useIsFocused } from '@react-navigation/native';
@@ -415,7 +416,7 @@ export default function EconomicCalendarTab({
   const [nowMs, setNowMs] = useState(() => Date.now());
   
   // Ref לגלילה לאירוע הקרוב ביותר
-  const dailyEventsListRef = useRef<FlatList>(null);
+  const dailyEventsListRef = useRef<FlashListRef<any>>(null);
   // מונע גלילה כפולה לאותו תוכן; מתאפס כשעוזבים את היום
   const autoScrolledForKeyRef = useRef<string | null>(null);
 
@@ -988,7 +989,7 @@ export default function EconomicCalendarTab({
       {/* המנווט (חצים + תאריך) נעול מעל הרשימה — גלילה אוטומטית לאירוע הקרוב לא מזיזה אותו */}
       {renderDateNavigator()}
       <View style={{ flex: 1, minHeight: 0 }}>
-        <FlatList onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
+        <FlashList onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
           ref={dailyEventsListRef}
           data={dailyEvents}
           extraData={countdownTarget}
@@ -1001,11 +1002,6 @@ export default function EconomicCalendarTab({
             flexGrow: 1,
           }}
           showsVerticalScrollIndicator={true}
-          // אופטימיזציות ביצועים
-        initialNumToRender={10}
-        maxToRenderPerBatch={8}
-        windowSize={10}
-        removeClippedSubviews={false}
         refreshControl={
           <RefreshControl hideNative
             refreshing={refreshing}
@@ -1015,25 +1011,6 @@ export default function EconomicCalendarTab({
           />
         }
         ListEmptyComponent={renderEmptyState}
-        onScrollToIndexFailed={(info) => {
-          const estimatedItemHeight = info.averageItemLength || 112;
-          const targetOffset = Math.max(0, info.index * estimatedItemHeight);
-          dailyEventsListRef.current?.scrollToOffset({
-            offset: targetOffset,
-            animated: false,
-          });
-          setTimeout(() => {
-            try {
-              dailyEventsListRef.current?.scrollToIndex({
-                index: info.index,
-                animated: false,
-                viewPosition: 0.15,
-              });
-            } catch {
-              // offset כבר הוחל
-            }
-          }, 120);
-        }}
         />
 <RefreshRing ring={refreshRing} />
       </View>

@@ -34,7 +34,7 @@ describe('tweets feed tabs', () => {
   it('stays sticky above the list', () => {
     expect(feedSrc).not.toMatch(/ListHeaderComponent=\{/);
     expect(feedSrc.indexOf('<FeedTabToggle')).toBeLessThan(
-      feedSrc.indexOf('<FlatList')
+      feedSrc.indexOf('<FlashList')
     );
   });
 

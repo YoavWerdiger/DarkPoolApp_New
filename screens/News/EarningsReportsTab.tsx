@@ -3,7 +3,8 @@ import i18n from '../../lib/i18n';
 import { appLocale } from '../../lib/i18n/locale';
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { View, Text, FlatList, Pressable, Animated, StyleSheet } from 'react-native';
+import { View, Text, Pressable, Animated, StyleSheet } from 'react-native';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { Ionicons } from '@expo/vector-icons';
 import { Clock, Sun, Moon, ChevronUp } from 'lucide-react-native';
@@ -540,7 +541,7 @@ export default function EarningsReportsTab({
   const [weekStart, setWeekStart] = useState<Date>(() => startOfWeekMonday(new Date()));
   
   // Refs וstate לכפתור גלילה לראש
-  const flatListRef = useRef<FlatList>(null);
+  const flatListRef = useRef<FlashListRef<any>>(null);
   const [showScrollToTop, setShowScrollToTop] = useState(false);
   const scrollButtonOpacity = useRef(new Animated.Value(0)).current;
   /** מפתח תאריך שעבורו כבר בוצעה גלילה אוטומטית ל-AfterMarket (פעם אחת ליום) */
@@ -604,21 +605,6 @@ export default function EarningsReportsTab({
       }).start();
     }
   }, [showScrollToTop, scrollButtonOpacity]);
-
-  const handleScrollToIndexFailed = useCallback((info: {
-    index: number;
-    highestMeasuredFrameIndex: number;
-    averageItemLength: number;
-  }) => {
-    // קופצים קרוב לאינדקס לפי ממוצע (מכריח מדידה), ואז מנסים שוב לצמוד לראש.
-    const offset = Math.max(0, info.averageItemLength * info.index);
-    flatListRef.current?.scrollToOffset({ offset, animated: false });
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        scrollItemToTop(info.index, true);
-      }, 50);
-    });
-  }, [scrollItemToTop]);
 
   // פונקציות ניווט יומי
   const goToPreviousDay = () => {
@@ -1336,7 +1322,7 @@ export default function EarningsReportsTab({
         <>
           <View style={{ flex: 1, minHeight: 0 }}>
             {renderDateNavigator()}
-            <FlatList onLayout={refreshRing.onLayout}
+            <FlashList onLayout={refreshRing.onLayout}
               ref={flatListRef}
               data={filteredReports}
               keyExtractor={(item, index) => `${item.id}-${index}`}
@@ -1354,13 +1340,7 @@ export default function EarningsReportsTab({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ flexGrow: 1, paddingTop: LIST_CONTENT_PADDING_TOP, paddingBottom: listBottomPad }}
             onScroll={chainRing(refreshRing.onScroll, handleScroll)}
-            onScrollToIndexFailed={handleScrollToIndexFailed}
             scrollEventThrottle={16}
-            // אופטימיזציות ביצועים
-            initialNumToRender={10}
-            maxToRenderPerBatch={8}
-            windowSize={10}
-            removeClippedSubviews={false}
             />
 <RefreshRing ring={refreshRing} />
           </View>

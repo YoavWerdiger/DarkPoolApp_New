@@ -1,5 +1,5 @@
 import React from 'react';
-import type { StyleProp, TextStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 /**
@@ -14,7 +14,7 @@ export type IconProps = {
   strokeWidth?: number | string;
   absoluteStrokeWidth?: boolean;
   fill?: string;
-  style?: StyleProp<TextStyle> | object;
+  style?: StyleProp<ViewStyle> | object;
   accessibilityLabel?: string;
   testID?: string;
 };
@@ -26,16 +26,20 @@ type GlyphName = React.ComponentProps<typeof Ionicons>['name'];
 function icon(displayName: string, glyph: GlyphName, filledGlyph?: GlyphName): LucideIcon {
   function Icon({ size = 24, color = 'black', fill, style, accessibilityLabel, testID }: IconProps) {
     const name = filledGlyph && fill && fill !== 'none' && fill !== 'transparent' ? filledGlyph : glyph;
+    const px = typeof size === 'string' ? parseFloat(size) || 24 : size;
+    // תיבה ריבועית קבועה בגודל המבוקש — כמו ה-SVG של lucide. גליף של גופן תופס רוחב תו
+    // וגובה שורה משלו, וזה הזיז אייקונים בשורות ההגדרות. הגליף קטן מעט: ב-lucide יש שוליים
+    // פנימיים בתוך ה-viewBox, ו-Ionicons ממלא כמעט את כל הריבוע.
     return (
-      <Ionicons
-        name={name}
-        size={typeof size === 'string' ? parseFloat(size) || 24 : size}
-        color={color}
-        style={style as StyleProp<TextStyle>}
+      <View
+        style={[{ width: px, height: px, alignItems: 'center', justifyContent: 'center' }, style as StyleProp<ViewStyle>]}
         accessibilityLabel={accessibilityLabel}
         accessible={!!accessibilityLabel}
         testID={testID}
-      />
+        pointerEvents="none"
+      >
+        <Ionicons name={name} size={Math.round(px * 0.92)} color={color} style={{ lineHeight: Math.round(px * 0.92) }} />
+      </View>
     );
   }
   Icon.displayName = displayName;

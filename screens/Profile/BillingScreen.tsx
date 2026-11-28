@@ -18,12 +18,8 @@ import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ArrowLeftRight,
-  BadgeCheck,
-  Calendar,
-  CreditCard,
   ExternalLink,
   Receipt,
-  RefreshCw,
   RotateCcw,
   XCircle,
   type LucideIcon,
@@ -64,9 +60,7 @@ import {
   formatPlanPriceHe,
   isInactiveSubscriptionStatus,
   isPaidSubscriptionActive,
-  resolveNextBilling,
   subscriptionStatusLabelHe,
-  type NextBillingInfo,
 } from '../../utils/billingDisplay';
 import { appQueryKeys } from '../../lib/appQueryKeys';
 import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
@@ -135,12 +129,6 @@ export default function BillingScreen({ navigation }: any) {
 
   const statusLabel = subscriptionStatusLabelHe(status, isPaidActive);
   const priceLabel = formatPlanPriceHe(planPrice, planPeriod);
-  const nextBilling = resolveNextBilling({
-    expiresAt,
-    autoRenew,
-    isPaidActive,
-    status,
-  });
   const paymentMethodLabel = activeStore
     ? storeName(activeStore.platform)
     : formatPaymentMethodLabel({
@@ -283,22 +271,6 @@ export default function BillingScreen({ navigation }: any) {
     }
   };
 
-  const detailRows = buildDetailRows({
-    showSubscriptionCard,
-    statusLabel,
-    priceLabel,
-    planId,
-    isPaidActive,
-    autoRenew,
-    nextBilling,
-    expiresAt,
-    isInactivePaid,
-    paymentMethodLabel,
-    warningColor: tokens.colors.warning.main,
-    dangerColor: tokens.colors.text.danger,
-    onCancel: () => void onCancelSubscription(),
-    cancelling,
-  });
 
   // One sentence under the plan: when it renews (or ends), and who bills it
   const expiryLabel = formatBillingDateHe(expiresAt);
@@ -307,7 +279,7 @@ export default function BillingScreen({ navigation }: any) {
         autoRenew
           ? i18n.t('auto.screens__Profile__BillingScreen.renewsOn', { date: expiryLabel })
           : i18n.t('auto.screens__Profile__BillingScreen.endsOn', { date: expiryLabel }),
-        activeStore ? storeName(activeStore.platform) : null,
+        paymentMethodLabel && paymentMethodLabel !== i18n.t('auto.utils__billingDisplay.s8') ? paymentMethodLabel : null,
       ]
         .filter(Boolean)
         .join(' · ')
@@ -445,25 +417,6 @@ export default function BillingScreen({ navigation }: any) {
           <UIButton title={planActionLabel} variant="primary" size="lg" fullWidth onPress={goToPlans} style={styles.heroCta} />
         ) : null}
 
-        {/* 2 — The facts, one per row */}
-        {showSubscriptionCard && detailRows.some((r) => r.key !== 'status') ? (
-          <>
-            <SettingsSectionTitle title={i18n.t('auto.screens__Profile__BillingScreen.details')} style={{ color: tokens.colors.text.secondary }} />
-            <SettingsGlassCard>
-              {detailRows
-                .filter((r) => r.key !== 'status')
-                .map((row, i, arr) => (
-                  <View key={row.key}>
-                    <FactLine icon={row.icon} label={row.label} value={row.value ?? ''} valueColor={row.valueColor} />
-                    {i < arr.length - 1 ? (
-                      <View style={[styles.divider, { backgroundColor: tokens.colors.border.divider }]} />
-                    ) : null}
-                  </View>
-                ))}
-            </SettingsGlassCard>
-          </>
-        ) : null}
-
         {/* 3 — What you can do with it */}
         {isPaidActive || IAP_ENABLED ? (
           <>
@@ -564,113 +517,6 @@ function planTrackLabel(
   const name = (planName ?? '').trim();
   if (!name) return i18n.t('auto.screens__Profile__BillingScreen.s30');
   return name.startsWith('מסלול') ? name : i18n.t('auto.screens__Profile__BillingScreen.s31', { v0: name });
-}
-
-function buildDetailRows(opts: {
-  showSubscriptionCard: boolean;
-  statusLabel: string;
-  priceLabel: string | null;
-  planId: string | null;
-  isPaidActive: boolean;
-  autoRenew: boolean | null;
-  nextBilling: NextBillingInfo | null;
-  expiresAt: string | null;
-  isInactivePaid: boolean;
-  paymentMethodLabel: string;
-  warningColor: string;
-  dangerColor: string;
-  onCancel: () => void;
-  cancelling: boolean;
-}): DetailRow[] {
-  if (!opts.showSubscriptionCard) return [];
-
-  const rows: DetailRow[] = [
-    { key: 'status', icon: BadgeCheck, label: i18n.t('auto.screens__Profile__BillingScreen.s32'), value: opts.statusLabel },
-  ];
-
-  if (opts.isPaidActive && opts.autoRenew != null) {
-    rows.push({
-      key: 'renew',
-      icon: RefreshCw,
-      label: i18n.t('auto.screens__Profile__BillingScreen.s33'),
-      value: opts.autoRenew ? i18n.t('auto.screens__Profile__BillingScreen.s34') : i18n.t('auto.screens__Profile__BillingScreen.s35'),
-    });
-  }
-
-  if (opts.nextBilling) {
-    const charge = nextChargeRow(opts.nextBilling, opts.expiresAt);
-    rows.push({
-      key: 'next',
-      icon: Calendar,
-      label: charge.label,
-      value: charge.value,
-      note: opts.nextBilling.secondary,
-      valueColor:
-        !opts.nextBilling.hasDate && opts.isInactivePaid ? opts.warningColor : undefined,
-    });
-  }
-
-  if (opts.isPaidActive) {
-    rows.push({
-      key: 'method',
-      icon: CreditCard,
-      label: i18n.t('auto.screens__Profile__BillingScreen.s36'),
-      value: opts.paymentMethodLabel,
-    });
-  }
-
-  return rows;
-}
-
-function nextChargeRow(
-  next: NextBillingInfo,
-  expiresAt: string | null | undefined,
-): { label: string; value: string } {
-  const dateLabel = formatBillingDateHe(expiresAt);
-  if (dateLabel && next.primary.includes(dateLabel)) {
-    return {
-      // «בתוקף עד» — בכל שפה (הטקסט מגיע מ-billingDisplay המתורגם)
-      label: next.primary.includes('בתוקף') ||
-        next.primary.startsWith(i18n.t('auto.utils__billingDisplay.s17', { v0: '' }).trim()) ? i18n.t('auto.screens__Profile__BillingScreen.s37') : i18n.t('auto.screens__Profile__BillingScreen.s38'),
-      value: dateLabel,
-    };
-  }
-  if (next.primary === 'אין חיוב הבא' || next.primary === i18n.t('auto.utils__billingDisplay.s9')) {
-    return { label: i18n.t('auto.screens__Profile__BillingScreen.s38'), value: i18n.t('auto.screens__Profile__BillingScreen.s39') };
-  }
-  return { label: i18n.t('auto.screens__Profile__BillingScreen.s38'), value: next.primary };
-}
-
-function FactLine({
-  icon: Icon,
-  label,
-  value,
-  valueColor,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  valueColor?: string;
-}) {
-  const tokens = useDesignTokens();
-  return (
-    <View style={styles.factRow}>
-      <Text
-        style={[styles.factValue, { color: valueColor ?? tokens.colors.text.primary }]}
-        numberOfLines={1}
-      >
-        {value}
-      </Text>
-      <View style={styles.factLabelGroup}>
-        <Text style={[styles.factLabel, { color: tokens.colors.text.secondary }]} numberOfLines={1}>
-          {label}
-        </Text>
-        <View style={styles.leadingIcon}>
-          <Icon size={20} color={tokens.colors.text.primary} strokeWidth={2} />
-        </View>
-      </View>
-    </View>
-  );
 }
 
 function BillingLine({
@@ -831,31 +677,6 @@ const styles = StyleSheet.create({
     ...settingsHebrewText,
     ...settingsBodyType,
     marginTop: APP_LAYOUT.groupLabelToContent,
-  },
-  factRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: APP_LAYOUT.cardPadding,
-    paddingVertical: 12,
-    gap: APP_LAYOUT.cardStackGap,
-  },
-  factLabelGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexShrink: 1,
-    minWidth: 0,
-  },
-  factLabel: {
-    ...settingsHebrewText,
-    ...settingsMetaType,
-    flexShrink: 0,
-  },
-  factValue: {
-    ...settingsHebrewText,
-    ...settingsBodyType,
-    flexShrink: 1,
-    textAlign: 'left',
   },
   fieldLabel: {
     ...settingsHebrewText,

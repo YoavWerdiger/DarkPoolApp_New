@@ -6,14 +6,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
-import { SlidingPillGroup } from '../../components/ui/DayDividerPill';
-import { CardSkeleton } from '../../components/ui/SkeletonLoader';
+import { SlidingPillGroup, DAY_DIVIDER_PILL_MIN_HEIGHT } from '../../components/ui/DayDividerPill';
+import { SkeletonBox, SkeletonLine } from '../../components/ui/SkeletonLoader';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 import ExportTradeImage from '../../components/Journal/ExportTradeImage';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import type { Trade } from './tradeTypes';
-import { TradeListCard, createTradeCardStyles } from './TradeListCard';
+import { TradeListCard, TradeListCardSkeleton, createTradeCardStyles } from './TradeListCard';
 import type { JournalStackParamList } from '../../navigation/JournalStack';
 import UICard from '../../components/ui/UICard';
 import { DayDividerPill } from '../../components/ui/DayDividerPill';
@@ -209,15 +210,6 @@ export default function TradesListTab() {
     return { totalPnl, winRate, totalTrades: filteredTrades.length, wins: wins.length, profitFactor };
   }, [filteredTrades]);
 
-  if (loading && trades.length === 0) {
-    return (
-      <View style={[styles.loadingContainer, styles.rtlRoot]}>
-        {Array.from({ length: 4 }).map((_, i) => (
-          <CardSkeleton key={i} delay={i * 70} />
-        ))}
-      </View>
-    );
-  }
 
   const placeholderColor = whiteAlpha(0.4);
   const pnlColor =
@@ -358,14 +350,39 @@ export default function TradesListTab() {
         </View>
       </View>
 
-      {filteredTrades.length === 0 ? (
+      {loading && trades.length === 0 ? (
+        // שלד באותו מקום ובאותה גאומטריה כמו הרשימה: מתחת לחיפוש (שנשאר קבוע), כרטיס סיכום,
+        // שורת מסננים וכרטיסי טרייד מאותם סגנונות — התוכן נכנס לתוך הצורות ולא קופץ ממרכז המסך
+        <View style={styles.listWrap} pointerEvents="none">
+          <View style={styles.listContent}>
+            <UICard variant="soft" padding="md" style={{ marginBottom: JOURNAL_LAYOUT.cardStackGap }}>
+              <View style={{ ...journalRow, alignItems: 'flex-start', gap: JOURNAL_LAYOUT.cardStackGap }}>
+                {[0, 1, 2, 3].map((i) => (
+                  <View key={i} style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: JOURNAL_LAYOUT.cardMetricLabelToValueGap }}>
+                    <SkeletonLine lineHeight={journalCardMetricLabelStyle.lineHeight as number} width={40} align="center" />
+                    <SkeletonLine lineHeight={journalCardMetricValueSecondaryStyle.lineHeight as number} width={52} align="center" />
+                  </View>
+                ))}
+              </View>
+            </UICard>
+            <View style={{ ...journalRow, gap: 8, paddingBottom: 10 }}>
+              {[56, 64, 52, 60].map((w, i) => (
+                <SkeletonBox key={i} width={w} height={DAY_DIVIDER_PILL_MIN_HEIGHT} borderRadius={999} />
+              ))}
+            </View>
+            {[0, 1, 2].map((i) => (
+              <TradeListCardSkeleton key={i} styles={tradeCardStyles} />
+            ))}
+          </View>
+        </View>
+      ) : filteredTrades.length === 0 ? (
         <EmptyState
           icon="document-outline"
           title={trades.length === 0 ? i18n.t('auto.screens__Journal__TradesListTab.s12') : i18n.t('auto.screens__Journal__TradesListTab.s14')}
           subtitle={trades.length === 0 ? i18n.t('auto.screens__Journal__TradesListTab.s13') : i18n.t('auto.screens__Journal__TradesListTab.s15')}
         />
       ) : (
-        <View style={styles.listWrap}>
+        <Animated.View entering={FadeIn.duration(180)} style={styles.listWrap}>
           <FlashList
             data={filteredTrades}
             ListHeaderComponent={listHeader}
@@ -375,7 +392,7 @@ export default function TradesListTab() {
             contentContainerStyle={[styles.listContent, { paddingBottom: mainTabsHeight + 100 }]}
             showsVerticalScrollIndicator={true}
           />
-        </View>
+        </Animated.View>
       )}
 
 

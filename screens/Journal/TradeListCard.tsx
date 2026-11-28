@@ -6,6 +6,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import UICard from '../../components/ui/UICard';
+import { SkeletonBox, SkeletonLine } from '../../components/ui/SkeletonLoader';
 import { UI_CARD_RADIUS } from '../../components/ui/appLayout';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { brandfetchTickerLogoUri } from '../../utils/brandfetch';
@@ -367,4 +368,63 @@ export function createTradeCardStyles(tokens: ReturnType<typeof useDesignTokens>
     pnlProfit: { color: tokens.colors.primary.main },
     pnlLoss: { color: tokens.colors.text.danger },
   });
+}
+
+/**
+ * שלד של כרטיס טרייד — אותן סגנונות בדיוק (אותו UICard, אותן שורות, אותם גבהי שורה),
+ * רק שהטקסט מתחלף בצורות. כשהנתונים מגיעים כל כרטיס נכנס למקום של השלד שלו — בלי קפיצה.
+ */
+export function TradeListCardSkeleton({ styles }: { styles: Styles }) {
+  const metric = (key: string) => (
+    <View key={key} style={styles.metricCell}>
+      <SkeletonLine lineHeight={journalCardMetricLabelStyle.lineHeight as number} width={44} align="center" />
+      <SkeletonLine
+        lineHeight={journalCardMetricValueSecondaryStyle.lineHeight as number}
+        width={64}
+        align="center"
+        style={{ marginTop: JOURNAL_LAYOUT.cardMetricLabelToValueGap }}
+      />
+    </View>
+  );
+  return (
+    <View pointerEvents="none">
+      <UICard variant="soft" padding="md" disableBlur style={styles.tradeCard}>
+        <View style={styles.rtlWrap}>
+          <View style={styles.tradeHeader}>
+            <View style={styles.tradeHeaderMain}>
+              <SkeletonBox width={40} height={40} borderRadius={20} />
+              <SkeletonLine lineHeight={JOURNAL_TYPE.cardTitle.lineHeight} width={56} />
+              <SkeletonBox width={44} height={JOURNAL_TYPE.cardSubtitle.lineHeight + 4} borderRadius={999} />
+            </View>
+            <View style={styles.headerActions}>
+              <SkeletonBox width={28} height={28} borderRadius={14} />
+              <SkeletonBox width={28} height={28} borderRadius={14} />
+            </View>
+          </View>
+          <View style={styles.metricsGrid}>{['a', 'b', 'c', 'd'].map(metric)}</View>
+          <View style={styles.pnlBand}>
+            <View style={styles.pnlBandCell}>
+              <SkeletonLine lineHeight={journalCardMetricLabelStyle.lineHeight as number} width={48} align="center" />
+              <SkeletonLine
+                lineHeight={journalCardMetricValueSecondaryStyle.lineHeight as number}
+                width={72}
+                align="center"
+                style={{ marginTop: JOURNAL_LAYOUT.cardMetricLabelToValueGap }}
+              />
+            </View>
+            <View style={styles.pnlBandDivider} />
+            <View style={styles.pnlBandCell}>
+              <SkeletonLine lineHeight={journalCardMetricLabelStyle.lineHeight as number} width={48} align="center" />
+              <SkeletonLine
+                lineHeight={journalCardMetricValueSecondaryStyle.lineHeight as number}
+                width={60}
+                align="center"
+                style={{ marginTop: JOURNAL_LAYOUT.cardMetricLabelToValueGap }}
+              />
+            </View>
+          </View>
+        </View>
+      </UICard>
+    </View>
+  );
 }

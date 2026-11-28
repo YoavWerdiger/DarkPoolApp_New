@@ -193,18 +193,23 @@ export default function SettingsScreen({ navigation }: any) {
         },
       ],
     },
-    {
-      title: t('settings.language'),
-      items: [
-        {
-          id: 'language',
-          title: `${t('settings.interfaceLanguage')} · ${t('settings.languageName')}`,
-          icon: Languages,
-          type: 'action' as const,
-          onPress: () => void cycleLanguage(),
-        },
-      ],
-    },
+    // בורר השפה רק כשיש יותר משפה אחת (אנגלית / ערבית מוסתרות בבילד לחנות עד שייבדקו)
+    ...(APP_LANGUAGES.length > 1
+      ? [
+          {
+            title: t('settings.language'),
+            items: [
+              {
+                id: 'language',
+                title: `${t('settings.interfaceLanguage')} · ${t('settings.languageName')}`,
+                icon: Languages,
+                type: 'action' as const,
+                onPress: () => void cycleLanguage(),
+              },
+            ],
+          },
+        ]
+      : []),
     {
       title: t('settings.billingSection'),
       items: [

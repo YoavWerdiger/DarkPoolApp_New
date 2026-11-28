@@ -9,8 +9,14 @@ import { reloadAppAsync } from 'expo';
 
 export type AppLanguage = 'he' | 'en' | 'ar';
 
+/**
+ * אנגלית וערבית מתורגמות אוטומטית — מוסתרות בבילדים לחנות עד שייבדקו (פריט 48, docs/QA_MATRIX.md).
+ * פיתוח, או בילד עם EXPO_PUBLIC_ALL_LANGUAGES=1 → כל השפות (לבדיקה).
+ */
+export const ALL_LANGUAGES_ENABLED = __DEV__ || process.env.EXPO_PUBLIC_ALL_LANGUAGES === '1';
+
 /** סדר הצגה בבורר השפה */
-export const APP_LANGUAGES: readonly AppLanguage[] = ['he', 'en', 'ar'];
+export const APP_LANGUAGES: readonly AppLanguage[] = ALL_LANGUAGES_ENABLED ? ['he', 'en', 'ar'] : ['he'];
 
 const KEY = 'app_ui_language';
 
@@ -28,7 +34,8 @@ export function getStoredLanguage(): AppLanguage {
   if (isAppLanguage(devOverride)) return devOverride;
   try {
     const stored = SecureStore.getItem(KEY);
-    return isAppLanguage(stored) ? stored : 'he';
+    // שפה שנבחרה קודם ועכשיו מוסתרת → חוזרים לעברית
+    return isAppLanguage(stored) && APP_LANGUAGES.includes(stored) ? stored : 'he';
   } catch {
     return 'he';
   }

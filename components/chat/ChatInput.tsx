@@ -1,4 +1,5 @@
 import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
+import { rememberLocalMedia } from '../../lib/chatLocalMedia';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 // ============================================
@@ -875,6 +876,8 @@ function ChatInputImpl({
           }
 
           // משאירים media_thumbnail_url מקומי (אם יש) לבועה מיידית עד שהודעה אמיתית מגיעה
+          // The bubble keeps the local file after the swap to the server copy — no white flash
+          rememberLocalMedia(uploadResult.url, mediaFile.uri);
           updateOptimisticMessage(tempId, {
             media_url: uploadResult.url,
             is_uploading: false,
@@ -1030,6 +1033,7 @@ function ChatInputImpl({
           }
 
           // עדכון במקום הסרה – מונע flicker; שומרים thumb מקומי לבועה
+          rememberLocalMedia(uploadResult.url, mediaFile.uri);
           updateOptimisticMessage(itemTempId, {
             media_url: uploadResult.url,
             is_uploading: false,

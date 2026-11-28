@@ -66,6 +66,7 @@ import { APP_TYPE, appPhysicalRightText } from '../ui/appType';
 import { UserNameRow, badgeSizeForLineHeight } from '../ui/badges/UserBadges';
 import { isUsableChatDisplayName } from '../../lib/chatMessageIdentity';
 import { silent } from '../../utils/silentError';
+import { localMediaFor } from '../../lib/chatLocalMedia';
 import { createStyles, BUBBLE_TAIL_W } from './chatMessageStyles';
 import { voiceWaveColors } from './chatDesignTokens';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
@@ -1247,8 +1248,10 @@ function renderMediaContent(
   wide = false,
 ) {
   const wideStyle = wide ? styles.mediaWide : null;
+  // A file this device just uploaded stays on screen after the server copy replaces the optimistic one
+  const sessionLocal = message.local_media_uri || localMediaFor(message.media_url);
   const imageUri =
-    message.local_media_uri || resolved.main || message.media_url;
+    sessionLocal || resolved.main || message.media_url;
 
   // MEDIA_GROUP uses media_urls/local_media_urls instead
   const hasMediaGroup = message.message_type === MessageType.MEDIA_GROUP &&
@@ -1275,6 +1278,7 @@ function renderMediaContent(
         (u.startsWith('http') || u.startsWith('file:') || u.startsWith('content:'));
       // ⚡ כמו וידאו: בועה מציגה thumb קטן; הקובץ המלא רק ב-MediaViewer
       const bubbleUri =
+        (isDisplayableUri(sessionLocal) ? sessionLocal : null) ||
         (isDisplayableUri(thumbUri) ? thumbUri : null) ||
         (isDisplayableUri(fullUri) ? fullUri : null) ||
         '';
@@ -1289,7 +1293,8 @@ function renderMediaContent(
                 initialAspect={aspectRatio}
                 knownAspect={!!(imgW && imgH)}
                 style={[styles.mediaImage, wideStyle, message.is_uploading && { opacity: 0.7 }]}
-                recyclingKey={`${message.id}-bubble-${bubbleUri}`}
+                // Keyed by the picture, not the message id — the temp→server id swap must not reload it
+                recyclingKey={`bubble-${bubbleUri}`}
               />
             ) : (
               <View style={[styles.mediaImage, wideStyle, styles.mediaImagePlaceholder, { aspectRatio }]}>

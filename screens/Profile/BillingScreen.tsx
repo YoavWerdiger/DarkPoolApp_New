@@ -17,10 +17,11 @@ import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { SkeletonBox } from '../../components/ui/SkeletonLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import {
   ArrowLeftRight,
+  CreditCard,
   ExternalLink,
-  Receipt,
   RotateCcw,
   XCircle,
   type LucideIcon,
@@ -332,6 +333,35 @@ export default function BillingScreen({ navigation }: any) {
       : []),
   ];
 
+  // One timeline for every payment, newest first — store purchases and card charges read the same way
+  const longDate = (iso: string | null) =>
+    iso ? new Date(iso).toLocaleDateString(appLocale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+  const transactions: Transaction[] = [
+    ...storePurchases.map((p) => ({
+      key: `store-${p.id}`,
+      at: p.created_at,
+      title: planTrackLabel(p.plan_id, null, true),
+      subtitle: `${longDate(p.created_at)} · ${storeName(p.platform)}`,
+      amount: p.plan_id === planId && planPrice != null ? formatShekel(planPrice) : null,
+      source: p.platform,
+    })),
+    ...history.map((tx) => {
+      const docNumber = tx.document_number ?? tx.cardcom_document_number;
+      const docUrl = (tx.document_url || tx.cardcom_document_url || '').trim();
+      const hasReceipt = Boolean(docUrl) || docNumber != null;
+      return {
+        key: tx.id,
+        at: tx.created_at ?? '',
+        title: tx.plan_id ? planTrackLabel(tx.plan_id, null, true) : i18n.t('auto.screens__Profile__BillingScreen.s6'),
+        subtitle: `${longDate(tx.created_at)} · ${i18n.t('auto.screens__Profile__BillingScreen.cardSource')}`,
+        amount: tx.amount != null ? formatShekel(Number(tx.amount)) : null,
+        source: 'card' as const,
+        onPress: hasReceipt ? () => void openInvoice(tx) : undefined,
+        busy: openingId === tx.id,
+      };
+    }),
+  ].sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+
   if (subLoading || (historyQuery.isLoading && !historyQuery.data)) {
     return (
       <SafeAreaView
@@ -458,52 +488,20 @@ export default function BillingScreen({ navigation }: any) {
           style={styles.sectionTitle}
         />
         <SettingsGlassCard>
-          {history.length === 0 && storePurchases.length === 0 ? (
+          {transactions.length === 0 ? (
             <View style={styles.emptyBlock}>
               <Text style={[styles.fieldLabel, { color: tokens.colors.text.primary }]}>{i18n.t('auto.screens__Profile__BillingScreen.s24')}</Text>
               <Text style={[styles.fieldNote, { color: tokens.colors.text.secondary }]}>{i18n.t('auto.screens__Profile__BillingScreen.s25')}</Text>
             </View>
           ) : (
-            <>
-            {storePurchases.map((p, index) => (
-              <View key={`store-${p.id}`}>
-                <BillingLine
-                  icon={Receipt}
-                  label={new Date(p.created_at).toLocaleDateString(appLocale())}
-                  note={[p.plan_id === planId ? priceLabel : null, planTrackLabel(p.plan_id, null, true), storeName(p.platform)].filter(Boolean).join(' · ')}
-                />
-                {index < storePurchases.length - 1 || history.length > 0 ? (
-                  <View style={[styles.divider, { backgroundColor: tokens.colors.border.divider }]} />
+            transactions.map((tx, index) => (
+              <View key={tx.key}>
+                <TransactionRow tx={tx} />
+                {index < transactions.length - 1 ? (
+                  <View style={[styles.txDivider, { backgroundColor: tokens.colors.border.divider }]} />
                 ) : null}
               </View>
-            ))}
-            {history.map((tx, index) => {
-              const docNumber = tx.document_number ?? tx.cardcom_document_number;
-              const docUrl = (tx.document_url || tx.cardcom_document_url || '').trim();
-              const hasOpenable = Boolean(docUrl) || docNumber != null;
-
-              return (
-                <View key={tx.id}>
-                  <BillingLine
-                    icon={Receipt}
-                    label={
-                      tx.created_at
-                        ? new Date(tx.created_at).toLocaleDateString(appLocale())
-                        : '—'
-                    }
-                    note={[tx.amount != null ? `₪${Number(tx.amount).toLocaleString(appLocale())}` : null, tx.plan_id ? planTrackLabel(tx.plan_id, null, true) : null].filter(Boolean).join(' · ') || undefined}
-                    busy={openingId === tx.id}
-                    onPress={hasOpenable ? () => void openInvoice(tx) : undefined}
-                  />
-                  {index < history.length - 1 ? (
-                    <View
-                      style={[styles.divider, { backgroundColor: tokens.colors.border.divider }]}
-                    />
-                  ) : null}
-                </View>
-              );
-            })}
-            </>
+            ))
           )}
         </SettingsGlassCard>
       </ScrollView>
@@ -536,6 +534,81 @@ function planTrackLabel(
   const name = (planName ?? '').trim();
   if (!name) return i18n.t('auto.screens__Profile__BillingScreen.s30');
   return name.startsWith('מסלול') ? name : i18n.t('auto.screens__Profile__BillingScreen.s31', { v0: name });
+}
+
+type Transaction = {
+  key: string;
+  at: string;
+  title: string;
+  subtitle: string;
+  amount: string | null;
+  source: 'ios' | 'android' | 'card';
+  onPress?: () => void;
+  busy?: boolean;
+};
+
+const formatShekel = (n: number) =>
+  `₪${n.toLocaleString(appLocale(), { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
+
+/** A payment, like a wallet transaction: where it came from, what it was, how much — receipt one tap away */
+function TransactionRow({ tx }: { tx: Transaction }) {
+  const tokens = useDesignTokens();
+  const [pressed, setPressed] = useState(false);
+  const { colors } = tokens;
+  const glyph =
+    tx.source === 'ios' ? (
+      <Ionicons name="logo-apple" size={20} color={colors.text.primary} />
+    ) : tx.source === 'android' ? (
+      <Ionicons name="logo-google-playstore" size={17} color={colors.text.primary} />
+    ) : (
+      <CreditCard size={18} color={colors.text.primary} strokeWidth={1.75} />
+    );
+  const body = (
+    <View style={[styles.tx, pressed && { backgroundColor: colors.background.primary }]}>
+      <View style={styles.txAmountCol}>
+        {tx.amount ? (
+          <Text style={[styles.txAmount, { color: colors.text.primary }]} numberOfLines={1}>
+            {tx.amount}
+          </Text>
+        ) : null}
+        {tx.onPress ? (
+          tx.busy ? (
+            <ActivityIndicator size="small" color={colors.text.tertiary} />
+          ) : (
+            <View style={styles.txReceipt}>
+              <ChevronLeft size={14} color={colors.text.secondary} strokeWidth={2} />
+              <Text style={[styles.txReceiptText, { color: colors.text.secondary }]}>
+                {i18n.t('auto.screens__Profile__BillingScreen.receipt')}
+              </Text>
+            </View>
+          )
+        ) : null}
+      </View>
+      <View style={styles.txText}>
+        <Text style={[styles.txTitle, { color: colors.text.primary }]} numberOfLines={1}>
+          {tx.title}
+        </Text>
+        <Text style={[styles.txSub, { color: colors.text.secondary }]} numberOfLines={1}>
+          {tx.subtitle}
+        </Text>
+      </View>
+      <View style={[styles.txGlyph, { backgroundColor: colors.background.primary }]}>{glyph}</View>
+    </View>
+  );
+  if (!tx.onPress) return body;
+  return (
+    <Pressable
+      onPress={() => {
+        void HapticFeedback.selection();
+        tx.onPress?.();
+      }}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      disabled={tx.busy}
+    >
+      {body}
+    </Pressable>
+  );
 }
 
 function BillingLine({
@@ -622,6 +695,17 @@ const styles = StyleSheet.create({
   },
   // Section label: clear space above (new group), close to its own card
   sectionTitle: { marginTop: 20 },
+  tx: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: APP_LAYOUT.cardPadding, paddingVertical: 14 },
+  txGlyph: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  txText: { flex: 1, minWidth: 0 },
+  txTitle: { ...APP_TYPE.cardTitle, textAlign: 'right', writingDirection: TEXT_DIR },
+  txSub: { ...APP_TYPE.cardSubtitle, textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 2, fontVariant: ['tabular-nums'] },
+  txAmountCol: { alignItems: 'flex-start', gap: 4 },
+  txAmount: { ...APP_TYPE.cardTitle, fontVariant: ['tabular-nums'] },
+  txReceipt: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  txReceiptText: { ...APP_TYPE.caption },
+  // Divider starts after the glyph, like iOS lists
+  txDivider: { height: StyleSheet.hairlineWidth, marginRight: APP_LAYOUT.cardPadding + 52, marginLeft: APP_LAYOUT.cardPadding },
   skeletonCard: { aspectRatio: 1.7, marginBottom: APP_LAYOUT.cardStackGap },
   skeletonLabel: { alignSelf: 'flex-end', marginTop: 20, marginBottom: APP_LAYOUT.groupLabelToContent, marginRight: APP_LAYOUT.cardPadding },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

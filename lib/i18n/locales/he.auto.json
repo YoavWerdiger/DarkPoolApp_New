@@ -2582,7 +2582,9 @@
     "actions": "ניהול",
     "restore": "שחזור רכישות",
     "restoreOk": "הרכישות שוחזרו והמנוי פעיל.",
-    "restoreNone": "לא נמצאו רכישות פעילות בחשבון החנות."
+    "restoreNone": "לא נמצאו רכישות פעילות בחשבון החנות.",
+    "receipt": "קבלה",
+    "cardSource": "כרטיס אשראי"
   },
   "screens__Profile__UserProfileScreen": {
     "s1": "עריכת פרופיל",

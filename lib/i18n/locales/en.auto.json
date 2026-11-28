@@ -1504,7 +1504,9 @@
     "actions": "Manage",
     "restore": "Restore purchases",
     "restoreOk": "Purchases restored — your subscription is active.",
-    "restoreNone": "No active purchases found in your store account."
+    "restoreNone": "No active purchases found in your store account.",
+    "receipt": "Receipt",
+    "cardSource": "Card"
   },
   "screens__Profile__UserProfileScreen": {
     "s1": "Edit profile",

@@ -280,7 +280,7 @@ describe('insider feed Hebrew — no direction:ltr on Text', () => {
     expect(isolateData(h.sentence)).toBe(h.sentence);
     expect(h.sentence).not.toMatch(/לקנה|של קנה|משוער/);
     expect(feedCardSrc).toMatch(/summary\.tickerDisplay/);
-    expect(feedCardSrc).toMatch(/summary\.metaRender/);
+    // הוסר: מחיר למניה / תאריך מלא (metaRender) כבר לא בכרטיס הפיד
     expect(feedCardSrc).toMatch(/buildInsiderTradeDetailSummary/);
   });
 });

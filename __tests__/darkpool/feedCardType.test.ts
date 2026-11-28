@@ -88,11 +88,11 @@ describe('feed trade card chrome', () => {
     expect(tradeCardSrc).not.toMatch(/<UICard/);
     expect(tradeCardSrc).toMatch(/createTradeHeroCardStyles/);
     expect(tradeCardSrc).toMatch(/size=\{FEED_AVATAR_SIZE\}/);
-    expect(tradeCardSrc).toMatch(/numberOfLines=\{2\}/);
+    // הוסר: שורת הפרטים בפיד היא שורה אחת (סכום · תאריך) — הפירוט המלא בדף העסקה
     expect(tradeCardSrc).not.toMatch(/styles\.personHint/);
     expect(tradeCardSrc).toMatch(/summary\.verb/);
     expect(tradeCardSrc).toMatch(/summary\.tickerDisplay/);
-    expect(tradeCardSrc).toMatch(/summary\.metaRender/);
+    // הוסר: מחיר למניה / תאריך מלא (metaRender) כבר לא בכרטיס הפיד
     expect(tradeCardSrc).toMatch(/buildCongressTradeDetailSummary/);
     expect(tradeCardSrc).toMatch(/buildInsiderTradeDetailSummary/);
     expect(tradeCardSrc).not.toMatch(/DarkPoolNestedQuoteCard/);

@@ -28,8 +28,8 @@ import { SkeletonBox, SkeletonLine } from '../../../components/ui/SkeletonLoader
 import { formatInsiderDisplayName } from '../utils/investorPlaceholder';
 import { resolveFeedPortraitUrl } from '../utils/feedPortrait';
 import { isolateData, ltrNameText } from '../utils/bidi';
-import { formatDisclosedAmountRange } from '../utils/congressTradeDisplay';
-import { formatInsiderShares } from '../utils/insiderTradeDisplay';
+import { formatDisclosedAmountRange, formatHebrewMonthDay } from '../utils/congressTradeDisplay';
+import { formatInsiderShares, formatInsiderValue } from '../utils/insiderTradeDisplay';
 import {
   buildCongressTradeDetailSummary,
   buildInsiderTradeDetailSummary,
@@ -108,17 +108,17 @@ export function DarkPoolTradeFeedCard({
         ? tokens.colors.text.danger
         : tokens.colors.text.primary;
 
-  const detailBits: string[] = [];
-  if (isCongress) {
-    const range = formatDisclosedAmountRange(amountLabel);
-    // «בשווי $1,001–$15,000» — טווח STOCK Act, לא כמות
-    if (range) detailBits.push(i18n.t('auto.screens__DarkPool__components__DarkPoolTradeFeedCard.s1', { v0: isolateData(range) }));
-  } else {
-    const sharesText = formatInsiderShares(shares);
-    if (sharesText) detailBits.push(i18n.t('auto.screens__DarkPool__components__DarkPoolTradeFeedCard.s2', { v0: isolateData(sharesText) }));
-  }
-  if (summary.metaRender) detailBits.push(summary.metaRender);
-  const detailLine = detailBits.join(' ');
+  // שורת הפרטים בפיד — רק כמה ומתי. כמות, מחיר למניה ותאריך מלא נמצאים בפירוט העסקה
+  const amountText = isCongress
+    ? formatDisclosedAmountRange(amountLabel)
+    : formatInsiderValue({ shares, price }) ??
+      (formatInsiderShares(shares)
+        ? i18n.t('auto.screens__DarkPool__components__DarkPoolTradeFeedCard.s2', { v0: isolateData(formatInsiderShares(shares)!) })
+        : null);
+  const dateText = formatHebrewMonthDay(transactionDate);
+  const detailLine = [amountText ? isolateData(amountText) : null, dateText]
+    .filter(Boolean)
+    .join(' · ');
 
   const a11y = [displayName, summary.sentence]
     .filter(Boolean)
@@ -178,7 +178,7 @@ export function DarkPoolTradeFeedCard({
                 </Text>
               </View>
               {detailLine ? (
-                <Text style={[styles.actionMeta, line.metaText]} numberOfLines={2}>
+                <Text style={[styles.actionMeta, line.metaText]} numberOfLines={1}>
                   {detailLine}
                 </Text>
               ) : null}

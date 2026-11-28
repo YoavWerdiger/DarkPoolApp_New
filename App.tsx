@@ -29,12 +29,12 @@ import { logger } from './utils/logger';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppLaunchScreen } from './components/AppLaunchScreen';
 import ForceUpdateGate from './components/ForceUpdateGate';
+import BiometricLockScreen from './components/BiometricLockScreen';
 import OtaUpdateBanner from './components/OtaUpdateBanner';
 import OfflineBanner from './components/OfflineBanner';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { HapticFeedback } from './utils/hapticFeedback';
-import { Fingerprint } from './components/ui/icons';
 import { rootNavigationRef, type NavigateByName } from './navigation/rootNavigationRef';
 import PublicProfileScreen from './screens/Profile/PublicProfileScreen';
 import StoryViewerScreen from './screens/Stories/StoryViewerScreen';
@@ -58,7 +58,7 @@ import { DeviceConflictScreen } from './components/DeviceConflictScreen';
 import { checkActiveDevice, installDeviceClaimOnSignIn, subscribeActiveDevice } from './services/deviceSession';
 import { track } from './lib/analytics';
 import { silent } from './utils/silentError';
-import { whiteAlpha, BRAND_GREEN, PURE_BLACK, PURE_WHITE, brandGreenAlpha } from './components/ui/designTokensStatic';
+import { whiteAlpha, BRAND_GREEN, PURE_BLACK, PURE_WHITE } from './components/ui/designTokensStatic';
 // מסכים לא-פעילים (כל ה-stacks ב-Drawer נשארים טעונים) מוקפאים ולא מתרנדרים ברקע —
 // משחרר את ה-JS thread ומשפר משמעותית את חלקות הניווט והאינטראקציות.
 enableScreens(true);
@@ -501,34 +501,7 @@ function AppContent() {
       {registrationDone && (
         // Modal ולא View: חלון נייטיב שנפתח מעל כל Modal פתוח (תצוגת מדיה / סטורי) — View בתוך העץ לא מכסה אותם
         <Modal visible={biometricLocked} animationType="none" presentationStyle="fullScreen" statusBarTranslucent onRequestClose={() => {}}>
-        <View style={{ flex: 1, backgroundColor: canvas, justifyContent: 'center', alignItems: 'center' }}>
-          <View style={{ alignItems: 'center', gap: 24 }}>
-            <View style={{
-              width: 80,
-              height: 80,
-              borderRadius: 40,
-              backgroundColor: brandGreenAlpha(0.15),
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-              <Fingerprint size={40} color={BRAND_GREEN} strokeWidth={2} />
-            </View>
-            <Text style={{ color: appTheme.textPrimary, fontSize: 22, fontWeight: '700', textAlign: 'center' }}>{i18n.t('auto.App.s3')}</Text>
-            <Text style={{ color: appTheme.textSecondary, fontSize: 15, textAlign: 'center', paddingHorizontal: 40 }}>{i18n.t('auto.App.s4')}</Text>
-            <TouchableOpacity
-              onPress={attemptBiometricAuth}
-              style={{
-                backgroundColor: BRAND_GREEN,
-                borderRadius: 14,
-                paddingVertical: 14,
-                paddingHorizontal: 40,
-                marginTop: 8,
-              }}
-            >
-              <Text style={{ color: PURE_BLACK, fontSize: 16, fontWeight: '700' }}>{i18n.t('auto.App.s5')}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        <BiometricLockScreen onUnlock={attemptBiometricAuth} />
         </Modal>
       )}
       </AuroraHost>

@@ -5347,11 +5347,16 @@
   "components__OtaUpdateBanner": {
     "ready": "A new version is ready",
     "restart": "Update",
-    "title": "A new version is available",
-    "body": "This version includes improvements and fixes. The update takes only a few seconds.",
+    "title": "A new update is ready for you",
+    "body": "We improved performance and the overall experience so everything runs faster and smoother. Installing takes just a few seconds.",
     "later": "Not now"
   },
   "components__onboarding__PortfolioCurve": {
     "hint": "Drag along the chart"
+  },
+  "components__ui__QuoteFreshnessLabel": {
+    "s1": "Delayed · {{v0}} min",
+    "s2": "Price from {{v0}} (delayed)",
+    "s3": "Last price · {{v0}}"
   }
 }

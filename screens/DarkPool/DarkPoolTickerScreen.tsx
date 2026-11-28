@@ -81,6 +81,7 @@ import { buildCongressFeedItem } from './utils/congressFeedCalc';
 import { buildFeedItem } from './utils/insiderFeedCalc';
 import { congressTradeDetailParams, insiderTradeDetailParams } from './utils/tradeDetailParams';
 import type { PriceQuote } from '../Portfolios/portfolioTypes';
+import QuoteFreshnessLabel from '../../components/ui/QuoteFreshnessLabel';
 import {
   DARK_POOL_TYPE,
   darkPoolPhysicalLeftText,
@@ -481,6 +482,7 @@ export default function DarkPoolTickerScreen() {
                     —
                   </Text>
                 )}
+                {livePrice != null ? <QuoteFreshnessLabel asOf={quoteQuery.data?.as_of} /> : null}
               </View>
               <View style={styles.identityRow}>
                 <TickerLogo symbol={ticker} size={48} borderRadius={24} />

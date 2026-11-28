@@ -29,6 +29,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 
 const WORDMARK = require('../../assets/branding/darkpool-wordmark-green.png');
+const MARK = require('../../assets/branding/darkpool-mark-bullbear.png');
 import { ChevronLeft } from '../../lib/i18n/dirIcons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
@@ -394,7 +395,10 @@ export default function BillingScreen({ navigation }: any) {
                 {showSubscriptionCard ? statusLabel : i18n.t('auto.screens__Profile__BillingScreen.free')}
               </Text>
             </View>
-            <Image source={WORDMARK} style={styles.cardWordmark} contentFit="contain" accessibilityLabel="DarkPool" />
+            <View style={styles.cardBrand} accessibilityLabel="DarkPool">
+              <Image source={WORDMARK} style={styles.cardWordmark} contentFit="contain" />
+              <Image source={MARK} style={styles.cardMark} contentFit="contain" />
+            </View>
           </View>
 
           <View style={styles.cardBody}>
@@ -606,6 +610,9 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   // Wordmark keeps its own 637×64 proportions
   cardWordmark: { height: 14, width: 14 * (637 / 64) },
+  // Bull & bear mark to the right of the wordmark (215×158)
+  cardBrand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  cardMark: { height: 28, width: 28 * (215 / 158) },
   cardStatus: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   cardDot: { width: 7, height: 7, borderRadius: 3.5 },
   cardStatusText: { color: 'rgba(255,255,255,0.78)', fontSize: 13, lineHeight: 18, fontWeight: '500' },

@@ -503,7 +503,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     isNewUser?: boolean;
     googleUser?: { id: string; email: string; fullName: string; profileImage: string | null };
   }> => {
-    setIsLoading(true);
+    // בלי setIsLoading: isLoading הגלובלי מוריד את כל עץ הניווט (App.tsx · bootReady) —
+    // מאחורי חלון Apple / Google נשאר מסך ריק במקום מסך הפתיחה. הכפתור עצמו מציג ספינר.
     try {
       await setPasswordRecoveryMode(false);
       const result = await AuthService.signInWithGoogle();
@@ -522,8 +523,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     } catch (error: any) {
       logger.error('AuthContext', 'Google sign in exception', error);
       return { error: error.message || i18n.t('auto.context__AuthContext.s1') };
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -532,7 +531,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     isNewUser?: boolean;
     googleUser?: { id: string; email: string; fullName: string; profileImage: string | null };
   }> => {
-    setIsLoading(true);
+    // בלי setIsLoading: isLoading הגלובלי מוריד את כל עץ הניווט (App.tsx · bootReady) —
+    // מאחורי חלון Apple / Google נשאר מסך ריק במקום מסך הפתיחה. הכפתור עצמו מציג ספינר.
     try {
       await setPasswordRecoveryMode(false);
       const result = await AuthService.signInWithApple();
@@ -551,8 +551,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     } catch (error: any) {
       logger.error('AuthContext', 'Apple sign in exception', error);
       return { error: error.message || i18n.t('auto.context__AuthContext.s1') };
-    } finally {
-      setIsLoading(false);
     }
   };
 

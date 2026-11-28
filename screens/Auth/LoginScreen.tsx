@@ -294,7 +294,7 @@ export default function LoginScreen({ navigation }: any) {
                         iconPosition={ICON_AFTER_TEXT}
                         fullWidth
                         loading={appleLoading}
-                        disabled={isLoading || appleLoading}
+                        disabled={isLoading || appleLoading || googleLoading}
                         style={{ borderRadius: tokens.borderRadius.full }}
                         onPress={() => void handleAppleSignIn()}
                       />
@@ -309,7 +309,7 @@ export default function LoginScreen({ navigation }: any) {
                       iconPosition={ICON_AFTER_TEXT}
                       fullWidth
                       loading={googleLoading}
-                      disabled={isLoading || googleLoading}
+                      disabled={isLoading || googleLoading || appleLoading}
                       style={{ borderRadius: tokens.borderRadius.full }}
                       onPress={() => void handleGoogleSignIn()}
                     />

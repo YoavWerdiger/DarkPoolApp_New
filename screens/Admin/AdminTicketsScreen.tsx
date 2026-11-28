@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
-  FlatList,
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
@@ -25,6 +24,7 @@ import { adminService, type AdminTicketRow } from '../../services/admin';
 import { legacyAlert } from '../../utils/appDialog';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 
+import { FlashList } from '@shopify/flash-list';
 const STATUS_LABEL: Record<string, string> = {
   new: i18n.t('auto.screens__Admin__AdminTicketsScreen.s1'),
   in_progress: i18n.t('auto.screens__Admin__AdminTicketsScreen.s2'),
@@ -100,7 +100,7 @@ export default function AdminTicketsScreen({ navigation }: any) {
           <ActivityIndicator color={tokens.colors.primary.main} />
         </View>
       ) : (
-        <FlatList
+        <FlashList
           data={tickets}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{

@@ -7,7 +7,6 @@ import {
   View,
   Text,
   TextInput,
-  FlatList,
   TouchableOpacity,
   StyleSheet,
   Modal,
@@ -57,6 +56,7 @@ import { useIsAdmin } from '../../hooks/useIsAdmin';
 import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
 
 import { formatDateTime as fmtDate, formatDate as fmtDay } from '../../utils/format/date';
+import { FlashList } from '@shopify/flash-list';
 type TabKey = 'history' | 'active' | 'upcoming';
 
 const TX_STATUS_FILTERS: { key: string; label: string }[] = [
@@ -515,7 +515,7 @@ export default function AdminPaymentsScreen({ navigation, route }: any) {
       ) : null}
 
       {tab === 'history' ? (
-        <><FlatList onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
+        <><FlashList onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
           data={txRows}
           keyExtractor={(item) => item.id}
           ListHeaderComponent={listHeader}
@@ -574,7 +574,7 @@ export default function AdminPaymentsScreen({ navigation, route }: any) {
           }
         /><RefreshRing ring={refreshRing} /></>
       ) : tab === 'active' ? (
-        <><FlatList onScroll={refreshRing2.onScroll} onLayout={refreshRing2.onLayout} scrollEventThrottle={16}
+        <><FlashList onScroll={refreshRing2.onScroll} onLayout={refreshRing2.onLayout} scrollEventThrottle={16}
           data={subRows}
           keyExtractor={(item) => item.id}
           ListHeaderComponent={listHeader}
@@ -634,7 +634,7 @@ export default function AdminPaymentsScreen({ navigation, route }: any) {
           }
         /><RefreshRing ring={refreshRing2} /></>
       ) : (
-        <><FlatList onScroll={refreshRing3.onScroll} onLayout={refreshRing3.onLayout} scrollEventThrottle={16}
+        <><FlashList onScroll={refreshRing3.onScroll} onLayout={refreshRing3.onLayout} scrollEventThrottle={16}
           data={filteredUpcoming}
           keyExtractor={(item) => item.id}
           ListHeaderComponent={listHeader}

@@ -1,6 +1,6 @@
 import { appLocale } from '../../lib/i18n/locale';
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
@@ -15,6 +15,7 @@ import { showAppAlert, showAppDialog } from '../../utils/appDialog';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { useAuth } from '../../context/AuthContext';
 
+import { FlashList } from '@shopify/flash-list';
 type ReportRow = {
   id: string;
   reporter_id: string;
@@ -131,7 +132,7 @@ export default function AdminReportsScreen({ navigation }: any) {
           <ActivityIndicator color={tokens.colors.primary.main} />
         </View>
       ) : (
-        <FlatList
+        <FlashList
           data={rows}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{ paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal, paddingBottom: 40 }}

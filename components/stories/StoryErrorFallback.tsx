@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { CircleAlert } from '../ui/icons';
 import { StatusBar } from 'expo-status-bar';
 import i18n from '../../lib/i18n';
 import { ErrorBoundary } from '../ErrorBoundary';
@@ -15,7 +15,7 @@ export function StoryErrorFallback({ onClose }: { onClose: () => void }) {
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
-      <Ionicons name="alert-circle-outline" size={44} color={whiteAlpha(0.45)} />
+      <CircleAlert size={44} color={whiteAlpha(0.45)} strokeWidth={2} />
       <Text style={styles.title}>{i18n.t('common.error')}</Text>
       <Pressable onPress={onClose} style={styles.btn} accessibilityRole="button" hitSlop={8}>
         <Text style={styles.btnText}>{i18n.t('common.close')}</Text>

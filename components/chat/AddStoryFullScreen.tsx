@@ -27,7 +27,8 @@ import {
 } from '../../lib/mediaRecentsCache';
 import { Audio, Video, ResizeMode } from '../../lib/expoAvSafe';
 import * as FileSystem from 'expo-file-system/legacy';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
+import { ArrowUp, Brush, Camera, Images, Play, Smile, SwitchCamera, Trash2, Type, Undo2, X, Zap, ZapOff } from '../ui/icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CameraView, useCameraPermissions, CameraType } from 'expo-camera';
 import Reanimated, {
@@ -902,7 +903,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                 />
               ) : (
                 <View style={[StyleSheet.absoluteFill, { backgroundColor: M.base, justifyContent: 'center', alignItems: 'center' }]}>
-                  <Ionicons name="camera-outline" size={64} color={whiteAlpha(0.2)} />
+                  <Camera size={64} color={whiteAlpha(0.2)} strokeWidth={2} />
                 </View>
               )}
 
@@ -1002,7 +1003,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                 onClose();
               }}
             >
-              <Ionicons name="close" size={28} color={M.text} />
+              <X size={24} color={M.text} strokeWidth={2} />
             </TouchableOpacity>
             <View style={{ flex: 1 }} />
             {!permission?.granted ? (
@@ -1013,7 +1014,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                 style={s.topIconBtn}
                 onPress={() => setFlash(!flash)}
               >
-                <Ionicons name={flash ? 'flash' : 'flash-off'} size={22} color={M.text} />
+                {flash ? <Zap size={22} color={M.text} strokeWidth={2} /> : <ZapOff size={22} color={M.text} strokeWidth={2} />}
               </TouchableOpacity>
             )}
           </View>
@@ -1040,7 +1041,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                       <ExpoImage source={{ uri: item.uri }} style={s.galleryGridImg} />
                       {item.mediaType === 'video' && (
                         <View style={s.gridVideoTag}>
-                          <Ionicons name="play" size={10} color={M.text} />
+                          <Play size={10} color={M.text} strokeWidth={2} fill={M.text} />
                           <Text style={s.gridVideoDuration}>
                             {Math.round((item.duration || 0))}s
                           </Text>
@@ -1063,7 +1064,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                 {recentPhotos.length > 0 ? (
                   <ExpoImage source={{ uri: recentPhotos[0].uri }} style={s.galleryBtnImg} />
                 ) : (
-                  <Ionicons name="images" size={24} color={M.text} />
+                  <Images size={24} color={M.text} strokeWidth={2} />
                 )}
               </TouchableOpacity>
 
@@ -1102,7 +1103,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                 }}
                 activeOpacity={0.7}
               >
-                <Ionicons name="camera-reverse-outline" size={26} color={M.text} />
+                <SwitchCamera size={26} color={M.text} strokeWidth={2} />
               </TouchableOpacity>
             </View>
           </View>
@@ -1122,7 +1123,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               onClose();
             }}
           >
-            <Ionicons name="close" size={28} color={M.text} />
+            <X size={24} color={M.text} strokeWidth={2} />
           </TouchableOpacity>
           <View style={{ flex: 1 }} />
           <TouchableOpacity
@@ -1140,7 +1141,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
             <Text style={[s.sharePillText, { color: tokens.colors.text.primary }]}>
               {i18n.t('auto.components__chat__AddStoryFullScreen.s17')}
             </Text>
-            <Ionicons name="arrow-up" size={18} color={tokens.colors.text.primary} />
+            <ArrowUp size={18} color={tokens.colors.text.primary} strokeWidth={2} />
           </TouchableOpacity>
         </View>
       )}
@@ -1254,13 +1255,13 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
         <View style={[s.previewTopBar, s.chromeLayer, { paddingTop: insets.top + 10 }]} pointerEvents="box-none">
           <View style={s.previewTools}>
             <TouchableOpacity style={s.topIconBtn} onPress={() => setDrawMode(true)} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s18')}>
-              <Ionicons name="brush-outline" size={22} color={M.text} />
+              <Brush size={22} color={M.text} strokeWidth={2} />
             </TouchableOpacity>
             <TouchableOpacity style={s.topIconBtn} onPress={() => setShowEmojiPicker(true)} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s19')}>
-              <Ionicons name="happy-outline" size={22} color={M.text} />
+              <Smile size={22} color={M.text} strokeWidth={2} />
             </TouchableOpacity>
             <TouchableOpacity style={s.topIconBtn} onPress={() => openTextEditor()} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s20')}>
-              <MaterialCommunityIcons name="format-text" size={22} color={M.text} />
+              <Type size={22} color={M.text} strokeWidth={2} />
             </TouchableOpacity>
           </View>
           <TouchableOpacity
@@ -1295,7 +1296,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               disabled={drawPaths.length === 0}
               activeOpacity={0.7}
             >
-              <Ionicons name="arrow-undo" size={20} color={M.text} />
+              <Undo2 size={20} color={M.text} strokeWidth={2} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -1304,7 +1305,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               disabled={drawPaths.length === 0}
               activeOpacity={0.7}
             >
-              <Ionicons name="trash-outline" size={20} color={M.text} />
+              <Trash2 size={20} color={M.text} strokeWidth={2} />
             </TouchableOpacity>
           </View>
 
@@ -1371,7 +1372,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               <Text style={[s.sharePillText, { color: tokens.colors.text.primary }]}>
                 {i18n.t('auto.components__chat__AddStoryFullScreen.s17')}
               </Text>
-              <Ionicons name="arrow-up" size={18} color={tokens.colors.text.primary} />
+              <ArrowUp size={18} color={tokens.colors.text.primary} strokeWidth={2} />
             </TouchableOpacity>
           </View>
         </LinearGradient>

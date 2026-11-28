@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { ActivityIndicator } from '../ui/AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
+import { User } from '../ui/icons';
 import Reanimated, {
   runOnJS,
   useAnimatedStyle,
@@ -191,7 +192,7 @@ export function StoryViewersSheet({
                       <Image source={{ uri: row.user.profile_picture }} style={sheetStyles.avatar} />
                     ) : (
                       <View style={[sheetStyles.avatar, sheetStyles.avatarPlaceholder, { backgroundColor: tokens.colors.background.cardSolid }]}>
-                        <Ionicons name="person" size={18} color={tokens.colors.text.secondary} />
+                        <User size={18} color={tokens.colors.text.secondary} strokeWidth={2} />
                       </View>
                     )}
                   </View>

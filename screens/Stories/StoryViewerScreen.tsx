@@ -22,8 +22,7 @@ import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { RouteProp, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
 import { Image, Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
-import { Eye, MoreHorizontal, Trash2, X } from '../../components/ui/icons';
+import { CloudOff, Eye, Images, MoreHorizontal, Trash2, User, X } from '../../components/ui/icons';
 import { appLocale } from '../../lib/i18n/locale';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -800,7 +799,7 @@ function StoryViewerScreenInner() {
               <Image source={{ uri: avatar }} style={styles.headerAvatar} />
             ) : (
               <View style={[styles.headerAvatar, styles.headerAvatarPlaceholder]}>
-                <Ionicons name="person" size={18} color={whiteAlpha(0.7)} />
+                <User size={18} color={whiteAlpha(0.7)} strokeWidth={2} />
               </View>
             )}
           </View>
@@ -906,7 +905,7 @@ function StoryViewerScreenInner() {
           )}
           {active && mediaFailed && (
             <View style={[styles.center, StyleSheet.absoluteFill]}>
-              <Ionicons name="cloud-offline-outline" size={48} color={whiteAlpha(0.4)} />
+              <CloudOff size={48} color={whiteAlpha(0.4)} strokeWidth={2} />
               <Text style={styles.errorText}>{i18n.t('auto.screens__Stories__StoryViewerScreen.s5')}</Text>
             </View>
           )}
@@ -932,7 +931,7 @@ function StoryViewerScreenInner() {
       <GestureHandlerRootView style={styles.root}>
         <StatusBar hidden />
         <Pressable style={[styles.center, styles.emptyRoot]} onPress={close}>
-          <Ionicons name={loadError ? 'cloud-offline-outline' : 'images-outline'} size={48} color={whiteAlpha(0.3)} />
+          {loadError ? <CloudOff size={48} color={whiteAlpha(0.3)} strokeWidth={1.5} /> : <Images size={48} color={whiteAlpha(0.3)} strokeWidth={1.5} />}
           <Text style={styles.emptyText}>{loadError ? i18n.t('auto.screens__Stories__StoryViewerScreen.s6') : i18n.t('auto.screens__Stories__StoryViewerScreen.s7')}</Text>
         </Pressable>
       </GestureHandlerRootView>

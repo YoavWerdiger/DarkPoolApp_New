@@ -21,7 +21,7 @@ export type ReceiptSection = { title?: string; rows: ReceiptRow[] };
 
 type Props = {
   /** הכותרת הקטנה בראש הקבלה — «קבלת עסקה» / «פירוט אחזקה» */
-  kicker: string;
+  kicker?: string | null;
   source?: string | null;
   tone: 'buy' | 'sell' | 'neutral';
   verb: string;
@@ -58,14 +58,16 @@ export function TradeReceiptCard(p: Props) {
       <UICard variant="soft" padding="none" style={s.card}>
         {/* ראש הקבלה */}
         <View style={s.head}>
-          <View style={[s.headTop, { direction: UI_DIR }]}>
-            <Text style={s.kicker}>{p.kicker}</Text>
-            {p.source ? (
-              <View style={[s.sourcePill, { borderColor: c.border.divider }]}>
-                <Text style={s.sourceText}>{p.source}</Text>
-              </View>
-            ) : null}
-          </View>
+          {p.kicker || p.source ? (
+            <View style={[s.headTop, { direction: UI_DIR }]}>
+              {p.kicker ? <Text style={s.kicker}>{p.kicker}</Text> : <View />}
+              {p.source ? (
+                <View style={[s.sourcePill, { borderColor: c.border.divider }]}>
+                  <Text style={s.sourceText}>{p.source}</Text>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
           <View style={[s.verbPill, { backgroundColor: `${toneColor}1F` }]}>
             <View style={[s.verbDot, { backgroundColor: toneColor }]} />
             <Text style={[s.verbText, { color: toneColor }]}>{p.verb}</Text>
@@ -160,7 +162,7 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
   const c = tokens.colors;
   return StyleSheet.create({
     card: { overflow: 'visible', marginBottom: APP_LAYOUT.sectionGap },
-    head: { alignItems: 'center', paddingHorizontal: APP_LAYOUT.cardPadding, paddingTop: 14, paddingBottom: 16, gap: 8 },
+    head: { alignItems: 'center', paddingHorizontal: APP_LAYOUT.cardPadding, paddingTop: 20, paddingBottom: 20, gap: 10 },
     headTop: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     kicker: {
       fontSize: DARK_POOL_TYPE.caption.fontSize,
@@ -176,9 +178,10 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       color: c.text.secondary,
       writingDirection: 'ltr',
     },
-    verbPill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, marginTop: 4 },
-    verbDot: { width: 7, height: 7, borderRadius: 3.5 },
-    verbText: { fontSize: DARK_POOL_TYPE.cardBody.fontSize, fontWeight: '700', writingDirection: TEXT_DIR },
+    // The action (buy / sell) and the ticker are what the receipt is about — they get the room
+    verbPill: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6, marginTop: 4 },
+    verbDot: { width: 8, height: 8, borderRadius: 4 },
+    verbText: { fontSize: 17, lineHeight: 22, fontWeight: '700', writingDirection: TEXT_DIR },
     amount: {
       fontSize: 34,
       lineHeight: 40,
@@ -190,9 +193,10 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       alignSelf: 'stretch',
     },
     amountSub: {
-      fontSize: DARK_POOL_TYPE.cardSubtitle.fontSize,
-      lineHeight: DARK_POOL_TYPE.cardSubtitle.lineHeight,
-      color: c.text.secondary,
+      fontSize: 17,
+      lineHeight: 22,
+      fontWeight: '600',
+      color: c.text.primary,
       textAlign: 'center',
       writingDirection: TEXT_DIR,
     },

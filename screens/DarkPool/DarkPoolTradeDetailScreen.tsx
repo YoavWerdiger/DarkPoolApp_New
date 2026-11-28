@@ -420,23 +420,6 @@ export default function DarkPoolTradeDetailScreen() {
                       </Text>
                     ) : null}
                   </Pressable>
-                  <Text
-                    style={[
-                      heroStyles.action,
-                      personHint ? null : heroStyles.actionAfterName,
-                    ]}
-                    accessibilityLabel={summary.sentence}
-                  >
-                    <Text style={[heroStyles.actionVerb, { color: toneColor }]}>
-                      {summary.verb}
-                    </Text>
-                    {summary.primaryRender ? (
-                      <Text style={heroStyles.actionRest}> {summary.primaryRender}</Text>
-                    ) : null}
-                  </Text>
-                  {summary.metaRender ? (
-                    <Text style={heroStyles.actionMeta}>{summary.metaRender}</Text>
-                  ) : null}
                 </View>
               </View>
 
@@ -480,8 +463,6 @@ export default function DarkPoolTradeDetailScreen() {
             const heroRow = fieldRows.find((r) => r.icon === (isCongress ? 'amount' : 'value'));
             return (
               <TradeReceiptCard
-                kicker={i18n.t('auto.screens__DarkPool__components__TradeReceiptCard.title')}
-                source={isCongress ? 'STOCK Act' : 'SEC Form 4'}
                 tone={tone === 'buy' ? 'buy' : tone === 'sell' ? 'sell' : 'neutral'}
                 verb={summary.verb}
                 amount={heroRow?.value ?? null}
@@ -504,7 +485,6 @@ export default function DarkPoolTradeDetailScreen() {
                   const d = formatDisclosureDelay(trade.filed_at, trade.transaction_date);
                   return d ? i18n.t('auto.screens__DarkPool__components__TradeReceiptCard.delay', { v0: d }) : null;
                 })()}
-                receiptId={String(trade.id ?? '')}
               />
             );
           })()}

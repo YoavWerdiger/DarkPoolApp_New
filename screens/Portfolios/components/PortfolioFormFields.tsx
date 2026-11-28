@@ -38,6 +38,7 @@ import {
 import { portfolioFormHelperStyle } from '../portfolioFormLayout';
 import { HapticFeedback } from '../../../utils/hapticFeedback';
 
+import { PURE_WHITE } from '../../../components/ui/designTokensStatic';
 interface SectionHeaderProps {
   title: string;
   caption?: string;
@@ -434,6 +435,6 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PURE_WHITE,
   },
 });

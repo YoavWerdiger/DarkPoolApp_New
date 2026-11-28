@@ -57,6 +57,7 @@ import {
   AtSign
 } from '../components/ui/icons';
 
+import { PURE_BLACK } from '../components/ui/designTokensStatic';
 // Mapping של Ionicons ל-Lucide icons
 export const iconMapping: Record<string, any> = {
   // Navigation
@@ -155,7 +156,7 @@ export const iconMapping: Record<string, any> = {
 };
 
 // פונקציה לקבלת אייקון
-export const getIcon = (ioniconName: string, size: number = 24, color: string = '#000', strokeWidth: number = 2) => {
+export const getIcon = (ioniconName: string, size: number = 24, color: string = PURE_BLACK, strokeWidth: number = 2) => {
   const IconComponent = iconMapping[ioniconName];
   if (IconComponent) {
     return IconComponent({ size, color, strokeWidth });

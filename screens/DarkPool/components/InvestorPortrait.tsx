@@ -20,6 +20,7 @@ import {
   portraitPhotoCandidates,
 } from '../utils/investorPlaceholder';
 
+import { PURE_BLACK, PURE_WHITE } from '../../../components/ui/designTokensStatic';
 /** פולבק בלי תמונה — מונוגרם ראשי־תיבות (לא לוגו מניה), חוץ מחברה (logoTicker) — לוגו הטיקר שלה. */
 
 function initialsFromName(name: string): string {
@@ -360,13 +361,13 @@ const styles = StyleSheet.create({
   },
   monoText: {
     fontWeight: APP_TYPE.sectionTitle.fontWeight,
-    color: '#FFFFFF',
+    color: PURE_WHITE,
     letterSpacing: 0.5,
   },
   // בלי מסגרת סביב הלוגו — רק צל רך
   logoPlate: {
     borderRadius: 999,
-    shadowColor: '#000',
+    shadowColor: PURE_BLACK,
     shadowOpacity: 0.25,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
@@ -396,7 +397,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     lineHeight: APP_TYPE.cardMetricValue.lineHeight,
     fontWeight: APP_TYPE.cardMetricValue.fontWeight,
-    color: '#FFFFFF',
+    color: PURE_WHITE,
     letterSpacing: 0.5,
   },
 });

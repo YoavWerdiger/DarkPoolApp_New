@@ -44,6 +44,7 @@ import {
 import { SheetGlassBackground } from './SheetGlassBackground';
 import { SheetSurfaceProvider } from './sheetSurface';
 
+import { PURE_BLACK } from '../designTokensStatic';
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 const DEFAULT_SNAP_POINTS = [0.5];
 const CLOSE_THRESHOLD = 88;
@@ -604,7 +605,7 @@ const BottomSheetImpl: React.FC<BottomSheetProps> = ({
   // Solid black — opacity alone is controlled by `backdropOpacity`
   // (`SHEET_BACKDROP_OPACITY` ≡ DesignTokens.colors.backdrop).
   // Do not use colors.overlay (already rgba alpha) or the values compound.
-  const styles = createStyles('#000');
+  const styles = createStyles(PURE_BLACK);
 
   // Modal שקוף באנדרואיד — ב־edge-to-edge צבעי NavigationBar נדחים; משחזרים theme אחיד בסגירה
   useEffect(() => {

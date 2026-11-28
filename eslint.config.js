@@ -64,6 +64,9 @@ module.exports = defineConfig([
       'screens/News/sessionPillColors.ts',
       // צבעי מותג של חברות (נתונים), ותמונת עסקה לשיתוף (עיצוב קבוע מחוץ לאפליקציה)
       'screens/DarkPool/utils/companyBrandColors.ts',
+      // פלטות תוכן: צבעי דרגות (תגי משתמש) וסלייסים בגרף הפיזור — נתונים, לא כרום
+      'components/ui/badges/userRank.ts',
+      'screens/Portfolios/portfolioConstants.ts',
       'components/Journal/ExportTradeImage.tsx',
       'tailwind.config.js',
       '__tests__/**',

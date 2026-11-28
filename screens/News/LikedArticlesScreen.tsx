@@ -25,7 +25,7 @@ import { HapticFeedback } from '../../utils/hapticFeedback';
 import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { FlashList } from '@shopify/flash-list';
-import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
+import { blackAlpha, whiteAlpha, PURE_WHITE } from '../../components/ui/designTokensStatic';
 
 interface LikedArticleCardProps {
   article: LikedArticle;
@@ -73,7 +73,7 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                 <Text
                   style={{
                     ...APP_TYPE.cardTitle,
-                    color: '#FFFFFF',
+                    color: PURE_WHITE,
                     textAlign: 'right',
                   }}
                   numberOfLines={2}

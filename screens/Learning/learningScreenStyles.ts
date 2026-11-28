@@ -9,7 +9,7 @@ import { appGroupLabelStyle } from '../../components/ui/appType';
 import { ACADEMY_TYPE, academySectionTitleStyle } from '../../components/learning/academyLayout';
 import { DAY_NAV_BUTTON_SIZE } from '../../components/ui/DayNavBlurButton';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
-import { whiteAlpha } from '../../components/ui/designTokensStatic';
+import { whiteAlpha, PURE_BLACK } from '../../components/ui/designTokensStatic';
 
 export const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.create({
   container: {
@@ -26,7 +26,7 @@ export const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => Styl
   courseHeroCover: {
     width: '100%',
     position: 'relative',
-    backgroundColor: '#000',
+    backgroundColor: PURE_BLACK,
     overflow: 'hidden',
   },
   courseHeroImage: {
@@ -204,7 +204,7 @@ export const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => Styl
   },
   lessonVideoCard: {
     borderRadius: ACADEMY_CARD_RADIUS,
-    backgroundColor: '#000',
+    backgroundColor: PURE_BLACK,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -231,14 +231,14 @@ export const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => Styl
   videoContainer: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#000',
+    backgroundColor: PURE_BLACK,
     overflow: 'hidden',
   },
   videoPlayerPlaceholder: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#000',
+    backgroundColor: PURE_BLACK,
   },
   videoPlayer: {
     width: '100%',

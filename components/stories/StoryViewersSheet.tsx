@@ -20,6 +20,7 @@ import { UserNameRow } from '../ui/badges/UserBadges';
 import { STORY_SCREEN_HEIGHT as H } from './storyLayout';
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { PURE_BLACK, PURE_WHITE } from '../ui/designTokensStatic';
 /* ── Viewers / reactions sheet (inline, no nested Modal) ── */
 type ViewersSheetProps = {
   insetsBottom: number;
@@ -210,7 +211,7 @@ const sheetStyles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#000',
+    backgroundColor: PURE_BLACK,
   },
   sheet: {
     position: 'absolute',
@@ -260,7 +261,7 @@ const sheetStyles = StyleSheet.create({
     fontWeight: '600',
   },
   tabTextActive: {
-    color: '#fff',
+    color: PURE_WHITE,
   },
   row: {
     flexDirection: 'row',

@@ -13,6 +13,7 @@ import { ACADEMY_TYPE } from './academyLayout';
 import { ACADEMY_CARD_HP } from './academyCardLayout';
 import { appPhysicalRightText } from '../ui/appType';
 
+import { PURE_BLACK } from '../ui/designTokensStatic';
 /** כמו PersonProfileHero — עיגול 44pt */
 const HERO_BACK_BTN_SIZE = 44;
 
@@ -182,7 +183,7 @@ const styles = StyleSheet.create({
   root: {
     width: '100%',
     overflow: 'hidden',
-    backgroundColor: '#000',
+    backgroundColor: PURE_BLACK,
   },
   topBar: {
     direction: UI_DIR,

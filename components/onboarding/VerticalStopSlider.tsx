@@ -15,6 +15,7 @@ import { APP_LAYOUT, UI_CARD_RADIUS } from '../ui/appLayout';
 import { APP_TYPE } from '../ui/appType';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 
+import { PURE_BLACK } from '../ui/designTokensStatic';
 const TRACK_H = 280;
 const KNOB = 30;
 const TRACK_W = 6;
@@ -230,7 +231,7 @@ const styles = StyleSheet.create({
     height: KNOB,
     borderRadius: KNOB / 2,
     borderWidth: 4,
-    shadowColor: '#000',
+    shadowColor: PURE_BLACK,
     shadowOpacity: 0.2,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },

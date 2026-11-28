@@ -28,6 +28,7 @@ import { connectColmex, BrokerEdgeError } from '../../services/brokers';
 import type { BrokerAuthFailure, BrokerEnvironment } from '../../services/brokers';
 import type { PortfoliosStackParamList } from '../../navigation/PortfoliosStack';
 
+import { PURE_WHITE } from '../../components/ui/designTokensStatic';
 type Nav = NativeStackNavigationProp<PortfoliosStackParamList, 'ConnectBroker'>;
 
 /**
@@ -114,7 +115,7 @@ export default function ConnectBrokerScreen() {
           width: 44,
           height: 44,
           borderRadius: 22,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: PURE_WHITE,
           alignItems: 'center',
           justifyContent: 'center',
           overflow: 'hidden',

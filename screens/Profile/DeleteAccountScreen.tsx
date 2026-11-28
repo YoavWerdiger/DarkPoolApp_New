@@ -19,6 +19,7 @@ import UIButton from '../../components/ui/UIButton';
 import { PasswordVisibilityToggle } from '../../components/ui/PasswordVisibilityToggle';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 
+import { PURE_WHITE } from '../../components/ui/designTokensStatic';
 /**
  * מחיקת חשבון — שלושה שלבים (כמו Spotify / Instagram / Discord):
  *  1. «לפני שנפרדים» — שיחה עם ברוך בוואטסאפ (שימור), קישור משני להמשך
@@ -274,8 +275,8 @@ function HoldToDelete({
     >
       <Animated.View style={[styles.holdFill, { width: busy ? '100%' : fillWidth, backgroundColor: colors.danger.main }]} />
       <View style={styles.holdContent}>
-        {busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Ionicons name="trash-outline" size={18} color={colors.danger.main} />}
-        <Text style={{ fontSize: 16, fontWeight: '600', color: busy ? '#FFFFFF' : colors.danger.main }}>
+        {busy ? <ActivityIndicator size="small" color={PURE_WHITE} /> : <Ionicons name="trash-outline" size={18} color={colors.danger.main} />}
+        <Text style={{ fontSize: 16, fontWeight: '600', color: busy ? PURE_WHITE : colors.danger.main }}>
           {busy ? busyLabel : label}
         </Text>
       </View>

@@ -79,6 +79,7 @@ import type { TextInputInstance } from 'react-native';
 import { createStyles } from './chatInputStyles';
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { PURE_WHITE } from '../ui/designTokensStatic';
 const PREVIEW_PLAYER_ID = 'chat-input-preview';
 const MAX_CHAT_MENTIONS = 10;
 
@@ -2608,7 +2609,7 @@ function ChatInputImpl({
               accessibilityRole="button"
               accessibilityLabel={i18n.t('auto.components__chat__ChatInput.s25')}
             >
-              <Ionicons name="arrow-up" size={24} color="#fff" />
+              <Ionicons name="arrow-up" size={24} color={PURE_WHITE} />
             </Pressable>
           ) : (
             <Pressable
@@ -2790,7 +2791,7 @@ function ChatInputImpl({
                   accessibilityLabel={i18n.t('auto.components__chat__ChatInput.s33')}
                 >
                   <Animated.View style={{ transform: [{ scale: sendBtnScale }] }}>
-                    <Ionicons name="arrow-up" size={24} color="#fff" />
+                    <Ionicons name="arrow-up" size={24} color={PURE_WHITE} />
                   </Animated.View>
                 </Pressable>
               ) : isExpoAvAvailable ? (

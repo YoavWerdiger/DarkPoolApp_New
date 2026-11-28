@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNetworkState } from 'expo-network';
 import { TEXT_DIR } from '../lib/i18n/language';
 
+import { PURE_WHITE } from './ui/designTokensStatic';
 /**
  * באנר גלובלי «אין חיבור לאינטרנט» — יורד מלמעלה כשהרשת נופלת, ועולה עם «החיבור חזר» לרגע כשחוזרת.
  * לא חוסם לחיצות על המסך.
@@ -62,5 +63,5 @@ const styles = StyleSheet.create({
   },
   off: { backgroundColor: '#3A3A3C' },
   back: { backgroundColor: '#1F7A3A' },
-  text: { color: '#FFFFFF', fontSize: 13, fontWeight: '600', writingDirection: TEXT_DIR },
+  text: { color: PURE_WHITE, fontSize: 13, fontWeight: '600', writingDirection: TEXT_DIR },
 });

@@ -20,6 +20,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { silent } from '../../utils/silentError';
 
+import { BRAND_GREEN } from './designTokensStatic';
 /**
  * צבעים שנדגמו ממסך האייפון בתקציר הציבורי של Figma Make
  * `Create dark green animation` (1zJ5mGZ6R9JUTfCE4zSOLH).
@@ -28,7 +29,7 @@ import { silent } from '../../utils/silentError';
 export const AURORA_BASE = '#111111'; // = SoftUI.canvas
 export const AURORA_GREEN = '#00B531';
 export const AURORA_GREEN_DEEP = '#013B13';
-export const AURORA_GREEN_BRAND = '#00C805';
+export const AURORA_GREEN_BRAND = BRAND_GREEN;
 /** שקיפות של שכבת האורורה (GL / fallback) מעל בסיס שחור — בלי overlay אטום. */
 export const AURORA_LAYER_OPACITY = 0.5;
 

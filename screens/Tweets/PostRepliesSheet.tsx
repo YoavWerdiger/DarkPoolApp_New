@@ -60,6 +60,7 @@ import { openContentActions } from '../../components/moderation/contentActions';
 import { useBlockedUsers } from '../../hooks/useBlockedUsers';
 import { ensureUgcTermsAccepted } from '../../components/moderation/ugcTermsGate';
 
+import { PURE_WHITE } from '../../components/ui/designTokensStatic';
 type Props = {
   visible: boolean;
   post: CommunityPost | null;
@@ -638,7 +639,7 @@ function PostRepliesSheetBody({
               <Ionicons
                 name="arrow-up"
                 size={20}
-                color={canSubmit ? '#fff' : tokens.colors.text.tertiary}
+                color={canSubmit ? PURE_WHITE : tokens.colors.text.tertiary}
               />
             )}
           </TouchableOpacity>

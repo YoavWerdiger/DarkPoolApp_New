@@ -47,6 +47,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { FlashList } from '@shopify/flash-list';
 import { silent } from '../../utils/silentError';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
+import { PURE_BLACK } from '../../components/ui/designTokensStatic';
 // Fear & Greed מוצג בטאב "עיקרי מדדים" בלבד
 
 const NEWS_DETAIL_IMAGE_HEIGHT = 240;
@@ -529,7 +530,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
                   height: 4,
                   borderRadius: 2,
                   backgroundColor: StaticDesignTokens.colors.onMedia.scrimHalf,
-                  shadowColor: '#000',
+                  shadowColor: PURE_BLACK,
                   shadowOffset: { width: 0, height: 2 },
                   shadowOpacity: 0.3,
                   shadowRadius: 4,

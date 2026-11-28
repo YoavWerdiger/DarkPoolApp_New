@@ -4,6 +4,7 @@ import { Image as ExpoImage } from 'expo-image';
 import { useDesignTokens } from './DesignTokens';
 import { brandfetchTickerLogoUri } from '../../utils/brandfetch';
 
+import { PURE_WHITE } from './designTokensStatic';
 type TickerLogoProps = {
   symbol: string;
   size: number;
@@ -24,7 +25,7 @@ export function TickerLogo({ symbol, size, borderRadius }: TickerLogoProps) {
         width: size,
         height: size,
         borderRadius: radius,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: PURE_WHITE,
         overflow: 'hidden',
         alignItems: 'center',
         justifyContent: 'center',

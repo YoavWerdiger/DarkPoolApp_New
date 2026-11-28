@@ -46,6 +46,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ensureUgcTermsAccepted } from '../../components/moderation/ugcTermsGate';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 
+import { PURE_WHITE } from '../../components/ui/designTokensStatic';
 type Props = {
   visible: boolean;
   onClose: () => void;
@@ -508,7 +509,7 @@ function CreateCommunityPostSheetBody({
               </TouchableOpacity>
               {uploadingImage ? (
                 <View style={styles.previewOverlay} pointerEvents="none">
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color={PURE_WHITE} />
                 </View>
               ) : null}
               <TouchableOpacity

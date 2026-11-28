@@ -58,7 +58,7 @@ import { DeviceConflictScreen } from './components/DeviceConflictScreen';
 import { checkActiveDevice, installDeviceClaimOnSignIn, subscribeActiveDevice } from './services/deviceSession';
 import { track } from './lib/analytics';
 import { silent } from './utils/silentError';
-import { whiteAlpha } from './components/ui/designTokensStatic';
+import { whiteAlpha, BRAND_GREEN, PURE_BLACK, PURE_WHITE } from './components/ui/designTokensStatic';
 // מסכים לא-פעילים (כל ה-stacks ב-Drawer נשארים טעונים) מוקפאים ולא מתרנדרים ברקע —
 // משחרר את ה-JS thread ומשפר משמעותית את חלקות הניווט והאינטראקציות.
 enableScreens(true);
@@ -73,12 +73,12 @@ const AppNavigationTheme: NavTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    primary: '#00C805',
+    primary: BRAND_GREEN,
     background: APP_SYSTEM_BACKGROUND,
     card: APP_SYSTEM_BACKGROUND,
     border: whiteAlpha(0.06),
-    text: '#FFFFFF',
-    notification: '#00C805',
+    text: PURE_WHITE,
+    notification: BRAND_GREEN,
   },
 };
 
@@ -92,12 +92,12 @@ function AppContent() {
       ...DefaultTheme,
       colors: {
         ...DefaultTheme.colors,
-        primary: '#00C805',
+        primary: BRAND_GREEN,
         background: appTheme.background,
         card: appTheme.cardBackground,
         text: appTheme.textPrimary,
         border: appTheme.border,
-        notification: '#00C805',
+        notification: BRAND_GREEN,
       },
     };
   }, [
@@ -457,7 +457,7 @@ function AppContent() {
                   animation: 'slide_from_bottom',
                   headerShown: false,
                   gestureEnabled: false,
-                  contentStyle: { backgroundColor: '#000' },
+                  contentStyle: { backgroundColor: PURE_BLACK },
                 }}
               />
               <Stack.Screen
@@ -511,21 +511,21 @@ function AppContent() {
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <Fingerprint size={40} color="#00C805" strokeWidth={2} />
+              <Fingerprint size={40} color={BRAND_GREEN} strokeWidth={2} />
             </View>
             <Text style={{ color: appTheme.textPrimary, fontSize: 22, fontWeight: '700', textAlign: 'center' }}>{i18n.t('auto.App.s3')}</Text>
             <Text style={{ color: appTheme.textSecondary, fontSize: 15, textAlign: 'center', paddingHorizontal: 40 }}>{i18n.t('auto.App.s4')}</Text>
             <TouchableOpacity
               onPress={attemptBiometricAuth}
               style={{
-                backgroundColor: '#00C805',
+                backgroundColor: BRAND_GREEN,
                 borderRadius: 14,
                 paddingVertical: 14,
                 paddingHorizontal: 40,
                 marginTop: 8,
               }}
             >
-              <Text style={{ color: '#000', fontSize: 16, fontWeight: '700' }}>{i18n.t('auto.App.s5')}</Text>
+              <Text style={{ color: PURE_BLACK, fontSize: 16, fontWeight: '700' }}>{i18n.t('auto.App.s5')}</Text>
             </TouchableOpacity>
           </View>
         </View>

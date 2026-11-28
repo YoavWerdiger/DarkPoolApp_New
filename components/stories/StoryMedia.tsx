@@ -11,6 +11,7 @@ import {
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 import { blackAlpha } from '../../components/ui/designTokensStatic';
 
+import { PURE_WHITE } from '../ui/designTokensStatic';
 /**
  * מדיה של סטורי — בלי שום אנימציה/שקיפות: מה שנטען מוצג באטימות מלאה מהפריים הראשון.
  * (הצופה הישן הסתיר את המדיה מאחורי ערכי Reanimated בתוך Modal — בפרודקשן iOS נשאר שקוף.)
@@ -167,7 +168,7 @@ export function StoryOverlays({ content }: { content: string | null | undefined 
             <Path
               key={idx}
               d={p.d || ''}
-              stroke={p.color || '#fff'}
+              stroke={p.color || PURE_WHITE}
               strokeWidth={p.strokeWidth || 4}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -213,7 +214,7 @@ export function StoryOverlays({ content }: { content: string | null | undefined 
             >
               <Text
                 style={{
-                  color: isEmoji ? '#fff' : (o.color || '#fff'),
+                  color: isEmoji ? PURE_WHITE : (o.color || PURE_WHITE),
                   fontSize: o.fontSize || 28,
                   fontWeight: !isEmoji && o.bold ? '800' : '400',
                   textAlign: 'center',
@@ -245,7 +246,7 @@ const mediaStyles = StyleSheet.create({
     padding: 32,
   },
   textContent: {
-    color: '#fff',
+    color: PURE_WHITE,
     fontSize: 28,
     fontWeight: '700',
     textAlign: 'center',

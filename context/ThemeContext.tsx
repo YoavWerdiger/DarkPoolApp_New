@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SoftUI } from '../components/ui/softUiPalette';
-import { LIGHT_CANVAS, LIGHT_CARD, LIGHT_TEXT_PRIMARY } from '../components/ui/designTokensStatic';
+import { LIGHT_CANVAS, LIGHT_CARD, LIGHT_TEXT_PRIMARY, PURE_WHITE } from '../components/ui/designTokensStatic';
 
 /** הצלבה בין שני מראות — בלי לוח צבע אטום. */
 const THEME_BLEND_MS = 260;
@@ -45,7 +45,7 @@ function buildTheme(isDarkMode: boolean): ThemeContextType['theme'] {
     headerBorder: isDarkMode ? SoftUI.borderSubtle : 'rgba(0,0,0,0.08)',
     // בדארק מסילה בהירה יותר — אגודל שחור צריך ניגוד מולה
     switchTrackOff: isDarkMode ? '#3A3A3C' : '#E5E5E7',
-    switchThumbOff: isDarkMode ? '#FFFFFF' : '#FFFFFF'
+    switchThumbOff: isDarkMode ? PURE_WHITE : PURE_WHITE
   };
 }
 

@@ -6,6 +6,7 @@ import i18n from '../../lib/i18n';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { PURE_BLACK, PURE_WHITE } from '../ui/designTokensStatic';
 /**
  * רשת ביטחון למסכי הסטוריז (צפייה + יצירה): שגיאת רינדור לא מקריסה את האפליקציה בפרודקשן —
  * מסך שחור עם הודעה וכפתור סגירה שחוזר אחורה.
@@ -28,7 +29,7 @@ export function StoryErrorBoundary({ onClose, children }: { onClose: () => void;
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', gap: 14 },
+  root: { flex: 1, backgroundColor: PURE_BLACK, alignItems: 'center', justifyContent: 'center', gap: 14 },
   title: { color: whiteAlpha(0.8), fontSize: 17, fontWeight: '600' },
   btn: {
     marginTop: 8,
@@ -37,5 +38,5 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: whiteAlpha(0.14),
   },
-  btnText: { color: '#fff', fontSize: 15, fontWeight: '600' },
+  btnText: { color: PURE_WHITE, fontSize: 15, fontWeight: '600' },
 });

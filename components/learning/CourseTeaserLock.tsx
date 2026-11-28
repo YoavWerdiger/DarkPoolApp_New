@@ -20,6 +20,7 @@ import { getAcademyCourseAudience } from './academyCourses';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 import { blackAlpha } from '../../components/ui/designTokensStatic';
 
+import { PURE_BLACK } from '../ui/designTokensStatic';
 /**
  * קורסים שעדיין לא פתוחים — נכנסים לקורס, תמונת הקורס נשארת חדה, רשימת השיעורים מטושטשת,
  * ומלמטה פאנל בסגנון השיטים של האפליקציה עם טיזר «בקרוב».
@@ -212,7 +213,7 @@ export function CourseTeaserLock({
               fullWidth
               onPress={goPurchase}
               style={{ backgroundColor: tokens.colors.primary.main }}
-              textStyle={{ color: '#000000' }}
+              textStyle={{ color: PURE_BLACK }}
             />
           </View>
           </View>

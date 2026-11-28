@@ -28,7 +28,7 @@ import { DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
 import { MAIN_SCREEN_HEADER_HP } from '../../components/ui/MainDrawerScreenHeader';
 import { APP_TYPE } from '../../components/ui/appType';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
-import { LIGHT_CANVAS } from '../../components/ui/designTokensStatic';
+import { LIGHT_CANVAS, PURE_WHITE } from '../../components/ui/designTokensStatic';
 
 import { useChat, useChatActions } from '../../context/ChatContext';
 import { useAuth } from '../../context/AuthContext';
@@ -2533,7 +2533,7 @@ export default function ChatGroupScreen() {
                   paddingVertical: 12,
                 }}
               >
-                <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>{i18n.t('auto.screens__ChatNew__ChatGroupScreen.s28')}</Text>
+                <Text style={{ color: PURE_WHITE, fontWeight: '700', fontSize: 15 }}>{i18n.t('auto.screens__ChatNew__ChatGroupScreen.s28')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setEditModalVisible(false)}

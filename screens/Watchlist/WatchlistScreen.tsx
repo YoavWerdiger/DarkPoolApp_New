@@ -44,6 +44,7 @@ import { PortfolioSwitcher } from '../Portfolios/components/PortfolioSwitcher';
 import UIButton from '../../components/ui/UIButton';
 import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
 
+import { PURE_WHITE } from '../../components/ui/designTokensStatic';
 function hapticDragStart() {
   void HapticFeedback.medium();
 }
@@ -79,9 +80,9 @@ const ReorderableWatchlistRow = React.memo(function ReorderableWatchlistRow({
           key: 'remove',
           // תווית קצרה שנכנסת ברוחב הכפתור; האייקון ישר על האדום (בלי עיגול)
           label: i18n.t('auto.screens__Watchlist__WatchlistScreen.s29'),
-          icon: <Ionicons name="trash-outline" size={22} color="#FFFFFF" />,
+          icon: <Ionicons name="trash-outline" size={22} color={PURE_WHITE} />,
           backgroundColor: 'transparent',
-          color: '#FFFFFF',
+          color: PURE_WHITE,
           onPress: () => {
             void HapticFeedback.medium();
             onRemove?.(row);

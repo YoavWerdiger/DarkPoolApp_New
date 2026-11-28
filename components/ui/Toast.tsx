@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from './DesignTokens';
 
+import { PURE_BLACK } from './designTokensStatic';
 type ToastType = 'success' | 'error' | 'info' | 'warning';
 
 interface ToastMessage {
@@ -75,7 +76,7 @@ function ToastItem({ toast, onDismiss }: { toast: ToastMessage; onDismiss: (id: 
           maxWidth: '100%',
           gap: spacing.md,
           ...Platform.select({
-            ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 16 },
+            ios: { shadowColor: PURE_BLACK, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 16 },
             android: { elevation: 12 },
           }),
           transform: [{ translateY }],

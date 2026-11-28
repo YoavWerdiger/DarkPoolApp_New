@@ -81,6 +81,7 @@ import type { ScrollViewInstance, TextInputInstance } from 'react-native';
 import { silent } from '../../utils/silentError';
 import { createStyles, HP } from './chatGroupsListStyles';
 
+import { PURE_WHITE } from '../../components/ui/designTokensStatic';
 // RTL is configured once inside the component via useEffect (not at module level)
 
 // Tab types
@@ -533,9 +534,9 @@ export default function ChatGroupsListScreen() {
         pointerEvents="none"
       >
         {failed ? (
-          <Ionicons name="alert-circle" size={22} color="#fff" />
+          <Ionicons name="alert-circle" size={22} color={PURE_WHITE} />
         ) : (
-          <ActivityIndicator size="small" color="#fff" />
+          <ActivityIndicator size="small" color={PURE_WHITE} />
         )}
       </View>
     );
@@ -1442,7 +1443,7 @@ export default function ChatGroupsListScreen() {
               >
                 {/* The lock comes after the words, in reading order */}
                 <Text style={styles.premiumPillText}>{i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.prem2')}</Text>
-                <Ionicons name="lock-closed" size={11} color="#FFFFFF" />
+                <Ionicons name="lock-closed" size={11} color={PURE_WHITE} />
               </TouchableOpacity>
             ) : (
             <TouchableOpacity

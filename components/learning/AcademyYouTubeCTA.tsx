@@ -13,6 +13,7 @@ import { ACADEMY_CARD_RADIUS } from './academyCardLayout';
 import { ACADEMY_TYPE } from './academyLayout';
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { PURE_BLACK, PURE_WHITE } from '../ui/designTokensStatic';
 const channelAvatar = require('../../assets/youtube-channel-avatar.png');
 
 const YOUTUBE_BRAND = '#FF0033';
@@ -82,7 +83,7 @@ export const AcademyYouTubeCTA: React.FC<AcademyYouTubeCTAProps> = ({
                   end={{ x: 1, y: 1 }}
                   style={StyleSheet.absoluteFill}
                 />
-                <Ionicons name="logo-youtube" size={16} color="#fff" />
+                <Ionicons name="logo-youtube" size={16} color={PURE_WHITE} />
                 <Text style={styles.ctaText}>{i18n.t('auto.components__learning__AcademyYouTubeCTA.s4')}</Text>
               </View>
               <Ionicons
@@ -104,7 +105,7 @@ export const AcademyYouTubeCTA: React.FC<AcademyYouTubeCTAProps> = ({
               />
             </View>
             <View style={styles.youtubeBadge}>
-              <Ionicons name="logo-youtube" size={14} color="#fff" />
+              <Ionicons name="logo-youtube" size={14} color={PURE_WHITE} />
             </View>
           </View>
         </View>
@@ -183,7 +184,7 @@ const createStyles = (T: ReturnType<typeof useDesignTokens>) =>
       borderColor: T.colors.background.cardSolid,
       ...Platform.select({
         ios: {
-          shadowColor: '#000',
+          shadowColor: PURE_BLACK,
           shadowOpacity: 0.4,
           shadowOffset: { width: 0, height: 2 },
           shadowRadius: 4,
@@ -228,7 +229,7 @@ const createStyles = (T: ReturnType<typeof useDesignTokens>) =>
     },
     ctaText: {
       ...ACADEMY_TYPE.footnote,
-      color: '#fff',
+      color: PURE_WHITE,
       textAlign: 'center',
     },
     chevron: {

@@ -7,6 +7,7 @@ import { DesignTokens } from '../ui/DesignTokens';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { BRAND_GREEN, PURE_BLACK, PURE_WHITE } from '../ui/designTokensStatic';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CARD_WIDTH = Math.min(SCREEN_WIDTH - 96, 300);
 
@@ -89,7 +90,7 @@ const OnboardingSwipeCards: React.FC<OnboardingSwipeCardsProps> = ({
         transform: [{ scale: pressed ? 0.95 : 1 }],
       })}
     >
-      <Ionicons name={iconName} size={26} color={disabled ? whiteAlpha(0.3) : '#00C805'} />
+      <Ionicons name={iconName} size={26} color={disabled ? whiteAlpha(0.3) : BRAND_GREEN} />
     </Pressable>
   );
 
@@ -110,7 +111,7 @@ const OnboardingSwipeCards: React.FC<OnboardingSwipeCardsProps> = ({
             width: CARD_WIDTH,
             aspectRatio: 1,
             borderRadius: 24,
-            shadowColor: '#000',
+            shadowColor: PURE_BLACK,
             shadowOffset: { width: 0, height: 8 },
             shadowOpacity: 0.3,
             shadowRadius: 16,
@@ -159,7 +160,7 @@ const OnboardingSwipeCards: React.FC<OnboardingSwipeCardsProps> = ({
               style={{
                 fontSize: 22,
                 fontWeight: '700',
-                color: '#FFFFFF',
+                color: PURE_WHITE,
                 textAlign: 'center',
                 lineHeight: 28,
                 writingDirection: TEXT_DIR,

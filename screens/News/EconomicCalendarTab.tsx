@@ -39,6 +39,7 @@ import {
 import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
 import { EmptyState } from '../../components/ui/EmptyState';
 
+import { PURE_WHITE } from '../../components/ui/designTokensStatic';
 /** חלון קצר אחרי זמן האירוע — מציגים "עכשיו" לפני מעבר לקאונטדאון הבא. */
 const COUNTDOWN_GRACE_MS = 45_000;
 
@@ -258,7 +259,7 @@ const EconomicEventCard: React.FC<{
                 <Text
                   style={{
                     ...APP_TYPE.cardMetricLabel,
-                    color: countdownAt != null ? '#FFFFFF' : DesignTokens.colors.text.inverse,
+                    color: countdownAt != null ? PURE_WHITE : DesignTokens.colors.text.inverse,
                     textAlign: 'center',
                     fontVariant: ['tabular-nums'],
                   }}

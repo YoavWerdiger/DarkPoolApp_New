@@ -8,7 +8,7 @@ import { Search } from '../../components/ui/icons';
 import { CHAT_LAYOUT, chatSectionTitleStyle } from '../../components/chat/chatLayout';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
 import { APP_TYPE, appPhysicalRightText } from '../../components/ui/appType';
-import { blackAlpha } from '../../components/ui/designTokensStatic';
+import { blackAlpha, PURE_WHITE } from '../../components/ui/designTokensStatic';
 
 export const HP = APP_LAYOUT.screenPaddingHorizontal;
 
@@ -433,7 +433,7 @@ export const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => Styl
   premiumPillText: {
     ...APP_TYPE.caption,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: PURE_WHITE,
   },
 
   /* ── Empty state ── */

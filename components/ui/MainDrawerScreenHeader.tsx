@@ -13,6 +13,7 @@ import {
 } from './DayNavBlurButton';
 import { SkeletonLine } from './SkeletonLoader';
 
+import { PURE_WHITE } from './designTokensStatic';
 /** כמו מסך שווקים (בית) / רשימת צ׳אטים — מרווח אופקי לכותרת ול־section */
 export const MAIN_SCREEN_HEADER_HP = APP_LAYOUT.screenPaddingHorizontal;
 
@@ -122,7 +123,7 @@ export function MainDrawerScreenHeader({
             style={{ backgroundColor: tokens.colors.primary.main }}
             accessibilityLabel={i18n.t('auto.components__ui__MainDrawerScreenHeader.s1')}
           >
-            <Ionicons name="menu" size={24} color="#FFFFFF" />
+            <Ionicons name="menu" size={24} color={PURE_WHITE} />
           </DayNavBlurButton>
         </View>
         <View

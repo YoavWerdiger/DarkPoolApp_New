@@ -24,6 +24,7 @@ import { runAfterSheetDismiss } from './mediaPickerLaunch';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 
+import { PURE_WHITE } from '../ui/designTokensStatic';
 type Props = {
   visible: boolean;
   onClose: () => void;
@@ -137,7 +138,7 @@ export default function AttachMenuSheet({
                 />
                 {asset.mediaType === 'video' ? (
                   <View style={styles.recentVideoBadge}>
-                    <Ionicons name="play" size={11} color="#FFFFFF" />
+                    <Ionicons name="play" size={11} color={PURE_WHITE} />
                   </View>
                 ) : null}
               </Pressable>
@@ -157,7 +158,7 @@ export default function AttachMenuSheet({
                 accessibilityLabel={a.title}
               >
                 <View style={[styles.gridCircle, { backgroundColor: a.color }]}>
-                  <Icon size={24} color="#FFFFFF" strokeWidth={1.9} />
+                  <Icon size={24} color={PURE_WHITE} strokeWidth={1.9} />
                 </View>
                 <Text style={[styles.gridLabel, { color: tokens.colors.text.primary }]} numberOfLines={1}>
                   {a.title}

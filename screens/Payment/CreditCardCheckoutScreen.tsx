@@ -20,6 +20,7 @@ import { IAP_ENABLED } from '../../lib/iapProducts';
 import { purchasePlan } from '../../services/iapService';
 import { recordPositiveMoment } from '../../utils/storeReview';
 
+import { PURE_BLACK } from '../../components/ui/designTokensStatic';
 /**
  * reCAPTCHA / "אני לא רובוט" נשבר ב-RN WebView כשה-UA כולל `; wv`
  * (ברירת מחדל באנדרואיד) או כשעוגיות צד-ג' חסומות.
@@ -502,8 +503,8 @@ export default function CreditCardCheckoutScreen({ navigation, route }: CreditCa
               marginBottom: 14,
             }}
           >
-            <RefreshCw size={18} color="#000" style={{ marginLeft: 8 }} />
-            <Text style={{ color: '#000', fontSize: 15, fontWeight: '700' }}>{i18n.t('auto.screens__Payment__CreditCardCheckoutScreen.s8')}</Text>
+            <RefreshCw size={18} color={PURE_BLACK} style={{ marginLeft: 8 }} />
+            <Text style={{ color: PURE_BLACK, fontSize: 15, fontWeight: '700' }}>{i18n.t('auto.screens__Payment__CreditCardCheckoutScreen.s8')}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={leaveCheckout} activeOpacity={0.75}>
             <Text style={{ color: colors.text.tertiary, fontSize: 14 }}>

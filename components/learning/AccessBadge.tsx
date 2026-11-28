@@ -5,6 +5,7 @@ import { AccessLevel } from '../../types/learning';
 import { useDesignTokens } from '../ui/DesignTokens';
 import { ACADEMY_TYPE } from './academyLayout';
 
+import { PURE_WHITE } from '../ui/designTokensStatic';
 interface AccessBadgeProps {
   access: AccessLevel;
 }
@@ -31,25 +32,25 @@ export const AccessBadge: React.FC<AccessBadgeProps> = ({ access }) => {
         return {
           text: i18n.t('auto.components__learning__AccessBadge.s1'),
           backgroundColor: DesignTokens.colors.success.main,
-          textColor: '#FFFFFF',
+          textColor: PURE_WHITE,
         };
       case 'registration':
         return {
           text: i18n.t('auto.components__learning__AccessBadge.s2'),
           backgroundColor: DesignTokens.colors.info.main,
-          textColor: '#FFFFFF',
+          textColor: PURE_WHITE,
         };
       case 'paid':
         return {
           text: i18n.t('auto.components__learning__AccessBadge.s3'),
           backgroundColor: DesignTokens.colors.warning.main,
-          textColor: '#FFFFFF',
+          textColor: PURE_WHITE,
         };
       default:
         return {
           text: i18n.t('auto.components__learning__AccessBadge.s4'),
           backgroundColor: DesignTokens.colors.text.tertiary,
-          textColor: '#FFFFFF',
+          textColor: PURE_WHITE,
         };
     }
   };

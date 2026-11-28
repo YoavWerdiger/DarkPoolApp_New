@@ -20,6 +20,7 @@ import {
 } from '../watchlistTheme';
 import { formatPrice, formatSigned, formatVolume } from '../../../utils/format/number';
 
+import { PURE_BLACK } from '../../../components/ui/designTokensStatic';
 type Props = {
   row: WatchlistRowData;
   index: number;
@@ -61,7 +62,7 @@ function WatchlistRowInner({ row, onPress, onDrag, isActive }: Props) {
         rowActive: {
           backgroundColor: tokens.colors.background.cardSolid,
           borderRadius: APP_LAYOUT.cardPadding,
-          shadowColor: '#000',
+          shadowColor: PURE_BLACK,
           shadowOpacity: 0.18,
           shadowRadius: 12,
           shadowOffset: { width: 0, height: 4 },

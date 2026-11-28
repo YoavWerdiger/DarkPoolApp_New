@@ -22,7 +22,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useDesignTokens } from '../ui/DesignTokens';
-import { LIGHT_CANVAS } from '../ui/designTokensStatic';
+import { LIGHT_CANVAS, LOSS_RED, PURE_WHITE } from '../ui/designTokensStatic';
 import { ChatMessage as ChatMessageType, ChatMessageType as MessageType } from '../../types/chat.types';
 import { format } from 'date-fns';
 import { Ionicons } from '@expo/vector-icons';
@@ -1110,7 +1110,7 @@ function ChatMessage({
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 activeOpacity={0.7}
               >
-                <Ionicons name="refresh" size={13} color="#EF4444" />
+                <Ionicons name="refresh" size={13} color={LOSS_RED} />
                 <Text style={styles.sendErrorText}>{i18n.t('auto.components__chat__ChatMessage.s14')}</Text>
               </TouchableOpacity>
             ) : (
@@ -1619,7 +1619,7 @@ function PollMessageContent({
         {loadError ? (
           <Text style={{ color: isMe ? whiteAlpha(0.85) : '#9CA3AF', textAlign: 'right' }}>{i18n.t('auto.components__chat__ChatMessage.s32')}</Text>
         ) : (
-          <ActivityIndicator size="small" color={isMe ? '#fff' : undefined} />
+          <ActivityIndicator size="small" color={isMe ? PURE_WHITE : undefined} />
         )}
       </View>
     );

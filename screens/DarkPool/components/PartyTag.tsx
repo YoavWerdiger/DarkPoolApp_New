@@ -6,6 +6,7 @@ import React from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { PartyCode } from '../utils/congressParty';
 
+import { PURE_WHITE } from '../../../components/ui/designTokensStatic';
 const PARTY_COLORS: Record<PartyCode, string> = {
   R: '#D93A3A',
   D: '#2F6FDB',
@@ -53,7 +54,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   text: {
-    color: '#FFFFFF',
+    color: PURE_WHITE,
     fontSize: 11,
     lineHeight: 14,
     fontWeight: '700',

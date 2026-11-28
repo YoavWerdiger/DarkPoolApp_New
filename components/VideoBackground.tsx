@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { AuroraHost, GradientBackground } from './ui/GradientBackground';
 import { useAuroraHosted } from './ui/DarkGreenAuroraBackground';
 
+import { PURE_BLACK } from './ui/designTokensStatic';
 export { AuroraHost };
 
 export function AnimatedBackground() {
@@ -28,7 +29,7 @@ export function withVideoBackground<P extends object>(
   return function WrappedScreen(props: P) {
     const hosted = useAuroraHosted();
     return (
-      <View style={{ flex: 1, backgroundColor: hosted ? 'transparent' : '#000000' }}>
+      <View style={{ flex: 1, backgroundColor: hosted ? 'transparent' : PURE_BLACK }}>
         {hosted ? null : <AnimatedBackground />}
         <ScreenComponent {...props} />
       </View>

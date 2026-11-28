@@ -52,6 +52,7 @@ import { getTradingViewTradeChartHTML } from '../Markets/embeds/tradingViewEmbed
 import ExportTradeImage from '../../components/Journal/ExportTradeImage';
 import TradeShareButton from '../../components/Journal/TradeShareButton';
 
+import { PURE_WHITE } from '../../components/ui/designTokensStatic';
 type Nav = NativeStackNavigationProp<JournalStackParamList, 'TradeDetail'>;
 type Route = RouteProp<JournalStackParamList, 'TradeDetail'>;
 
@@ -197,7 +198,7 @@ function SymbolLogo({ symbol, size }: { symbol: string; size: number }) {
         />
       ) : (
         <Text
-          style={{ fontSize: size * 0.28, fontWeight: '700', color: '#fff' }}
+          style={{ fontSize: size * 0.28, fontWeight: '700', color: PURE_WHITE }}
           numberOfLines={1}
         >
           {symbol.slice(0, 4).toUpperCase()}

@@ -23,6 +23,7 @@ import { formatLessonMinutes } from './academyCourses';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { PURE_BLACK, PURE_WHITE } from '../ui/designTokensStatic';
 interface LessonRowProps {
   lesson: LessonWithProgress & { completed?: boolean; thumbnail?: string | null };
   onPress: (lesson: LessonWithProgress) => void;
@@ -147,7 +148,7 @@ export const LessonRow: React.FC<LessonRowProps> = ({
           ) : isLockedForUser ? (
             <View style={styles.lockOverlay}>
               <View style={styles.lockCircle}>
-                <Ionicons name="lock-closed" size={18} color="#fff" />
+                <Ionicons name="lock-closed" size={18} color={PURE_WHITE} />
               </View>
             </View>
           ) : (
@@ -278,14 +279,14 @@ function createStyles(T: ReturnType<typeof useDesignTokens>) {
     },
     durationText: {
       ...ACADEMY_TYPE.cardSubtitle,
-      color: '#fff',
+      color: PURE_WHITE,
     },
     // עיגול ירוק עם וי «שקוף» (checkmark-circle — הוי חתוך ורואים דרכו את התמונה), 12 מהפינה וצל רך
     donePill: {
       position: 'absolute',
       top: 12,
       left: 12,
-      shadowColor: '#000',
+      shadowColor: PURE_BLACK,
       shadowOpacity: 0.25,
       shadowRadius: 4,
       shadowOffset: { width: 0, height: 1 },
@@ -303,7 +304,7 @@ function createStyles(T: ReturnType<typeof useDesignTokens>) {
       backgroundColor: T.colors.background.cardSolid,
       alignItems: 'center',
       justifyContent: 'center',
-      shadowColor: '#000',
+      shadowColor: PURE_BLACK,
       shadowOpacity: 0.18,
       shadowRadius: 8,
       shadowOffset: { width: 0, height: 2 },
@@ -326,7 +327,7 @@ function createStyles(T: ReturnType<typeof useDesignTokens>) {
     },
     soonText: {
       ...ACADEMY_TYPE.cardSubtitle,
-      color: '#fff',
+      color: PURE_WHITE,
     },
     lockCircle: {
       width: 40,

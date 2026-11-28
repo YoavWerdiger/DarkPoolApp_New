@@ -154,6 +154,14 @@ export function blackAlpha(alpha: number): string {
 }
 
 /** קנבס מסך במצב בהיר */
+/** לבן / שחור מלאים — כרום מעל מדיה, טקסט על כפתור צבעוני, צל. אותו ערך בשתי הערכות */
+export const PURE_WHITE = '#FFFFFF';
+export const PURE_BLACK = '#000000';
+/** ירוק המותג = market.gain = success.main (שתי הערכות) */
+export const BRAND_GREEN = '#00C805';
+/** אדום ירידה = market.loss = status.danger (שתי הערכות) */
+export const LOSS_RED = '#EF4444';
+
 export const LIGHT_CANVAS = '#F4F2F1';
 /** כרטיס אטום במצב בהיר (UICard soft / דיאלוג) */
 export const LIGHT_CARD = '#FFFFFF';

@@ -66,6 +66,7 @@ import {
 } from '../../components/profile/settingsType';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 
+import { PURE_WHITE } from '../../components/ui/designTokensStatic';
 if (
   Platform.OS === 'android' &&
   UIManager.setLayoutAnimationEnabledExperimental
@@ -593,7 +594,7 @@ export default function ChatGroupInfoScreen() {
                         />
                         {item.type === 'video' && (
                           <View style={[styles.videoBadge, galleryVideoCornerStyle]}>
-                            <Ionicons name="play" size={12} color="#FFFFFF" />
+                            <Ionicons name="play" size={12} color={PURE_WHITE} />
                           </View>
                         )}
                       </TouchableOpacity>

@@ -6,6 +6,7 @@ import { useDesignTokens } from './DesignTokens';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { APP_CTA_LABEL_FONT } from './appFont';
 
+import { PURE_WHITE } from './designTokensStatic';
 export type UIButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline' | 'hairline';
 export type UIButtonSize = 'sm' | 'md' | 'lg';
 
@@ -78,7 +79,7 @@ const UIButton: React.FC<UIButtonProps> = ({
             ...shadows.md,
           },
           text: {
-            color: '#FFFFFF',
+            color: PURE_WHITE,
             fontWeight: typography.fontWeight.bold,
           },
         };

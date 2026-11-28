@@ -16,6 +16,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { flatWaveformBars, normalizeWaveformSamples, WAVEFORM_DISPLAY_BARS } from '../../utils/waveformSamples';
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { PURE_BLACK } from '../ui/designTokensStatic';
 export interface VoiceWaveformWithProgressProps {
   /** 0–1 — SharedValue על ה-UI thread */
   progress: SharedValue<number>;
@@ -247,7 +248,7 @@ const styles = StyleSheet.create({
     top: '50%',
     marginTop: -THUMB_SIZE / 2,
     zIndex: 3,
-    shadowColor: '#000',
+    shadowColor: PURE_BLACK,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.35,
     shadowRadius: 2,

@@ -14,7 +14,7 @@ import { APP_LAYOUT } from '../ui/appLayout';
 import { SHEET_CLOSE_MS, SHEET_OPEN_MS, SHEET_EASE_OUT } from '../ui/BottomSheet/sheetMotion';
 import Reanimated, { FadeInDown } from 'react-native-reanimated';
 import { useDesignTokens } from '../ui/DesignTokens';
-import { LIGHT_CANVAS } from '../ui/designTokensStatic';
+import { LIGHT_CANVAS, PURE_BLACK, PURE_WHITE } from '../ui/designTokensStatic';
 import { Ionicons } from '@expo/vector-icons';
 import { format } from 'date-fns';
 import TradeMessage from './TradeMessage';
@@ -329,7 +329,7 @@ export default function LongPressOverlay({
                       />
                       {displayMessage.type === 'video' ? (
                         <View style={p.playBadge}>
-                          <Ionicons name="play" size={20} color="#FFFFFF" />
+                          <Ionicons name="play" size={20} color={PURE_WHITE} />
                         </View>
                       ) : null}
                     </View>
@@ -496,7 +496,7 @@ const createMessagePreviewStyles = (tokens: any) => {
     paddingTop: 4,
     paddingBottom: 5,
     paddingHorizontal: 9,
-    shadowColor: isDarkMode ? '#000' : 'transparent',
+    shadowColor: isDarkMode ? PURE_BLACK : 'transparent',
     shadowOffset: isDarkMode ? { width: 0, height: 1 } : { width: 0, height: 0 },
     shadowOpacity: isDarkMode ? 0.16 : 0,
     shadowRadius: isDarkMode ? 3 : 0,
@@ -563,7 +563,7 @@ const createMessagePreviewStyles = (tokens: any) => {
     justifyContent: 'center',
   },
   albumMoreText: {
-    color: '#FFFFFF',
+    color: PURE_WHITE,
     fontSize: 22,
     fontWeight: '700',
   },

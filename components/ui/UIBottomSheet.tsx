@@ -32,6 +32,7 @@ import { SheetGlassBackground } from './BottomSheet/SheetGlassBackground';
 import { SheetSurfaceProvider } from './BottomSheet/sheetSurface';
 import { applyAppSystemUI } from '../../lib/androidSystemUI';
 
+import { PURE_BLACK } from './designTokensStatic';
 export interface UIBottomSheetProps {
   visible: boolean;
   onClose: () => void;
@@ -227,7 +228,7 @@ const UIBottomSheet: React.FC<UIBottomSheetProps> = ({
               left: 0,
               right: 0,
               bottom: 0,
-              backgroundColor: '#000',
+              backgroundColor: PURE_BLACK,
               opacity: fadeAnim.interpolate({
                 inputRange: [0, 1],
                 outputRange: [0, backdropOpacity],
@@ -255,7 +256,7 @@ const UIBottomSheet: React.FC<UIBottomSheetProps> = ({
               maxHeight: maxHeightValue,
               paddingBottom: bottomPad,
               overflow: 'hidden',
-              shadowColor: Platform.OS === 'ios' ? '#000' : 'transparent',
+              shadowColor: Platform.OS === 'ios' ? PURE_BLACK : 'transparent',
               shadowOffset: { width: 0, height: -4 },
               shadowOpacity: Platform.OS === 'ios' ? 0.18 : 0,
               shadowRadius: 12,

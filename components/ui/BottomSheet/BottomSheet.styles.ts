@@ -7,6 +7,7 @@ import {
 } from './sheetGlass';
 import { whiteAlpha } from '../../../components/ui/designTokensStatic';
 
+import { PURE_BLACK } from '../designTokensStatic';
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 /** כרום זכוכית: רדיוס רך, שפה עליונה מוארת וצל קל — כדי שהשיט "יצוף" מעל התוכן. */
@@ -29,7 +30,7 @@ const sheetChrome = {
       shadowRadius: 0,
     },
     default: {
-      shadowColor: '#000',
+      shadowColor: PURE_BLACK,
       shadowOffset: { width: 0, height: -4 },
       shadowOpacity: 0.18,
       shadowRadius: 12,

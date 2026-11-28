@@ -17,6 +17,7 @@ import { CHROME_UICARD, chromeSurfaceCardStyle } from '../ui/chromeControl';
 import { useDesignTokens } from '../ui/DesignTokens';
 import type { TextInputInstance } from 'react-native';
 
+import { PURE_WHITE } from '../ui/designTokensStatic';
 /**
  * שורת הקלט המשותפת של הצ'אט — גלולת זכוכית עם שדה טקסט RTL רב-שורות
  * וכפתור שליחה עגול צף בצד (סגנון וואטסאפ). משותפת לצ'אט הרגיל ולפריוויו המדיה
@@ -134,7 +135,7 @@ export default function ChatComposerBar({
           accessibilityRole="button"
           accessibilityLabel={i18n.t('auto.components__chat__ChatComposerBar.s1')}
         >
-          <Ionicons name="arrow-up" size={24} color="#fff" />
+          <Ionicons name="arrow-up" size={24} color={PURE_WHITE} />
         </TouchableOpacity>
       )}
     </View>

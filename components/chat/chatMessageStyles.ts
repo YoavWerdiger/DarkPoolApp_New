@@ -3,7 +3,7 @@ import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { View, StyleSheet } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { LIGHT_CANVAS } from '../ui/designTokensStatic';
+import { LIGHT_CANVAS, LOSS_RED, PURE_BLACK } from '../ui/designTokensStatic';
 import MessageReactions from './MessageReactions';
 import { APP_TYPE, appPhysicalRightText } from '../ui/appType';
 import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
@@ -288,7 +288,7 @@ export const createStyles = (tokens: any) => {
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     borderBottomLeftRadius: 16,
-    shadowColor: isDarkMode ? '#000' : 'transparent',
+    shadowColor: isDarkMode ? PURE_BLACK : 'transparent',
     shadowOffset: isDarkMode ? { width: 0, height: 1 } : { width: 0, height: 0 },
     shadowOpacity: isDarkMode ? 0.18 : 0,
     shadowRadius: isDarkMode ? 3 : 0,
@@ -308,7 +308,7 @@ export const createStyles = (tokens: any) => {
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     borderBottomRightRadius: 16,
-    shadowColor: isDarkMode ? '#000' : 'transparent',
+    shadowColor: isDarkMode ? PURE_BLACK : 'transparent',
     shadowOffset: isDarkMode ? { width: 0, height: 1 } : { width: 0, height: 0 },
     shadowOpacity: isDarkMode ? 0.14 : 0,
     shadowRadius: isDarkMode ? 3 : 0,
@@ -428,7 +428,7 @@ export const createStyles = (tokens: any) => {
     backgroundColor: tokens.colors.background.cardSolid,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: PURE_BLACK,
     shadowOpacity: 0.18,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
@@ -813,7 +813,7 @@ export const createStyles = (tokens: any) => {
   },
   sendErrorText: {
     fontSize: tokens.typography.fontSize.xs,
-    color: '#EF4444',
+    color: LOSS_RED,
     fontStyle: 'italic',
   },
   systemMessageContainer: {

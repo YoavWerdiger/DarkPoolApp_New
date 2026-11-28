@@ -6,7 +6,7 @@ import UICard from '../../components/ui/UICard';
 import { DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
 import { MAIN_SCREEN_HEADER_HP } from '../../components/ui/MainDrawerScreenHeader';
 import { APP_TYPE } from '../../components/ui/appType';
-import { LIGHT_CANVAS } from '../../components/ui/designTokensStatic';
+import { LIGHT_CANVAS, PURE_BLACK, PURE_WHITE } from '../../components/ui/designTokensStatic';
 import ChatInput from '../../components/chat/ChatInput';
 import { APP_LAYOUT } from '../../components/ui/appLayout';
 
@@ -123,7 +123,7 @@ export const createChatGroupStyles = (tokens: any) => {
     borderRadius: 10,
   },
   connectionBannerText: {
-    color: '#fff',
+    color: PURE_WHITE,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -265,7 +265,7 @@ export const createChatGroupStyles = (tokens: any) => {
     borderTopRightRadius: 12,
     borderBottomRightRadius: 12,
     borderBottomLeftRadius: 2,
-    shadowColor: isDarkMode ? '#000' : 'transparent',
+    shadowColor: isDarkMode ? PURE_BLACK : 'transparent',
     shadowOffset: isDarkMode ? { width: 0, height: 1 } : { width: 0, height: 0 },
     shadowOpacity: isDarkMode ? 0.14 : 0,
     shadowRadius: isDarkMode ? 3 : 0,

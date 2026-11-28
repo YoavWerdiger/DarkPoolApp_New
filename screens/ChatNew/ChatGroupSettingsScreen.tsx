@@ -31,7 +31,7 @@ import {
   settingsMetaType,
 } from '../../components/profile/settingsType';
 import { useGroupNotificationMute } from '../../hooks/useGroupNotificationMute';
-import { blackAlpha } from '../../components/ui/designTokensStatic';
+import { blackAlpha, PURE_WHITE } from '../../components/ui/designTokensStatic';
 
 export default function ChatGroupSettingsScreen() {
   const navigation = useNavigation();
@@ -280,7 +280,7 @@ export default function ChatGroupSettingsScreen() {
                       )}
                       {uploadingAvatar ? (
                         <View style={styles.avatarBusy}>
-                          <ActivityIndicator color="#FFFFFF" />
+                          <ActivityIndicator color={PURE_WHITE} />
                         </View>
                       ) : null}
                     </View>
@@ -342,7 +342,7 @@ export default function ChatGroupSettingsScreen() {
                         false: DesignTokens.colors.background.tertiary,
                         true: DesignTokens.colors.primary.main,
                       }}
-                      thumbColor="#FFFFFF"
+                      thumbColor={PURE_WHITE}
                     />
                   </View>
                   <View style={styles.separator} />
@@ -362,7 +362,7 @@ export default function ChatGroupSettingsScreen() {
                         false: DesignTokens.colors.background.tertiary,
                         true: DesignTokens.colors.primary.main,
                       }}
-                      thumbColor="#FFFFFF"
+                      thumbColor={PURE_WHITE}
                     />
                   </View>
                 </UICard>
@@ -603,7 +603,7 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
       color: tokens.colors.text.secondary,
     },
     promptBtnConfirmBg: {
-      backgroundColor: '#FFFFFF',
+      backgroundColor: PURE_WHITE,
     },
     promptBtnConfirm: {
       ...settingsRowType,

@@ -15,6 +15,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { PURE_WHITE } from './designTokensStatic';
 /**
  * מספר דולרי שמתעדכן כולו ב-UI thread (בלי React בזמן גרירה), כמו InsiderWave:
  * כל משבצת מחזיקה רק שני תווים (הנוכחי והקודם). ספרה שמשתנה גולשת פנימה עם דהייה קצרה
@@ -154,7 +155,7 @@ export function MotionNumber({ scrubValue, scrubActive, value, style, upColor, d
             widths={widthsSV}
             lineH={lineH}
             glyphStyle={glyphStyle}
-            baseColor={typeof style.color === 'string' ? style.color : '#FFFFFF'}
+            baseColor={typeof style.color === 'string' ? style.color : PURE_WHITE}
             upColor={upColor}
             downColor={downColor}
           />

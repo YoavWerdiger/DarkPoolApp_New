@@ -1,6 +1,7 @@
 import React from 'react';
 import { getIcon } from '../../utils/iconMapping';
 
+import { PURE_BLACK } from './designTokensStatic';
 interface IconProps {
   name: string;
   size?: number;
@@ -12,7 +13,7 @@ interface IconProps {
 export const Icon: React.FC<IconProps> = ({ 
   name, 
   size = 24, 
-  color = '#000', 
+  color = PURE_BLACK, 
   strokeWidth = 2, 
   style 
 }) => {

@@ -18,6 +18,7 @@ import { APP_LAYOUT } from '../../components/ui/appLayout';
 import { APP_TYPE } from '../../components/ui/appType';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 
+import { PURE_WHITE } from '../../components/ui/designTokensStatic';
 export type DayTier = 'high' | 'medium' | 'low';
 
 export type MonthDayEvent = { id: string; title: string; time: string; tier: DayTier; country: string };
@@ -151,7 +152,7 @@ export default function EconomicMonthSheet({ visible, onClose, selectedDate, day
                       style={[
                         styles.dayText,
                         { color: color ?? tokens.colors.text.primary },
-                        isSelected ? { color: color ? '#FFFFFF' : tokens.colors.background.primary } : null,
+                        isSelected ? { color: color ? PURE_WHITE : tokens.colors.background.primary } : null,
                       ]}
                     >
                       {d.getDate()}

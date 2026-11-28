@@ -37,6 +37,7 @@ import { useDesignTokens } from '../components/ui/DesignTokens';
 import { HapticFeedback } from '../utils/hapticFeedback';
 import StaticDesignTokens from '../components/ui/DesignTokens';
 
+import { BRAND_GREEN } from '../components/ui/designTokensStatic';
 const Drawer = createDrawerNavigator();
 
 /** קנבס מגירה — שקוף כדי שהאורורה בשורש תיראה */
@@ -97,7 +98,7 @@ const DRAWER_ITEMS: Array<{
   { name: 'MarketsHeatmap', title: i18n.t('drawer.heatmap'), icon: 'map-outline' },
 ];
 
-const ACCENT = '#00C805';
+const ACCENT = BRAND_GREEN;
 /** משך סגירת המגירה לפני ניווט למסך הבא */
 const DRAWER_CLOSE_SETTLE_MS = 280;
 

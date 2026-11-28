@@ -22,7 +22,7 @@ import { DARK_POOL_TYPE } from '../darkPoolLayout';
 import { EXPLORE_PROFILE_CARD } from '../utils/exploreGrid';
 import { congressMemberLabel, isKnownCongressMember } from '../utils/congressGender';
 import StaticDesignTokens from '../../../components/ui/DesignTokens';
-import { blackAlpha } from '../../../components/ui/designTokensStatic';
+import { blackAlpha, PURE_WHITE } from '../../../components/ui/designTokensStatic';
 
 const HEBREW_LETTER = /[\u0590-\u05FF]/;
 
@@ -177,7 +177,7 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       lineHeight: DARK_POOL_TYPE.groupLabel.lineHeight,
       fontWeight: DARK_POOL_TYPE.cardTitle.fontWeight,
       letterSpacing: DARK_POOL_TYPE.cardTitle.letterSpacing,
-      color: '#fff',
+      color: PURE_WHITE,
       includeFontPadding: false,
     },
     nameLatin: {

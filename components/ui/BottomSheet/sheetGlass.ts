@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import { DesignTokens } from '../DesignTokens';
 import { whiteAlpha } from '../../../components/ui/designTokensStatic';
 
+import { LOSS_RED } from '../designTokensStatic';
 /**
  * טוקני זכוכית אחידים לכל BottomSheet / ChatBottomSheet.
  * משטח = SwiftUI thin material: Blur + overlay לבן דק + highlight.
@@ -129,7 +130,7 @@ export function sheetActionColors(tokens: {
   SheetActionVariant,
   { backgroundColor: string; borderColor: string; color: string; borderWidth: number }
 > {
-  const dangerBg = tokens.colors.danger?.main ?? '#EF4444';
+  const dangerBg = tokens.colors.danger?.main ?? LOSS_RED;
   const glassBg = tokens.colors.glass?.card?.bg ?? whiteAlpha(0.06);
   const glassBorder = tokens.colors.glass?.card?.border ?? tokens.colors.border.primary;
   const onCardFill = tokens.colors.background?.primary ?? glassBg;

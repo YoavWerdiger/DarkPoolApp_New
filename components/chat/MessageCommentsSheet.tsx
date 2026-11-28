@@ -61,6 +61,7 @@ import { openContentActions } from '../moderation/contentActions';
 import { useBlockedUsers } from '../../hooks/useBlockedUsers';
 import { ensureUgcTermsAccepted } from '../moderation/ugcTermsGate';
 
+import { PURE_WHITE } from '../ui/designTokensStatic';
 /** ההודעה שמגיבים עליה (הכרזה) */
 export type CommentTarget = { id: string; groupId: string };
 
@@ -599,7 +600,7 @@ function MessageCommentsSheetBody({
               <Ionicons
                 name="arrow-up"
                 size={20}
-                color={canSubmit ? '#fff' : tokens.colors.text.tertiary}
+                color={canSubmit ? PURE_WHITE : tokens.colors.text.tertiary}
               />
             )}
           </TouchableOpacity>

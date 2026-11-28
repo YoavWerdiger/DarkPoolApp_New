@@ -21,6 +21,7 @@ import { APP_TYPE } from '../ui/appType';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import OnboardingChoiceRow from './OnboardingChoiceRow';
 
+import { PURE_BLACK, PURE_WHITE } from '../ui/designTokensStatic';
 const KNOB = 30;
 const TRACK_H = 6;
 const SPRING = { damping: 18, stiffness: 260, mass: 0.6 };
@@ -332,7 +333,7 @@ function RankBadge({ index, total, dim }: { index: number; total: number; dim: s
       <Animated.View style={style}>
         <Ionicons name="shield" size={84} color={rank.color} />
         <View style={styles.rankInner}>
-          <Ionicons name="trending-up" size={30} color="#FFFFFF" />
+          <Ionicons name="trending-up" size={30} color={PURE_WHITE} />
         </View>
       </Animated.View>
       <View style={styles.stars}>
@@ -593,7 +594,7 @@ const styles = StyleSheet.create({
     height: KNOB,
     borderRadius: KNOB / 2,
     borderWidth: 4,
-    shadowColor: '#000',
+    shadowColor: PURE_BLACK,
     shadowOpacity: 0.2,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },

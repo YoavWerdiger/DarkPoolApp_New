@@ -11,6 +11,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { PURE_WHITE } from '../ui/designTokensStatic';
 /* ── Flying reaction emoji (one instance per tap, self-removes) ── */
 export interface FlyingEmoji {
   id: number;
@@ -144,7 +145,7 @@ const barStyles = StyleSheet.create({
   fill: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#fff',
+    backgroundColor: PURE_WHITE,
     borderRadius: 1.5,
     transformOrigin: 'right center',
   },

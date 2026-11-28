@@ -28,6 +28,7 @@ import {
 import { HapticFeedback } from '../../../utils/hapticFeedback';
 import { SkeletonBox } from '../../../components/ui/SkeletonLoader';
 
+import { PURE_BLACK } from '../../../components/ui/designTokensStatic';
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const LIST_MAX_H = SCREEN_HEIGHT * 0.5;
 const EASE_OUT = Easing.bezier(
@@ -174,7 +175,7 @@ export function PortfolioSwitcher({
       >
         <Pressable style={StyleSheet.absoluteFill} onPress={() => hide()}>
           <Animated.View
-            style={[StyleSheet.absoluteFill, { backgroundColor: '#000', opacity: backdropOpacity }]}
+            style={[StyleSheet.absoluteFill, { backgroundColor: PURE_BLACK, opacity: backdropOpacity }]}
           />
         </Pressable>
 
@@ -294,7 +295,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: UI_CARD_RADIUS,
     borderBottomWidth: StyleSheet.hairlineWidth,
     direction: UI_DIR,
-    shadowColor: '#000',
+    shadowColor: PURE_BLACK,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.3,
     shadowRadius: 24,

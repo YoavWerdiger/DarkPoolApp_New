@@ -32,7 +32,7 @@ import { APP_TYPE, appFormFieldLabelStyle } from '../../components/ui/appType';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { silent } from '../../utils/silentError';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
-import { blackAlpha } from '../../components/ui/designTokensStatic';
+import { blackAlpha, PURE_WHITE } from '../../components/ui/designTokensStatic';
 
 export type EditableNews = {
   id: string;
@@ -353,7 +353,7 @@ export default function CreateNewsSheet({ visible, onClose, onCreated, editArtic
               />
               {isUploadingImage ? (
                 <View style={styles.imageUploadingOverlay} pointerEvents="none">
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={PURE_WHITE} />
                   <Text style={styles.imageUploadingText}>{i18n.t('auto.screens__News__CreateNewsSheet.s5')}</Text>
                 </View>
               ) : null}
@@ -367,7 +367,7 @@ export default function CreateNewsSheet({ visible, onClose, onCreated, editArtic
                   style={styles.imageToolbarBtn}
                   hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                 >
-                  <Ionicons name="image-outline" size={16} color="#fff" />
+                  <Ionicons name="image-outline" size={16} color={PURE_WHITE} />
                   <Text style={styles.imageToolbarBtnText}>{i18n.t('auto.screens__News__CreateNewsSheet.s13')}</Text>
                 </TouchableOpacity>
                 <View style={styles.imageToolbarDivider} />
@@ -600,7 +600,7 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
       paddingVertical: 11,
     },
     imageToolbarBtnText: {
-      color: '#fff',
+      color: PURE_WHITE,
       ...APP_TYPE.cardSubtitle,
       marginLeft: APP_LAYOUT.stackGapSmall,
     },
@@ -616,7 +616,7 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
       justifyContent: 'center',
     },
     imageUploadingText: {
-      color: '#fff',
+      color: PURE_WHITE,
       ...APP_TYPE.cardSubtitle,
       marginTop: APP_LAYOUT.stackGapSmall,
     },

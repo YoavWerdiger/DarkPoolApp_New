@@ -51,6 +51,7 @@ import {
 import { createPortfolio } from '../../services/portfolios';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 
+import { PURE_BLACK, PURE_WHITE } from '../../components/ui/designTokensStatic';
 /** ההתממשקות ל-Colmex Pro עוד לא פתוחה לכולם — false כשמשיקים */
 const COLMEX_CONNECT_COMING_SOON = true;
 const COLMEX_LOGO = require('../../assets/colmex-logo.png');
@@ -252,12 +253,12 @@ export default function CreatePortfolioScreen() {
           height: 88,
           borderRadius: 24,
           overflow: 'hidden',
-          shadowColor: '#000',
+          shadowColor: PURE_BLACK,
           shadowOpacity: 0.16,
           shadowRadius: 14,
           shadowOffset: { width: 0, height: 6 },
           elevation: 6,
-          backgroundColor: '#fff',
+          backgroundColor: PURE_WHITE,
         },
         soonLogo: {
           width: '100%',

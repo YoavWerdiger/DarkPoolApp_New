@@ -83,6 +83,7 @@ import {
 import type { ViewInstance } from 'react-native';
 import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { PURE_WHITE } from '../ui/designTokensStatic';
 export type { PickedRecentMedia };
 
 const ATTACH_SNAP_POINTS: number[] = [...MEDIA_ATTACH_SNAP_POINTS];
@@ -885,7 +886,7 @@ const createStyles = (
       paddingVertical: 2,
     },
     videoDuration: {
-      color: '#fff',
+      color: PURE_WHITE,
       fontSize: 11,
       fontWeight: '700',
     },

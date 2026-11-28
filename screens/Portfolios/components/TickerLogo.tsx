@@ -4,6 +4,7 @@ import { Image as ExpoImage } from 'expo-image';
 import { brandfetchTickerLogoUri } from '../../../utils/brandfetch';
 import { useDesignTokens } from '../../../components/ui/DesignTokens';
 
+import { LOSS_RED, PURE_WHITE } from '../../../components/ui/designTokensStatic';
 interface Props {
   symbol: string;
   size?: number;
@@ -23,7 +24,7 @@ export function TickerLogo({
   symbol,
   size = 36,
   borderRadius,
-  backgroundColor = '#FFFFFF',
+  backgroundColor = PURE_WHITE,
 }: Props) {
   const tokens = useDesignTokens();
   const [errored, setErrored] = useState(false);
@@ -43,7 +44,7 @@ export function TickerLogo({
       '#F59E0B',
       '#10B981',
       '#06B6D4',
-      '#EF4444',
+      LOSS_RED,
       '#6366F1',
     ];
     return palette[Math.abs(hash) % palette.length];

@@ -17,6 +17,7 @@ import { EMPTY_STATE_CIRCLE, EMPTY_STATE_ICON } from '../../../components/ui/Emp
 import { TickerLogo } from '../../Portfolios/components/TickerLogo';
 import { SUGGESTED_WATCHLIST_SYMBOLS } from '../../../services/watchlist/watchlistTypes';
 
+import { PURE_BLACK } from '../../../components/ui/designTokensStatic';
 type Props = {
   onAddPress: () => void;
   /** סימבולים שסומנו בהוספה המהירה — האישור בכפתור צף במסך */
@@ -163,8 +164,8 @@ export function WatchlistEmpty({ onAddPress, picked, onTogglePick }: Props) {
             <Text style={styles.suggestName}>{s.name}</Text>
           </View>
           <View style={[styles.addChip, on && { backgroundColor: tokens.colors.primary.main }]}>
-            <Ionicons name={on ? 'checkmark' : 'add'} size={14} color={on ? '#000000' : tokens.colors.text.primary} />
-            <Text style={[styles.addHint, on && { color: '#000000' }]}>{on ? i18n.t('auto.screens__Watchlist__components__WatchlistEmpty.s5') : i18n.t('auto.screens__Watchlist__components__WatchlistEmpty.s6')}</Text>
+            <Ionicons name={on ? 'checkmark' : 'add'} size={14} color={on ? PURE_BLACK : tokens.colors.text.primary} />
+            <Text style={[styles.addHint, on && { color: PURE_BLACK }]}>{on ? i18n.t('auto.screens__Watchlist__components__WatchlistEmpty.s5') : i18n.t('auto.screens__Watchlist__components__WatchlistEmpty.s6')}</Text>
           </View>
         </TouchableOpacity>
         );

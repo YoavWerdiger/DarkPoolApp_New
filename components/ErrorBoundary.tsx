@@ -3,6 +3,7 @@ import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { logger } from '../utils/logger';
 
+import { BRAND_GREEN, LOSS_RED, PURE_BLACK, PURE_WHITE } from './ui/designTokensStatic';
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
@@ -106,13 +107,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#EF4444',
+    color: LOSS_RED,
     marginBottom: 16,
     textAlign: 'center',
   },
   message: {
     fontSize: 18,
-    color: '#FFFFFF',
+    color: PURE_WHITE,
     marginBottom: 24,
     textAlign: 'center',
   },
@@ -126,7 +127,7 @@ const styles = StyleSheet.create({
   stackTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#00C805',
+    color: BRAND_GREEN,
     marginTop: 12,
     marginBottom: 8,
   },
@@ -136,14 +137,14 @@ const styles = StyleSheet.create({
     fontFamily: 'monospace',
   },
   button: {
-    backgroundColor: '#00C805',
+    backgroundColor: BRAND_GREEN,
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 24,
     alignItems: 'center',
   },
   buttonText: {
-    color: '#000000',
+    color: PURE_BLACK,
     fontSize: 16,
     fontWeight: 'bold',
   },

@@ -1,6 +1,7 @@
 import i18n from '../../lib/i18n';
 import type { CourseWithProgress, Enrollment, Lesson } from '../../types/learning';
 
+import { PURE_WHITE } from '../ui/designTokensStatic';
 export const DAVID_TRAINING_COURSE_ID = 'david-training-course';
 export const ORACLE_COURSE_ID = 'oracle-course';
 export const WHALES_COURSE_IDS = ['whales-course-1', 'whales-course'] as const;
@@ -186,7 +187,7 @@ export function getAcademyCourseBadgeTextColor(
   course: Pick<CourseWithProgress, 'id' | 'slug' | 'title'>
 ): string {
   if (isOracleCourse(course)) return ADVANCED_COURSE_BADGE_TEXT;
-  return '#FFFFFF';
+  return PURE_WHITE;
 }
 
 /** צבע הדגשה (מטא / CTA) לפי סוג הקורס */

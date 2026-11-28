@@ -17,6 +17,7 @@ import type {
 } from './portfolioTypes';
 import type { TextStyle } from 'react-native';
 
+import { BRAND_GREEN } from '../../components/ui/designTokensStatic';
 export interface BenchmarkOption {
   symbol: string;
   label: string;
@@ -237,7 +238,7 @@ export const HISTORICAL_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 
 /** צבעים ל-distribution chart (סלייסים) */
 export const DISTRIBUTION_PALETTE = [
-  '#00C805',
+  BRAND_GREEN,
   '#3B82F6',
   '#FFB800',
   '#FF4444',

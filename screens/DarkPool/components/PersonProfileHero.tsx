@@ -27,7 +27,7 @@ import { ltrNameText } from '../utils/bidi';
 import { portraitDisplayUrl } from '../utils/investorPlaceholder';
 import { TickerLogo } from '../../Portfolios/components/TickerLogo';
 import StaticDesignTokens from '../../../components/ui/DesignTokens';
-import { blackAlpha } from '../../../components/ui/designTokensStatic';
+import { blackAlpha, PURE_BLACK, PURE_WHITE } from '../../../components/ui/designTokensStatic';
 
 const HERO_ICON_SIZE = DRAWER_MENU_BUTTON_SIZE;
 const HERO_ICON_GLYPH = 22;
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
   },
   heroLogoPlate: {
     borderRadius: 999,
-    shadowColor: '#000',
+    shadowColor: PURE_BLACK,
     shadowOpacity: 0.4,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     lineHeight: APP_TYPE.pageTitle.lineHeight,
     fontWeight: APP_TYPE.pageTitle.fontWeight,
     letterSpacing: APP_TYPE.pageTitle.letterSpacing,
-    color: '#FFFFFF',
+    color: PURE_WHITE,
     alignSelf: 'stretch',
   },
 });

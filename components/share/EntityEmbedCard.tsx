@@ -19,6 +19,7 @@ import { brandfetchTickerLogoUri } from '../../utils/brandfetch';
 import { TickerLogo } from '../ui/TickerLogo';
 import { PortfolioSharePreview } from './PortfolioSharePreview';
 
+import { PURE_WHITE } from '../ui/designTokensStatic';
 type Props = {
   attachment: ShareableAttachment;
   onPress?: () => void;
@@ -314,7 +315,7 @@ function TradeShareCard({
               {ticker}
             </Text>
             <View style={[cardStyles.sideChip, { backgroundColor: isShort ? down : up }]}>
-              <Ionicons name={isShort ? 'trending-down' : 'trending-up'} size={11} color="#FFFFFF" />
+              <Ionicons name={isShort ? 'trending-down' : 'trending-up'} size={11} color={PURE_WHITE} />
               <Text style={cardStyles.sideText}>{isShort ? 'Short' : 'Long'}</Text>
             </View>
           </View>
@@ -381,7 +382,7 @@ const tradeCardStyles = StyleSheet.create({
   logo: {
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PURE_WHITE,
   },
   headerText: {
     flex: 1,
@@ -404,7 +405,7 @@ const tradeCardStyles = StyleSheet.create({
   sideText: {
     ...APP_TYPE.caption,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: PURE_WHITE,
   },
   result: {
     alignItems: 'flex-start',
@@ -818,7 +819,7 @@ function createStyles(
       borderRadius: Math.round((compact ? 48 : 60) * 0.28),
       overflow: 'hidden',
       borderWidth: 0,
-      backgroundColor: '#FFFFFF',
+      backgroundColor: PURE_WHITE,
     },
     headerText: {
       flex: 1,

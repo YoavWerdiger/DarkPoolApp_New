@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
-import i18n from '../../../lib/i18n';
 import { UI_DIR } from '../../../lib/i18n/direction';
 import { TEXT_DIR } from '../../../lib/i18n/language';
 import UICard from '../../../components/ui/UICard';
@@ -11,28 +10,35 @@ import { DARK_POOL_TYPE } from '../darkPoolLayout';
 import { toDataIsland } from '../utils/bidi';
 import { DARK_POOL_UNAVAILABLE, orUnavailable } from '../utils/congressTradeDisplay';
 
-export type ReceiptRow = { label: string; value: string | null | undefined; ltr?: boolean };
+export type ReceiptRow = {
+  label: string;
+  value: string | null | undefined;
+  ltr?: boolean;
+  /** צבע הערך (רווח / הפסד) — בלי: צבע טקסט ראשי */
+  color?: string;
+};
+export type ReceiptSection = { title?: string; rows: ReceiptRow[] };
 
 type Props = {
+  /** הכותרת הקטנה בראש הקבלה — «קבלת עסקה» / «פירוט אחזקה» */
+  kicker: string;
+  source?: string | null;
   tone: 'buy' | 'sell' | 'neutral';
   verb: string;
   /** הסכום הגדול במרכז (שווי / טווח מדווח). בלי סכום — הטיקר במקומו */
   amount: string | null;
-  amountLabel: string | null;
+  amountLabel?: string | null;
   ticker: string;
-  rows: ReceiptRow[];
-  traded: string | null;
-  filed: string | null;
-  /** «3 ימים» — כמה זמן עבר מהעסקה עד שנחשפה */
-  disclosureDelay: string | null;
-  source: string;
-  receiptId: string;
+  /** כל חלק מופרד בקו ניקוב */
+  sections: ReceiptSection[];
+  /** שורה קטנה בתחתית (למשל «זמן עד הדיווח: 3 ימים») */
+  footnote?: string | null;
+  receiptId?: string | null;
 };
 
-const t = (k: string, v?: Record<string, unknown>) => i18n.t(`auto.screens__DarkPool__components__TradeReceiptCard.${k}`, v);
 
 /**
- * פרטי עסקה כ«קבלה»: פעולה וסכום גדולים למעלה, ניקוב, שורות ערך, וניקוב נוסף עם מתי נחשף ומה המקור.
+ * פרטי עסקה / אחזקה כ«קבלה»: פעולה וסכום גדולים למעלה, ואחריהם חלקים מופרדים בקו ניקוב.
  * אותם נתונים כמו קודם — רק סדר קריאה ברור: מה קרה → כמה → הפרטים → מתי נודע.
  */
 export function TradeReceiptCard(p: Props) {
@@ -42,7 +48,10 @@ export function TradeReceiptCard(p: Props) {
   const s = useMemo(() => createStyles(tokens), [tokens]);
   const toneColor = p.tone === 'buy' ? c.primary.main : p.tone === 'sell' ? c.text.danger : c.text.secondary;
   const enter = (i: number) => (reduceMotion ? undefined : FadeInDown.delay(60 + i * 40).duration(280));
-  const shownRows = p.rows.filter((r) => r.value != null && String(r.value).trim() !== '');
+  const sections = p.sections
+    .map((sec) => ({ ...sec, rows: sec.rows.filter((r) => r.value != null && String(r.value).trim() !== '') }))
+    .filter((sec) => sec.rows.length > 0);
+  let rowIndex = 0;
 
   return (
     <Animated.View entering={reduceMotion ? undefined : FadeIn.duration(220)}>
@@ -50,10 +59,12 @@ export function TradeReceiptCard(p: Props) {
         {/* ראש הקבלה */}
         <View style={s.head}>
           <View style={[s.headTop, { direction: UI_DIR }]}>
-            <Text style={s.kicker}>{t('title')}</Text>
-            <View style={[s.sourcePill, { borderColor: c.border.divider }]}>
-              <Text style={s.sourceText}>{p.source}</Text>
-            </View>
+            <Text style={s.kicker}>{p.kicker}</Text>
+            {p.source ? (
+              <View style={[s.sourcePill, { borderColor: c.border.divider }]}>
+                <Text style={s.sourceText}>{p.source}</Text>
+              </View>
+            ) : null}
           </View>
           <View style={[s.verbPill, { backgroundColor: `${toneColor}1F` }]}>
             <View style={[s.verbDot, { backgroundColor: toneColor }]} />
@@ -68,48 +79,46 @@ export function TradeReceiptCard(p: Props) {
           </Text>
         </View>
 
-        <Perforation />
+        {sections.map((sec, si) => (
+          <React.Fragment key={sec.title ?? `section-${si}`}>
+            <Perforation />
+            <View style={s.rows}>
+              {sec.title ? <Text style={s.sectionTitle}>{sec.title}</Text> : null}
+              {sec.rows.map((r) => {
+                const text = orUnavailable(r.value);
+                const missing = text === DARK_POOL_UNAVAILABLE;
+                const idx = rowIndex++;
+                return (
+                  <Animated.View key={r.label} entering={enter(idx)} style={[s.row, { direction: UI_DIR }]}>
+                    <Text style={s.rowLabel} numberOfLines={1}>
+                      {r.label}
+                    </Text>
+                    <View style={[s.leader, { borderColor: c.border.divider }]} />
+                    <Text
+                      style={[s.rowValue, r.color && !missing ? { color: r.color } : null, r.ltr && !missing ? s.ltr : null]}
+                      numberOfLines={1}
+                    >
+                      {r.ltr && !missing ? toDataIsland(text) : text}
+                    </Text>
+                  </Animated.View>
+                );
+              })}
+            </View>
+          </React.Fragment>
+        ))}
 
-        {/* שורות */}
-        <View style={s.rows}>
-          {shownRows.map((r, i) => {
-            const text = orUnavailable(r.value);
-            const missing = text === DARK_POOL_UNAVAILABLE;
-            return (
-              <Animated.View key={r.label} entering={enter(i)} style={[s.row, { direction: UI_DIR }]}>
-                <Text style={s.rowLabel} numberOfLines={1}>
-                  {r.label}
-                </Text>
-                <View style={[s.leader, { borderColor: c.border.divider }]} />
-                <Text style={[s.rowValue, r.ltr && !missing ? s.ltr : null]} numberOfLines={1}>
-                  {r.ltr && !missing ? toDataIsland(text) : text}
-                </Text>
-              </Animated.View>
-            );
-          })}
-          {p.traded ? (
-            <Animated.View entering={enter(shownRows.length)} style={[s.row, { direction: UI_DIR }]}>
-              <Text style={s.rowLabel}>{t('traded')}</Text>
-              <View style={[s.leader, { borderColor: c.border.divider }]} />
-              <Text style={[s.rowValue, s.ltr]}>{toDataIsland(p.traded)}</Text>
-            </Animated.View>
-          ) : null}
-        </View>
-
-        <Perforation />
-
-        {/* תחתית: מתי נחשף */}
-        <View style={s.foot}>
-          <View style={[s.row, { direction: UI_DIR }]}>
-            <Text style={s.rowLabel}>{t('filed')}</Text>
-            <View style={[s.leader, { borderColor: c.border.divider }]} />
-            <Text style={[s.rowValue, s.ltr]}>{p.filed ? toDataIsland(p.filed) : DARK_POOL_UNAVAILABLE}</Text>
+        {p.footnote || p.receiptId ? (
+          <View style={s.foot}>
+            {p.footnote ? <Text style={s.delay}>{p.footnote}</Text> : null}
+            {p.receiptId ? (
+              <Text style={s.receiptNo}>
+                {toDataIsland(`#${p.receiptId.replace(/[^A-Za-z0-9]/g, '').slice(-8).toUpperCase()}`)}
+              </Text>
+            ) : null}
           </View>
-          {p.disclosureDelay ? (
-            <Text style={s.delay}>{t('delay', { v0: p.disclosureDelay })}</Text>
-          ) : null}
-          <Text style={s.receiptNo}>{toDataIsland(`#${p.receiptId.replace(/[^A-Za-z0-9]/g, '').slice(-8).toUpperCase()}`)}</Text>
-        </View>
+        ) : (
+          <View style={{ height: 8 }} />
+        )}
       </UICard>
     </Animated.View>
   );
@@ -187,7 +196,15 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       textAlign: 'center',
       writingDirection: TEXT_DIR,
     },
-    rows: { paddingHorizontal: APP_LAYOUT.cardPadding, paddingVertical: 10, gap: 2 },
+    rows: { paddingHorizontal: APP_LAYOUT.cardPadding, paddingVertical: 8, gap: 2 },
+    sectionTitle: {
+      fontSize: DARK_POOL_TYPE.caption.fontSize,
+      lineHeight: DARK_POOL_TYPE.caption.lineHeight,
+      fontWeight: '600',
+      color: c.text.secondary,
+      writingDirection: TEXT_DIR,
+      marginBottom: 2,
+    },
     row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 7 },
     rowLabel: {
       fontSize: DARK_POOL_TYPE.cardBody.fontSize,
@@ -207,7 +224,7 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       flexShrink: 1,
     },
     ltr: { writingDirection: 'ltr' },
-    foot: { paddingHorizontal: APP_LAYOUT.cardPadding, paddingTop: 6, paddingBottom: 14, alignItems: 'stretch' },
+    foot: { paddingHorizontal: APP_LAYOUT.cardPadding, paddingTop: 2, paddingBottom: 14, alignItems: 'stretch' },
     delay: {
       fontSize: DARK_POOL_TYPE.caption.fontSize,
       lineHeight: DARK_POOL_TYPE.caption.lineHeight,

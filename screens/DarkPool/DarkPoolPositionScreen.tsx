@@ -20,14 +20,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import {
-  Activity,
-  ChartLine,
-  CircleDollarSign,
-  Layers,
-  Wallet,
-  type LucideIcon,
-} from '../../components/ui/icons';
 import { useQuery } from '@tanstack/react-query';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
@@ -45,6 +37,7 @@ import type { DarkPoolStackParamList } from '../../navigation/DarkPoolStack';
 import { InsiderAvatar } from './components/InsiderAvatar';
 import { DarkPoolNestedQuoteCard } from './components/DarkPoolNestedQuoteCard';
 import { DarkPoolSectionHeader } from './components/DarkPoolSectionHeader';
+import { TradeReceiptCard } from './components/TradeReceiptCard';
 import {
   createTradeHeroCardStyles,
   FEED_AVATAR_SIZE,
@@ -235,38 +228,31 @@ function TradesPositionView() {
             </UICard>
           </View>
 
-          <View style={styles.section}>
-            <DarkPoolSectionHeader variant="group" title={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s14')} />
-            <UICard variant="soft" glassIntensity="light" padding="none" contentContainerStyle={styles.rowsCard}>
-              {shares != null ? <FieldRow icon={Layers} label={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s15')} value={sharesText(shares)} /> : null}
-              <FieldRow
-                icon={Wallet}
-                label={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s16')}
-                value={liveValue != null ? usd(liveValue) : DARK_POOL_UNAVAILABLE}
-              />
-              {avg != null ? <FieldRow icon={CircleDollarSign} label={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s17')} value={usd(avg, 2)} /> : null}
-              <FieldRow
-                icon={CircleDollarSign}
-                label={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s18')}
-                value={params.allocationPct != null ? `${params.allocationPct.toFixed(1)}%` : DARK_POOL_UNAVAILABLE}
-                last
-              />
-            </UICard>
-          </View>
-
-          <View style={styles.section}>
-            <DarkPoolSectionHeader variant="group" title={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s19')} />
-            <UICard variant="soft" glassIntensity="light" padding="none" contentContainerStyle={styles.rowsCard}>
-              <FieldRow icon={Activity} label={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s20')} value={returnText(todayUsd, todayPct)} color={toneColor(todayPct)} />
-              <FieldRow
-                icon={ChartLine}
-                label={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s21')}
-                value={returnText(totalUsd, ret)}
-                color={toneColor(ret)}
-                last
-              />
-            </UICard>
-          </View>
+          <TradeReceiptCard
+            kicker={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s9')}
+            source={isCongress ? 'STOCK Act' : 'SEC Form 4'}
+            tone="buy"
+            verb={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s10')}
+            amount={liveValue != null ? usd(liveValue) : null}
+            amountLabel={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s16')}
+            ticker={ticker}
+            sections={[
+              {
+                rows: [
+                  { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s15'), value: shares != null ? sharesText(shares) : null, ltr: true },
+                  { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s17'), value: avg != null ? usd(avg, 2) : null, ltr: true },
+                  { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s18'), value: params.allocationPct != null ? `${params.allocationPct.toFixed(1)}%` : null, ltr: true },
+                ],
+              },
+              {
+                title: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s19'),
+                rows: [
+                  { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s20'), value: returnText(todayUsd, todayPct), ltr: true, color: toneColor(todayPct) },
+                  { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s21'), value: returnText(totalUsd, ret), ltr: true, color: toneColor(ret) },
+                ],
+              },
+            ]}
+          />
 
           {tradesQuery.data?.length ? (
             <View style={styles.section}>
@@ -434,47 +420,34 @@ function FilingPositionView() {
             </UICard>
           </View>
 
-          {held ? (
-            <View style={styles.section}>
-              <DarkPoolSectionHeader variant="group" title={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s14')} />
-              <UICard variant="soft" glassIntensity="light" padding="none" contentContainerStyle={styles.rowsCard}>
-                <FieldRow icon={Layers} label={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s15')} value={sharesText(shares)} />
-                <FieldRow
-                  icon={Wallet}
-                  label={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s16')}
-                  value={marketValue != null ? usd(marketValue) : DARK_POOL_UNAVAILABLE}
-                />
-                <FieldRow
-                  icon={CircleDollarSign}
-                  label={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s17')}
-                  value={detail.avgCost != null ? usd(detail.avgCost, 2) : DARK_POOL_UNAVAILABLE}
-                  last
-                />
-              </UICard>
-            </View>
-          ) : null}
-
-          {/* תשואת הפוזיציה — כרטיס נפרד מפרטי הפוזיציה */}
-          {held ? (
-            <View style={styles.section}>
-              <DarkPoolSectionHeader variant="group" title={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s19')} />
-              <UICard variant="soft" glassIntensity="light" padding="none" contentContainerStyle={styles.rowsCard}>
-                <FieldRow
-                  icon={Activity}
-                  label={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s20')}
-                  value={returnText(todayUsd, todayPct)}
-                  color={toneColor(todayUsd)}
-                />
-                <FieldRow
-                  icon={ChartLine}
-                  label={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s21')}
-                  value={returnText(totalUsd, totalPct)}
-                  color={toneColor(totalUsd)}
-                  last
-                />
-              </UICard>
-            </View>
-          ) : null}
+          <TradeReceiptCard
+            kicker={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s9')}
+            source="SEC 13F"
+            tone={held ? 'buy' : 'sell'}
+            verb={held ? i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s10') : i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s27')}
+            amount={marketValue != null ? usd(marketValue) : null}
+            amountLabel={held ? i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s16') : null}
+            ticker={ticker}
+            sections={
+              held
+                ? [
+                    {
+                      rows: [
+                        { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s15'), value: sharesText(shares), ltr: true },
+                        { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s17'), value: detail.avgCost != null ? usd(detail.avgCost, 2) : null, ltr: true },
+                      ],
+                    },
+                    {
+                      title: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s19'),
+                      rows: [
+                        { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s20'), value: returnText(todayUsd, todayPct), ltr: true, color: toneColor(todayUsd) },
+                        { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s21'), value: returnText(totalUsd, totalPct), ltr: true, color: toneColor(totalUsd) },
+                      ],
+                    },
+                  ]
+                : []
+            }
+          />
 
           {txns.length > 0 ? (
             <View style={styles.section}>
@@ -519,37 +492,6 @@ function FilingPositionView() {
         gotItLabel={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s31')}
       />
     </ScreenChrome>
-  );
-}
-
-function FieldRow({
-  icon: Icon,
-  label,
-  value,
-  color,
-  last = false,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  color?: string;
-  last?: boolean;
-}) {
-  const tokens = useDesignTokens();
-  const styles = useMemo(() => rowStyles(tokens), [tokens]);
-  const missing = value === DARK_POOL_UNAVAILABLE;
-  return (
-    <View style={[styles.row, last && styles.rowLast]}>
-      <View style={styles.labelCluster}>
-        <Icon size={20} color={tokens.colors.text.primary} strokeWidth={2} />
-        <Text style={styles.label} numberOfLines={1}>
-          {label}
-        </Text>
-      </View>
-      <Text style={[styles.value, !missing && styles.valueLtr, color ? { color } : null]} numberOfLines={1}>
-        {missing ? value : toDataIsland(value)}
-      </Text>
-    </View>
   );
 }
 

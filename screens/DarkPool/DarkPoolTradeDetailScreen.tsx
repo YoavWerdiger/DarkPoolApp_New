@@ -480,18 +480,30 @@ export default function DarkPoolTradeDetailScreen() {
             const heroRow = fieldRows.find((r) => r.icon === (isCongress ? 'amount' : 'value'));
             return (
               <TradeReceiptCard
+                kicker={i18n.t('auto.screens__DarkPool__components__TradeReceiptCard.title')}
+                source={isCongress ? 'STOCK Act' : 'SEC Form 4'}
                 tone={tone === 'buy' ? 'buy' : tone === 'sell' ? 'sell' : 'neutral'}
                 verb={summary.verb}
                 amount={heroRow?.value ?? null}
                 amountLabel={heroRow?.label ?? null}
                 ticker={tickerSym}
-                rows={fieldRows
-                  .filter((r) => !['ticker', 'amount', 'value', 'traded', 'filed'].includes(r.icon))
-                  .map((r) => ({ label: r.label, value: r.value, ltr: r.ltr }))}
-                traded={formatTradeDate(trade.transaction_date)}
-                filed={formatTradeDate(trade.filed_at)}
-                disclosureDelay={formatDisclosureDelay(trade.filed_at, trade.transaction_date)}
-                source={isCongress ? 'STOCK Act' : 'SEC Form 4'}
+                sections={[
+                  {
+                    rows: [
+                      ...fieldRows
+                        .filter((r) => !['ticker', 'amount', 'value', 'traded', 'filed'].includes(r.icon))
+                        .map((r) => ({ label: r.label, value: r.value, ltr: r.ltr })),
+                      { label: i18n.t('auto.screens__DarkPool__components__TradeReceiptCard.traded'), value: formatTradeDate(trade.transaction_date), ltr: true },
+                    ],
+                  },
+                  {
+                    rows: [{ label: i18n.t('auto.screens__DarkPool__components__TradeReceiptCard.filed'), value: formatTradeDate(trade.filed_at) ?? DARK_POOL_UNAVAILABLE, ltr: true }],
+                  },
+                ]}
+                footnote={(() => {
+                  const d = formatDisclosureDelay(trade.filed_at, trade.transaction_date);
+                  return d ? i18n.t('auto.screens__DarkPool__components__TradeReceiptCard.delay', { v0: d }) : null;
+                })()}
                 receiptId={String(trade.id ?? '')}
               />
             );

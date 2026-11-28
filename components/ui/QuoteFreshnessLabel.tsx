@@ -10,7 +10,8 @@ const STALE_MS = 3 * 60_000;
 
 /**
  * תווית קטנה ליד מחיר (פריט 33): מתי המחיר נלקח, לפי as_of של ה-quote.
- * בזמן מסחר: רק אם המחיר ישן מ-3 דק׳ → «מושהה · 15 דק׳». מחוץ לשעות: «מחיר אחרון · 16:00».
+ * בזמן מסחר: רק אם המחיר ישן מ-3 דק׳ → «מושהה · 15 דק׳». Pre / After: «Pre · מחיר אחרון 09:12».
+ * שוק סגור: «מחיר אחרון · 16:00».
  * מחיר עדכני בזמן מסחר → לא מוצג כלום.
  */
 export default function QuoteFreshnessLabel({
@@ -42,7 +43,9 @@ export default function QuoteFreshnessLabel({
           : i18n.t('auto.components__ui__QuoteFreshnessLabel.s2', { v0: timeIl(at) });
     }
   } else {
-    label = i18n.t('auto.components__ui__QuoteFreshnessLabel.s3', { v0: timeIl(at) });
+    // מחוץ לשעות המסחר הרגילות (RTH): מסמנים את הסשן — Pre / After — או מחיר הסגירה האחרון
+    const key = phase === 'pre' ? 's4' : phase === 'after' ? 's5' : 's3';
+    label = i18n.t(`auto.components__ui__QuoteFreshnessLabel.${key}`, { v0: timeIl(at) });
   }
   if (!label) return null;
 

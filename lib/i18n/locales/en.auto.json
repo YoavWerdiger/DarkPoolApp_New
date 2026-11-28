@@ -5357,6 +5357,8 @@
   "components__ui__QuoteFreshnessLabel": {
     "s1": "Delayed · {{v0}} min",
     "s2": "Price from {{v0}} (delayed)",
-    "s3": "Last price · {{v0}}"
+    "s3": "Last price · {{v0}}",
+    "s4": "Pre-market · last price {{v0}}",
+    "s5": "After-hours · last price {{v0}}"
   }
 }

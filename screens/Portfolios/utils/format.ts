@@ -27,6 +27,11 @@ export function formatNumber(
   return `${sign}${withCommas}${fracPart ? `.${fracPart}` : ''}`;
 }
 
+/** כמות: שלם כמו שהוא, שבר עד 4 ספרות (מניות חלקיות / קריפטו) */
+export function formatQty(qty: number): string {
+  return Number.isInteger(qty) ? String(qty) : formatNumber(qty, 4);
+}
+
 /** מציג סכום בפורמט מטבע: $1,234.56 */
 export function formatCurrency(
   value: number | null | undefined,

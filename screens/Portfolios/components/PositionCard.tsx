@@ -16,7 +16,7 @@ import { APP_TYPE } from '../../../components/ui/appType';
 import { APP_LAYOUT } from '../../../components/ui/appLayout';
 import { HapticFeedback } from '../../../utils/hapticFeedback';
 import type { Trade } from '../portfolioTypes';
-import { formatCurrency, formatDateShort, formatNumber, formatPercent } from '../utils/format';
+import { formatCurrency, formatDateShort, formatNumber, formatPercent, formatQty } from '../utils/format';
 import { TickerLogo } from './TickerLogo';
 
 const T = 'auto.screens__Portfolios__components__PortfolioTradesTable';
@@ -34,9 +34,6 @@ type Props = {
   highlighted?: boolean;
 };
 
-function formatQty(qty: number): string {
-  return Number.isInteger(qty) ? String(qty) : formatNumber(qty, 4);
-}
 
 export function PositionCard({ trade: t, lastPrice, readOnly, onClose, onDelete, onShare, onEdit, highlighted }: Props) {
   const tokens = useDesignTokens();

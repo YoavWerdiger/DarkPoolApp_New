@@ -32,6 +32,7 @@ import { silent } from '../../utils/silentError';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { formatClock as formatTime } from '../../utils/format/date';
 /** כרום מעל מדיה — טוקנים קבועים (פריט 44) */
 const M = StaticDesignTokens.colors.onMedia;
 
@@ -247,12 +248,6 @@ export default function MediaGalleryViewer({
     [signedUrls]
   );
 
-  const formatTime = useCallback((seconds: number) => {
-    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
-    const m = Math.floor(seconds / 60);
-    const s = Math.floor(seconds % 60);
-    return `${m}:${s.toString().padStart(2, '0')}`;
-  }, []);
 
   const handleSeek = useCallback((positionSeconds: number) => {
     lastSeekTargetRef.current = positionSeconds;

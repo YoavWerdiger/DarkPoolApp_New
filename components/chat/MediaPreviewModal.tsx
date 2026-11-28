@@ -61,6 +61,7 @@ import { MediaBlurBackdrop, MediaKeyboardDim } from './MediaViewerChrome';
 import type { ScrollViewInstance, TextInputInstance } from 'react-native';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 
+import { formatClock as formatDuration } from '../../utils/format/date';
 /** כרום מעל מדיה — טוקנים קבועים (פריט 44) */
 const M = StaticDesignTokens.colors.onMedia;
 
@@ -270,12 +271,6 @@ function MediaPreviewBody({
     };
   }, [visible, currentIndex, currentMedia?.type, currentMedia?.uri]);
 
-  const formatDuration = (seconds?: number) => {
-    if (!seconds) return '0:00';
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
 
   const toggleAudio = async (fileId: string) => {
     void HapticFeedback.selection();

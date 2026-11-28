@@ -1,5 +1,4 @@
 import i18n from '../../lib/i18n';
-import { appLocale } from '../../lib/i18n/locale';
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useState, useCallback, useMemo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, TextInput, ScrollView } from 'react-native';
@@ -35,6 +34,7 @@ import {
 import { FlashList } from '@shopify/flash-list';
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { formatDate } from '../../utils/format/date';
 export type { Trade } from './tradeTypes';
 
 type Nav = NativeStackNavigationProp<JournalStackParamList, 'JournalMain'>;
@@ -126,14 +126,6 @@ export default function TradesListTab() {
     [user?.id, loadTrades]
   );
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString(appLocale(), {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
-  };
 
   const formatCurrencyWithColor = (value: number) => {
     const formatted = new Intl.NumberFormat('en-US', {

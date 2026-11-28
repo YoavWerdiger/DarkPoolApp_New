@@ -71,6 +71,7 @@ import { voiceWaveColors } from './chatDesignTokens';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { formatClock as formatDuration } from '../../utils/format/date';
 /** יחס תמונה בבועה — טווח רחב (פנורמי עד 2:1, אנכי עד 0.6) */
 const clampBubbleAspect = (a: number) => Math.min(2, Math.max(0.6, a || 0.9));
 /** יחס שנמדד בטעינה (הודעות ישנות בלי media_width/height) — נשמר כדי שהבועה לא «תקפוץ» בגלילה חוזרת */
@@ -1636,11 +1637,6 @@ function PollMessageContent({
   );
 }
 
-function formatDuration(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${secs.toString().padStart(2, '0')}`;
-}
 
 // פורמט גודל קובץ
 function formatFileSize(bytes: number): string {

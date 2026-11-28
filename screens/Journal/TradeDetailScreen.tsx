@@ -1,6 +1,5 @@
 import { dirIcon } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
-import { appLocale } from '../../lib/i18n/locale';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import {
@@ -53,6 +52,7 @@ import ExportTradeImage from '../../components/Journal/ExportTradeImage';
 import TradeShareButton from '../../components/Journal/TradeShareButton';
 
 import { PURE_WHITE } from '../../components/ui/designTokensStatic';
+import { formatDateTime as fmtDate } from '../../utils/format/date';
 type Nav = NativeStackNavigationProp<JournalStackParamList, 'TradeDetail'>;
 type Route = RouteProp<JournalStackParamList, 'TradeDetail'>;
 
@@ -64,15 +64,6 @@ function fmtUsd(n: number, decimals = 2) {
   }).format(abs)}`;
 }
 
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString(appLocale(), {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
 
 function InfoRow({
   label,

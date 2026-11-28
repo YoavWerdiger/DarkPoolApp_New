@@ -71,6 +71,7 @@ import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/Refr
 import type { ScrollViewInstance, TextInputInstance, ViewInstance } from 'react-native';
 import { createStyles } from './learningScreenStyles';
 
+import { formatClock as formatTime } from '../../utils/format/date';
 /** מסך מלא בנגן (QA 8.4): באנדרואיד מסתירים סרגל ניווט + סטטוס (immersive), ומחזירים ביציאה */
 function setAndroidImmersive(on: boolean) {
   if (Platform.OS !== 'android') return;
@@ -1368,11 +1369,6 @@ function LearningScreen() {
     setIsPlaying(!isPlaying);
   };
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
 
   const renderLessonCard = (lesson: any, index: number) => {
     const animatedValue = animatedValues[index] || new Animated.Value(1);

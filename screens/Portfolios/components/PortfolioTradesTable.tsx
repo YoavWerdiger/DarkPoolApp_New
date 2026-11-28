@@ -14,12 +14,7 @@ import { LIGHT_CANVAS } from '../../../components/ui/designTokensStatic';
 import UICard from '../../../components/ui/UICard';
 import { UI_CARD_RADIUS } from '../../../components/ui/appLayout';
 import type { Trade } from '../portfolioTypes';
-import {
-  formatCurrency,
-  formatDateShort,
-  formatNumber,
-  formatPercent,
-} from '../utils/format';
+import { formatCurrency, formatDateShort, formatNumber, formatPercent, formatQty } from '../utils/format';
 import { TickerLogo } from './TickerLogo';
 import { HapticFeedback } from '../../../utils/hapticFeedback';
 import { journalPhysicalRightText } from '../../Journal/journalLayout';
@@ -57,9 +52,6 @@ const COL = {
   actionsClosed: 40,
 } as const;
 
-function formatQty(qty: number): string {
-  return Number.isInteger(qty) ? String(qty) : formatNumber(qty, 4);
-}
 
 function dash(value: string | null | undefined): string {
   return value && value !== '—' ? value : '—';

@@ -32,6 +32,7 @@ import { silent } from '../../utils/silentError';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { formatClock as formatTime } from '../../utils/format/date';
 /** כרום מעל מדיה — טוקנים קבועים (פריט 44) */
 const M = StaticDesignTokens.colors.onMedia;
 
@@ -143,12 +144,6 @@ export const LessonPlayerScreen: React.FC = () => {
     videoRef.current?.setRateAsync(speed, true).catch(silent('LessonPlayerScreen'));
   }, []);
 
-  const formatTime = (seconds: number) => {
-    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
-    const m = Math.floor(seconds / 60);
-    const s = Math.floor(seconds % 60);
-    return `${m}:${s.toString().padStart(2, '0')}`;
-  };
 
   const handleSeek = useCallback((positionSeconds: number) => {
     const ms = Math.max(0, positionSeconds) * 1000;

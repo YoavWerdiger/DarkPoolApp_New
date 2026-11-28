@@ -2,6 +2,8 @@
  * תאריכים ושעות — מקור אחד (פריט 35). ברירת המחדל: שעון ישראל.
  * שעון ניו יורק (ET) רק בפונקציות שמסומנות Et — ומציינים «ET» בטקסט.
  */
+import { appLocale } from '../../lib/i18n/locale';
+
 const IL = 'Asia/Jerusalem';
 const NY = 'America/New_York';
 
@@ -13,7 +15,7 @@ function toDate(d: DateInput): Date | null {
   return Number.isNaN(x.getTime()) ? null : x;
 }
 
-function fmt(d: DateInput, tz: string, opts: Intl.DateTimeFormatOptions, locale = 'he-IL'): string {
+function fmt(d: DateInput, tz: string, opts: Intl.DateTimeFormatOptions, locale: string = appLocale()): string {
   const x = toDate(d);
   if (!x) return '—';
   return new Intl.DateTimeFormat(locale, { timeZone: tz, ...opts }).format(x);
@@ -44,4 +46,12 @@ export function formatRelative(d: DateInput, now: number = Date.now()): string {
   if (diff < 86400) return `לפני ${Math.floor(diff / 3600)} שע׳`;
   if (diff < 172800) return 'אתמול';
   return formatDateShort(x);
+}
+
+/** משך בשניות → 4:05 (נגן / וידאו / הקלטה). לא תקין / שלילי → 0:00 */
+export function formatClock(seconds: number | null | undefined): string {
+  if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
 }

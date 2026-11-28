@@ -56,6 +56,7 @@ import { HapticFeedback } from '../../utils/hapticFeedback';
 import { useIsAdmin } from '../../hooks/useIsAdmin';
 import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
 
+import { formatDateTime as fmtDate, formatDate as fmtDay } from '../../utils/format/date';
 type TabKey = 'history' | 'active' | 'upcoming';
 
 const TX_STATUS_FILTERS: { key: string; label: string }[] = [
@@ -85,23 +86,6 @@ const TABS: { id: TabKey; label: string }[] = [
   { id: 'upcoming', label: i18n.t('auto.screens__Admin__AdminPaymentsScreen.s12') },
 ];
 
-function fmtDate(iso: string | null | undefined) {
-  if (!iso) return '—';
-  try {
-    return new Date(iso).toLocaleString(appLocale());
-  } catch {
-    return iso;
-  }
-}
-
-function fmtDay(iso: string | null | undefined) {
-  if (!iso) return '—';
-  try {
-    return new Date(iso).toLocaleDateString(appLocale());
-  } catch {
-    return iso;
-  }
-}
 
 function planLabel(planId: string | null | undefined) {
   if (!planId) return '—';

@@ -32,6 +32,8 @@ import { openAppSettings } from '../../lib/cameraSession';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
+import { formatClock } from '../../utils/format/date';
+const formatDuration = (sec: number) => formatClock(Math.round(sec || 0));
 /** כרום מעל מדיה — טוקנים קבועים (פריט 44) */
 const M = StaticDesignTokens.colors.onMedia;
 
@@ -264,10 +266,6 @@ function DeviceGalleryPanel({ visible, onClose, onPick }: Props) {
   );
 }
 
-function formatDuration(sec: number): string {
-  const s = Math.max(0, Math.round(sec || 0));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
 
 const styles = StyleSheet.create({
   root: {

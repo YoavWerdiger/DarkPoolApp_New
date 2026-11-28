@@ -2,15 +2,8 @@ import { ROOT_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useMemo, useState } from 'react';
-import {
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from '../ui/DesignTokens';
 import { APP_TYPE } from '../ui/appType';
@@ -571,7 +564,7 @@ function EntityEmbedCardGeneric({ attachment, onPress, compact, style }: Props) 
           <Image
             source={{ uri: heroUri }}
             style={styles.heroImage}
-            resizeMode="cover"
+            contentFit="cover"
           />
         </View>
       ) : null}

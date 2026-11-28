@@ -3,7 +3,8 @@ import { TEXT_DIR } from '../../lib/i18n/language';
 import { IS_RTL_UI, UI_DIR } from '../../lib/i18n/direction';
 import { appLocale } from '../../lib/i18n/locale';
 import React, { useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Image, Platform, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Platform, Dimensions } from 'react-native';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDesignTokens } from '../ui/DesignTokens';
@@ -267,7 +268,7 @@ export default function JoinGroupBottomSheet({
         <View style={styles.container}>
       <View style={styles.avatarRing}>
         {avatar ? (
-          <Image source={avatar} style={styles.avatar} resizeMode="cover" />
+          <Image source={avatar} style={styles.avatar} contentFit="cover" />
         ) : (
           <View style={styles.avatarPlaceholder}>
             <Ionicons name="people" size={36} color={DesignTokens.colors.text.primary} />

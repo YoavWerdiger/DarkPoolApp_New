@@ -1,13 +1,7 @@
 import i18n from '../../lib/i18n';
 import React, { useCallback, useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ScrollView,
-  Platform,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Platform } from 'react-native';
+import { Image } from 'expo-image';
 // edge-to-edge (SDK 58): adjustResize לא מקטין את החלון באנדרואיד — KAV של keyboard-controller עובד בשתי הפלטפורמות
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { legacyAlert } from '../../utils/appDialog';
@@ -229,7 +223,7 @@ export default function ConnectBrokerScreen() {
                     <Image
                       source={require('../../assets/colmex-logo.png')}
                       style={styles.heroLogo}
-                      resizeMode="cover"
+                      contentFit="cover"
                     />
                   </View>
                   <View style={{ flex: 1 }}>

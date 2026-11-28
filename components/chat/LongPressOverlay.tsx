@@ -1,7 +1,7 @@
 import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import React, { useEffect, useMemo, useCallback, useState, useRef } from 'react';
-import { View, StyleSheet, Text, Image, Platform, Dimensions } from 'react-native';
+import { View, StyleSheet, Text, Platform, Dimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MessageSnapshot } from '../../types/MessageSnapshot';
 import ReactionBar from './ReactionBar';
@@ -18,7 +18,7 @@ import { LIGHT_CANVAS } from '../ui/designTokensStatic';
 import { Ionicons } from '@expo/vector-icons';
 import { format } from 'date-fns';
 import TradeMessage from './TradeMessage';
-import { Image as ExpoImage } from 'expo-image';
+import { Image, Image as ExpoImage } from 'expo-image';
 import { getCachedChatMediaDisplayUri, getChatMediaDisplayUri } from '../../services/chat/chatSignedMediaUrl';
 
 /** ממוזערת בתצוגת ההודעה בשיט — נתיב storage נחתם, URL/קובץ מקומי משמש ישירות */

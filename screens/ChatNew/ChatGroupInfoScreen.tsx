@@ -8,21 +8,8 @@ import { TEXT_DIR } from '../../lib/i18n/language';
 import { isAnnouncementGroup } from '../../utils/isAnnouncementGroup';
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  Modal,
-  TextInput,
-  KeyboardAvoidingView,
-  Platform,
-  Animated,
-  LayoutAnimation,
-  UIManager,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, TextInput, KeyboardAvoidingView, Platform, Animated, LayoutAnimation, UIManager } from 'react-native';
+import { Image } from 'expo-image';
 import { AppSwitch } from '../../components/ui/AppSwitch';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useChat } from '../../context/ChatContext';

@@ -1,16 +1,7 @@
 import i18n from '../../lib/i18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  Image,
-  TouchableOpacity,
-  Pressable,
-  StyleSheet,
-  type LayoutChangeEvent,
-  type TextStyle,
-  type ViewStyle,
-} from 'react-native';
+import { View, Text, TouchableOpacity, Pressable, StyleSheet, type LayoutChangeEvent, type TextStyle, type ViewStyle } from 'react-native';
+import { Image } from 'expo-image';
 import { AppSwitch } from '../ui/AppSwitch';
 import { SkeletonBox, SkeletonLine } from '../ui/SkeletonLoader';
 import { UserNameRow, badgeSizeForLineHeight } from '../ui/badges/UserBadges';
@@ -347,7 +338,7 @@ export function ProfileIdentityCard({
           <View style={s.leadingIcon}>
             <View style={s.identityAvatar}>
               {avatarUri ? (
-                <Image source={{ uri: avatarUri }} style={s.identityAvatarImage} resizeMode="cover" />
+                <Image source={{ uri: avatarUri }} style={s.identityAvatarImage} contentFit="cover" />
               ) : (
                 <User size={26} color={tokens.colors.text.primary} strokeWidth={2} />
               )}

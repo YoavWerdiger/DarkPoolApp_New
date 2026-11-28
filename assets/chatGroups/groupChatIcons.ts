@@ -1,4 +1,5 @@
-import { ImageSourcePropType } from 'react-native';
+/** מקור תמונה שמתאים גם ל-expo-image וגם ל-Image של RN: require() מקומי או { uri } */
+export type GroupImageSource = number | { uri: string };
 
 type IconKey =
   | 'announcements'
@@ -14,9 +15,9 @@ type IconKey =
   | 'live'
   | 'israel';
 
-const announcements = require('./announcements.png') as ImageSourcePropType;
+const announcements = require('./announcements.png') as GroupImageSource;
 
-const dark: Record<Exclude<IconKey, 'announcements'>, ImageSourcePropType> = {
+const dark: Record<Exclude<IconKey, 'announcements'>, GroupImageSource> = {
   discussions: require('./dark/discussions.png'),
   analysis: require('./dark/analysis.png'),
   penny: require('./dark/penny.png'),
@@ -30,7 +31,7 @@ const dark: Record<Exclude<IconKey, 'announcements'>, ImageSourcePropType> = {
   israel: require('./dark/israel.png'),
 };
 
-const light: Record<Exclude<IconKey, 'announcements'>, ImageSourcePropType> = {
+const light: Record<Exclude<IconKey, 'announcements'>, GroupImageSource> = {
   discussions: require('./light/discussions.png'),
   analysis: require('./light/analysis.png'),
   penny: require('./light/penny.png'),
@@ -91,7 +92,7 @@ function keyForName(groupName: string): IconKey | undefined {
   return hit ? NAME_TO_KEY[hit] : undefined;
 }
 
-export function groupChatIcon(groupName: string, isDark: boolean): ImageSourcePropType | null {
+export function groupChatIcon(groupName: string, isDark: boolean): GroupImageSource | null {
   const key = keyForName(groupName);
   if (!key) return null;
   if (key === 'announcements') return announcements;
@@ -102,6 +103,6 @@ export function groupAvatarSource(
   groupName: string,
   avatarUrl: string | null | undefined,
   isDark: boolean,
-): ImageSourcePropType | null {
+): GroupImageSource | null {
   return groupChatIcon(groupName, isDark) || (avatarUrl ? { uri: avatarUrl } : null);
 }

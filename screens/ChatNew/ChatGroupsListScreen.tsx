@@ -7,23 +7,10 @@ import { appLocale } from '../../lib/i18n/locale';
 // Chat Groups List Screen - Modern Design (Exact Copy)
 // ============================================
 
-import { Image as ExpoImage } from 'expo-image';
+import { Image, Image as ExpoImage } from 'expo-image';
 import { useToast } from '../../components/ui/Toast';
 import React, { useMemo, useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
-import {
-  View,
-  FlatList,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Pressable,
-  Image,
-  TextInput,
-  ScrollView,
-  Animated,
-  type ImageSourcePropType,
-  I18nManager,
-} from 'react-native';
+import { View, FlatList, Text, StyleSheet, TouchableOpacity, Pressable, TextInput, ScrollView, Animated, type ImageSourcePropType, I18nManager } from 'react-native';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { rootNavigationRef } from '../../navigation/rootNavigationRef';
@@ -1164,7 +1151,7 @@ export default function ChatGroupsListScreen() {
           }}
         >
           {imageSource && !hasImageError ? (
-            <Image source={imageSource} style={styles.searchRowAvatar} resizeMode="cover" />
+            <Image source={imageSource} style={styles.searchRowAvatar} contentFit="cover" />
           ) : (
             <View style={[styles.searchRowAvatar, styles.searchRowAvatarPlaceholder]}>
               <Ionicons name={GROUP_ICONS[group.name] || 'chatbubbles'} size={22} color={tokens.colors.text.secondary} />
@@ -1209,7 +1196,7 @@ export default function ChatGroupsListScreen() {
         }}
       >
         {groupImage ? (
-          <Image source={groupImage} style={styles.searchRowAvatar} resizeMode="cover" />
+          <Image source={groupImage} style={styles.searchRowAvatar} contentFit="cover" />
         ) : (
           <View style={[styles.searchRowAvatar, styles.searchRowAvatarPlaceholder]}>
             <Ionicons name="chatbubbles" size={22} color={tokens.colors.text.secondary} />
@@ -1312,7 +1299,7 @@ export default function ChatGroupsListScreen() {
                 <Image
                   source={imageSource}
                   style={styles.avatar}
-                  resizeMode="cover"
+                  contentFit="cover"
                   onError={() => {
                     if (imageUri && !imageErrorsRef.current.has(imageUri)) {
                       imageErrorsRef.current.add(imageUri);
@@ -1416,7 +1403,7 @@ export default function ChatGroupsListScreen() {
                 <Image
                   source={imageSource}
                   style={[styles.avatar, styles.joinableAvatar]}
-                  resizeMode="cover"
+                  contentFit="cover"
                   onError={() => {
                     if (imageUri && !imageErrorsRef.current.has(imageUri)) {
                       imageErrorsRef.current.add(imageUri);
@@ -1641,7 +1628,7 @@ export default function ChatGroupsListScreen() {
                 openAddStoryScreen();
               };
               const avatarInner = user?.profile_picture ? (
-                <Image source={{ uri: user.profile_picture }} style={styles.statusCircleImage} resizeMode="cover" />
+                <Image source={{ uri: user.profile_picture }} style={styles.statusCircleImage} contentFit="cover" />
               ) : !own && pendingStories[0]?.mediaType === 'image' && pendingStories[0].localUri ? (
                 // expo-image: מוקטן לגודל העיגול (Image של RN פענח את התמונה המלאה ~24MP מהמצלמה)
                 <ExpoImage source={{ uri: pendingStories[0].localUri }} style={styles.statusCircleImage} contentFit="cover" transition={0} />
@@ -1665,7 +1652,7 @@ export default function ChatGroupsListScreen() {
                       {/* כמו באינסטגרם: תמונת הפרופיל שלי + פלוס קטן בפינה (בלי תמונה — אייקון פלוס) */}
                       <View style={[styles.statusCircleInner, { overflow: 'hidden' }]}>
                         {user?.profile_picture ? (
-                          <Image source={{ uri: user.profile_picture }} style={styles.statusCircleImage} resizeMode="cover" />
+                          <Image source={{ uri: user.profile_picture }} style={styles.statusCircleImage} contentFit="cover" />
                         ) : (
                           <Ionicons name="add" size={24} color={tokens.colors.text.primary} />
                         )}
@@ -1790,7 +1777,7 @@ export default function ChatGroupsListScreen() {
                     hasViewed={!isUnread}
                   >
                     {avatar ? (
-                      <Image source={{ uri: avatar }} style={styles.statusCircleImage} resizeMode="cover" />
+                      <Image source={{ uri: avatar }} style={styles.statusCircleImage} contentFit="cover" />
                     ) : (
                       <View style={styles.storyAvatarPlaceholder}>
                         <Ionicons

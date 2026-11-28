@@ -1,12 +1,7 @@
 import i18n from '../../lib/i18n';
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  Image,
-} from 'react-native';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {

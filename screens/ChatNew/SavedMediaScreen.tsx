@@ -4,15 +4,8 @@ import i18n from '../../lib/i18n';
 // ============================================
 
 import React, { useMemo, useState, useRef, useCallback, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  Image,
-  Modal,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Modal } from 'react-native';
+import { Image } from 'expo-image';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -154,7 +147,7 @@ export default function SavedMediaScreen() {
       <Image
         source={{ uri: signedThumbs[item.id] || item.thumbnail }}
         style={styles.thumbnail}
-        resizeMode="cover"
+        contentFit="cover"
       />
       {item.type === 'video' && (
         <View style={styles.videoBadge}>
@@ -205,7 +198,7 @@ export default function SavedMediaScreen() {
                 shouldPlay
               />
             ) : selectedMedia ? (
-              <Image source={{ uri: selectedMedia.url }} style={styles.fullMedia} resizeMode="contain" />
+              <Image source={{ uri: selectedMedia.url }} style={styles.fullMedia} contentFit="contain" />
             ) : null}
           </View>
         </Modal>

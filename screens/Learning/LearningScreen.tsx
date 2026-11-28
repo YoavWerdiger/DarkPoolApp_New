@@ -4,7 +4,8 @@ import { TEXT_DIR } from '../../lib/i18n/language';
 import { appLocale } from '../../lib/i18n/locale';
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Animated, Dimensions, Platform, TextInput, TouchableWithoutFeedback, Keyboard, Modal, Linking, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Dimensions, Platform, TextInput, TouchableWithoutFeedback, Keyboard, Modal, Linking, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 // import { BottomSheetModal, BottomSheetBackdrop, BottomSheetScrollView } from '@gorhom/bottom-sheet';
@@ -1126,7 +1127,7 @@ function LearningScreen() {
                   height: element.height || 150 
                 }
               ] as any}
-              resizeMode="cover"
+              contentFit="cover"
             />
           );
         
@@ -1200,7 +1201,7 @@ function LearningScreen() {
                   key={element.id}
                   source={{ uri: element.content }}
                   style={[styles.notesImage, { width: element.width || 200, height: element.height || 150 }]}
-                  resizeMode="cover"
+                  contentFit="cover"
                 />
               );
             default:
@@ -1784,7 +1785,7 @@ function LearningScreen() {
                   <Image
                     source={{ uri: selectedLesson.thumbnail }}
                     style={StyleSheet.absoluteFill}
-                    resizeMode="cover"
+                    contentFit="cover"
                   />
                 ) : null}
                 <ActivityIndicator size="large" color={DesignTokens.colors.primary.main} />

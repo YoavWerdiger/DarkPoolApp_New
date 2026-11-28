@@ -6,19 +6,8 @@ import { TEXT_DIR } from '../../lib/i18n/language';
  * עטיפה אחידה לכל bottom sheets בצ'אט — רקע זכוכית, backdrop, כותרות ורשימות.
  */
 import React, { useMemo, useState, useCallback, useRef } from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  ViewStyle,
-  Image,
-  TextInput,
-  type TextInputInstance,
-  Platform,
-  Dimensions,
-  LayoutChangeEvent,
-} from 'react-native';
+import { View, Text, Pressable, StyleSheet, ViewStyle, TextInput, type TextInputInstance, Platform, Dimensions, LayoutChangeEvent } from 'react-native';
+import { Image } from 'expo-image';
 import { ActivityIndicator } from '../ui/AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
 import BottomSheet, {

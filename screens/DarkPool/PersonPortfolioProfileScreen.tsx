@@ -12,7 +12,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Animated,
   Dimensions,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -21,6 +20,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { useSharedValue } from 'react-native-reanimated';
@@ -1771,11 +1771,11 @@ export function PersonPortfolioProfileScreen({
                     {
                       height: (kind === 'politician' ? 176 : 220) * 0.86,
                       aspectRatio: 686 / 512,
-                      tintColor: tokens.colors.text.primary,
                       opacity: String(tokens.colors.background.primary) === LIGHT_CANVAS ? 0.045 : 0.055,
                     },
                   ]}
-                  resizeMode="contain"
+                  contentFit="contain"
+                  tintColor={tokens.colors.text.primary}
                 />
               </View>
               <PortfolioValueChart

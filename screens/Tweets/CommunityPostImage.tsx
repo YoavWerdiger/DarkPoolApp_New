@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Dimensions, Image, View, type ImageLoadEvent } from 'react-native';
+import { Dimensions, View } from 'react-native';
+import { Image, type ImageLoadEventData } from 'expo-image';
 
 type Props = {
   uri: string;
@@ -36,8 +37,8 @@ export default function CommunityPostImage({
   }, []);
 
   const onLoad = useCallback(
-    (e: ImageLoadEvent) => {
-      const { width, height } = e.nativeEvent.source;
+    (e: ImageLoadEventData) => {
+      const { width, height } = e.source;
       applySize(width, height);
     },
     [applySize],
@@ -69,7 +70,7 @@ export default function CommunityPostImage({
         source={{ uri }}
         onLoad={onLoad}
         style={[imageStyle, { borderRadius }]}
-        resizeMode="contain"
+        contentFit="contain"
       />
     </View>
   );

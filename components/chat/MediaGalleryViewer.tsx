@@ -4,15 +4,8 @@ import i18n from '../../lib/i18n';
 // ============================================
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import {
-  View,
-  Modal,
-  Image,
-  Text,
-  StyleSheet,
-  Dimensions,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Modal, Text, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
+import { Image } from 'expo-image';
 import { ActivityIndicator } from '../ui/AppSpinner';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Video, ResizeMode, type VideoHandle } from '../../lib/expoAvSafe';
@@ -84,7 +77,7 @@ function GalleryImagePage({ url, previewUrl }: { url: string; previewUrl?: strin
     <View style={StyleSheet.absoluteFill}>
       {(isLoading || !displayable) && !loadError && previewUrl && isDisplayableMediaUri(previewUrl) ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Image source={{ uri: previewUrl }} style={StyleSheet.absoluteFill} resizeMode="contain" />
+          <Image source={{ uri: previewUrl }} style={StyleSheet.absoluteFill} contentFit="contain" />
         </View>
       ) : null}
       {(isLoading || !displayable) && !loadError && !previewUrl && (
@@ -110,7 +103,7 @@ function GalleryImagePage({ url, previewUrl }: { url: string; previewUrl?: strin
         <Image
           source={{ uri: url }}
           style={StyleSheet.absoluteFill}
-          resizeMode="contain"
+          contentFit="contain"
           onLoadEnd={() => setIsLoading(false)}
           onError={() => {
             setIsLoading(false);
@@ -479,7 +472,7 @@ export default function MediaGalleryViewer({
             <Ionicons name="play-circle" size={64} color={whiteAlpha(0.7)} />
           </View>
         ) : src ? (
-          <Image source={{ uri: src }} style={StyleSheet.absoluteFill} resizeMode="contain" />
+          <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="contain" />
         ) : null}
       </Animated.View>
     );

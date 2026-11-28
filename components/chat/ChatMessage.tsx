@@ -9,7 +9,7 @@ import { TEXT_DIR } from '../../lib/i18n/language';
 
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useMemo, useState, useRef, useEffect, useCallback, memo } from 'react';
-import { View, Text, TouchableOpacity, Image, StyleSheet, Animated, Easing, Linking, Platform, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Animated, Easing, Linking, Platform, Dimensions } from 'react-native';
 import { ActivityIndicator } from '../ui/AppSpinner';
 import { Gesture, GestureDetector, TouchableOpacity as GHTouchableOpacity } from 'react-native-gesture-handler';
 import Reanimated, {
@@ -28,7 +28,7 @@ import { format } from 'date-fns';
 import { Ionicons } from '@expo/vector-icons';
 import { Audio, isExpoAvAvailable, type AudioSoundHandle } from '../../lib/expoAvSafe';
 import * as VideoThumbnails from 'expo-video-thumbnails';
-import { Image as ExpoImage } from 'expo-image';
+import { Image, Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import MediaGalleryViewer, { type MediaGalleryItem } from './MediaGalleryViewer';
 import { useOptionalChatActions } from '../../context/ChatContext';
@@ -1341,7 +1341,7 @@ function renderMediaContent(
               <Image
                 source={{ uri: thumbUri }}
                 style={styles.mediaVideoFrame}
-                resizeMode="cover"
+                contentFit="cover"
                 onError={() => onVideoThumbError?.()}
               />
             ) : (

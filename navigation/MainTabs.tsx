@@ -5,18 +5,9 @@ import i18n from '../lib/i18n';
 import { appLocale } from '../lib/i18n/locale';
 import { runAfterInteractions } from '../utils/runAfterInteractions';
 import React, { useEffect, useMemo } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  Dimensions,
-  Image,
-  Platform,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Dimensions, Platform } from 'react-native';
 import { UserNameRow, badgeSizeForLineHeight } from '../components/ui/badges/UserBadges';
-import { Image as ExpoImage } from 'expo-image';
+import { Image, Image as ExpoImage } from 'expo-image';
 import { createDrawerNavigator, DrawerContentComponentProps } from '@react-navigation/drawer';
 import { CommonActions } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -301,7 +292,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
         <View style={drawerStyles.profileFooterRow}>
           {avatarUrl ? (
             <View style={drawerStyles.profileAvatarWrap}>
-              <Image source={{ uri: avatarUrl }} style={drawerStyles.profileAvatarImage} resizeMode="cover" />
+              <Image source={{ uri: avatarUrl }} style={drawerStyles.profileAvatarImage} contentFit="cover" />
             </View>
           ) : (
             <View style={drawerStyles.profileAvatarPlaceholder}>

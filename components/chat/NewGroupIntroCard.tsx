@@ -6,7 +6,8 @@ import { appLocale } from '../../lib/i18n/locale';
  * תמונה + שם, «נוצרה על ידי X · תאריך», מספר חברים, תיאור / «הוספת תיאור…» ופעולות.
  */
 import React, { useMemo } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from '../ui/DesignTokens';
 import { useTheme } from '../../context/ThemeContext';
@@ -59,7 +60,7 @@ export function NewGroupIntroCard({
     <View style={styles.card}>
       <View style={styles.avatarWrap}>
         {avatar ? (
-          <Image source={avatar} style={styles.avatar} resizeMode="cover" />
+          <Image source={avatar} style={styles.avatar} contentFit="cover" />
         ) : (
           <Ionicons name="people" size={34} color={tokens.colors.text.secondary} />
         )}

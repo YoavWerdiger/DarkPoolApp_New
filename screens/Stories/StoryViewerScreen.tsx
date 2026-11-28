@@ -17,17 +17,10 @@ import i18n from '../../lib/i18n';
  */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { discardPendingStory, getPendingStories, localUriForStoryMedia } from '../../lib/pendingStories';
-import {
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { RouteProp, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
-import { Image as ExpoImage } from 'expo-image';
+import { Image, Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';

@@ -3,7 +3,8 @@ import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { View, Text, TextInput, Pressable, TouchableOpacity, Image, Linking, Modal, ScrollView, Animated, Dimensions, StyleSheet, Platform } from 'react-native';
+import { View, Text, TextInput, Pressable, TouchableOpacity, Image as RNImage, Linking, Modal, ScrollView, Animated, Dimensions, StyleSheet, Platform } from 'react-native';
+import { Image } from 'expo-image';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { Ionicons } from '@expo/vector-icons';
 import { DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
@@ -244,7 +245,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
     const uri = article?.image_url;
     if (!uri) return;
     let alive = true;
-    Image.getSize(
+    RNImage.getSize(
       uri,
       (w, h) => {
         if (alive && w > 0 && h > 0) setImageRatio(w / h);
@@ -509,7 +510,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
             <Image
               source={{ uri: article.image_url }}
               style={{ width: '100%', height: '100%' }}
-              resizeMode="cover"
+              contentFit="cover"
             />
             <View
               style={{
@@ -682,7 +683,7 @@ export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, on
               <Image
                 source={{ uri: article.image_url }}
                 style={{ width: '100%', height: '100%' }}
-                resizeMode="cover"
+                contentFit="cover"
               />
             </View>
           ) : null}

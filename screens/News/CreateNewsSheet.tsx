@@ -11,16 +11,8 @@ import { TEXT_DIR } from '../../lib/i18n/language';
 // ============================================
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Image,
-  Linking,
-  Platform,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Linking, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image } from 'expo-image';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -357,7 +349,7 @@ export default function CreateNewsSheet({ visible, onClose, onCreated, editArtic
               <Image
                 source={{ uri: imageLocalUri }}
                 style={[styles.imagePreview, { aspectRatio: Math.min(2, Math.max(0.8, imageAspect)) }]}
-                resizeMode="contain"
+                contentFit="contain"
               />
               {isUploadingImage ? (
                 <View style={styles.imageUploadingOverlay} pointerEvents="none">

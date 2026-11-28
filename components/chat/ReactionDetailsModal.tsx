@@ -3,15 +3,8 @@ import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { logger } from '../../utils/logger';
 import React, { useState, useEffect, useMemo, memo } from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Image,
-  Platform,
-} from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet, Platform } from 'react-native';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatMessage, ChatReactionGroup } from '../../types/chat.types';
 import { chatMessageService } from '../../services/chat';

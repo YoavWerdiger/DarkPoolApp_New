@@ -4,15 +4,8 @@ import i18n from '../../lib/i18n';
 // ============================================
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  Image,
-  Dimensions,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Dimensions } from 'react-native';
+import { Image } from 'expo-image';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -253,7 +246,7 @@ export default function GroupMediaGalleryScreen() {
         <Image
           source={{ uri: signedThumbs[item.id] || item.thumbnail }}
           style={styles.thumbnail}
-          resizeMode="cover"
+          contentFit="cover"
         />
       ) : (
         <View style={styles.videoTilePlaceholder}>

@@ -30,6 +30,8 @@ import { Image } from 'expo-image';
 
 const WORDMARK = require('../../assets/branding/darkpool-wordmark-green.png');
 const MARK = require('../../assets/branding/darkpool-mark-bullbear.png');
+/** The wordmark's own green — the mark is tinted to match so the logo reads as one colour */
+const WORDMARK_GREEN = '#00E654';
 import { ChevronLeft } from '../../lib/i18n/dirIcons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
@@ -397,7 +399,7 @@ export default function BillingScreen({ navigation }: any) {
             </View>
             <View style={styles.cardBrand} accessibilityLabel="DarkPool">
               <Image source={WORDMARK} style={styles.cardWordmark} contentFit="contain" />
-              <Image source={MARK} style={styles.cardMark} contentFit="contain" />
+              <Image source={MARK} style={styles.cardMark} contentFit="contain" tintColor={WORDMARK_GREEN} />
             </View>
           </View>
 

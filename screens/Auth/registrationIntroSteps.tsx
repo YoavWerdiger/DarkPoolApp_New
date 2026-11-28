@@ -72,6 +72,8 @@ const experienceConfig: IntroQuestionConfig = {
   options: EXPERIENCE_LEVEL_OPTIONS_DETAILED,
   nextRoute: 'RegistrationTradingFocus',
   displayMode: 'stairs',
+  // Apple 5.1.1: לא חובה למסור מידע שלא נדרש לתפקוד האפליקציה — «דלג»
+  optional: true,
 };
 
 const focusConfig: IntroQuestionConfig = {
@@ -87,6 +89,8 @@ const focusConfig: IntroQuestionConfig = {
   }).map((o) => ({ ...o, description: FOCUS_HORIZON[o.value] })),
   nextRoute: 'RegistrationPlatform',
   displayMode: 'sliderGauge',
+  // Apple 5.1.1: לא חובה למסור מידע שלא נדרש לתפקוד האפליקציה — «דלג»
+  optional: true,
 };
 
 const platformConfig: IntroQuestionConfig = {
@@ -102,6 +106,8 @@ const platformConfig: IntroQuestionConfig = {
   })),
   nextRoute: 'RegistrationPortfolio',
   multiple: true,
+  // Apple 5.1.1: לא חובה למסור מידע שלא נדרש לתפקוד האפליקציה — «דלג»
+  optional: true,
 };
 
 const portfolioConfig: IntroQuestionConfig = {

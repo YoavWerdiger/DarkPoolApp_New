@@ -649,8 +649,9 @@ function rowStyles(tokens: ReturnType<typeof useDesignTokens>) {
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: APP_LAYOUT.cardTitleToBodyGap,
-      paddingVertical: APP_LAYOUT.cardTitleToBodyGap + 2,
-      borderBottomWidth: StyleSheet.hairlineWidth,
+      // שורות פעילות מופרדות בבירור: קו מלא ומרווח נדיב יותר
+      paddingVertical: APP_LAYOUT.cardTitleToBodyGap + 6,
+      borderBottomWidth: 1,
       borderBottomColor: tokens.colors.border.divider,
     },
     rowLast: { borderBottomWidth: 0 },

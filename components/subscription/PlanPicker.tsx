@@ -457,9 +457,9 @@ const styles = StyleSheet.create({
     height: 7,
     borderRadius: 4,
   },
+  // Sized by its content (no tall empty band under the perks); cards in the pager stretch to the tallest
   card: {
     flex: 1,
-    minHeight: 460,
     borderRadius: UI_CARD_RADIUS,
     borderWidth: 2,
     padding: APP_LAYOUT.cardPadding + 4,

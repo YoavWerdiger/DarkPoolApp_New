@@ -1,13 +1,12 @@
 import i18n from '../../lib/i18n';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
 import PlanPicker, { getSelectablePlans } from '../../components/subscription/PlanPicker';
 import { isSubscriptionCheckoutEnabled } from '../../services/paymentService';
 import { useSubscription } from '../../hooks/useSubscription';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
-import { settingsButtonLabelStyle, settingsHebrewText } from '../../components/profile/settingsType';
 import { APP_LAYOUT } from '../../components/ui/appLayout';
 import { legacyAlert } from '../../utils/appDialog';
 import { HapticFeedback } from '../../utils/hapticFeedback';
@@ -128,6 +127,8 @@ export default function SubscriptionPlansScreen({ navigation }: any) {
           onSelect={setSelectedPlanId}
           onContinue={handleContinue}
           loading={purchasing}
+          // Through the store there's no payment form — the button subscribes
+          continueLabel={IAP_ENABLED && selectedPlanId && selectedPlanId !== 'free' && selectedPlanId !== currentPlanId ? 'הצטרפות ל-Premium' : undefined}
           intro={
             planName
               ? i18n.t('auto.screens__Profile__SubscriptionPlansScreen.s5', { v0: planName })
@@ -139,51 +140,55 @@ export default function SubscriptionPlansScreen({ navigation }: any) {
               : i18n.t('auto.screens__Profile__SubscriptionPlansScreen.s7')
           }
         />
-        {IAP_ENABLED ? (
-          <>
-            <Text style={[settingsHebrewText, styles.terms, { color: tokens.colors.text.secondary }]}>
-              המנוי מתחדש אוטומטית בסוף כל תקופה באותו מחיר, אלא אם מבטלים לפחות 24 שעות לפני החידוש. החיוב מתבצע
-              דרך חשבון {Platform.OS === 'ios' ? 'Apple ID' : 'Google Play'} שלך, והביטול נעשה בהגדרות המנויים של החנות.
+        {/* Fine print and secondary actions — small, centred, one block under the button */}
+        <View style={styles.footer}>
+          {IAP_ENABLED ? (
+            <Text style={[styles.terms, { color: tokens.colors.text.tertiary }]}>
+              מתחדש אוטומטית באותו מחיר עד שמבטלים, לפחות 24 שעות לפני החידוש. החיוב והביטול דרך{' '}
+              {Platform.OS === 'ios' ? 'Apple ID' : 'Google Play'}.
             </Text>
-            <Text style={[settingsHebrewText, styles.terms, { color: tokens.colors.text.secondary }]}>
-              <Text style={styles.link} onPress={() => void Linking.openURL('https://darkpool.site/terms')}>תנאי שימוש</Text>
-              {'  ·  '}
-              <Text style={styles.link} onPress={() => void Linking.openURL('https://darkpool.site/privacy')}>מדיניות פרטיות</Text>
-            </Text>
-            <TouchableOpacity
+          ) : null}
+          <View style={styles.links}>
+            {IAP_ENABLED ? (
+              <>
+                <Text
+                  style={[styles.linkText, { color: tokens.colors.text.secondary }]}
+                  onPress={() => {
+                    void HapticFeedback.impactLight();
+                    void restorePurchases().then(({ restored, error }) => {
+                      if (error) legacyAlert('שחזור רכישות', error);
+                      else if (restored > 0) legacyAlert('שחזור רכישות', 'הרכישות שוחזרו והמנוי פעיל.');
+                      else legacyAlert('שחזור רכישות', 'לא נמצאו רכישות פעילות בחשבון החנות.');
+                    });
+                  }}
+                >
+                  שחזור רכישות
+                </Text>
+                <Text style={[styles.sep, { color: tokens.colors.text.tertiary }]}>·</Text>
+              </>
+            ) : null}
+            <Text
+              style={[styles.linkText, { color: tokens.colors.text.secondary }]}
               onPress={() => {
                 void HapticFeedback.impactLight();
-                void restorePurchases().then(({ restored, error }) => {
-                  if (error) legacyAlert('שחזור רכישות', error);
-                  else if (restored > 0) legacyAlert('שחזור רכישות', 'הרכישות שוחזרו והמנוי פעיל.');
-                  else legacyAlert('שחזור רכישות', 'לא נמצאו רכישות פעילות בחשבון החנות.');
-                });
+                navigation.navigate('Billing');
               }}
-              activeOpacity={0.8}
-              style={styles.billingLink}
             >
-              <Text style={[settingsHebrewText, settingsButtonLabelStyle, { color: tokens.colors.text.primary }]}>
-                שחזור רכישות
+              {i18n.t('auto.screens__Profile__SubscriptionPlansScreen.s8')}
+            </Text>
+          </View>
+          {IAP_ENABLED ? (
+            <View style={styles.links}>
+              <Text style={[styles.linkText, styles.small, { color: tokens.colors.text.tertiary }]} onPress={() => void Linking.openURL('https://darkpool.site/terms')}>
+                תנאי שימוש
               </Text>
-            </TouchableOpacity>
-          </>
-        ) : null}
-        <TouchableOpacity
-          onPress={() => {
-            void HapticFeedback.impactLight();
-            navigation.navigate('Billing');
-          }}
-          activeOpacity={0.8}
-          style={styles.billingLink}
-        >
-          <Text
-            style={[
-              settingsHebrewText,
-              settingsButtonLabelStyle,
-              { color: tokens.colors.text.primary },
-            ]}
-          >{i18n.t('auto.screens__Profile__SubscriptionPlansScreen.s8')}</Text>
-        </TouchableOpacity>
+              <Text style={[styles.sep, { color: tokens.colors.text.tertiary }]}>·</Text>
+              <Text style={[styles.linkText, styles.small, { color: tokens.colors.text.tertiary }]} onPress={() => void Linking.openURL('https://darkpool.site/privacy')}>
+                מדיניות פרטיות
+              </Text>
+            </View>
+          ) : null}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -198,16 +203,10 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
     flexGrow: 1,
   },
-  terms: {
-    marginTop: 16,
-    fontSize: 12,
-    lineHeight: 18,
-  },
-  link: {
-    textDecorationLine: 'underline',
-  },
-  billingLink: {
-    marginTop: 20,
-    paddingVertical: 14,
-  },
+  footer: { marginTop: 16, gap: 12, alignItems: 'center' },
+  terms: { fontSize: 12, lineHeight: 18, textAlign: 'center', writingDirection: 'rtl' },
+  links: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
+  linkText: { fontSize: 14, fontWeight: '500', textDecorationLine: 'underline', paddingVertical: 4 },
+  small: { fontSize: 12 },
+  sep: { fontSize: 14 },
 });

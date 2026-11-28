@@ -22,7 +22,6 @@ import {
   Calendar,
   CreditCard,
   ExternalLink,
-  Gem,
   Receipt,
   RefreshCw,
   RotateCcw,
@@ -31,6 +30,9 @@ import {
 } from '../../components/ui/icons';
 import { PREMIUM_GOLD } from '../../components/ui/designTokensStatic';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'expo-image';
+
+const WORDMARK = require('../../assets/branding/darkpool-wordmark-green.png');
 import { ChevronLeft } from '../../lib/i18n/dirIcons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
@@ -420,10 +422,7 @@ export default function BillingScreen({ navigation }: any) {
                 {showSubscriptionCard ? statusLabel : i18n.t('auto.screens__Profile__BillingScreen.free')}
               </Text>
             </View>
-            <View style={styles.cardBrand}>
-              <Text style={styles.cardBrandText}>DarkPool</Text>
-              <Gem size={18} color={showSubscriptionCard ? PREMIUM_GOLD : 'rgba(255,255,255,0.6)'} strokeWidth={1.75} />
-            </View>
+            <Image source={WORDMARK} style={styles.cardWordmark} contentFit="contain" accessibilityLabel="DarkPool" />
           </View>
 
           <View style={styles.cardBody}>
@@ -752,8 +751,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cardBrand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  cardBrandText: { color: '#FFFFFF', fontSize: 15, lineHeight: 20, fontWeight: '600', letterSpacing: 0.2 },
+  // Wordmark keeps its own 637×64 proportions
+  cardWordmark: { height: 14, width: 14 * (637 / 64) },
   cardStatus: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   cardDot: { width: 7, height: 7, borderRadius: 3.5 },
   cardStatusText: { color: 'rgba(255,255,255,0.78)', fontSize: 13, lineHeight: 18, fontWeight: '500' },

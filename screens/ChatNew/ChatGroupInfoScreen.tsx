@@ -34,6 +34,8 @@ import {
 import { ChevronLeft } from '../../lib/i18n/dirIcons';
 import { Collapsible } from '../../components/ui/Collapsible';
 import UICard from '../../components/ui/UICard';
+import ErrorState from '../../components/ui/ErrorState';
+import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import UIButton from '../../components/ui/UIButton';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { ChatScreenShell, ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
@@ -84,6 +86,7 @@ export default function ChatGroupInfoScreen() {
 
   const { groupId } = route.params as { groupId: string };
   const { currentGroup, leaveGroup, messages, refreshCurrentGroupDetails } = useChat();
+  const [retryingLoad, setRetryingLoad] = useState(false);
 
   const [promptVisible, setPromptVisible] = useState(false);
   const [promptTitle, setPromptTitle] = useState('');
@@ -518,7 +521,17 @@ export default function ChatGroupInfoScreen() {
         <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
           <ChatSubScreenHeader title={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s31')} onBack={handleBack} />
           <View style={styles.errorStateBody}>
-            <Text style={styles.errorText}>{i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s32')}</Text>
+            {retryingLoad ? (
+              <ActivityIndicator />
+            ) : (
+              <ErrorState
+                title={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s32')}
+                onRetry={() => {
+                  setRetryingLoad(true);
+                  void refreshCurrentGroupDetails().finally(() => setRetryingLoad(false));
+                }}
+              />
+            )}
           </View>
         </SafeAreaView>
       </ChatScreenShell>

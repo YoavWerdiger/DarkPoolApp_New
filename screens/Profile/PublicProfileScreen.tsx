@@ -48,6 +48,7 @@ import type { CommunityPost } from '../../types/tweets.types';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { legacyAlert } from '../../utils/appDialog';
 import { blockFlow, reportFlow, unblockFlow } from '../../components/moderation/contentActions';
+import ErrorState from '../../components/ui/ErrorState';
 import { useBlockedUsers } from '../../hooks/useBlockedUsers';
 
 const AVATAR = 92;
@@ -93,6 +94,8 @@ export default function PublicProfileScreen({ route, navigation }: any) {
 
   const [profile, setProfile] = useState<PublicUserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [stats, setStats] = useState({ followerCount: 0, followingCount: 0 });
   const [following, setFollowing] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
@@ -115,6 +118,7 @@ export default function PublicProfileScreen({ route, navigation }: any) {
     if (!userId) return;
     let cancelled = false;
     setLoading(true);
+    setLoadError(false);
     void Promise.all([
       fetchPublicUserProfile(userId),
       fetchUserFollowStats(userId),
@@ -127,11 +131,16 @@ export default function PublicProfileScreen({ route, navigation }: any) {
       setFollowing(f);
       setPosts(ps);
       setLoading(false);
+    }).catch(() => {
+      // קודם: כשל ברשת השאיר ספינר לנצח — עכשיו שגיאה בתוך המסך עם «נסה שוב»
+      if (cancelled) return;
+      setLoadError(true);
+      setLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, [userId, isSelf]);
+  }, [userId, isSelf, reloadKey]);
 
   const toggleFollow = useCallback(async () => {
     if (!user) {
@@ -207,7 +216,10 @@ export default function PublicProfileScreen({ route, navigation }: any) {
         </View>
       ) : !profile ? (
         <View style={styles.center}>
-          <Text style={[styles.muted, { textAlign: 'center' }]}>{i18n.t('auto.screens__Profile__PublicProfileScreen.s13')}</Text>
+          <ErrorState
+            {...(loadError ? {} : { title: i18n.t('auto.screens__Profile__PublicProfileScreen.s13'), subtitle: '' })}
+            onRetry={() => setReloadKey((k) => k + 1)}
+          />
         </View>
       ) : (
         <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]}>

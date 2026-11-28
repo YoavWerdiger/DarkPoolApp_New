@@ -5388,5 +5388,11 @@
     "s3": "Last price · {{v0}}",
     "s4": "Pre-market · last price {{v0}}",
     "s5": "After-hours · last price {{v0}}"
+  },
+  "screens__DarkPool__components__TradeReceiptCard": {
+    "title": "Trade receipt",
+    "traded": "Traded",
+    "filed": "Disclosed",
+    "delay": "Time to disclosure: {{v0}}"
   }
 }

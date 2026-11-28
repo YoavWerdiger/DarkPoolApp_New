@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
 import UICard from '../../components/ui/UICard';
@@ -172,6 +172,8 @@ export default function DarkPoolTickerScreen() {
   }, [range]);
   const historyQuery = useQuery({
     queryKey: appQueryKeys.tickerHistory(ticker, historySpec.yahooRange, historySpec.interval),
+    // מפתח שמשתנה (רשימת טיקרים / טווח): הנתונים הקודמים נשארים עד שהחדשים מגיעים — בלי קפיצה לשלד
+    placeholderData: keepPreviousData,
     queryFn: () =>
       getHistoricalPrices(ticker, historySpec.yahooRange, {
         interval: historySpec.interval,
@@ -193,6 +195,8 @@ export default function DarkPoolTickerScreen() {
   const intraSpec = yahooRequestForTickerRange('1D');
   const intradayQuery = useQuery({
     queryKey: appQueryKeys.tickerHistory(ticker, intraSpec.yahooRange, intraSpec.interval),
+    // מפתח שמשתנה (רשימת טיקרים / טווח): הנתונים הקודמים נשארים עד שהחדשים מגיעים — בלי קפיצה לשלד
+    placeholderData: keepPreviousData,
     queryFn: () =>
       getHistoricalPrices(ticker, intraSpec.yahooRange, {
         interval: intraSpec.interval,

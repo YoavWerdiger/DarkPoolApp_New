@@ -1,0 +1,229 @@
+import React, { useMemo } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import i18n from '../../../lib/i18n';
+import { UI_DIR } from '../../../lib/i18n/direction';
+import { TEXT_DIR } from '../../../lib/i18n/language';
+import UICard from '../../../components/ui/UICard';
+import { useDesignTokens } from '../../../components/ui/DesignTokens';
+import { APP_LAYOUT } from '../../../components/ui/appLayout';
+import { DARK_POOL_TYPE } from '../darkPoolLayout';
+import { toDataIsland } from '../utils/bidi';
+import { DARK_POOL_UNAVAILABLE, orUnavailable } from '../utils/congressTradeDisplay';
+
+export type ReceiptRow = { label: string; value: string | null | undefined; ltr?: boolean };
+
+type Props = {
+  tone: 'buy' | 'sell' | 'neutral';
+  verb: string;
+  /** הסכום הגדול במרכז (שווי / טווח מדווח). בלי סכום — הטיקר במקומו */
+  amount: string | null;
+  amountLabel: string | null;
+  ticker: string;
+  rows: ReceiptRow[];
+  traded: string | null;
+  filed: string | null;
+  /** «3 ימים» — כמה זמן עבר מהעסקה עד שנחשפה */
+  disclosureDelay: string | null;
+  source: string;
+  receiptId: string;
+};
+
+const t = (k: string, v?: Record<string, unknown>) => i18n.t(`auto.screens__DarkPool__components__TradeReceiptCard.${k}`, v);
+
+/**
+ * פרטי עסקה כ«קבלה»: פעולה וסכום גדולים למעלה, ניקוב, שורות ערך, וניקוב נוסף עם מתי נחשף ומה המקור.
+ * אותם נתונים כמו קודם — רק סדר קריאה ברור: מה קרה → כמה → הפרטים → מתי נודע.
+ */
+export function TradeReceiptCard(p: Props) {
+  const tokens = useDesignTokens();
+  const reduceMotion = useReducedMotion();
+  const c = tokens.colors;
+  const s = useMemo(() => createStyles(tokens), [tokens]);
+  const toneColor = p.tone === 'buy' ? c.primary.main : p.tone === 'sell' ? c.text.danger : c.text.secondary;
+  const enter = (i: number) => (reduceMotion ? undefined : FadeInDown.delay(60 + i * 40).duration(280));
+  const shownRows = p.rows.filter((r) => r.value != null && String(r.value).trim() !== '');
+
+  return (
+    <Animated.View entering={reduceMotion ? undefined : FadeIn.duration(220)}>
+      <UICard variant="soft" padding="none" style={s.card}>
+        {/* ראש הקבלה */}
+        <View style={s.head}>
+          <View style={[s.headTop, { direction: UI_DIR }]}>
+            <Text style={s.kicker}>{t('title')}</Text>
+            <View style={[s.sourcePill, { borderColor: c.border.divider }]}>
+              <Text style={s.sourceText}>{p.source}</Text>
+            </View>
+          </View>
+          <View style={[s.verbPill, { backgroundColor: `${toneColor}1F` }]}>
+            <View style={[s.verbDot, { backgroundColor: toneColor }]} />
+            <Text style={[s.verbText, { color: toneColor }]}>{p.verb}</Text>
+          </View>
+          <Text style={s.amount} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {toDataIsland(p.amount ?? p.ticker)}
+          </Text>
+          <Text style={s.amountSub} numberOfLines={1}>
+            {p.amount ? (p.amountLabel ? `${p.amountLabel} · ` : '') : ''}
+            {toDataIsland(p.ticker)}
+          </Text>
+        </View>
+
+        <Perforation />
+
+        {/* שורות */}
+        <View style={s.rows}>
+          {shownRows.map((r, i) => {
+            const text = orUnavailable(r.value);
+            const missing = text === DARK_POOL_UNAVAILABLE;
+            return (
+              <Animated.View key={r.label} entering={enter(i)} style={[s.row, { direction: UI_DIR }]}>
+                <Text style={s.rowLabel} numberOfLines={1}>
+                  {r.label}
+                </Text>
+                <View style={[s.leader, { borderColor: c.border.divider }]} />
+                <Text style={[s.rowValue, r.ltr && !missing ? s.ltr : null]} numberOfLines={1}>
+                  {r.ltr && !missing ? toDataIsland(text) : text}
+                </Text>
+              </Animated.View>
+            );
+          })}
+          {p.traded ? (
+            <Animated.View entering={enter(shownRows.length)} style={[s.row, { direction: UI_DIR }]}>
+              <Text style={s.rowLabel}>{t('traded')}</Text>
+              <View style={[s.leader, { borderColor: c.border.divider }]} />
+              <Text style={[s.rowValue, s.ltr]}>{toDataIsland(p.traded)}</Text>
+            </Animated.View>
+          ) : null}
+        </View>
+
+        <Perforation />
+
+        {/* תחתית: מתי נחשף */}
+        <View style={s.foot}>
+          <View style={[s.row, { direction: UI_DIR }]}>
+            <Text style={s.rowLabel}>{t('filed')}</Text>
+            <View style={[s.leader, { borderColor: c.border.divider }]} />
+            <Text style={[s.rowValue, s.ltr]}>{p.filed ? toDataIsland(p.filed) : DARK_POOL_UNAVAILABLE}</Text>
+          </View>
+          {p.disclosureDelay ? (
+            <Text style={s.delay}>{t('delay', { v0: p.disclosureDelay })}</Text>
+          ) : null}
+          <Text style={s.receiptNo}>{toDataIsland(`#${p.receiptId.replace(/[^A-Za-z0-9]/g, '').slice(-8).toUpperCase()}`)}</Text>
+        </View>
+      </UICard>
+    </Animated.View>
+  );
+}
+
+/** קו ניקוב: שני חצאי עיגול בצבע הרקע בקצוות ומקפים באמצע — כמו קבלה שנתלשה */
+function Perforation() {
+  const tokens = useDesignTokens();
+  const canvas = tokens.colors.background.primary;
+  return (
+    <View style={perf.wrap} pointerEvents="none">
+      <View style={[perf.notch, perf.notchStart, { backgroundColor: canvas }]} />
+      <View style={perf.dashes}>
+        {Array.from({ length: 28 }).map((_, i) => (
+          <View key={i} style={[perf.dash, { backgroundColor: tokens.colors.border.divider }]} />
+        ))}
+      </View>
+      <View style={[perf.notch, perf.notchEnd, { backgroundColor: canvas }]} />
+    </View>
+  );
+}
+
+const NOTCH = 18;
+const perf = StyleSheet.create({
+  wrap: { height: NOTCH, justifyContent: 'center' },
+  notch: { position: 'absolute', width: NOTCH, height: NOTCH, borderRadius: NOTCH / 2, top: 0 },
+  notchStart: { left: -NOTCH / 2 },
+  notchEnd: { right: -NOTCH / 2 },
+  dashes: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+    marginHorizontal: NOTCH / 2 + 6,
+  },
+  dash: { width: 6, height: StyleSheet.hairlineWidth * 2, borderRadius: 1 },
+});
+
+function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
+  const c = tokens.colors;
+  return StyleSheet.create({
+    card: { overflow: 'visible', marginBottom: APP_LAYOUT.sectionGap },
+    head: { alignItems: 'center', paddingHorizontal: APP_LAYOUT.cardPadding, paddingTop: 14, paddingBottom: 16, gap: 8 },
+    headTop: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    kicker: {
+      fontSize: DARK_POOL_TYPE.caption.fontSize,
+      lineHeight: DARK_POOL_TYPE.caption.lineHeight,
+      fontWeight: '600',
+      color: c.text.secondary,
+      writingDirection: TEXT_DIR,
+    },
+    sourcePill: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+    sourceText: {
+      fontSize: DARK_POOL_TYPE.caption.fontSize,
+      lineHeight: DARK_POOL_TYPE.caption.lineHeight,
+      color: c.text.secondary,
+      writingDirection: 'ltr',
+    },
+    verbPill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, marginTop: 4 },
+    verbDot: { width: 7, height: 7, borderRadius: 3.5 },
+    verbText: { fontSize: DARK_POOL_TYPE.cardBody.fontSize, fontWeight: '700', writingDirection: TEXT_DIR },
+    amount: {
+      fontSize: 34,
+      lineHeight: 40,
+      fontWeight: '800',
+      color: c.text.primary,
+      fontVariant: ['tabular-nums'],
+      writingDirection: 'ltr',
+      textAlign: 'center',
+      alignSelf: 'stretch',
+    },
+    amountSub: {
+      fontSize: DARK_POOL_TYPE.cardSubtitle.fontSize,
+      lineHeight: DARK_POOL_TYPE.cardSubtitle.lineHeight,
+      color: c.text.secondary,
+      textAlign: 'center',
+      writingDirection: TEXT_DIR,
+    },
+    rows: { paddingHorizontal: APP_LAYOUT.cardPadding, paddingVertical: 10, gap: 2 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 7 },
+    rowLabel: {
+      fontSize: DARK_POOL_TYPE.cardBody.fontSize,
+      lineHeight: DARK_POOL_TYPE.cardBody.lineHeight,
+      color: c.text.secondary,
+      writingDirection: TEXT_DIR,
+      flexShrink: 0,
+    },
+    // נקודות מוליכות בין התווית לערך — כמו בקבלה
+    leader: { flex: 1, minWidth: 12, borderBottomWidth: 1, borderStyle: 'dotted', marginTop: 8 },
+    rowValue: {
+      fontSize: DARK_POOL_TYPE.cardBody.fontSize,
+      lineHeight: DARK_POOL_TYPE.cardBody.lineHeight,
+      fontWeight: '600',
+      color: c.text.primary,
+      fontVariant: ['tabular-nums'],
+      flexShrink: 1,
+    },
+    ltr: { writingDirection: 'ltr' },
+    foot: { paddingHorizontal: APP_LAYOUT.cardPadding, paddingTop: 6, paddingBottom: 14, alignItems: 'stretch' },
+    delay: {
+      fontSize: DARK_POOL_TYPE.caption.fontSize,
+      lineHeight: DARK_POOL_TYPE.caption.lineHeight,
+      color: c.text.secondary,
+      writingDirection: TEXT_DIR,
+      textAlign: 'center',
+      marginTop: 4,
+    },
+    receiptNo: {
+      fontSize: 11,
+      lineHeight: 14,
+      color: c.text.tertiary,
+      textAlign: 'center',
+      letterSpacing: 2,
+      marginTop: 10,
+      fontVariant: ['tabular-nums'],
+    },
+  });
+}

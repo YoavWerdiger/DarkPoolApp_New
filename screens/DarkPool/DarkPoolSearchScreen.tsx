@@ -18,7 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
 import { MainDrawerScreenHeader } from '../../components/ui/MainDrawerScreenHeader';
@@ -119,6 +119,8 @@ export default function DarkPoolSearchScreen() {
   const recentSymbols = useMemo(() => recents.map((r) => r.ticker), [recents]);
   const recentQuotes = useQuery({
     queryKey: ['darkpool-recent-quotes', recentSymbols.join('|')],
+    // מפתח שמשתנה (רשימת טיקרים / טווח): הנתונים הקודמים נשארים עד שהחדשים מגיעים — בלי קפיצה לשלד
+    placeholderData: keepPreviousData,
     queryFn: () => getQuotes(recentSymbols),
     enabled: recentSymbols.length > 0,
     staleTime: 30_000,

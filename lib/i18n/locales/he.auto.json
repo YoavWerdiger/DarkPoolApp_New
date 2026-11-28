@@ -5558,5 +5558,11 @@
     "s3": "מחיר אחרון · {{v0}}",
     "s4": "Pre · מחיר אחרון {{v0}}",
     "s5": "After · מחיר אחרון {{v0}}"
+  },
+  "screens__DarkPool__components__TradeReceiptCard": {
+    "title": "קבלת עסקה",
+    "traded": "בוצע",
+    "filed": "נחשף",
+    "delay": "זמן עד הדיווח: {{v0}}"
   }
 }

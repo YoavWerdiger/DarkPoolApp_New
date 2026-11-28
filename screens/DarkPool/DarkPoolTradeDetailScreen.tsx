@@ -1,5 +1,4 @@
 import { UI_DIR, dirIcon } from '../../lib/i18n/direction';
-import { SkeletonBox, SkeletonLine } from '../../components/ui/SkeletonLoader';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 /**
@@ -25,21 +24,11 @@ import {
   Text,
   View,
 } from 'react-native';
-import { ActivityIndicator } from '../../components/ui/AppSpinner';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import {
-  Banknote,
-  CalendarCheck,
-  CandlestickChart,
-  CircleDollarSign,
-  Eye,
-  Hash,
-  Wallet,
-  type LucideIcon,
-} from '../../components/ui/icons';
 import { useQuery } from '@tanstack/react-query';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
 import UICard from '../../components/ui/UICard';
@@ -62,11 +51,11 @@ import type { DarkPoolStackParamList } from '../../navigation/DarkPoolStack';
 import { InsiderAvatar } from './components/InsiderAvatar';
 import { DarkPoolNestedQuoteCard } from './components/DarkPoolNestedQuoteCard';
 import { DarkPoolSectionHeader } from './components/DarkPoolSectionHeader';
+import { TradeReceiptCard } from './components/TradeReceiptCard';
 import { QuiverAttribution } from './components/QuiverAttribution';
 import {
   createTradeHeroCardStyles,
   FEED_AVATAR_SIZE,
-  FEED_CARD_TYPE,
   TRADE_HERO_UICARD,
   FEED_RHYTHM,
   tradeHeroGlassFrameStyle,
@@ -83,9 +72,9 @@ import {
 import {
   DARK_POOL_UNAVAILABLE,
   formatDisclosedAmountRange,
+  formatDisclosureDelay,
   formatReturnPct,
   formatTradeDate,
-  orUnavailable,
   returnTone,
 } from './utils/congressTradeDisplay';
 import {
@@ -120,7 +109,6 @@ import {
   buildCongressTradeDetailSummary,
   buildInsiderTradeDetailSummary,
   buildTradeDetailFieldRows,
-  type TradeDetailFieldIcon,
 } from './utils/tradeDetailSummary';
 import InvestmentDisclaimer from '../../components/legal/InvestmentDisclaimer';
 import ErrorState from '../../components/ui/ErrorState';
@@ -476,42 +464,45 @@ export default function DarkPoolTradeDetailScreen() {
           </UICard>
           </View>
 
-          <View style={styles.section}>
-            <DarkPoolSectionHeader variant="group" title={i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s9')} />
-            <UICard
-                variant="soft"
-                glassIntensity="light"
-                padding="none"
-                contentContainerStyle={styles.rowsCard}
-              >
-              {buildTradeDetailFieldRows({
-                isCongress,
-                tickerSym,
-                amountRange,
-                shares: formatInsiderShares(insiderTrade?.shares),
-                price: formatInsiderPrice(insiderTrade?.price),
-                value: formatInsiderValue(insiderValueInput),
-                valueLabel: insiderValueFieldLabel(insiderValueInput),
-                traded: formatTradeDate(trade.transaction_date),
-                filed: formatTradeDate(trade.filed_at),
-              }).map((row, i, all) => (
-                <DetailRow
-                  key={row.label}
-                  label={row.label}
-                  value={row.value}
-                  icon={row.icon}
-                  ltr={row.ltr}
-                  last={i === all.length - 1}
-                />
-              ))}
-            </UICard>
-          </View>
+          {(() => {
+            const fieldRows = buildTradeDetailFieldRows({
+              isCongress,
+              tickerSym,
+              amountRange,
+              shares: formatInsiderShares(insiderTrade?.shares),
+              price: formatInsiderPrice(insiderTrade?.price),
+              value: formatInsiderValue(insiderValueInput),
+              valueLabel: insiderValueFieldLabel(insiderValueInput),
+              traded: formatTradeDate(trade.transaction_date),
+              filed: formatTradeDate(trade.filed_at),
+            });
+            // בקבלה: הסכום והטיקר בראש, התאריכים בתחתית — בשורות רק מה שנשאר
+            const heroRow = fieldRows.find((r) => r.icon === (isCongress ? 'amount' : 'value'));
+            return (
+              <TradeReceiptCard
+                tone={tone === 'buy' ? 'buy' : tone === 'sell' ? 'sell' : 'neutral'}
+                verb={summary.verb}
+                amount={heroRow?.value ?? null}
+                amountLabel={heroRow?.label ?? null}
+                ticker={tickerSym}
+                rows={fieldRows
+                  .filter((r) => !['ticker', 'amount', 'value', 'traded', 'filed'].includes(r.icon))
+                  .map((r) => ({ label: r.label, value: r.value, ltr: r.ltr }))}
+                traded={formatTradeDate(trade.transaction_date)}
+                filed={formatTradeDate(trade.filed_at)}
+                disclosureDelay={formatDisclosureDelay(trade.filed_at, trade.transaction_date)}
+                source={isCongress ? 'STOCK Act' : 'SEC Form 4'}
+                receiptId={String(trade.id ?? '')}
+              />
+            );
+          })()}
 
           {historyQuery.isError ? (
             <ErrorState compact onRetry={() => void historyQuery.refetch()} />
           ) : null}
-          {historyLoading || historyCount > 0 ? (
-            <View style={styles.historySection}>
+          {/* רק כשיש עסקאות נוספות — בלי שלד שנעלם כשאין (המסך קפץ למעלה ולמטה) */}
+          {!historyLoading && historyCount > 0 ? (
+            <Animated.View entering={FadeIn.duration(260)} style={styles.historySection}>
               <DarkPoolSectionHeader
                 variant="group"
                 title={i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s10')}
@@ -525,20 +516,7 @@ export default function DarkPoolTradeDetailScreen() {
                   </>
                 }
               />
-              {historyLoading ? (
-                // אותו כרטיס שורות — 3 שורות שלד (נקודה · פעולה · תאריך | סכום)
-                <UICard variant="soft" glassIntensity="light" padding="none" contentContainerStyle={styles.rowsCard}>
-                  {[0, 1, 2].map((i) => (
-                    <HistoryRowSkeleton key={i} last={i === 2} />
-                  ))}
-                </UICard>
-              ) : (
-                <UICard
-                variant="soft"
-                glassIntensity="light"
-                padding="none"
-                contentContainerStyle={styles.rowsCard}
-              >
+              <UICard variant="soft" glassIntensity="light" padding="none" contentContainerStyle={styles.rowsCard}>
                   {otherCongressTrades.map((t, i) => (
                     <CongressHistoryRow
                       key={t.id}
@@ -553,9 +531,8 @@ export default function DarkPoolTradeDetailScreen() {
                       last={i === otherInsiderTrades.length - 1}
                     />
                   ))}
-                </UICard>
-              )}
-            </View>
+              </UICard>
+            </Animated.View>
           ) : null}
 
           <QuiverAttribution />
@@ -574,54 +551,6 @@ export default function DarkPoolTradeDetailScreen() {
 }
 
 /* -------------------------------------------------------------------------- */
-
-const DETAIL_FIELD_ICONS: Record<TradeDetailFieldIcon, LucideIcon> = {
-  ticker: CandlestickChart,
-  amount: Banknote,
-  shares: Hash,
-  price: CircleDollarSign,
-  value: Wallet,
-  traded: CalendarCheck,
-  filed: Eye,
-};
-
-function DetailRow({
-  label,
-  value,
-  icon,
-  ltr = false,
-  last = false,
-}: {
-  label: string;
-  value: string | null | undefined;
-  icon: TradeDetailFieldIcon;
-  ltr?: boolean;
-  last?: boolean;
-}) {
-  const tokens = useDesignTokens();
-  const styles = useMemo(() => rowStyles(tokens), [tokens]);
-  const text = orUnavailable(value);
-  const missing = text === DARK_POOL_UNAVAILABLE;
-  const Icon = DETAIL_FIELD_ICONS[icon];
-
-  return (
-    <View style={[styles.row, last && styles.rowLast]}>
-      <View style={styles.labelCluster}>
-        <Icon size={20} color={tokens.colors.text.primary} strokeWidth={2} />
-        <Text style={styles.label} numberOfLines={1}>
-          {label}
-        </Text>
-      </View>
-      <Text
-        style={[styles.value, ltr && !missing ? styles.valueLtr : null]}
-        numberOfLines={2}
-        ellipsizeMode="tail"
-      >
-        {ltr && !missing ? toDataIsland(text) : text}
-      </Text>
-    </View>
-  );
-}
 
 function CongressHistoryRow({
   trade,
@@ -674,22 +603,6 @@ function InsiderHistoryRow({ trade, last }: { trade: InsiderBuyRow; last: boolea
       amount={value ?? (shares ? i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s13', { v0: shares }) : null)}
       amountIsData={Boolean(value)}
     />
-  );
-}
-
-/** שורת היסטוריה בטעינה — אותם מידות כמו HistoryRow */
-function HistoryRowSkeleton({ last }: { last: boolean }) {
-  const tokens = useDesignTokens();
-  const styles = useMemo(() => rowStyles(tokens), [tokens]);
-  return (
-    <View style={[styles.row, last && styles.rowLast]} pointerEvents="none">
-      <View style={styles.historyStart}>
-        <SkeletonBox width={8} height={8} borderRadius={4} />
-        <SkeletonLine lineHeight={DARK_POOL_TYPE.cardBody.lineHeight} width={44} box={14} />
-        <SkeletonLine lineHeight={DARK_POOL_TYPE.cardBody.lineHeight} width={64} box={12} />
-      </View>
-      <SkeletonLine lineHeight={DARK_POOL_TYPE.cardBody.lineHeight} width={88} box={13} />
-    </View>
   );
 }
 

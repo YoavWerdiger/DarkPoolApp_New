@@ -33,7 +33,7 @@ import { useChatSheetDismiss } from '../../components/chat/ChatBottomSheet';
 import { DAY_NAV_BUTTON_SIZE, DayNavBlurButton, DRAWER_MENU_BUTTON_SIZE, headerExitButtonFill } from '../../components/ui/DayNavBlurButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image as ExpoImage } from 'expo-image';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
 import { MainDrawerScreenHeader } from '../../components/ui/MainDrawerScreenHeader';
 import UICard from '../../components/ui/UICard';
@@ -482,6 +482,8 @@ export default function DarkPoolExploreScreen() {
   const suggestionIds = useMemo(() => searchSuggestions.map((p) => p.id), [searchSuggestions]);
   const ytdQuery = useQuery({
     queryKey: ['darkpool', 'explore', 'suggestion-ytd', suggestionIds.join('|')],
+    // מפתח שמשתנה (רשימת טיקרים / טווח): הנתונים הקודמים נשארים עד שהחדשים מגיעים — בלי קפיצה לשלד
+    placeholderData: keepPreviousData,
     enabled: searchOpen && suggestionIds.length > 0,
     staleTime: 30 * 60 * 1000,
     queryFn: async () => {

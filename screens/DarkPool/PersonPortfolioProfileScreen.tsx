@@ -40,7 +40,7 @@ import { chromeSurfaceCardStyle } from '../../components/ui/chromeControl';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { LineChartSkeleton, SkeletonLine } from '../../components/ui/SkeletonLoader';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { appQueryKeys } from '../../lib/appQueryKeys';
 import {
   CHART_DAILY_CLOSES_STALE_MS,
@@ -889,6 +889,8 @@ export function PersonPortfolioProfileScreen({
   );
   const basketPricesQuery = useQuery({
     queryKey: appQueryKeys.congressBasketPrices(bioguideId, basketTickersKey),
+    // מפתח שמשתנה (רשימת טיקרים / טווח): הנתונים הקודמים נשארים עד שהחדשים מגיעים — בלי קפיצה לשלד
+    placeholderData: keepPreviousData,
     queryFn: () => fetchCongressBasketDailyCloses(basketTickersKey.split(',')),
     enabled:
       kind === 'politician' &&
@@ -919,6 +921,8 @@ export function PersonPortfolioProfileScreen({
 
   const form4PricesQuery = useQuery({
     queryKey: appQueryKeys.insiderForm4Prices(insiderName, form4TickersKey),
+    // מפתח שמשתנה (רשימת טיקרים / טווח): הנתונים הקודמים נשארים עד שהחדשים מגיעים — בלי קפיצה לשלד
+    placeholderData: keepPreviousData,
     queryFn: () => fetchForm4DailyCloses(form4TickersKey.split(',')),
     enabled: kind === 'insider' && form4TickersKey.length > 0,
     ...chartPriceOpts,
@@ -953,6 +957,8 @@ export function PersonPortfolioProfileScreen({
 
   const trumpPricesQuery = useQuery({
     queryKey: appQueryKeys.trumpNotionalPrices(trumpTickersKey),
+    // מפתח שמשתנה (רשימת טיקרים / טווח): הנתונים הקודמים נשארים עד שהחדשים מגיעים — בלי קפיצה לשלד
+    placeholderData: keepPreviousData,
     queryFn: () => fetchForm4DailyCloses(trumpTickersKey.split(',')),
     enabled: holdingsEngine === 'trump' && trumpTickersKey.length > 0,
     ...chartPriceOpts,
@@ -1020,6 +1026,8 @@ export function PersonPortfolioProfileScreen({
   }, [fundHistoryQuery.data, holdings]);
   const fundPricesQuery = useQuery({
     queryKey: appQueryKeys.fund13fPrices(id, fundTickersKey),
+    // מפתח שמשתנה (רשימת טיקרים / טווח): הנתונים הקודמים נשארים עד שהחדשים מגיעים — בלי קפיצה לשלד
+    placeholderData: keepPreviousData,
     queryFn: () => fetch13FDailyCloses(fundTickersKey.split(',')),
     enabled: kind === 'fund_manager' && fundTickersKey.length > 0,
     ...chartPriceOpts,
@@ -1093,6 +1101,8 @@ export function PersonPortfolioProfileScreen({
   const sessionHourlyQuery = useQuery({
     // ברים לפי הטווח שנבחר (1D 5 דק׳ · 1W 15 דק׳ · 1M שעה) — נשלף רק לטווח המוצג, cache 5 דק׳
     queryKey: ['darkpool', 'intraday', intradaySpec.range, intradaySpec.interval, sessionTickersKey],
+    // מפתח שמשתנה (רשימת טיקרים / טווח): הנתונים הקודמים נשארים עד שהחדשים מגיעים — בלי קפיצה לשלד
+    placeholderData: keepPreviousData,
     queryFn: () => fetchIntradayCloses(sessionTickersKey.split(','), intradaySpec),
     enabled: sessionTickersKey.length > 0,
     staleTime: 5 * 60_000,
@@ -1169,6 +1179,8 @@ export function PersonPortfolioProfileScreen({
   }, [kind, holdingsEngine, holdings, fundPricesQuery.data, basketPricesQuery.data]);
   const holdingLiveQuotesQuery = useQuery({
     queryKey: ['darkpool', 'holding-live-quotes', missingPriceTickers.join(',')],
+    // מפתח שמשתנה (רשימת טיקרים / טווח): הנתונים הקודמים נשארים עד שהחדשים מגיעים — בלי קפיצה לשלד
+    placeholderData: keepPreviousData,
     queryFn: () => getQuotes(missingPriceTickers),
     enabled: missingPriceTickers.length > 0,
     staleTime: 60_000,

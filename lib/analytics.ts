@@ -10,7 +10,8 @@ import { silent } from '../utils/silentError';
  * פרטיות: לא שולחים אימייל / שם / טלפון / סכומים. מזהה = user id (UUID) או מזהה אנונימי מקומי.
  */
 const KEY = process.env.EXPO_PUBLIC_POSTHOG_KEY ?? '';
-const HOST = (process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com').replace(/\/$/, '');
+// הפרויקט ב-PostHog Cloud US (us.posthog.com)
+const HOST = (process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://us.i.posthog.com').replace(/\/$/, '');
 const ENABLED = !!KEY && (Platform.OS === 'ios' || Platform.OS === 'android');
 const ANON_KEY = 'analytics_anon_id_v1';
 

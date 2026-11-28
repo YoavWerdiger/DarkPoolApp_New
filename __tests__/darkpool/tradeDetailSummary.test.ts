@@ -295,18 +295,19 @@ describe('buildTradeDetailFieldRows', () => {
 });
 
 describe('trade detail layout', () => {
-  // הוסר: «שם → משפט → קן בתוך כרטיס עליון אחד» — הכרטיס פורק: שורת האדם, קבלה, ואז כרטיס המניה
-  it('reads who → receipt → the stock now, and still feeds transaction_date to the summary', () => {
+  // הוסר: המשפט בכרטיס העליון — הפעולה עברה לקבלה
+  it('reads one top card (person + stock) → receipt, and still feeds transaction_date to the summary', () => {
     const src = readFileSync(
       join(__dirname, '../../screens/DarkPool/DarkPoolTradeDetailScreen.tsx'),
       'utf8'
     );
-    const person = src.indexOf('styles.personRow');
-    const receipt = src.indexOf('<TradeReceiptCard');
+    // כרטיס עליון אחד (האדם + המניה), ואחריו הקבלה
+    const hero = src.indexOf('<UICard {...TRADE_HERO_UICARD}');
     const quote = src.indexOf('<DarkPoolNestedQuoteCard');
-    expect(person).toBeGreaterThan(-1);
-    expect(receipt).toBeGreaterThan(person);
-    expect(quote).toBeGreaterThan(receipt);
+    const receipt = src.indexOf('<TradeReceiptCard');
+    expect(hero).toBeGreaterThan(-1);
+    expect(quote).toBeGreaterThan(hero);
+    expect(receipt).toBeGreaterThan(quote);
     expect(src).toMatch(/transactionDate:\s*trade\?\.transaction_date/);
     expect(src).toMatch(/verb=\{summary\.verb\}/);
     expect(src).not.toMatch(/quoteHit/);

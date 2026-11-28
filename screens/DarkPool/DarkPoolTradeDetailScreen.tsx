@@ -55,6 +55,9 @@ import { TradeReceiptCard } from './components/TradeReceiptCard';
 import { QuiverAttribution } from './components/QuiverAttribution';
 import {
   createTradeHeroCardStyles,
+  tradeHeroInnerCardStyle,
+  tradeHeroGlassFrameStyle,
+  TRADE_HERO_UICARD,
   FEED_AVATAR_SIZE,
   FEED_RHYTHM,
 } from './components/darkPoolFeedCardStyles';
@@ -370,26 +373,73 @@ export default function DarkPoolTradeDetailScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* מי — שורה קלה בלי כרטיס; לחיצה פותחת את הפרופיל */}
-          <Pressable
-            onPress={openPerson}
-            style={({ pressed }) => [styles.personRow, pressed && { opacity: 0.7 }]}
-            accessibilityRole="button"
-            accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s7', { v0: personName })}
-          >
-            <InsiderAvatar name={personName} logoUrl={personImage} size={FEED_AVATAR_SIZE} />
-            <View style={styles.personText}>
-              <Text style={heroStyles.personName} numberOfLines={1} ellipsizeMode="tail">
-                {personName}
-              </Text>
-              {personHint ? (
-                <Text style={[heroStyles.personHint, !isCongress ? heroStyles.personHintLtr : null]} numberOfLines={1}>
-                  {personHint}
-                </Text>
-              ) : null}
+          <View style={[styles.card, tradeHeroGlassFrameStyle(tokens)]}>
+            <UICard {...TRADE_HERO_UICARD} style={tradeHeroInnerCardStyle(tokens)} contentContainerStyle={styles.heroPad}>
+            <View style={heroStyles.heroBody}>
+              <View style={heroStyles.headerRow}>
+                <Pressable
+                  onPress={openPerson}
+                  style={heroStyles.avatarHit}
+                  accessibilityRole="button"
+                  accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s7', { v0: personName })}
+                >
+                  <InsiderAvatar
+                    name={personName}
+                    logoUrl={personImage}
+                    size={FEED_AVATAR_SIZE}
+                  />
+                </Pressable>
+                <View style={heroStyles.textCol}>
+                  <Pressable
+                    onPress={openPerson}
+                    accessibilityRole="button"
+                    accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s7', { v0: personName })}
+                  >
+                    <Text
+                      style={heroStyles.personName}
+                      numberOfLines={2}
+                      ellipsizeMode="tail"
+                    >
+                      {personName}
+                    </Text>
+                    {personHint ? (
+                      <Text
+                        style={[
+                          heroStyles.personHint,
+                          !isCongress ? heroStyles.personHintLtr : null,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {personHint}
+                      </Text>
+                    ) : null}
+                  </Pressable>
+                </View>
+              </View>
+
+              <Pressable
+                onPress={openTicker}
+                accessibilityRole="button"
+                accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s8', { v0: ticker })}
+              >
+                <DarkPoolNestedQuoteCard
+                  ticker={ticker}
+                  priceText={priceText}
+                  changeText={sinceTradeText}
+                  changeColor={sinceTradeColor}
+                  changeTone={sinceTradeText ? sinceTradeTone : undefined}
+                  loading={
+                    (quoteQuery.isLoading && !priceText) ||
+                    (isCongress && congressOpenQuery.isLoading && !sinceTradeText)
+                  }
+                  missingText={
+                    !quoteQuery.isLoading && !priceText ? DARK_POOL_UNAVAILABLE : null
+                  }
+                />
+              </Pressable>
             </View>
-            <Ionicons name={dirIcon('chevron-back')} size={18} color={tokens.colors.text.tertiary} />
-          </Pressable>
+          </UICard>
+          </View>
 
           {(() => {
             const fieldRows = buildTradeDetailFieldRows({
@@ -433,23 +483,6 @@ export default function DarkPoolTradeDetailScreen() {
             );
           })()}
 
-          {/* המניה עכשיו — כרטיס נפרד אחרי הקבלה; לחיצה פותחת את דף המניה */}
-          <Pressable
-            onPress={openTicker}
-            style={styles.section}
-            accessibilityRole="button"
-            accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolTradeDetailScreen.s8', { v0: ticker })}
-          >
-            <DarkPoolNestedQuoteCard
-              ticker={ticker}
-              priceText={priceText}
-              changeText={sinceTradeText}
-              changeColor={sinceTradeColor}
-              changeTone={sinceTradeText ? sinceTradeTone : undefined}
-              loading={(quoteQuery.isLoading && !priceText) || (isCongress && congressOpenQuery.isLoading && !sinceTradeText)}
-              missingText={!quoteQuery.isLoading && !priceText ? DARK_POOL_UNAVAILABLE : null}
-            />
-          </Pressable>
 
           {historyQuery.isError ? (
             <ErrorState compact onRetry={() => void historyQuery.refetch()} />
@@ -732,15 +765,6 @@ function createStyles(
     card: {
       marginBottom: APP_LAYOUT.sectionGap,
     },
-    personRow: {
-      direction: UI_DIR,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      paddingHorizontal: 4,
-      marginBottom: APP_LAYOUT.componentGap + 8,
-    },
-    personText: { flex: 1, minWidth: 0, gap: 2 },
     heroPad: {
       paddingHorizontal: FEED_RHYTHM.cardPadH,
       paddingVertical: FEED_RHYTHM.cardPadV,

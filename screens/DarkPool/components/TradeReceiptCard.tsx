@@ -7,6 +7,7 @@ import UICard from '../../../components/ui/UICard';
 import { useDesignTokens } from '../../../components/ui/DesignTokens';
 import { APP_LAYOUT } from '../../../components/ui/appLayout';
 import { DARK_POOL_TYPE } from '../darkPoolLayout';
+import { TickerLogo } from '../../Portfolios/components/TickerLogo';
 import { toDataIsland } from '../utils/bidi';
 import { DARK_POOL_UNAVAILABLE, orUnavailable } from '../utils/congressTradeDisplay';
 
@@ -69,7 +70,9 @@ export function TradeReceiptCard(p: Props) {
             </View>
           ) : null}
           {/* למעלה הטיקר (על מה הקבלה), למטה הפעולה בצבע שלה */}
-          <View style={[s.verbPill, { backgroundColor: c.background.tertiary }]}>
+          {/* הטיקר בלי רקע, עם לוגו קטן של החברה מימין (בתחילת השורה בכיוון הממשק) */}
+          <View style={[s.tickerRow, { direction: UI_DIR }]}>
+            <TickerLogo symbol={p.ticker.replace(/^\$/, '')} size={22} />
             <Text style={[s.verbText, s.tickerText, { color: c.text.primary }]}>{toDataIsland(p.ticker)}</Text>
           </View>
           {p.amount ? (
@@ -187,6 +190,7 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     verbPill: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6, marginTop: 4 },
     verbDot: { width: 8, height: 8, borderRadius: 4 },
     tickerText: { writingDirection: 'ltr', letterSpacing: 0.4 },
+    tickerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
     actionPill: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6 },
     verbText: { fontSize: 17, lineHeight: 22, fontWeight: '700', writingDirection: TEXT_DIR },
     amount: {

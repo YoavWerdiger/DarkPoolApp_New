@@ -530,6 +530,7 @@ function BillingLine({
   busy,
 }: Omit<DetailRow, 'key' | 'icon'> & { icon?: LucideIcon }) {
   const tokens = useDesignTokens();
+  const [pressed, setPressed] = useState(false);
   const detail = [value, note].filter(Boolean).join(' · ');
   const iconColor = labelColor ?? tokens.colors.text.primary;
   const body = (
@@ -575,11 +576,12 @@ function BillingLine({
           void HapticFeedback.selection();
           onPress();
         }}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
         disabled={busy}
-        // Feedback on press-down: a quiet surface step, no flash
-        style={({ pressed }) => [styles.line, pressed && { backgroundColor: tokens.colors.background.primary }]}
       >
-        {body}
+        {/* Layout lives on a plain View; the press only adds a quiet surface step, no flash */}
+        <View style={[styles.line, pressed && { backgroundColor: tokens.colors.background.primary }]}>{body}</View>
       </Pressable>
     );
   }
@@ -592,6 +594,8 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: StyleSheet.hairlineWidth,
     padding: 20,
+    alignSelf: 'stretch',
+    width: '100%',
     aspectRatio: 1.7,
     justifyContent: 'space-between',
     overflow: 'hidden',

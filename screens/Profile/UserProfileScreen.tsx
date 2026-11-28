@@ -19,7 +19,7 @@ import {
   Bell,
   Trash2,
   LogOut,
-  type LucideIcon } from 'lucide-react-native';
+  type LucideIcon } from '../../components/ui/icons';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { useRegistration } from '../../context/RegistrationContext';

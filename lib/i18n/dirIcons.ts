@@ -7,7 +7,7 @@ import {
   ArrowRight as LArrowRight,
   ChevronLeft as LChevronLeft,
   ChevronRight as LChevronRight,
-} from 'lucide-react-native';
+} from '../../components/ui/icons';
 import { IS_RTL_UI } from './direction';
 
 export const ChevronLeft = IS_RTL_UI ? LChevronLeft : LChevronRight;

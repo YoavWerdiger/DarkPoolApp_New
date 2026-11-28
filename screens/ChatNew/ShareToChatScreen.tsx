@@ -7,7 +7,7 @@ import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Search } from 'lucide-react-native';
+import { Search } from '../../components/ui/icons';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
 import {

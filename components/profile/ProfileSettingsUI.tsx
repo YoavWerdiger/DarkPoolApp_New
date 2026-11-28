@@ -15,7 +15,7 @@ import Animated, {
 import {
   User,
   type LucideIcon,
-} from 'lucide-react-native';
+} from '../ui/icons';
 import { ChevronLeft } from '../../lib/i18n/dirIcons';
 import { useDesignTokens } from '../ui/DesignTokens';
 import { useTheme } from '../../context/ThemeContext';

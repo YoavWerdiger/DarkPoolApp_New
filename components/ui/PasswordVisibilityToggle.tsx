@@ -1,7 +1,7 @@
 import i18n from '../../lib/i18n';
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
-import { Eye, EyeOff } from 'lucide-react-native';
+import { Eye, EyeOff } from './icons';
 import { useDesignTokens } from './DesignTokens';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 

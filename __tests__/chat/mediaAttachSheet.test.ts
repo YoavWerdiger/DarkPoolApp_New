@@ -56,7 +56,7 @@ describe('media attach sheet — WhatsApp open path', () => {
     );
     expect(sheetSrc).not.toContain("label: 'שיתוף'");
     expect(sheetSrc).toContain("label: 'סקר'");
-    expect(sheetSrc).toContain("from 'lucide-react-native'");
+    expect(sheetSrc).toContain("from '../ui/icons'");
     expect(sheetSrc).toContain('primaryRow');
     expect(sheetSrc).toContain("label: 'גלריה'");
     expect(sheetSrc).toContain("label: 'מצלמה'");

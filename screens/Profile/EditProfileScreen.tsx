@@ -20,7 +20,7 @@ import {
   KeyboardStickyView,
 } from 'react-native-keyboard-controller';
 import { Image } from 'expo-image';
-import { Camera, UserRound } from 'lucide-react-native';
+import { Camera, UserRound } from '../../components/ui/icons';
 import Svg, { Circle, Path } from 'react-native-svg';
 import * as ImagePicker from 'expo-image-picker';
 import { getGalleryPermission, requestGalleryPermission } from '../../utils/galleryPermission';

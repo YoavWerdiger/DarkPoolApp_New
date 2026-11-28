@@ -22,7 +22,7 @@ import {
   journalPhysicalRightText,
   journalSectionTitleStyle,
 } from '../../Journal/journalLayout';
-import { ArrowLeftRight, PieChart, Scale, TrendingDown, TrendingUp, Wallet } from 'lucide-react-native';
+import { ArrowLeftRight, PieChart, Scale, TrendingDown, TrendingUp, Wallet } from '../../../components/ui/icons';
 import { DISTRIBUTION_GROUP_BY_OPTIONS, PORTFOLIO_DETAIL_TABS } from '../portfolioConstants';
 import { blackAlpha, whiteAlpha } from '../../../components/ui/designTokensStatic';
 

@@ -12,7 +12,7 @@ import i18n from '../../../lib/i18n';
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { ArrowLeftRight, PieChart, Scale, TrendingDown, TrendingUp, Wallet, type LucideIcon } from 'lucide-react-native';
+import { ArrowLeftRight, PieChart, Scale, TrendingDown, TrendingUp, Wallet, type LucideIcon } from '../../../components/ui/icons';
 import UICard from '../../../components/ui/UICard';
 import { useDesignTokens } from '../../../components/ui/DesignTokens';
 import { UI_CARD_RADIUS } from '../../../components/ui/appLayout';

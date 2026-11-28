@@ -16,7 +16,7 @@ import {
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Receipt, RefreshCw, Ban, Zap, Search } from 'lucide-react-native';
+import { Receipt, RefreshCw, Ban, Zap, Search } from '../../components/ui/icons';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
 import UICard from '../../components/ui/UICard';
 import DesignTokens, { useDesignTokens } from '../../components/ui/DesignTokens';

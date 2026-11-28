@@ -20,7 +20,7 @@ import type { Trade } from '../portfolioTypes';
 import { toLocalDateKey } from '../../../utils/dateKeys';
 import { formatCurrency } from '../utils/format';
 import { HapticFeedback } from '../../../utils/hapticFeedback';
-import { CalendarCheck, CalendarX, ArrowLeftRight, Wallet } from 'lucide-react-native';
+import { CalendarCheck, CalendarX, ArrowLeftRight, Wallet } from '../../../components/ui/icons';
 import { JournalStatsList } from '../components/JournalDashboard';
 import {
   journalPhysicalRightText,

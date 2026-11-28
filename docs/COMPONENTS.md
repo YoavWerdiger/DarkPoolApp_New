@@ -64,9 +64,10 @@ import DesignTokens from 'components/ui/DesignTokens'; // סטטי — רק onMe
 
 ## אייקונים
 
-**ספרייה אחת: Ionicons** (`@expo/vector-icons`) — 152 קבצים.
-חוב: `lucide-react-native` ב-38 קבצים, ו-MaterialCommunityIcons / Feather בתפריט הצדדי ובעורך הסטורי —
-להעביר ל-Ionicons כשנוגעים בקובץ (לא בבת אחת — שינוי חזותי).
+**ספרייה אחת: Ionicons** (`@expo/vector-icons`).
+`components/ui/icons.tsx` — השמות הישנים של lucide (`Trash2`, `Search`...) מצוירים ב-Ionicons, כך שאין יותר
+`lucide-react-native` בקוד האפליקציה. מסך חדש: `<Ionicons name="..." />` ישירות.
+נשאר: MaterialCommunityIcons / Feather בתפריט הצדדי ובעורך הסטורי.
 
 ## מצב ההגירה
 

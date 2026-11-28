@@ -51,7 +51,7 @@ import {
   Clock,
   TrendingUp,
   Video as VideoIcon,
-} from 'lucide-react-native';
+} from '../../components/ui/icons';
 import { ArrowRight, ChevronLeft, ChevronRight } from '../../lib/i18n/dirIcons';
 import { WebView } from 'react-native-webview';
 import YoutubePlayer from 'react-native-youtube-iframe';

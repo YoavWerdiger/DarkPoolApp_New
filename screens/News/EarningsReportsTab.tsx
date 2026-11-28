@@ -7,7 +7,7 @@ import { View, Text, Pressable, Animated, StyleSheet } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { Ionicons } from '@expo/vector-icons';
-import { Clock, Sun, Moon, ChevronUp } from 'lucide-react-native';
+import { Clock, Sun, Moon, ChevronUp } from '../../components/ui/icons';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { EarningsReportsListSkeleton } from '../../components/ui/SkeletonLoader';
 import EarningsService, { EarningsReport, earningsMarketCap } from '../../services/earningsService';

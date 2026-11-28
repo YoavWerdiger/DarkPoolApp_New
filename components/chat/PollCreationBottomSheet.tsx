@@ -20,7 +20,7 @@ import { AppSwitch } from '../ui/AppSwitch';
 import { Ionicons } from '@expo/vector-icons';
 import UICard from '../ui/UICard';
 import UIButton from '../ui/UIButton';
-import { Trash2 } from 'lucide-react-native';
+import { Trash2 } from '../ui/icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomSheetClose } from '../ui/BottomSheet/BottomSheet';
 import { ChatSheetTopoHeader, useChatFitContentSnap } from './ChatBottomSheet';

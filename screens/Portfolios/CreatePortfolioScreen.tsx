@@ -33,7 +33,7 @@ import {
   SettingsGlassCard,
   SettingsSwitchRow,
 } from '../../components/profile/ProfileSettingsUI';
-import { SlidersHorizontal } from 'lucide-react-native';
+import { SlidersHorizontal } from '../../components/ui/icons';
 import {
   JOURNAL_LAYOUT,
   journalCardBodyStyle,

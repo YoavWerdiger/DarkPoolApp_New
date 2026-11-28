@@ -17,7 +17,7 @@ import {
   Info,
   Moon,
   type LucideIcon,
-} from 'lucide-react-native';
+} from '../../components/ui/icons';
 import { ChevronLeft } from '../../lib/i18n/dirIcons';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';

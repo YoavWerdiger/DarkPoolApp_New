@@ -22,7 +22,7 @@ import {
   Receipt,
   RefreshCw,
   type LucideIcon,
-} from 'lucide-react-native';
+} from '../../components/ui/icons';
 import { ChevronLeft } from '../../lib/i18n/dirIcons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';

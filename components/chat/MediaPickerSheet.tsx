@@ -25,7 +25,7 @@ import {
   Images,
   Mic,
   type LucideIcon,
-} from 'lucide-react-native';
+} from '../ui/icons';
 import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
 import UIButton from '../ui/UIButton';
 import { ChatBottomSheet, ChatSheetTopoHeader } from './ChatBottomSheet';

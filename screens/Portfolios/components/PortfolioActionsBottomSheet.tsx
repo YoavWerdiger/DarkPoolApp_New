@@ -7,7 +7,7 @@ import { View, Text, StyleSheet, TextInput, Dimensions } from 'react-native';
 import { legacyAlert } from '../../../utils/appDialog';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FileText, Gift, Pencil, RefreshCw, RotateCcw, Trash2, Wallet } from 'lucide-react-native';
+import { FileText, Gift, Pencil, RefreshCw, RotateCcw, Trash2, Wallet } from '../../../components/ui/icons';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { CommonActions } from '@react-navigation/native';
 import BottomSheet, {

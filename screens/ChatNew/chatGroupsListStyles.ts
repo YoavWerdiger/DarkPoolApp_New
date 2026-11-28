@@ -4,7 +4,7 @@ import { TEXT_DIR, getStoredLanguage, isRtlLanguage } from '../../lib/i18n/langu
 import { Text, StyleSheet, I18nManager } from 'react-native';
 import { chromeSurfaceFill } from '../../components/ui/chromeControl';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
-import { Search } from 'lucide-react-native';
+import { Search } from '../../components/ui/icons';
 import { CHAT_LAYOUT, chatSectionTitleStyle } from '../../components/chat/chatLayout';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
 import { APP_TYPE, appPhysicalRightText } from '../../components/ui/appType';

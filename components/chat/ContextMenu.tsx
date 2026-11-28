@@ -6,7 +6,7 @@ import i18n from '../../lib/i18n';
 // ============================================
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
-import { Ban, Copy, Flag, Forward, Info, Pencil, Reply, Star, Trash2, Users, type LucideIcon } from 'lucide-react-native';
+import { Ban, Copy, Flag, Forward, Info, Pencil, Reply, Star, Trash2, Users, type LucideIcon } from '../ui/icons';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { SettingsActionRow, SettingsGlassCard } from '../profile/ProfileSettingsUI';
 

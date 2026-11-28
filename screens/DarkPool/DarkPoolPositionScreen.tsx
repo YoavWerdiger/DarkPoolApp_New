@@ -27,7 +27,7 @@ import {
   Layers,
   Wallet,
   type LucideIcon,
-} from 'lucide-react-native';
+} from '../../components/ui/icons';
 import { useQuery } from '@tanstack/react-query';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';

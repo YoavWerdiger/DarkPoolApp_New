@@ -39,7 +39,7 @@ import {
   Hash,
   Wallet,
   type LucideIcon,
-} from 'lucide-react-native';
+} from '../../components/ui/icons';
 import { useQuery } from '@tanstack/react-query';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
 import UICard from '../../components/ui/UICard';

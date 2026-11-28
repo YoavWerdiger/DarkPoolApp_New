@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useQueryClient } from '@tanstack/react-query';
-import { Lock, RefreshCw } from 'lucide-react-native';
+import { Lock, RefreshCw } from '../../components/ui/icons';
 import { useAuth } from '../../context/AuthContext';
 import { useRegistration } from '../../context/RegistrationContext';
 import { BUYER_PAYMENT_ERROR_HE, paymentService, SUBSCRIPTION_PLANS } from '../../services/paymentService';

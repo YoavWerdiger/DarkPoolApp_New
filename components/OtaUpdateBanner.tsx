@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Modal, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { BellRing } from 'lucide-react-native';
+import { BellRing } from './ui/icons';
 import * as Updates from 'expo-updates';
 import i18n from '../lib/i18n';
 import { TEXT_DIR } from '../lib/i18n/language';

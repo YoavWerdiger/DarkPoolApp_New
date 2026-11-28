@@ -15,7 +15,7 @@ import {
   Sparkles,
   Trash2,
   Volume2,
-  VolumeX, ShieldCheck } from 'lucide-react-native';
+  VolumeX, ShieldCheck } from '../../components/ui/icons';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
 import { ProfileMenuRow, SettingsSwitchRow } from '../../components/profile/ProfileSettingsUI';
 import UIButton from '../../components/ui/UIButton';

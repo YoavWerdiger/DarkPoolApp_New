@@ -1,6 +1,6 @@
 import i18n from '../../lib/i18n';
 import React, { useCallback, useState } from 'react';
-import { Calendar, List } from 'lucide-react-native';
+import { Calendar, List } from '../../components/ui/icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import EarningsReportsTab, { type EarningsViewMode } from './EarningsReportsTab';
 import { NewsScreenShell } from './NewsScreenShell';

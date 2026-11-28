@@ -12,7 +12,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Camera, ChartColumnBig, FileText, Image as ImageIcon } from 'lucide-react-native';
+import { Camera, ChartColumnBig, FileText, Image as ImageIcon } from '../ui/icons';
 import BottomSheet from '../ui/BottomSheet/BottomSheet';
 import { DayNavBlurButton, DAY_NAV_BUTTON_SIZE, headerExitButtonFill } from '../ui/DayNavBlurButton';
 import { useDesignTokens } from '../ui/DesignTokens';

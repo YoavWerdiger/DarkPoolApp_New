@@ -17,7 +17,7 @@ import {
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
-import { Sun, Moon, ChevronUp, Search } from 'lucide-react-native';
+import { Sun, Moon, ChevronUp, Search } from '../../components/ui/icons';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import UICard from '../../components/ui/UICard';
 import UIButton from '../../components/ui/UIButton';

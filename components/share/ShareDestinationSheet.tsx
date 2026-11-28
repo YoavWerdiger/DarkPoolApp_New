@@ -11,7 +11,7 @@ import { useDesignTokens } from '../ui/DesignTokens';
 import { SkeletonBox, SkeletonLine } from '../ui/SkeletonLoader';
 import BottomSheet from '../ui/BottomSheet/BottomSheet';
 import { DayNavBlurButton, DAY_NAV_BUTTON_SIZE, headerExitButtonFill } from '../ui/DayNavBlurButton';
-import { Image as ImageIcon, MessageSquareText, Send } from 'lucide-react-native';
+import { Image as ImageIcon, MessageSquareText, Send } from '../ui/icons';
 import { SettingsActionRow, SettingsGlassCard } from '../profile/ProfileSettingsUI';
 import { APP_LAYOUT } from '../ui/appLayout';
 import { useChatFitContentSnap, useChatSheetDismiss } from '../chat/ChatBottomSheet';

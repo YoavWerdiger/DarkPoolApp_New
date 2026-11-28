@@ -21,7 +21,7 @@ import { ActivityIndicator } from '../ui/AppSpinner';
 import { Image as ExpoImage } from 'expo-image';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { X, Play, Pause } from 'lucide-react-native';
+import { X, Play, Pause } from '../ui/icons';
 import { Audio, Video, ResizeMode, type AudioSoundHandle } from '../../lib/expoAvSafe';
 import { MediaFile } from '../../services/mediaService';
 import { logger } from '../../utils/logger';

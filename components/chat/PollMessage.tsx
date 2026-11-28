@@ -5,7 +5,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { APP_TYPE } from '../ui/appType';
 import { Ionicons } from '@expo/vector-icons';
-import { Lock, Trash2 } from 'lucide-react-native';
+import { Lock, Trash2 } from '../ui/icons';
 import { PollService, PollWithVotes } from '../../services/pollService';
 import PollResults from './PollResults';
 import { useAuth } from '../../context/AuthContext';

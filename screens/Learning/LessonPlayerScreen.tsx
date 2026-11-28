@@ -18,7 +18,7 @@ import {
   Pause,
   ChevronDown,
   Edit3,
-} from 'lucide-react-native';
+} from '../../components/ui/icons';
 import { ArrowRight } from '../../lib/i18n/dirIcons';
 import { UI_DIR, dirIcon } from '../../lib/i18n/direction';
 import { useDesignTokens } from '../../components/ui/DesignTokens';

@@ -30,7 +30,7 @@ import {
   Star,
   Trash2,
   Users,
-} from 'lucide-react-native';
+} from '../../components/ui/icons';
 import { ChevronLeft } from '../../lib/i18n/dirIcons';
 import { Collapsible } from '../../components/ui/Collapsible';
 import UICard from '../../components/ui/UICard';

@@ -55,7 +55,7 @@ import {
   Rocket, 
   Mic,
   AtSign
-} from 'lucide-react-native';
+} from '../components/ui/icons';
 
 // Mapping של Ionicons ל-Lucide icons
 export const iconMapping: Record<string, any> = {

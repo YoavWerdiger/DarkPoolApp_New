@@ -8,7 +8,7 @@ import {
 import { ActivityIndicator } from '../ui/AppSpinner';
 import { Image as ExpoImage } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import { Play } from 'lucide-react-native';
+import { Play } from '../ui/icons';
 import { MediaGroupItem } from '../../types/chat.types';
 import MediaGalleryViewer from './MediaGalleryViewer';
 import {

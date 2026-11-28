@@ -12,7 +12,7 @@ import {
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
-import { ExternalLink, Share2 } from 'lucide-react-native';
+import { ExternalLink, Share2 } from '../../components/ui/icons';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { APP_TYPE } from '../../components/ui/appType';

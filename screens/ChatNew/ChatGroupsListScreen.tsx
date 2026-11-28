@@ -44,11 +44,11 @@ import {
 import { MainDrawerRegistration } from '../../navigation/MainDrawerRegistration';
 import { supabase } from '../../lib/supabase';
 import { ChatGroup, ChatMemberRole } from '../../types/chat.types';
-import { Bell, BellOff, Pin, PinOff } from 'lucide-react-native';
+import { Bell, BellOff, Pin, PinOff } from '../../components/ui/icons';
 import ChatListSwipeRow from '../../components/chat/ChatListSwipeRow';
 import { getCachedGroupMuteMap, setGroupMuted, subscribeGroupMutes, type GroupMuteMap } from '../../lib/notificationGroupMute';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { Search } from 'lucide-react-native';
+import { Search } from '../../components/ui/icons';
 import JoinGroupBottomSheet from '../../components/chat/JoinGroupBottomSheet';
 import CreateGroupSheet from '../../components/chat/CreateGroupSheet';
 import { ChatSheetEmptyState, ChatSheetTopoHeader } from '../../components/chat/ChatBottomSheet';

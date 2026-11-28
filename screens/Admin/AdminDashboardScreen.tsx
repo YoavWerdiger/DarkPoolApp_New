@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Bell, CreditCard, Flag, KeyRound, LifeBuoy, Users, MessagesSquare, GraduationCap } from 'lucide-react-native';
+import { Bell, CreditCard, Flag, KeyRound, LifeBuoy, Users, MessagesSquare, GraduationCap } from '../../components/ui/icons';
 import Svg, { Circle, Line, Polyline, Text as SvgText } from 'react-native-svg';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
 import { SettingsActionRow, SettingsSwitchRow } from '../../components/profile/ProfileSettingsUI';

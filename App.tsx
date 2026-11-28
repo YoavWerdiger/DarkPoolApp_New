@@ -34,7 +34,7 @@ import OfflineBanner from './components/OfflineBanner';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { HapticFeedback } from './utils/hapticFeedback';
-import { Fingerprint } from 'lucide-react-native';
+import { Fingerprint } from './components/ui/icons';
 import { rootNavigationRef, type NavigateByName } from './navigation/rootNavigationRef';
 import PublicProfileScreen from './screens/Profile/PublicProfileScreen';
 import StoryViewerScreen from './screens/Stories/StoryViewerScreen';

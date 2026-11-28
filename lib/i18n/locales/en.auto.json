@@ -1535,8 +1535,7 @@
     "s26": "Admin",
     "s27": "Support",
     "s28": "Account",
-    "tp1": "Trading profile",
-    "privacyData": "Your privacy"
+    "tp1": "Trading profile"
   },
   "screens__Profile__DeleteAccountScreen": {
     "s1": "Error",
@@ -5378,40 +5377,5 @@
     "s3": "Last price · {{v0}}",
     "s4": "Pre-market · last price {{v0}}",
     "s5": "After-hours · last price {{v0}}"
-  },
-  "screens__Profile__PrivacyDataScreen": {
-    "title": "Your privacy",
-    "heroTitle": "Your data stays yours",
-    "heroBody": "Here you can see exactly what DarkPool stores and why. The same details appear in the App Store and Google Play privacy forms.",
-    "promise1": "We never sell personal data",
-    "promise2": "No tracking across apps and websites, and no targeted ads",
-    "promise3": "Card details and your broker password are never stored by us",
-    "collectedLabel": "What we store and why",
-    "accountTitle": "Account details",
-    "accountItems": "Name, email, profile photo, phone (optional)",
-    "accountWhy": "Sign-in and contact",
-    "tradingTitle": "Trading profile",
-    "tradingItems": "Age, experience, trading style, platforms and portfolio size — everything except age is optional",
-    "tradingWhy": "Tailoring content to you",
-    "contentTitle": "Content you create",
-    "contentItems": "Messages, posts, replies, stories, photos, videos and voice notes",
-    "contentWhy": "Shown to community members",
-    "purchasesTitle": "Purchases",
-    "purchasesItems": "Subscription and course history. Payment itself goes through Apple, Google or the payment processor",
-    "purchasesWhy": "Access to paid content",
-    "brokerTitle": "Broker connection",
-    "brokerItems": "Username and an encrypted token, only if you connected an account. Your password is not stored on the device",
-    "brokerWhy": "Syncing your portfolio",
-    "deviceTitle": "Identifiers",
-    "deviceItems": "User ID and a device ID for notifications",
-    "deviceWhy": "Notifications and account security",
-    "diagnosticsTitle": "Diagnostics and usage",
-    "diagnosticsItems": "Crash and performance reports, and screen usage — not linked to you outside the app",
-    "diagnosticsWhy": "Fixing bugs and improving the app",
-    "controlLabel": "Your controls",
-    "fullPolicy": "Full privacy policy",
-    "contactPrivacy": "A question about your data",
-    "deleteAccount": "Delete account and data",
-    "deleteAccountSub": "Deletes the account and all data linked to it"
   }
 }

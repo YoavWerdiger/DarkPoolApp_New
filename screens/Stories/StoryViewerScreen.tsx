@@ -845,7 +845,10 @@ function StoryViewerScreenInner() {
           ))}
         </View>
         <View
-          style={reactStyles.bar}
+          style={[
+            reactStyles.bar,
+            { backgroundColor: designTokens.colors.background.cardSolid, borderColor: designTokens.colors.border.divider },
+          ]}
           pointerEvents="box-none"
           onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
         >

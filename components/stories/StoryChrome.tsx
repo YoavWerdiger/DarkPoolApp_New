@@ -9,9 +9,10 @@ import Reanimated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
+import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
 import { PURE_WHITE } from '../ui/designTokensStatic';
+import { useDesignTokens } from '../ui/DesignTokens';
 /* ── Flying reaction emoji (one instance per tap, self-removes) ── */
 export interface FlyingEmoji {
   id: number;
@@ -76,17 +77,18 @@ export function ReactionButton({
   isSelected: boolean;
   onPress: () => void;
 }) {
+  const { colors } = useDesignTokens();
   // Initialize scale to final value so there's NO entrance animation when
   // the bar first mounts (or when story changes). Only tap interactions
   // (press-in / press-out) animate afterwards.
-  const scale = useSharedValue(isSelected ? 1.15 : 1);
+  const scale = useSharedValue(isSelected ? 1.1 : 1);
   const didMountRef = useRef(false);
 
   const handlePressIn = () => {
     scale.value = withSpring(0.85, { damping: 12, stiffness: 300 });
   };
   const handlePressOut = () => {
-    scale.value = withSpring(isSelected ? 1.15 : 1, { damping: 10, stiffness: 220 });
+    scale.value = withSpring(isSelected ? 1.1 : 1, { damping: 10, stiffness: 220 });
   };
 
   useEffect(() => {
@@ -94,10 +96,10 @@ export function ReactionButton({
     // — only animate real subsequent selection changes (e.g. user taps).
     if (!didMountRef.current) {
       didMountRef.current = true;
-      scale.value = isSelected ? 1.15 : 1;
+      scale.value = isSelected ? 1.1 : 1;
       return;
     }
-    scale.value = withSpring(isSelected ? 1.15 : 1, { damping: 10, stiffness: 220 });
+    scale.value = withSpring(isSelected ? 1.1 : 1, { damping: 10, stiffness: 220 });
   }, [isSelected]);
 
   const style = useAnimatedStyle(() => ({
@@ -113,7 +115,7 @@ export function ReactionButton({
       style={reactStyles.btn}
       pointerEvents="auto"
     >
-      <Reanimated.View style={[reactStyles.btnInner, isSelected && reactStyles.btnInnerSelected, style]}>
+      <Reanimated.View style={[reactStyles.btnInner, isSelected && { backgroundColor: colors.background.primary }, style]}>
         <Text style={reactStyles.emoji}>{emoji}</Text>
       </Reanimated.View>
     </Pressable>
@@ -164,30 +166,26 @@ export const reactStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: 4,
     borderRadius: 999,
-    paddingHorizontal: 6,
-    paddingVertical: 4,
-    backgroundColor: blackAlpha(0.32),
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    // Colours come from the theme (card surface) — set where the bar is rendered
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: whiteAlpha(0.22),
   },
   btn: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   btnInner: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  btnInnerSelected: {
-    backgroundColor: whiteAlpha(0.2),
-  },
   emoji: {
-    fontSize: 21,
+    fontSize: 26,
   },
   flyLayer: {
     position: 'absolute',

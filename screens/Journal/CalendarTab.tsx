@@ -11,7 +11,6 @@ import {
   ScrollView,
   useWindowDimensions,
 } from 'react-native';
-import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
@@ -35,6 +34,8 @@ import {
   journalSectionTitleStyle,
 } from './journalLayout';
 
+import { SkeletonLine } from '../../components/ui/SkeletonLoader';
+import Animated, { FadeIn } from 'react-native-reanimated';
 interface DailyPnl {
   date: string;
   pnl: number;
@@ -334,14 +335,9 @@ export default function CalendarTab() {
     return { winDays, lossDays, best, worst, tradeCount };
   }, [dailyPnl, trades]);
 
-  if (loading) {
-    return (
-      <View style={[styles.loadingContainer, styles.rtlRoot]}>
-        <ActivityIndicator size="large" color={DesignTokens.colors.primary.main} />
-        <Text style={styles.loadingText}>{i18n.t('auto.screens__Journal__CalendarTab.s8')}</Text>
-      </View>
-    );
-  }
+  // אופטימי: הלוח (חודש, ימי שבוע, רשת) מצויר מיד — רק הסכום החודשי מחכה לנתונים.
+  // בלי מסך ספינר, ובלי חזרה אליו בכל רענון (loading עולה גם ברענון כשכבר יש נתונים)
+  const firstLoad = loading && trades.length === 0;
 
   return (
     <View style={[styles.outer, styles.rtlRoot]}>
@@ -374,17 +370,27 @@ export default function CalendarTab() {
                 <Text style={styles.monthName} numberOfLines={2}>
                   {getMonthName(currentDate)}
                 </Text>
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.75}
-                  style={[
-                    styles.monthTotalCaption,
-                    isMonthProfit ? styles.monthTotalCaptionProfit : styles.monthTotalCaptionLoss,
-                  ]}
-                >
-                  {i18n.t('auto.screens__Journal__CalendarTab.s10', { v0: formatPnlForCell(monthTotal) })}
-                </Text>
+                {firstLoad ? (
+                  <SkeletonLine
+                    lineHeight={JOURNAL_TYPE.cardSubtitle.lineHeight}
+                    width={96}
+                    align="center"
+                    style={{ marginTop: JOURNAL_LAYOUT.cardTitleToSubtitleGap }}
+                  />
+                ) : (
+                  <Animated.Text
+                    entering={FadeIn.duration(180)}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
+                    style={[
+                      styles.monthTotalCaption,
+                      isMonthProfit ? styles.monthTotalCaptionProfit : styles.monthTotalCaptionLoss,
+                    ]}
+                  >
+                    {i18n.t('auto.screens__Journal__CalendarTab.s10', { v0: formatPnlForCell(monthTotal) })}
+                  </Animated.Text>
+                )}
               </View>
 
               <DayNavBlurButton

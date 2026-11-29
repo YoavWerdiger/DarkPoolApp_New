@@ -167,11 +167,16 @@ export async function upsertCongressTradesToDb(
   }
   const unique = Array.from(byExternalId.values());
 
-  const { error } = await supabase.from('dark_pool_congress_trades').upsert(unique, {
-    onConflict: 'external_id',
-    ignoreDuplicates: false,
-  });
-  if (error) throw error;
+  // בצ'אנקים: upsert אחד גדול (כולל הטריגר שמתזמן פוש לעוקבים) עבר את statement_timeout (8s)
+  // של PostgREST בערך פעם בשעה ב-sync-congress-trades-20m
+  const CHUNK = 150;
+  for (let i = 0; i < unique.length; i += CHUNK) {
+    const { error } = await supabase.from('dark_pool_congress_trades').upsert(unique.slice(i, i + CHUNK), {
+      onConflict: 'external_id',
+      ignoreDuplicates: false,
+    });
+    if (error) throw error;
+  }
   return unique.length;
 }
 

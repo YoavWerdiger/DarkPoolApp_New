@@ -315,7 +315,7 @@ export default function PublicProfileScreen({ route, navigation }: any) {
             <UIButton
               title={i18n.t('auto.screens__Profile__PublicProfileScreen.s16')}
               variant="secondary"
-              size="md"
+              size="lg"
               fullWidth
               style={{ ...styles.followButton, backgroundColor: tokens.colors.background.cardSolid }}
               onPress={() => navigation.navigate('Profile')}
@@ -324,7 +324,7 @@ export default function PublicProfileScreen({ route, navigation }: any) {
             <UIButton
               title={following ? i18n.t('auto.screens__Profile__PublicProfileScreen.s17') : i18n.t('auto.screens__Profile__PublicProfileScreen.s18')}
               variant={following ? 'secondary' : 'primary'}
-              size="md"
+              size="lg"
               fullWidth
               style={following ? { ...styles.followButton, backgroundColor: tokens.colors.background.cardSolid } : styles.followButton}
               loading={followBusy}

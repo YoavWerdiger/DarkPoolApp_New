@@ -239,18 +239,6 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                   </>
                 ) : null}
               </View>
-              {!isSelf ? (
-                <UIButton
-                  title={following ? i18n.t(`${K}s17`) : i18n.t(`${K}s18`)}
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  loading={followBusy}
-                  // Always the app's CTA — the label tells the state («מעקב» / «במעקב»)
-                  style={styles.cta}
-                  onPress={() => void toggleFollow()}
-                />
-              ) : null}
 
               {/* Rank strip — the one piece of colour: the rank in its metal, tenure, and the road to the next */}
               {progress && metalColor ? (
@@ -278,6 +266,19 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                 </TouchableOpacity>
               ) : null}
 
+              {/* The one action, anchored at the bottom of the sheet like every CTA */}
+              {!isSelf ? (
+                <UIButton
+                  title={following ? i18n.t(`${K}s17`) : i18n.t(`${K}s18`)}
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  loading={followBusy}
+                  // Always the app's CTA — the label tells the state («מעקב» / «במעקב»)
+                  style={styles.cta}
+                  onPress={() => void toggleFollow()}
+                />
+              ) : null}
               {isSelf ? (
                 <UIButton
                   title={i18n.t(`${K}s16`)}
@@ -318,7 +319,7 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, maxWidth: '100%' },
     name: { ...APP_TYPE.screenTitle, color: tokens.colors.text.primary, flexShrink: 1, textAlign: 'center' },
     meta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
-    cta: { marginTop: 20, borderRadius: 999, alignSelf: 'stretch' },
+    cta: { marginTop: 28, borderRadius: 999, alignSelf: 'stretch' },
     statsRow: { flexDirection: 'row-reverse', alignSelf: 'stretch', alignItems: 'center', marginTop: 20 },
     statCol: { flex: 1, alignItems: 'center', gap: 2 },
     statValue: { ...APP_TYPE.cardTitle, color: tokens.colors.text.primary, fontVariant: ['tabular-nums'] },

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Modal, StyleSheet, Text, View } from 'react-native';
+import { AppState, Image, Modal, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { BellRing } from 'lucide-react-native';
@@ -7,6 +7,7 @@ import * as Updates from 'expo-updates';
 import i18n from '../lib/i18n';
 import { TEXT_DIR } from '../lib/i18n/language';
 import { useDesignTokens } from './ui/DesignTokens';
+import { useTheme } from '../context/ThemeContext';
 import { HapticFeedback } from '../utils/hapticFeedback';
 import { APP_TYPE } from './ui/appType';
 import { APP_LAYOUT } from './ui/appLayout';
@@ -17,6 +18,8 @@ const TAG = 'ota';
 /** Don't ask the update server more than once in this window when the app comes back to the foreground */
 const MIN_CHECK_GAP_MS = 10 * 60 * 1000;
 const BADGE = 120;
+const SPLASH_LIGHT = require('../assets/splash-icon-light.png');
+const SPLASH_DARK = require('../assets/splash-icon.png');
 
 /**
  * OTA updates without the store: on launch and whenever the app returns to the foreground, check
@@ -25,6 +28,7 @@ const BADGE = 120;
  */
 export default function OtaUpdateBanner() {
   const tokens = useDesignTokens();
+  const { isDarkMode } = useTheme();
   const insets = useSafeAreaInsets();
   const [ready, setReady] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -38,11 +42,22 @@ export default function OtaUpdateBanner() {
     if (reloading.current) return;
     reloading.current = true;
     void HapticFeedback.impactLight();
-    void Updates.reloadAsync().catch((e) => {
+    // Without options expo-updates shows its own white screen with a spinner. Instead: the splash
+    // itself (same background and logo as app.json's splash, per theme), no spinner, fading out.
+    const splash = Image.resolveAssetSource(isDarkMode ? SPLASH_DARK : SPLASH_LIGHT);
+    void Updates.reloadAsync({
+      reloadScreenOptions: {
+        backgroundColor: isDarkMode ? '#000000' : '#F4F2F1',
+        ...(splash?.uri ? { image: { url: splash.uri, width: 200, height: 200 } } : {}),
+        imageResizeMode: 'contain',
+        spinner: { enabled: false },
+        fade: true,
+      },
+    }).catch((e) => {
       logger.warn(TAG, 'reload failed', e);
       reloading.current = false;
     });
-  }, []);
+  }, [isDarkMode]);
 
   const check = useCallback(async () => {
     if (__DEV__ || !Updates.isEnabled || busy.current || ready) return;

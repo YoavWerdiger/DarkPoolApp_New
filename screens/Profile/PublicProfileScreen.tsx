@@ -8,7 +8,6 @@ import { appLocale } from '../../lib/i18n/locale';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
-import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -17,6 +16,8 @@ import { APP_LAYOUT } from '../../components/ui/appLayout';
 import { APP_TYPE } from '../../components/ui/appType';
 import BottomSheet from '../../components/ui/BottomSheet/BottomSheet';
 import UIButton from '../../components/ui/UIButton';
+import { SkeletonBox } from '../../components/ui/SkeletonLoader';
+import { ChevronLeft } from '../../components/ui/icons';
 import { UserBadges, badgeSizeForLineHeight } from '../../components/ui/badges/UserBadges';
 import { RankMarkIcon } from '../../components/ui/badges/RankMarkIcon';
 import { RankSheet } from '../../components/ui/badges/RankSheet';
@@ -173,11 +174,29 @@ export default function PublicProfileScreen({ route, navigation }: any) {
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
 
           {loading && !profile ? (
-            <View style={styles.loading}>
-              <ActivityIndicator color={tokens.colors.text.secondary} />
+            // Same shape as the loaded sheet, so nothing jumps when the profile arrives
+            <View style={styles.skeleton}>
+              <SkeletonBox width={104} height={104} borderRadius={52} />
+              <SkeletonBox width={160} height={22} borderRadius={11} style={{ marginTop: 22 }} />
+              <View style={styles.tagsRow}>
+                <SkeletonBox width={96} height={36} borderRadius={18} />
+                <SkeletonBox width={96} height={36} borderRadius={18} />
+                <SkeletonBox width={120} height={36} borderRadius={18} />
+              </View>
+              <SkeletonBox width="100%" height={56} borderRadius={28} style={{ marginTop: 24 }} />
             </View>
           ) : !profile ? (
-            <Text style={styles.meta}>{i18n.t(`${K}s13`)}</Text>
+            <View style={styles.skeleton}>
+              <Text style={styles.meta}>{i18n.t(`${K}s13`)}</Text>
+              <UIButton
+                title={i18n.t(`${K}cancel`)}
+                variant="secondary"
+                size="lg"
+                fullWidth
+                style={{ ...styles.cta, ...styles.modBtn }}
+                onPress={() => closeThen()}
+              />
+            </View>
           ) : (
             <>
               <Pressable
@@ -237,7 +256,11 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                       <RankMarkIcon metal={progress.rank.metal} size={22} />
                       <Text style={[styles.rankNameText, { color: metalColor }]}>{RANK_NAMES[progress.rank.metal]}</Text>
                     </View>
-                    <Text style={styles.rankTenure}>{formatPaidTenure(badges?.paidDays ?? 0)}</Text>
+                    <View style={styles.rankTenureRow}>
+                      <Text style={styles.rankTenure}>{formatPaidTenure(badges?.paidDays ?? 0)}</Text>
+                      {/* Says the card opens the ranks */}
+                      <ChevronLeft size={18} color={tokens.colors.text.tertiary} strokeWidth={2} />
+                    </View>
                   </View>
                   <View style={[styles.rankTrack, { backgroundColor: tokens.colors.border.divider }]}>
                     <View style={[styles.rankFill, { backgroundColor: metalColor, width: `${Math.round(progress.progress * 100)}%` }]} />
@@ -318,7 +341,7 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
       paddingTop: 8,
     },
-    loading: { height: 180, alignItems: 'center', justifyContent: 'center' },
+    skeleton: { alignSelf: 'stretch', alignItems: 'center' },
     avatar: { width: 104, height: 104, borderRadius: 52 },
     avatarFallback: {
       backgroundColor: tokens.colors.background.cardSolid,
@@ -329,8 +352,8 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, maxWidth: '100%' },
     name: { ...APP_TYPE.screenTitle, color: tokens.colors.text.primary, flexShrink: 1, textAlign: 'center' },
     meta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
-    cta: { marginTop: 28, borderRadius: 999, alignSelf: 'stretch' },
-    tagsRow: { flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 16 },
+    cta: { marginTop: 24, borderRadius: 999, alignSelf: 'stretch' },
+    tagsRow: { flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 12 },
     tag: { height: 36, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center' },
     tagText: { ...APP_TYPE.cardBody, color: tokens.colors.text.secondary, fontVariant: ['tabular-nums'] },
     tagValue: { fontWeight: '600', color: tokens.colors.text.primary },
@@ -339,10 +362,11 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     // UIButton puts flex on its inner face, so each one gets its own flex:1 cell to share the row
     modCell: { flex: 1 },
     modBtn: { borderRadius: 999, backgroundColor: tokens.colors.background.cardSolid },
-    rankStrip: { alignSelf: 'stretch', borderRadius: 24, padding: APP_LAYOUT.cardPadding, marginTop: 16, gap: 12 },
+    rankStrip: { alignSelf: 'stretch', borderRadius: 24, padding: APP_LAYOUT.cardPadding, marginTop: 20, gap: 12 },
     rankStripTop: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
     rankName: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
     rankNameText: { ...APP_TYPE.cardTitle },
+    rankTenureRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 2 },
     rankTenure: { ...APP_TYPE.cardBody, color: tokens.colors.text.secondary, fontVariant: ['tabular-nums'] },
     // Fills from the right, in reading direction
     rankTrack: { height: 6, borderRadius: 3, overflow: 'hidden', flexDirection: 'row-reverse' },

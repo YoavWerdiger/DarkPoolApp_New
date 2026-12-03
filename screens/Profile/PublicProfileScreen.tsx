@@ -59,7 +59,9 @@ export default function PublicProfileScreen({ route, navigation }: any) {
   const { isDarkMode } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const styles = useMemo(() => createStyles(tokens), [tokens]);
+  // The sheet is the card surface, so fills inside it need one step off it (white sheet → canvas grey)
+  const fill = isDarkMode ? tokens.colors.background.navChrome : tokens.colors.background.primary;
+  const styles = useMemo(() => createStyles(tokens, fill), [tokens, fill]);
   const isSelf = !!user && user.id === userId;
   const blockedUsers = useBlockedUsers();
   const isBlocked = !isSelf && blockedUsers.has(userId);
@@ -188,14 +190,16 @@ export default function PublicProfileScreen({ route, navigation }: any) {
           ) : !profile ? (
             <View style={styles.skeleton}>
               <Text style={styles.meta}>{i18n.t(`${K}s13`)}</Text>
-              <UIButton
-                title={i18n.t(`${K}cancel`)}
-                variant="secondary"
-                size="lg"
-                fullWidth
-                style={{ ...styles.cta, ...styles.modBtn }}
-                onPress={() => closeThen()}
-              />
+              <View style={styles.ctaCell}>
+                <UIButton
+                  title={i18n.t(`${K}cancel`)}
+                  variant="secondary"
+                  size="lg"
+                  fullWidth
+                  style={styles.modBtn}
+                  onPress={() => closeThen()}
+                />
+              </View>
             </View>
           ) : (
             <>
@@ -224,18 +228,18 @@ export default function PublicProfileScreen({ route, navigation }: any) {
               </View>
               {/* The facts as quiet tags under the name — value bold, label beside it */}
               <View style={styles.tagsRow}>
-                <View style={[styles.tag, { backgroundColor: tokens.colors.background.cardSolid }]}>
+                <View style={styles.tag}>
                   <Text style={styles.tagText}>
                     <Text style={styles.tagValue}>{stats.followerCount.toLocaleString(appLocale())}</Text> {i18n.t(`${K}s14`)}
                   </Text>
                 </View>
-                <View style={[styles.tag, { backgroundColor: tokens.colors.background.cardSolid }]}>
+                <View style={styles.tag}>
                   <Text style={styles.tagText}>
                     <Text style={styles.tagValue}>{stats.followingCount.toLocaleString(appLocale())}</Text> {i18n.t(`${K}s15`)}
                   </Text>
                 </View>
                 {profileSince ? (
-                  <View style={[styles.tag, { backgroundColor: tokens.colors.background.cardSolid }]}>
+                  <View style={styles.tag}>
                     <Text style={styles.tagText} numberOfLines={1}>
                       {i18n.t(`${K}lSince`)} <Text style={styles.tagValue}>{profileSince}</Text>
                     </Text>
@@ -248,7 +252,7 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                 <TouchableOpacity
                   onPress={openRanks}
                   activeOpacity={0.8}
-                  style={[styles.rankStrip, { backgroundColor: tokens.colors.background.cardSolid }]}
+                  style={styles.rankStrip}
                   accessibilityRole="button"
                 >
                   <View style={styles.rankStripTop}>
@@ -275,16 +279,18 @@ export default function PublicProfileScreen({ route, navigation }: any) {
 
               {/* The one action, anchored at the bottom of the sheet like every CTA */}
               {!isSelf ? (
-                <UIButton
-                  title={following ? i18n.t(`${K}s17`) : i18n.t(`${K}s18`)}
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  loading={followBusy}
-                  // Always the app's CTA — the label tells the state («מעקב» / «במעקב»)
-                  style={styles.cta}
-                  onPress={() => void toggleFollow()}
-                />
+                <View style={styles.ctaCell}>
+                  <UIButton
+                    title={following ? i18n.t(`${K}s17`) : i18n.t(`${K}s18`)}
+                    variant="primary"
+                    size="lg"
+                    fullWidth
+                    loading={followBusy}
+                    // Always the app's CTA — the label tells the state («מעקב» / «במעקב»)
+                    style={styles.cta}
+                    onPress={() => void toggleFollow()}
+                  />
+                </View>
               ) : null}
               {!isSelf && userId ? (
                 // Report and block, side by side under the follow CTA
@@ -313,14 +319,16 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                 </View>
               ) : null}
               {isSelf ? (
-                <UIButton
-                  title={i18n.t(`${K}s16`)}
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  style={styles.cta}
-                  onPress={() => closeThen(() => navigation.navigate('Profile'))}
-                />
+                <View style={styles.ctaCell}>
+                  <UIButton
+                    title={i18n.t(`${K}s16`)}
+                    variant="primary"
+                    size="lg"
+                    fullWidth
+                    style={styles.cta}
+                    onPress={() => closeThen(() => navigation.navigate('Profile'))}
+                  />
+                </View>
               ) : null}
             </>
           )}
@@ -334,7 +342,7 @@ export default function PublicProfileScreen({ route, navigation }: any) {
   );
 }
 
-function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
+function createStyles(tokens: ReturnType<typeof useDesignTokens>, fill: string) {
   return StyleSheet.create({
     sheet: {
       alignItems: 'center',
@@ -352,17 +360,18 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, maxWidth: '100%' },
     name: { ...APP_TYPE.screenTitle, color: tokens.colors.text.primary, flexShrink: 1, textAlign: 'center' },
     meta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
-    cta: { marginTop: 24, borderRadius: 999, alignSelf: 'stretch' },
+    ctaCell: { alignSelf: 'stretch', marginTop: 24 },
+    cta: { borderRadius: 999 },
     tagsRow: { flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 12 },
-    tag: { height: 36, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center' },
+    tag: { height: 36, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', backgroundColor: fill },
     tagText: { ...APP_TYPE.cardBody, color: tokens.colors.text.secondary, fontVariant: ['tabular-nums'] },
     tagValue: { fontWeight: '600', color: tokens.colors.text.primary },
     // Report on the right, block on the left (reading order)
     modRow: { flexDirection: 'row-reverse', alignSelf: 'stretch', gap: 12, marginTop: 12 },
     // UIButton puts flex on its inner face, so each one gets its own flex:1 cell to share the row
     modCell: { flex: 1 },
-    modBtn: { borderRadius: 999, backgroundColor: tokens.colors.background.cardSolid },
-    rankStrip: { alignSelf: 'stretch', borderRadius: 24, padding: APP_LAYOUT.cardPadding, marginTop: 20, gap: 12 },
+    modBtn: { borderRadius: 999, backgroundColor: fill },
+    rankStrip: { alignSelf: 'stretch', backgroundColor: fill, borderRadius: 24, padding: APP_LAYOUT.cardPadding, marginTop: 20, gap: 12 },
     rankStripTop: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
     rankName: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
     rankNameText: { ...APP_TYPE.cardTitle },

@@ -33,6 +33,7 @@ import {
 } from '../../services/userFollowService';
 import { showAppDialog, legacyAlert } from '../../utils/appDialog';
 import { MoreHorizontal } from '../../components/ui/icons';
+import { DayNavBlurButton, DRAWER_MENU_BUTTON_SIZE } from '../../components/ui/DayNavBlurButton';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { blockFlow, reportFlow, unblockFlow } from '../../components/moderation/contentActions';
 import { useBlockedUsers } from '../../hooks/useBlockedUsers';
@@ -179,15 +180,11 @@ export default function PublicProfileScreen({ route, navigation }: any) {
 
           {!isSelf && userId ? (
             // Report / block stay one tap away, out of the way
-            <TouchableOpacity
-              onPress={() => void openMoreMenu()}
-              style={[styles.moreBtn, { backgroundColor: tokens.colors.background.cardSolid }]}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={i18n.t(`${K}more`)}
-            >
-              <MoreHorizontal size={18} color={tokens.colors.text.primary} strokeWidth={2} />
-            </TouchableOpacity>
+            <View style={styles.moreBtn}>
+              <DayNavBlurButton size={DRAWER_MENU_BUTTON_SIZE} onPress={() => void openMoreMenu()} accessibilityLabel={i18n.t(`${K}more`)}>
+                <MoreHorizontal size={24} color={tokens.colors.text.primary} strokeWidth={2} />
+              </DayNavBlurButton>
+            </View>
           ) : null}
 
           {loading && !profile ? (
@@ -223,7 +220,13 @@ export default function PublicProfileScreen({ route, navigation }: any) {
               </View>
               {/* Followers · following, then the one action — Follow as the app's CTA */}
               <Text style={styles.meta}>
-                {`${stats.followerCount.toLocaleString(appLocale())} ${i18n.t(`${K}s14`)} · ${stats.followingCount.toLocaleString(appLocale())} ${i18n.t(`${K}s15`)}`}
+                {[
+                  `${stats.followerCount.toLocaleString(appLocale())} ${i18n.t(`${K}s14`)}`,
+                  `${stats.followingCount.toLocaleString(appLocale())} ${i18n.t(`${K}s15`)}`,
+                  profileSince ? `${i18n.t(`${K}lSince`)} ${profileSince}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </Text>
               {!isSelf ? (
                 <UIButton
@@ -237,46 +240,31 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                 />
               ) : null}
 
-              {/* Facts as a tidy card: rank, tenure, next rank, member since — label on one side, value on the other */}
-              <View style={[styles.infoCard, { backgroundColor: tokens.colors.background.cardSolid }]}>
-                <InfoRow label={i18n.t(`${K}lRank`)} styles={styles} onPress={progress ? openRanks : undefined}>
-                  {progress && metalColor ? (
-                    <View style={styles.rankValue}>
-                      <RankMarkIcon metal={progress.rank.metal} size={16} />
-                      <Text style={[styles.infoValue, { color: metalColor }]}>{RANK_NAMES[progress.rank.metal]}</Text>
+              {/* Rank strip — the one piece of colour: the rank in its metal, tenure, and the road to the next */}
+              {progress && metalColor ? (
+                <TouchableOpacity
+                  onPress={openRanks}
+                  activeOpacity={0.8}
+                  style={[styles.rankStrip, { backgroundColor: tokens.colors.background.cardSolid }]}
+                  accessibilityRole="button"
+                >
+                  <View style={styles.rankStripTop}>
+                    <View style={styles.rankName}>
+                      <RankMarkIcon metal={progress.rank.metal} size={22} />
+                      <Text style={[styles.rankNameText, { color: metalColor }]}>{RANK_NAMES[progress.rank.metal]}</Text>
                     </View>
-                  ) : (
-                    <Text style={[styles.infoValue, styles.infoMuted]}>{i18n.t(`${K}none`)}</Text>
-                  )}
-                </InfoRow>
-                <View style={styles.infoDivider} />
-                <InfoRow label={i18n.t(`${K}lTenure`)} styles={styles}>
-                  <Text style={[styles.infoValue, !progress && styles.infoMuted]}>
-                    {progress ? formatPaidTenure(badges?.paidDays ?? 0) : i18n.t(`${K}none`)}
+                    <Text style={styles.rankTenure}>{formatPaidTenure(badges?.paidDays ?? 0)}</Text>
+                  </View>
+                  <View style={[styles.rankTrack, { backgroundColor: tokens.colors.border.divider }]}>
+                    <View style={[styles.rankFill, { backgroundColor: metalColor, width: `${Math.round(progress.progress * 100)}%` }]} />
+                  </View>
+                  <Text style={styles.rankNext}>
+                    {progress.next && progress.daysToNext != null
+                      ? i18n.t(`${K}s22`, { v0: progress.daysToNext, v1: RANK_NAMES[progress.next.metal] })
+                      : i18n.t(`${K}s23`)}
                   </Text>
-                </InfoRow>
-                {progress ? (
-                  <>
-                    <View style={styles.infoDivider} />
-                    <InfoRow label={i18n.t(`${K}lNext`)} styles={styles}>
-                      <Text style={styles.infoValue}>
-                        {progress.next && progress.daysToNext != null
-                          ? i18n.t(`${K}nextIn`, { v0: progress.daysToNext, v1: RANK_NAMES[progress.next.metal] })
-                          : i18n.t(`${K}top`)}
-                      </Text>
-                    </InfoRow>
-                  </>
-                ) : null}
-                {profileSince ? (
-                  <>
-                    <View style={styles.infoDivider} />
-                    <InfoRow label={i18n.t(`${K}lSince`)} styles={styles}>
-                      <Text style={styles.infoValue}>{profileSince}</Text>
-                    </InfoRow>
-                  </>
-                ) : null}
-              </View>
-
+                </TouchableOpacity>
+              ) : null}
 
               {isSelf ? (
                 <UIButton
@@ -300,32 +288,6 @@ export default function PublicProfileScreen({ route, navigation }: any) {
   );
 }
 
-function InfoRow({
-  label,
-  children,
-  onPress,
-  styles,
-}: {
-  label: string;
-  children: React.ReactNode;
-  onPress?: () => void;
-  styles: ReturnType<typeof createStyles>;
-}) {
-  const body = (
-    <View style={styles.infoRow}>
-      <Text style={styles.infoLabel}>{label}</Text>
-      <View style={styles.infoValueWrap}>{children}</View>
-    </View>
-  );
-  return onPress ? (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.7} accessibilityRole="button">
-      {body}
-    </TouchableOpacity>
-  ) : (
-    body
-  );
-}
-
 function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
   return StyleSheet.create({
     sheet: {
@@ -345,30 +307,15 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     name: { ...APP_TYPE.screenTitle, color: tokens.colors.text.primary, flexShrink: 1, textAlign: 'center' },
     meta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
     cta: { marginTop: 16, borderRadius: 999 },
-    moreBtn: {
-      position: 'absolute',
-      top: 0,
-      left: APP_LAYOUT.screenPaddingHorizontal,
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 2,
-    },
-    infoCard: { alignSelf: 'stretch', borderRadius: 24, paddingHorizontal: APP_LAYOUT.cardPadding, marginTop: 20 },
-    infoRow: {
-      flexDirection: 'row-reverse',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      minHeight: 52,
-      gap: 12,
-    },
-    infoLabel: { ...APP_TYPE.cardBody, color: tokens.colors.text.secondary, textAlign: 'right' },
-    infoValueWrap: { flexShrink: 1, alignItems: 'flex-start' },
-    infoValue: { ...APP_TYPE.cardBody, fontWeight: '600', color: tokens.colors.text.primary, fontVariant: ['tabular-nums'] },
-    infoMuted: { color: tokens.colors.text.tertiary, fontWeight: '400' },
-    infoDivider: { height: StyleSheet.hairlineWidth, backgroundColor: tokens.colors.border.divider },
-    rankValue: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    moreBtn: { position: 'absolute', top: 0, left: APP_LAYOUT.screenPaddingHorizontal, zIndex: 2 },
+    rankStrip: { alignSelf: 'stretch', borderRadius: 24, padding: APP_LAYOUT.cardPadding, marginTop: 16, gap: 12 },
+    rankStripTop: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
+    rankName: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
+    rankNameText: { ...APP_TYPE.cardTitle },
+    rankTenure: { ...APP_TYPE.cardBody, color: tokens.colors.text.secondary, fontVariant: ['tabular-nums'] },
+    // Fills from the right, in reading direction
+    rankTrack: { height: 6, borderRadius: 3, overflow: 'hidden', flexDirection: 'row-reverse' },
+    rankFill: { height: '100%', borderRadius: 3 },
+    rankNext: { ...APP_TYPE.caption, color: tokens.colors.text.secondary, textAlign: 'right', fontVariant: ['tabular-nums'] },
   });
 }

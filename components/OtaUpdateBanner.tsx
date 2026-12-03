@@ -28,20 +28,21 @@ export default function OtaUpdateBanner() {
   const insets = useSafeAreaInsets();
   const [ready, setReady] = useState(false);
   const [dismissed, setDismissed] = useState(false);
-  const [restarting, setRestarting] = useState(false);
   const busy = useRef(false);
   const lastCheck = useRef(0);
 
-  // The update is already downloaded — the button just shows it's working and the app reloads
+  // The update is already downloaded — reload straight away, no spinner or re-render in between,
+  // so the screen goes directly to the splash
+  const reloading = useRef(false);
   const restart = useCallback(() => {
-    if (restarting) return;
+    if (reloading.current) return;
+    reloading.current = true;
     void HapticFeedback.impactLight();
-    setRestarting(true);
     void Updates.reloadAsync().catch((e) => {
       logger.warn(TAG, 'reload failed', e);
-      setRestarting(false);
+      reloading.current = false;
     });
-  }, [restarting]);
+  }, []);
 
   const check = useCallback(async () => {
     if (__DEV__ || !Updates.isEnabled || busy.current || ready) return;
@@ -79,7 +80,7 @@ export default function OtaUpdateBanner() {
       animationType="fade"
       statusBarTranslucent
       onRequestClose={() => {
-        if (!restarting) setDismissed(true);
+        if (!reloading.current) setDismissed(true);
       }}
     >
       <View style={[styles.root, { backgroundColor: colors.background.primary, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
@@ -99,8 +100,6 @@ export default function OtaUpdateBanner() {
             variant="primary"
             size="lg"
             fullWidth
-            loading={restarting}
-            disabled={restarting}
             onPress={restart}
           />
           <UIButton
@@ -108,7 +107,6 @@ export default function OtaUpdateBanner() {
             variant="ghost"
             size="lg"
             fullWidth
-            disabled={restarting}
             textStyle={{ color: colors.text.secondary }}
             onPress={() => setDismissed(true)}
           />

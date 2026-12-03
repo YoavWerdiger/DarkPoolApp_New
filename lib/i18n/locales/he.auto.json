@@ -1230,7 +1230,10 @@
     "qaMute": "השתקה",
     "qaMuted": "מושתק",
     "qaStarred": "מסומנות",
-    "qaAdd": "הוספה"
+    "qaAdd": "הוספה",
+    "online": "{{v0}} מחוברים",
+    "admin": "מנהל",
+    "you": "את/ה"
   },
   "screens__Portfolios__tabs__TransactionsTab": {
     "s1": "מחיקת טרנזקציה",

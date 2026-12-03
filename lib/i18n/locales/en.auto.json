@@ -2048,7 +2048,10 @@
     "qaMute": "Mute",
     "qaMuted": "Muted",
     "qaStarred": "Starred",
-    "qaAdd": "Add"
+    "qaAdd": "Add",
+    "online": "{{v0}} online",
+    "admin": "Admin",
+    "you": "You"
   },
   "screens__Portfolios__tabs__TransactionsTab": {
     "s1": "Delete transaction",

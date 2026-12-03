@@ -19,11 +19,15 @@ import { CommonActions, useFocusEffect, useNavigation, useRoute } from '@react-n
 import { useLockParentDrawerWhileFocused } from '../../hooks/useLockParentDrawerWhileFocused';
 import { scheduleAfterNavigationTransition } from '../../hooks/afterNavigationTransition';
 import { ChatGroupMember, ChatMemberRole } from '../../types/chat.types';
-import { Ionicons } from '@expo/vector-icons';
 import {
+  Bell,
+  BellOff,
   ChevronDown,
+  Play,
   Star,
+  UserPlus,
   Users,
+  type LucideIcon,
 } from '../../components/ui/icons';
 import { Collapsible } from '../../components/ui/Collapsible';
 import UICard from '../../components/ui/UICard';
@@ -115,7 +119,7 @@ export default function ChatGroupInfoScreen() {
         thumbnail: msg.media_thumbnail_url || msg.media_url!,
         type: msg.message_type,
       }))
-      .slice(0, 9); // Show max 9 items in grid
+      .slice(0, 4); // One row of four — «הצג הכל» opens the gallery
   }, [messages, groupId]);
 
   const [gallerySignedThumbs, setGallerySignedThumbs] = useState<Record<string, string>>({});
@@ -442,41 +446,29 @@ export default function ChatGroupInfoScreen() {
 
   const renderMemberRow = (member: ChatGroupMember) => {
     const { isOnline, label } = getMemberPresence(member);
+    const isMe = member.user_id === user?.id;
+    const role = member.role === 'admin' ? i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.admin') : isMe ? i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.you') : null;
     return (
       <TouchableOpacity
         style={styles.memberRow}
         onPress={() => handleMemberPress(member)}
-        disabled={!isAdmin && member.user_id !== user?.id}
+        disabled={!isAdmin && !isMe}
         activeOpacity={0.7}
       >
-        {label ? (
-          <Text
-            style={isOnline ? styles.onlineText : styles.lastSeenText}
-            numberOfLines={1}
-          >
-            {isolateNumericRuns(label)}
-          </Text>
-        ) : null}
+        {/* Role — quiet text at the row's end, no coloured badge */}
+        {role ? <Text style={styles.memberRole}>{role}</Text> : null}
         <View style={styles.menuTextCol}>
           <View style={styles.memberNameRow}>
-            {member.user_id === user?.id ? (
-              <Text style={styles.youLabel}>{i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s27')}</Text>
-            ) : null}
-            {member.role === 'admin' ? (
-              <View style={styles.adminBadge}>
-                <Star size={10} color={DesignTokens.colors.warning.main} strokeWidth={2} />
-                <Text style={styles.adminBadgeText}>{i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s28')}</Text>
-              </View>
-            ) : null}
-            <UserBadges
-              userId={member.user_id}
-              size={badgeSizeForLineHeight(20)}
-              style={styles.memberBadges}
-            />
+            <UserBadges userId={member.user_id} size={badgeSizeForLineHeight(20)} style={styles.memberBadges} />
             <Text style={styles.memberName} numberOfLines={1}>
               {member.user?.display_name || i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s29')}
             </Text>
           </View>
+          {label ? (
+            <Text style={[styles.memberStatus, isOnline && { color: DesignTokens.colors.success.main }]} numberOfLines={1}>
+              {isolateNumericRuns(label)}
+            </Text>
+          ) : null}
         </View>
         <View style={styles.leadingIcon}>
           {/* לחיצה על התמונה — הפרופיל הציבורי (לחיצה על השורה נשארת לניהול) */}
@@ -491,9 +483,7 @@ export default function ChatGroupInfoScreen() {
               <Image source={{ uri: member.user.profile_picture }} style={styles.memberAvatar} />
             ) : (
               <View style={styles.memberAvatarPlaceholder}>
-                <Text style={styles.memberAvatarText}>
-                  {member.user?.display_name?.charAt(0) || '?'}
-                </Text>
+                <Text style={styles.memberAvatarText}>{member.user?.display_name?.charAt(0) || '?'}</Text>
               </View>
             )}
             {isOnline ? <View style={styles.avatarOnlineDot} /> : null}
@@ -531,6 +521,8 @@ export default function ChatGroupInfoScreen() {
     );
   }
 
+  const onlineCount = sortedMembers.filter((m) => getMemberPresence(m).isOnline).length;
+
   const groupAvatar =
     groupChatIcon(currentGroup.name, isDarkMode) ||
     (currentGroup.avatar_url ? { uri: currentGroup.avatar_url } : null);
@@ -559,7 +551,14 @@ export default function ChatGroupInfoScreen() {
                 {chatGroupDisplayName(currentGroup.name)}
               </Text>
               <Text style={styles.groupStatus}>
-                {isolateNumericRuns(i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s33', { v0: sortedMembers.length }))}
+                {isolateNumericRuns(
+                  [
+                    i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s33', { v0: sortedMembers.length }),
+                    onlineCount > 0 ? i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.online', { v0: onlineCount }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · '),
+                )}
               </Text>
               {currentGroup.description ? (
                 <Text style={styles.aboutText}>{currentGroup.description}</Text>
@@ -569,7 +568,7 @@ export default function ChatGroupInfoScreen() {
           {/* פעולות מהירות — מה שמשתמשים בו הכי הרבה, מתחת לראש (כמו בפרטי קבוצה ב-iOS) */}
           <View style={styles.quickRow}>
             <QuickAction
-              icon={isMuted ? 'notifications-off-outline' : 'notifications-outline'}
+              icon={isMuted ? BellOff : Bell}
               label={isMuted ? i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaMuted') : i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaMute')}
               active={isMuted}
               onPress={() => {
@@ -580,7 +579,7 @@ export default function ChatGroupInfoScreen() {
               tokens={DesignTokens}
             />
             <QuickAction
-              icon="star-outline"
+              icon={Star}
               label={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaStarred')}
               onPress={() => {
                 void HapticFeedback.selection();
@@ -591,7 +590,7 @@ export default function ChatGroupInfoScreen() {
             />
             {isAdmin ? (
               <QuickAction
-                icon="person-add-outline"
+                icon={UserPlus}
                 label={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaAdd')}
                 onPress={() => {
                   void HapticFeedback.selection();
@@ -617,8 +616,8 @@ export default function ChatGroupInfoScreen() {
                 </TouchableOpacity>
               ) : undefined,
             )}
-            <UICard variant="soft" padding="none" style={styles.sectionSurface}>
-              <View style={styles.sectionBody}>
+            <View>
+              <View>
                 {groupMediaItems.length > 0 ? (
                   <View style={styles.mediaGrid}>
                     {groupMediaItems.map((item) => (
@@ -634,7 +633,7 @@ export default function ChatGroupInfoScreen() {
                         />
                         {item.type === 'video' && (
                           <View style={[styles.videoBadge, galleryVideoCornerStyle]}>
-                            <Ionicons name="play" size={12} color={PURE_WHITE} />
+                            <Play size={11} color={PURE_WHITE} fill={PURE_WHITE} strokeWidth={2} />
                           </View>
                         )}
                       </TouchableOpacity>
@@ -642,7 +641,7 @@ export default function ChatGroupInfoScreen() {
                   </View>
                 ) : null}
               </View>
-            </UICard>
+            </View>
           </View>
           ) : null}
 
@@ -787,11 +786,6 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     alignItems: 'center',
     paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
   },
-  heroCard: {
-    borderRadius: UI_CARD_RADIUS,
-    overflow: 'hidden',
-    backgroundColor: tokens.colors.background.cardSolid,
-  },
   heroBlock: {
     alignItems: 'center',
     paddingTop: 8,
@@ -807,8 +801,8 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
   },
   quickTile: {
     flex: 1,
-    minHeight: 68,
-    borderRadius: 14,
+    minHeight: 72,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
@@ -857,20 +851,18 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     ...settingsCaptionType,
     color: tokens.colors.text.primary,
   },
-  sectionBody: {
-    paddingHorizontal: APP_LAYOUT.cardPadding,
-    paddingVertical: APP_LAYOUT.cardPadding,
-  },
   avatar: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
+    width: 104,
+    height: 104,
+    borderRadius: 52,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: tokens.colors.border.divider,
     marginBottom: APP_LAYOUT.cardStackGap,
   },
   avatarPlaceholder: {
-    width: 108,
-    height: 108,
-    borderRadius: 54,
+    width: 104,
+    height: 104,
+    borderRadius: 52,
     marginBottom: APP_LAYOUT.cardStackGap,
     backgroundColor: tokens.colors.background.tertiary,
     justifyContent: 'center',
@@ -890,28 +882,23 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     textAlign: 'center',
     writingDirection: TEXT_DIR,
   },
-  heroDivider: {
-    alignSelf: 'stretch',
-    height: 1,
-    backgroundColor: tokens.colors.border.divider,
-    marginTop: APP_LAYOUT.cardTitleToBodyGap,
-    marginBottom: APP_LAYOUT.cardTitleToBodyGap,
-  },
   aboutText: {
     ...settingsBodyType,
     color: tokens.colors.text.secondary,
     textAlign: 'center',
     writingDirection: TEXT_DIR,
+    marginTop: 8,
+    maxWidth: 320,
   },
+  // One row of four square thumbnails straight on the page — the photos are the content
   mediaGrid: {
     ...chatRtlRow,
-    flexWrap: 'wrap',
-    gap: tokens.spacing.xs,
+    gap: 6,
   },
   mediaItem: {
-    width: '31%',
+    flex: 1,
     aspectRatio: 1,
-    borderRadius: tokens.borderRadius.md,
+    borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -925,11 +912,6 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     borderRadius: tokens.borderRadius.sm,
     padding: 4,
   },
-  emptyMediaText: {
-    ...settingsHebrewText,
-    ...settingsMetaType,
-    color: tokens.colors.text.tertiary,
-  },
   menuRow: {
     flexDirection: 'row',
     direction: ROOT_DIR,
@@ -941,7 +923,7 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     flexDirection: 'row',
     direction: ROOT_DIR,
     alignItems: 'center',
-    paddingVertical: 7,
+    paddingVertical: 10,
     paddingHorizontal: APP_LAYOUT.cardPadding,
   },
   menuTextCol: {
@@ -971,14 +953,14 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     position: 'relative',
   },
   memberAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
   },
   memberAvatarPlaceholder: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: tokens.colors.background.primary,
     justifyContent: 'center',
     alignItems: 'center',
@@ -1015,58 +997,17 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     flexShrink: 1,
     color: tokens.colors.text.primary,
   },
-  adminBadge: {
-    flexDirection: 'row',
-    direction: ROOT_DIR,
-    alignItems: 'center',
-    backgroundColor: tokens.colors.warning.main + '20',
-    paddingHorizontal: tokens.spacing.xs,
-    paddingVertical: 2,
-    borderRadius: tokens.borderRadius.md,
-    marginRight: 4,
-  },
-  adminBadgeText: {
+  memberStatus: {
     ...settingsHebrewText,
     ...settingsCaption2Type,
-    marginLeft: 4,
-    color: tokens.colors.warning.main,
-  },
-  youLabel: {
-    ...settingsHebrewText,
-    ...settingsMetaType,
-    marginRight: 4,
     color: tokens.colors.text.secondary,
+    marginTop: 2,
   },
-  onlineText: {
+  memberRole: {
     ...settingsHebrewText,
-    ...settingsMetaType,
-    flexShrink: 1,
+    ...settingsCaption2Type,
+    color: tokens.colors.text.tertiary,
     marginRight: 12,
-    color: tokens.colors.text.secondary,
-  },
-  lastSeenText: {
-    ...settingsHebrewText,
-    ...settingsMetaType,
-    flexShrink: 1,
-    marginRight: 12,
-    color: tokens.colors.text.secondary,
-  },
-  addButton: {
-    flexDirection: 'row',
-    direction: ROOT_DIR,
-    alignItems: 'center',
-  },
-  addButtonText: {
-    ...settingsHebrewText,
-    ...settingsCaptionType,
-    marginLeft: 12,
-    color: tokens.colors.text.primary,
-  },
-  errorText: {
-    ...settingsBodyType,
-    color: tokens.colors.text.secondary,
-    textAlign: 'center',
-    writingDirection: TEXT_DIR,
   },
   promptOverlay: {
     flex: 1,
@@ -1120,14 +1061,14 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
 
 /** אריח פעולה מהירה: אייקון + תווית; active = מצב דלוק (למשל מושתק) בגוון רך */
 function QuickAction({
-  icon,
+  icon: Icon,
   label,
   onPress,
   active = false,
   styles,
   tokens,
 }: {
-  icon: React.ComponentProps<typeof Ionicons>['name'];
+  icon: LucideIcon;
   label: string;
   onPress: () => void;
   active?: boolean;
@@ -1146,7 +1087,7 @@ function QuickAction({
         pressed && { transform: [{ scale: 0.97 }] },
       ]}
     >
-      <Ionicons name={icon} size={22} color={tokens.colors.text.primary} />
+      <Icon size={22} color={tokens.colors.text.primary} strokeWidth={1.75} />
       <Text style={[styles.quickLabel, { color: tokens.colors.text.primary }]} numberOfLines={1}>
         {label}
       </Text>

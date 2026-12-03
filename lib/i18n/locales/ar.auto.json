@@ -1230,7 +1230,10 @@
     "qaMute": "كتم",
     "qaMuted": "مكتوم",
     "qaStarred": "المميزة",
-    "qaAdd": "إضافة"
+    "qaAdd": "إضافة",
+    "online": "{{v0}} متصلون",
+    "admin": "مشرف",
+    "you": "أنت"
   },
   "screens__Portfolios__tabs__TransactionsTab": {
     "s1": "حذف المعاملة",

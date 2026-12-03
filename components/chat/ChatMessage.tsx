@@ -901,7 +901,7 @@ function ChatMessage({
             ) : null}
             <UserNameRow
               userId={message.sender_id}
-              size={badgeSizeForLineHeight(APP_TYPE.cardSubtitle.lineHeight)}
+              size={badgeSizeForLineHeight(centered ? 22 : APP_TYPE.cardSubtitle.lineHeight)}
               style={
                 (message.message_type === MessageType.IMAGE ||
                  message.message_type === MessageType.VIDEO ||
@@ -913,6 +913,7 @@ function ChatMessage({
             <Text numberOfLines={1} style={[
               styles.senderNameInside,
               styles.senderNameInRow,
+              centered && styles.centeredSenderName,
               { color: senderColor },
             ]}>
               {message.sender!.display_name}

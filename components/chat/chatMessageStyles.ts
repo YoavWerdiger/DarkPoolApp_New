@@ -180,15 +180,22 @@ export const createStyles = (tokens: any) => {
   senderNameTouch: {
     alignSelf: 'stretch',
   },
+  // Announcements: a full-width bubble, so the sender reads like a post author — bigger photo and name
   centeredSenderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 10,
+    marginBottom: 6,
   },
   centeredSenderAvatar: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+  },
+  centeredSenderName: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '600',
   },
   // שורת שם + תגים; ריפוד המדיה עבר מהטקסט לשורה
   senderNameRow: {

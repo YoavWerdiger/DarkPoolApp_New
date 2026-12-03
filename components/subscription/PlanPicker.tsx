@@ -565,11 +565,12 @@ const styles = StyleSheet.create({
     marginTop: APP_LAYOUT.titleSubtitleGap,
     textAlign: 'right',
   },
+  // צמוד לשם המסלול — מרווח כותרת → שורה מתחתיה מהסקאלה (לא מרווח בין רכיבים)
   strikeRow: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 8,
-    marginTop: APP_LAYOUT.componentGap,
+    marginTop: APP_LAYOUT.titleSubtitleGap,
   },
   strikePrice: {
     fontSize: APP_TYPE.cardTitle.fontSize,

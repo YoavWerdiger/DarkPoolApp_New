@@ -3,7 +3,7 @@ import { appLocale } from '../../lib/i18n/locale';
 /**
  * Tapping a member opens a short sheet over the current screen (not a page):
  * photo (in the rank ring when they have a rank), name and badges, rank and tenure, member since.
- * Report / block live behind ⋯ for other people; your own sheet offers «עריכת פרופיל».
+ * Others get the follow CTA with report / block side by side under it; your own sheet offers «עריכת פרופיל».
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -31,9 +31,7 @@ import {
   unfollowUser,
   type PublicUserProfile,
 } from '../../services/userFollowService';
-import { showAppDialog, legacyAlert } from '../../utils/appDialog';
-import { MoreHorizontal } from '../../components/ui/icons';
-import { DayNavBlurButton, DRAWER_MENU_BUTTON_SIZE } from '../../components/ui/DayNavBlurButton';
+import { legacyAlert } from '../../utils/appDialog';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { blockFlow, reportFlow, unblockFlow } from '../../components/moderation/contentActions';
 import { useBlockedUsers } from '../../hooks/useBlockedUsers';
@@ -145,18 +143,14 @@ export default function PublicProfileScreen({ route, navigation }: any) {
     }
   }, [followBusy, following, isSelf, userId]);
 
-  const openMoreMenu = useCallback(async () => {
+  const report = useCallback(async () => {
     void HapticFeedback.selection();
-    const choice = await showAppDialog({
-      title: name || i18n.t(`${K}more`),
-      buttons: [
-        { text: i18n.t(`${K}report`) },
-        isBlocked ? { text: i18n.t(`${K}unblock`) } : { text: i18n.t(`${K}block`), style: 'destructive' as const },
-        { text: i18n.t(`${K}cancel`), style: 'cancel' as const },
-      ],
-    });
-    if (choice === 0) await reportFlow({ targetType: 'user', targetId: userId, targetUserId: userId, targetName: name });
-    else if (choice === 1) await (isBlocked ? unblockFlow(userId) : blockFlow(userId, name));
+    await reportFlow({ targetType: 'user', targetId: userId, targetUserId: userId, targetName: name });
+  }, [name, userId]);
+
+  const toggleBlock = useCallback(async () => {
+    void HapticFeedback.selection();
+    await (isBlocked ? unblockFlow(userId) : blockFlow(userId, name));
   }, [isBlocked, name, userId]);
 
   const openRanks = () => {
@@ -177,15 +171,6 @@ export default function PublicProfileScreen({ route, navigation }: any) {
         showBrandBackground={false}
       >
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
-
-          {!isSelf && userId ? (
-            // Report / block stay one tap away, out of the way
-            <View style={styles.moreBtn}>
-              <DayNavBlurButton size={DRAWER_MENU_BUTTON_SIZE} onPress={() => void openMoreMenu()} accessibilityLabel={i18n.t(`${K}more`)}>
-                <MoreHorizontal size={24} color={tokens.colors.text.primary} strokeWidth={2} />
-              </DayNavBlurButton>
-            </View>
-          ) : null}
 
           {loading && !profile ? (
             <View style={styles.loading}>
@@ -279,6 +264,26 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                   onPress={() => void toggleFollow()}
                 />
               ) : null}
+              {!isSelf && userId ? (
+                // Report and block, side by side under the follow CTA
+                <View style={styles.modRow}>
+                  <UIButton
+                    title={i18n.t(`${K}report`)}
+                    variant="secondary"
+                    size="lg"
+                    style={styles.modBtn}
+                    onPress={() => void report()}
+                  />
+                  <UIButton
+                    title={isBlocked ? i18n.t(`${K}unblock`) : i18n.t(`${K}block`)}
+                    variant="secondary"
+                    size="lg"
+                    style={styles.modBtn}
+                    textStyle={isBlocked ? undefined : { color: tokens.colors.danger.main }}
+                    onPress={() => void toggleBlock()}
+                  />
+                </View>
+              ) : null}
               {isSelf ? (
                 <UIButton
                   title={i18n.t(`${K}s16`)}
@@ -325,7 +330,9 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     statValue: { ...APP_TYPE.cardTitle, color: tokens.colors.text.primary, fontVariant: ['tabular-nums'] },
     statLabel: { ...APP_TYPE.caption, color: tokens.colors.text.secondary },
     statDivider: { width: StyleSheet.hairlineWidth, height: 32 },
-    moreBtn: { position: 'absolute', top: 0, left: APP_LAYOUT.screenPaddingHorizontal, zIndex: 2 },
+    // Report on the right, block on the left (reading order)
+    modRow: { flexDirection: 'row-reverse', alignSelf: 'stretch', gap: 12, marginTop: 12 },
+    modBtn: { flex: 1, borderRadius: 999, backgroundColor: tokens.colors.background.cardSolid },
     rankStrip: { alignSelf: 'stretch', borderRadius: 24, padding: APP_LAYOUT.cardPadding, marginTop: 16, gap: 12 },
     rankStripTop: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
     rankName: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },

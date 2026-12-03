@@ -227,10 +227,6 @@ export const CoursesScreen: React.FC = () => {
   // ~85% מהמסך — רואים שיש כרטיס נוסף בצד
   const courseCardWidth = Math.round(Math.min(screenW * 0.85, 420));
   const listBottomPadding = mainTabsHeight + 28;
-  // גובה הכרטיס = הגובה הנראה של הרשימה פחות המרווח התחתון (שכולל את סרגל הניווט של Android):
-  // הכפתור «המשך למידה» תמיד גלוי מעליו, והמלל הארוך נגלל בתוך הכרטיס
-  const [listViewportH, setListViewportH] = useState(0);
-  const courseCardHeight = listViewportH > 0 ? Math.max(360, listViewportH - listBottomPadding) : undefined;
   // רשימה אנכית: הלווייתנים ומתחתיהם האורקל (הסדר מ-selectAcademyCatalogCourses)
   // אקדמיה: שורה אופקית של כרטיסים מורחבים (כל המלל בכרטיס, CTA בתחתית) — בלי שיט
   const renderCourseList = (list: CourseWithProgress[]) => (
@@ -248,7 +244,6 @@ export const CoursesScreen: React.FC = () => {
           course={course}
           width={courseCardWidth}
           fillHeight
-          height={courseCardHeight}
           expanded
           ctaLabel={cardCtaLabel(course)}
           hasAccess={isPurchaseCourse(course.id) ? purchasedAccess === true : hasAcademyCourseAccess(course, isPremium)}
@@ -300,10 +295,7 @@ export const CoursesScreen: React.FC = () => {
             </DayNavBlurButton>
           }
         />
-        <ScrollView onScroll={refreshRing.onScroll} onLayout={(e) => {
-            refreshRing.onLayout(e);
-            setListViewportH(e.nativeEvent.layout.height);
-          }} scrollEventThrottle={16}
+        <ScrollView onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
           style={styles.flex}
           contentContainerStyle={{ paddingBottom: listBottomPadding }}
           showsVerticalScrollIndicator={false}

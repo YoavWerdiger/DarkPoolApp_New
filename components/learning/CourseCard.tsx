@@ -8,7 +8,6 @@ import {
   StyleSheet,
   useWindowDimensions,
   Dimensions,
-  ScrollView,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -52,8 +51,6 @@ interface CourseCardProps {
   width?: number;
   /** בשורה אופקית: למתוח לגובה הכרטיס הגבוה בשורה (כל הכרטיסים באותו אורך, CTA בתחתית) */
   fillHeight?: boolean;
-  /** גובה קבוע לכרטיס (מתאים למסך): המלל נגלל בתוך הכרטיס והכפתור נשאר בתחתית — לא נחתך מתחת לסרגל הניווט */
-  height?: number;
   /** יש גישה לקורס (רכש / רשום) — «המשך למידה»; ברירת מחדל: רשום לקורס */
   hasAccess?: boolean;
   /** מצב מורחב (אקדמיה אופקית): כל המלל בתוך הכרטיס + CTA רחב בתחתית — בלי שיט */
@@ -77,7 +74,6 @@ export const CourseCard: React.FC<CourseCardProps> = ({
   onPress,
   width,
   fillHeight = false,
-  height,
   hasAccess,
   expanded = false,
   ctaLabel: ctaLabelOverride,
@@ -112,7 +108,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({
 
   return (
     <TouchableOpacity
-      style={[styles.wrapper, fillHeight && styles.fill, height ? { height } : null]}
+      style={[styles.wrapper, fillHeight && styles.fill]}
       onPress={() => {
         void HapticFeedback.impactLight();
         onPress(course);
@@ -122,8 +118,8 @@ export const CourseCard: React.FC<CourseCardProps> = ({
       <UICard
         variant="soft"
         padding="none"
-        style={[styles.card, (fillHeight || !!height) && styles.fillFlex]}
-        contentContainerStyle={fillHeight || !!height ? styles.fillFlex : undefined}
+        style={[styles.card, fillHeight && styles.fillFlex]}
+        contentContainerStyle={fillHeight ? styles.fillFlex : undefined}
       >
         <View style={styles.cover}>
           {course.cover_url ? (
@@ -151,14 +147,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({
 
         {expanded ? (
           // כל המלל בתוך הכרטיס (בלי שיט) — כותרת, תת-כותרת, למי מתאים, על הקורס, משך; CTA רחב בתחתית
-          <View style={[styles.body, styles.expandedBody, (fillHeight || !!height) && styles.fillFlex]}>
-            <ScrollView
-              style={height ? styles.fillFlex : undefined}
-              scrollEnabled={!!height}
-              nestedScrollEnabled
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.expandedScroll}
-            >
+          <View style={[styles.body, styles.expandedBody, fillHeight && styles.fillFlex]}>
             {/* flex: 0 — בעמודה titleBlock (flex: 1) תפס חצי מהמקום הפנוי והוריד את הטקסט */}
             <View style={[styles.titleBlock, styles.titleBlockExpanded]}>
               <Text style={[styles.title, styles.titleExpanded]} numberOfLines={2}>
@@ -183,9 +172,8 @@ export const CourseCard: React.FC<CourseCardProps> = ({
                 />
               </View>
             ) : null}
-            </ScrollView>
-            {fillHeight && !height ? <View style={{ flex: 1 }} /> : null}
-            <View pointerEvents="none" style={height ? styles.pinnedCta : undefined}>
+            {fillHeight ? <View style={{ flex: 1 }} /> : null}
+            <View pointerEvents="none">
               <UIButton title={ctaLabel} variant="primary" size="lg" fullWidth haptic={false} />
             </View>
           </View>
@@ -276,8 +264,6 @@ const createStyles = (
     fillFlex: {
       flex: 1,
     },
-    expandedScroll: { gap: APP_LAYOUT.cardTitleToBodyGap },
-    pinnedCta: { paddingTop: 12 },
     card: {
       width: '100%',
       borderRadius: ACADEMY_CARD_RADIUS,

@@ -186,7 +186,7 @@ export const createStyles = (tokens: any) => {
     justifyContent: 'flex-start',
     alignItems: 'center',
     alignSelf: 'stretch',
-    gap: 8,
+    gap: 6,
     marginBottom: 8,
   },
   centeredSenderAvatar: {

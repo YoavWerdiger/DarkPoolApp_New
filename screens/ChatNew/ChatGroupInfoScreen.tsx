@@ -567,6 +567,8 @@ export default function ChatGroupInfoScreen() {
               ) : null}
           </View>
 
+          </UICard>
+
           <View style={styles.quickRow}>
             <QuickAction
               icon={isMuted ? BellOff : Bell}
@@ -579,7 +581,6 @@ export default function ChatGroupInfoScreen() {
               styles={styles}
               tokens={DesignTokens}
             />
-            <View style={styles.quickDivider} />
             <QuickAction
               icon={Star}
               label={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaStarred')}
@@ -590,7 +591,6 @@ export default function ChatGroupInfoScreen() {
               styles={styles}
               tokens={DesignTokens}
             />
-            {isAdmin ? <View style={styles.quickDivider} /> : null}
             {isAdmin ? (
               <QuickAction
                 icon={UserPlus}
@@ -604,7 +604,6 @@ export default function ChatGroupInfoScreen() {
               />
             ) : null}
           </View>
-          </UICard>
 
           {groupMediaItems.length > 0 ? (
           <View style={styles.sectionBlock}>
@@ -790,7 +789,7 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     alignItems: 'center',
     paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
   },
-  heroCardWrap: { marginBottom: APP_LAYOUT.sectionGap - 8 },
+  heroCardWrap: { marginBottom: APP_LAYOUT.cardStackGap },
   heroBlock: {
     alignItems: 'center',
     paddingTop: 24,
@@ -798,25 +797,22 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     paddingHorizontal: APP_LAYOUT.cardPadding,
     gap: 4,
   },
-  // Segmented actions inside the card: equal columns, hairline above and between
+  // Quick actions as real buttons: separate card-coloured tiles side by side, across the card's width
   quickRow: {
     flexDirection: 'row',
     direction: ROOT_DIR,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: tokens.colors.border.divider,
+    gap: APP_LAYOUT.cardStackGap,
+    marginBottom: APP_LAYOUT.sectionGap - 8,
   },
   quickTile: {
     flex: 1,
-    minHeight: 64,
+    minHeight: 68,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 12,
-  },
-  quickDivider: {
-    width: StyleSheet.hairlineWidth,
-    marginVertical: 12,
-    backgroundColor: tokens.colors.border.divider,
+    backgroundColor: tokens.colors.background.cardSolid,
   },
   quickLabel: {
     ...settingsMetaType,
@@ -1095,7 +1091,7 @@ function QuickAction({
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
       // Plain style (no function style — it isn't applied here and the tile lost its flex:1)
-      style={[styles.quickTile, pressed && { backgroundColor: tokens.colors.background.primary }]}
+      style={[styles.quickTile, pressed && { transform: [{ scale: 0.97 }] }]}
     >
       <Icon size={20} color={active ? tokens.colors.text.accent : tokens.colors.text.primary} strokeWidth={1.75} />
       <Text style={[styles.quickLabel, { color: active ? tokens.colors.text.accent : tokens.colors.text.secondary }]} numberOfLines={1}>

@@ -23,7 +23,16 @@ import { RankSheet } from '../../components/ui/badges/RankSheet';
 import AvatarRankRing from '../../components/profile/AvatarRankRing';
 import { formatPaidTenure, rankColor, rankProgress, type RankMetal } from '../../components/ui/badges/userRank';
 import { useUserBadges } from '../../hooks/useUserBadges';
-import { fetchPublicUserProfile, type PublicUserProfile } from '../../services/userFollowService';
+import {
+  fetchPublicUserProfile,
+  fetchUserFollowStats,
+  followUser,
+  isFollowingUser,
+  unfollowUser,
+  type PublicUserProfile,
+} from '../../services/userFollowService';
+import { showAppDialog, legacyAlert } from '../../utils/appDialog';
+import { MoreHorizontal } from '../../components/ui/icons';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { blockFlow, reportFlow, unblockFlow } from '../../components/moderation/contentActions';
 import { useBlockedUsers } from '../../hooks/useBlockedUsers';
@@ -59,6 +68,9 @@ export default function PublicProfileScreen({ route, navigation }: any) {
   const [profile, setProfile] = useState<PublicUserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [rankOpen, setRankOpen] = useState(false);
+  const [stats, setStats] = useState({ followerCount: 0, followingCount: 0 });
+  const [following, setFollowing] = useState(false);
+  const [followBusy, setFollowBusy] = useState(false);
 
   const badges = useUserBadges(userId);
   const progress = badges?.paidDays != null ? rankProgress(badges.paidDays) : null;
@@ -73,9 +85,16 @@ export default function PublicProfileScreen({ route, navigation }: any) {
     if (!userId) return;
     let cancelled = false;
     setLoading(true);
-    void fetchPublicUserProfile(userId)
-      .then((p) => {
-        if (!cancelled) setProfile(p);
+    void Promise.all([
+      fetchPublicUserProfile(userId),
+      fetchUserFollowStats(userId).catch(() => ({ followerCount: 0, followingCount: 0 })),
+      isSelf ? Promise.resolve(false) : isFollowingUser(userId).catch(() => false),
+    ])
+      .then(([p, st, f]) => {
+        if (cancelled) return;
+        setProfile(p);
+        setStats(st);
+        setFollowing(f);
       })
       .catch(() => undefined)
       .finally(() => {
@@ -84,7 +103,7 @@ export default function PublicProfileScreen({ route, navigation }: any) {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, isSelf]);
 
   // The sheet slides down first, then the transparent route pops (optionally to somewhere else)
   const closeThen = useCallback(
@@ -106,6 +125,39 @@ export default function PublicProfileScreen({ route, navigation }: any) {
     return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString(appLocale(), { month: 'long', year: 'numeric' });
   })();
 
+  const toggleFollow = useCallback(async () => {
+    if (followBusy || isSelf) return;
+    const next = !following;
+    void HapticFeedback.selection();
+    setFollowBusy(true);
+    setFollowing(next);
+    setStats((st) => ({ ...st, followerCount: Math.max(0, st.followerCount + (next ? 1 : -1)) }));
+    try {
+      if (next) await followUser(userId);
+      else await unfollowUser(userId);
+    } catch {
+      setFollowing(!next);
+      setStats((st) => ({ ...st, followerCount: Math.max(0, st.followerCount + (next ? -1 : 1)) }));
+      legacyAlert(i18n.t(`${K}s10`), i18n.t(`${K}s11`));
+    } finally {
+      setFollowBusy(false);
+    }
+  }, [followBusy, following, isSelf, userId]);
+
+  const openMoreMenu = useCallback(async () => {
+    void HapticFeedback.selection();
+    const choice = await showAppDialog({
+      title: name || i18n.t(`${K}more`),
+      buttons: [
+        { text: i18n.t(`${K}report`) },
+        isBlocked ? { text: i18n.t(`${K}unblock`) } : { text: i18n.t(`${K}block`), style: 'destructive' as const },
+        { text: i18n.t(`${K}cancel`), style: 'cancel' as const },
+      ],
+    });
+    if (choice === 0) await reportFlow({ targetType: 'user', targetId: userId, targetUserId: userId, targetName: name });
+    else if (choice === 1) await (isBlocked ? unblockFlow(userId) : blockFlow(userId, name));
+  }, [isBlocked, name, userId]);
+
   const openRanks = () => {
     void HapticFeedback.selection();
     setRankOpen(true);
@@ -124,6 +176,19 @@ export default function PublicProfileScreen({ route, navigation }: any) {
         showBrandBackground={false}
       >
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+
+          {!isSelf && userId ? (
+            // Report / block stay one tap away, out of the way
+            <TouchableOpacity
+              onPress={() => void openMoreMenu()}
+              style={[styles.moreBtn, { backgroundColor: tokens.colors.background.cardSolid }]}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t(`${K}more`)}
+            >
+              <MoreHorizontal size={18} color={tokens.colors.text.primary} strokeWidth={2} />
+            </TouchableOpacity>
+          ) : null}
 
           {loading && !profile ? (
             <View style={styles.loading}>
@@ -156,6 +221,22 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                 </Text>
                 <UserBadges userId={userId} size={badgeSizeForLineHeight(APP_TYPE.screenTitle.lineHeight)} />
               </View>
+              {/* Followers · following, then the one action — Follow as the app's CTA */}
+              <Text style={styles.meta}>
+                {`${stats.followerCount.toLocaleString(appLocale())} ${i18n.t(`${K}s14`)} · ${stats.followingCount.toLocaleString(appLocale())} ${i18n.t(`${K}s15`)}`}
+              </Text>
+              {!isSelf ? (
+                <UIButton
+                  title={following ? i18n.t(`${K}s17`) : i18n.t(`${K}s18`)}
+                  variant={following ? 'secondary' : 'primary'}
+                  size="lg"
+                  fullWidth
+                  loading={followBusy}
+                  style={following ? { ...styles.cta, backgroundColor: tokens.colors.background.cardSolid } : styles.cta}
+                  onPress={() => void toggleFollow()}
+                />
+              ) : null}
+
               {/* Facts as a tidy card: rank, tenure, next rank, member since — label on one side, value on the other */}
               <View style={[styles.infoCard, { backgroundColor: tokens.colors.background.cardSolid }]}>
                 <InfoRow label={i18n.t(`${K}lRank`)} styles={styles} onPress={progress ? openRanks : undefined}>
@@ -196,26 +277,6 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                 ) : null}
               </View>
 
-              {!isSelf && userId ? (
-                // Report / block — two pills side by side at the bottom, block in red
-                <View style={styles.actionsRow}>
-                  <UIButton
-                    title={i18n.t(`${K}report`)}
-                    variant="secondary"
-                    size="lg"
-                    style={{ ...styles.actionPill, backgroundColor: tokens.colors.background.cardSolid }}
-                    onPress={() => void reportFlow({ targetType: 'user', targetId: userId, targetUserId: userId, targetName: name })}
-                  />
-                  <UIButton
-                    title={isBlocked ? i18n.t(`${K}unblock`) : i18n.t(`${K}block`)}
-                    variant="secondary"
-                    size="lg"
-                    style={{ ...styles.actionPill, backgroundColor: tokens.colors.background.cardSolid }}
-                    textStyle={isBlocked ? undefined : { color: tokens.colors.danger.main }}
-                    onPress={() => void (isBlocked ? unblockFlow(userId) : blockFlow(userId, name))}
-                  />
-                </View>
-              ) : null}
 
               {isSelf ? (
                 <UIButton
@@ -283,7 +344,18 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, maxWidth: '100%' },
     name: { ...APP_TYPE.screenTitle, color: tokens.colors.text.primary, flexShrink: 1, textAlign: 'center' },
     meta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
-    cta: { marginTop: 20, borderRadius: 999 },
+    cta: { marginTop: 16, borderRadius: 999 },
+    moreBtn: {
+      position: 'absolute',
+      top: 0,
+      left: APP_LAYOUT.screenPaddingHorizontal,
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 2,
+    },
     infoCard: { alignSelf: 'stretch', borderRadius: 24, paddingHorizontal: APP_LAYOUT.cardPadding, marginTop: 20 },
     infoRow: {
       flexDirection: 'row-reverse',
@@ -298,7 +370,5 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     infoMuted: { color: tokens.colors.text.tertiary, fontWeight: '400' },
     infoDivider: { height: StyleSheet.hairlineWidth, backgroundColor: tokens.colors.border.divider },
     rankValue: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    actionsRow: { flexDirection: 'row', alignSelf: 'stretch', gap: APP_LAYOUT.cardStackGap, marginTop: 20 },
-    actionPill: { flex: 1, borderRadius: 999 },
   });
 }

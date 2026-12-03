@@ -1,10 +1,11 @@
 import { StatusBar } from 'expo-status-bar';
 import { ROOT_DIR, dirIcon } from '../../lib/i18n/direction';
+import { getStoredLanguage, isRtlLanguage } from '../../lib/i18n/language';
 import i18n from '../../lib/i18n';
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { logger } from '../../utils/logger';
-import { View, Text, TouchableOpacity, StyleSheet, Modal, Pressable, Image, Dimensions, TextInput, KeyboardAvoidingView, Platform, ScrollView, FlatList, Animated, Keyboard } from 'react-native';
+import { I18nManager, View, Text, TouchableOpacity, StyleSheet, Modal, Pressable, Image, Dimensions, TextInput, KeyboardAvoidingView, Platform, ScrollView, FlatList, Animated, Keyboard } from 'react-native';
 import { ActivityIndicator } from '../ui/AppSpinner';
 import { enterCameraAudioSession, ensurePermissionOrSettings, exitCameraAudioSession , requestCameraWithDialog } from '../../lib/cameraSession';
 import { publishStoryOptimistic } from '../../lib/pendingStories';
@@ -91,6 +92,10 @@ import {
 import { s } from './addStory/addStoryStyles';
 import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
 
+/** «שיתוף» then the arrow, in reading order (right→left in Hebrew), whatever the native layout direction */
+const TEXT_THEN_ICON: 'row' | 'row-reverse' =
+  isRtlLanguage(getStoredLanguage()) === I18nManager.isRTL ? 'row' : 'row-reverse';
+
 export default function AddStoryFullScreen({ visible, onClose, onAdded, presentation = 'modal' }: AddStoryFullScreenProps) {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
@@ -128,6 +133,16 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
   const [isUploading, setIsUploading] = useState(false);
   const [textContent, setTextContent] = useState('');
   const [textBgIndex, setTextBgIndex] = useState(0);
+  /** With the keyboard up the colours sit right on top of it; without it they clear the mode switcher */
+  const [keyboardUp, setKeyboardUp] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setKeyboardUp(true));
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setKeyboardUp(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
   const [recentPhotos, setRecentPhotos] = useState<MediaRecentAsset[]>(
     () => peekMediaRecents('all')?.assets ?? [],
   );
@@ -1007,7 +1022,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                 <Text style={s.textCounter} pointerEvents="none">{textContent.length}/250</Text>
               </View>
 
-              <View style={[s.textBgPicker, { paddingBottom: insets.bottom + 52 }]}>
+              <View style={[s.textBgPicker, { paddingBottom: keyboardUp ? 10 : insets.bottom + 52 }]}>
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
@@ -1234,7 +1249,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
           <TouchableOpacity
             style={[
               s.sharePill,
-              { backgroundColor: tokens.colors.background.cardSolid },
+              { backgroundColor: tokens.colors.background.cardSolid, flexDirection: TEXT_THEN_ICON },
               (!textContent.trim() || isUploading) && { opacity: 0.4 },
             ]}
             onPress={handleShareText}
@@ -1469,7 +1484,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
             <TouchableOpacity
               onPress={handleShareMedia}
               disabled={isUploading}
-              style={[s.sharePill, { backgroundColor: tokens.colors.background.cardSolid }, isUploading && { opacity: 0.6 }]}
+              style={[s.sharePill, { backgroundColor: tokens.colors.background.cardSolid, flexDirection: TEXT_THEN_ICON }, isUploading && { opacity: 0.6 }]}
               activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s17')}

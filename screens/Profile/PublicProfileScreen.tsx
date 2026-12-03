@@ -231,11 +231,12 @@ export default function PublicProfileScreen({ route, navigation }: any) {
               {!isSelf ? (
                 <UIButton
                   title={following ? i18n.t(`${K}s17`) : i18n.t(`${K}s18`)}
-                  variant={following ? 'secondary' : 'primary'}
+                  variant="primary"
                   size="lg"
                   fullWidth
                   loading={followBusy}
-                  style={following ? { ...styles.cta, backgroundColor: tokens.colors.background.cardSolid } : styles.cta}
+                  // Always the app's CTA — the label tells the state («מעקב» / «במעקב»)
+                  style={styles.cta}
                   onPress={() => void toggleFollow()}
                 />
               ) : null}

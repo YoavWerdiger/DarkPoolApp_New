@@ -1751,13 +1751,10 @@
     "s30": "No commitment · cancel anytime",
     "s31": "Start with no commitment",
     "s32": "Secure payment · cancel anytime",
-    "premiumSub": "The community, live sessions and the full toolset",
-    "freeSub": "Get to know the app, no commitment",
     "off": "{{v0}}% off",
-    "perMonthEq": "Equals ₪{{v0}}/month · renews automatically",
-    "noCommitment": "No commitment · cancel anytime",
     "premiumIncludes": "Everything in Free, plus:",
-    "freeIncludes": "What's included:"
+    "freeIncludes": "What's included:",
+    "autoRenewLine": "Renews automatically · cancel anytime in store settings"
   },
   "components__profile__TickerPickSheet": {
     "s1": "Add stocks",

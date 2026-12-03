@@ -6,7 +6,6 @@ import { appLocale } from '../../lib/i18n/locale';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { View, Text, TouchableOpacity, StyleSheet, Pressable, ScrollView } from 'react-native';
-import { ActivityIndicator } from '../ui/AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from '../ui/DesignTokens';
 import UIButton from '../ui/UIButton';
@@ -235,33 +234,25 @@ export default function PlanPicker({
     const label =
       selected && continueLabel ? continueLabel : resolveContinueLabel(mode, planId, currentPlanId);
     return (
-      <Pressable
+      // בתחתית הכרטיס (marginTop: auto) — הכרטיסים בקרוסלה באותו גובה, אז הכפתורים מיושרים
+      <View style={styles.cardCtaWrap}>
+      <UIButton
+        title={label}
+        variant="primary"
+        size="lg"
+        fullWidth
+        disabled={disabled}
+        loading={loading && selected}
         onPress={() => {
           if (disabled || loading) return;
-          void HapticFeedback.impactLight();
           if (selected) onContinue();
           else {
             pendingContinue.current = planId;
             onSelect(planId);
           }
         }}
-        disabled={disabled || loading}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: disabled || loading }}
-        style={({ pressed }) => [
-          styles.cardCta,
-          { backgroundColor: tokens.colors.text.primary, opacity: disabled ? 0.35 : 1 },
-          pressed && !disabled ? { transform: [{ scale: 0.98 }] } : null,
-        ]}
-      >
-        {loading && selected ? (
-          <ActivityIndicator color={tokens.colors.background.primary} />
-        ) : (
-          <Text style={[styles.cardCtaText, { color: tokens.colors.background.primary }]} numberOfLines={1}>
-            {label}
-          </Text>
-        )}
-      </Pressable>
+      />
+      </View>
     );
   };
 
@@ -312,9 +303,6 @@ export default function PlanPicker({
                 </View>
               ) : null}
             </View>
-            <Text style={[styles.planSub, { color: tokens.colors.text.secondary }]} numberOfLines={2}>
-              {T('premiumSub')}
-            </Text>
 
             {showPrice ? (() => {
               const monthlyPrice = (premiumPlans.find((pl) => pl.period === 'monthly')?.price ?? activePremium.price);
@@ -340,21 +328,16 @@ export default function PlanPicker({
                     <Text style={[styles.priceBig, { color: tokens.colors.text.primary }]}>{billed}</Text>
                     <Text style={[styles.priceUnit, { color: tokens.colors.text.secondary }]}>{formatPlanPeriod(activePremium.period)}</Text>
                   </View>
-                  <Text style={[styles.priceNote, { color: tokens.colors.text.secondary }]}>
-                    {multiMonth
-                      ? T('perMonthEq', { v0: perMonth.toLocaleString(appLocale()) })
-                      : T('noCommitment')}
-                  </Text>
                 </>
               );
             })() : null}
-
-            {cardCta(activePremium.id)}
 
             {features(
               T('premiumIncludes'),
               activePremium.highlights.filter((h) => h !== i18n.t('auto.components__subscription__PlanPicker.s8')),
             )}
+
+            {cardCta(activePremium.id)}
           </TouchableOpacity>
   ) : null;
 
@@ -369,16 +352,12 @@ export default function PlanPicker({
       <View style={styles.planHead}>
         <Text style={[styles.planName, { color: tokens.colors.text.primary }]}>{freePlan.name}</Text>
       </View>
-      <Text style={[styles.planSub, { color: tokens.colors.text.secondary }]} numberOfLines={2}>
-        {T('freeSub')}
-      </Text>
       <View style={styles.priceRow}>
         <Text style={[styles.priceBig, { color: tokens.colors.text.primary }]}>₪0</Text>
         <Text style={[styles.priceUnit, { color: tokens.colors.text.secondary }]}>{i18n.t('auto.components__subscription__PlanPicker.s28')}</Text>
       </View>
-      <Text style={[styles.priceNote, { color: tokens.colors.text.secondary }]}>{i18n.t('auto.components__subscription__PlanPicker.s31')}</Text>
-      {cardCta(freePlan.id)}
       {features(T('freeIncludes'), freePlan.highlights)}
+      {cardCta(freePlan.id)}
     </TouchableOpacity>
   ) : null;
 
@@ -453,7 +432,10 @@ export default function PlanPicker({
       {premiumSelected ? (
         <View style={styles.trustRow}>
           <Ionicons name="lock-closed" size={13} color={tokens.colors.text.tertiary} />
-          <Text style={[styles.trustText, { color: tokens.colors.text.tertiary }]}>{i18n.t('auto.components__subscription__PlanPicker.s32')}</Text>
+          <Text style={[styles.trustText, { color: tokens.colors.text.tertiary }]}>
+            {/* חובה לפני רכישת מנוי (Apple 3.1.2): שהמנוי מתחדש אוטומטית — פעם אחת, מתחת לכרטיסים */}
+            {IAP_ENABLED ? T('autoRenewLine') : i18n.t('auto.components__subscription__PlanPicker.s32')}
+          </Text>
         </View>
       ) : null}
     </View>
@@ -547,8 +529,10 @@ const styles = StyleSheet.create({
     gap: 6,
     flexWrap: 'wrap',
   },
+  // שם המסלול — הכותרת של הכרטיס (סקאלת sectionTitle)
   planName: {
     ...appCardTitleStyle,
+    ...APP_TYPE.sectionTitle,
     width: undefined,
   },
   savePill: {
@@ -581,13 +565,6 @@ const styles = StyleSheet.create({
     marginTop: APP_LAYOUT.titleSubtitleGap,
     textAlign: 'right',
   },
-  planSub: {
-    ...appCardSubtitleStyle,
-    width: undefined,
-    marginTop: 2,
-    textAlign: 'right',
-    writingDirection: TEXT_DIR,
-  },
   strikeRow: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
@@ -602,18 +579,9 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     writingDirection: 'ltr',
   },
-  cardCta: {
-    marginTop: APP_LAYOUT.componentGap + 2,
-    minHeight: 48,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-  },
-  cardCtaText: {
-    fontSize: APP_TYPE.cardTitle.fontSize,
-    fontWeight: APP_TYPE.cardTitle.fontWeight,
-    writingDirection: TEXT_DIR,
+  cardCtaWrap: {
+    marginTop: 'auto',
+    paddingTop: APP_LAYOUT.componentGap + 6,
   },
   featuresLabel: {
     ...appCardTitleStyle,

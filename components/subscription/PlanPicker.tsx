@@ -6,6 +6,7 @@ import { appLocale } from '../../lib/i18n/locale';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { View, Text, TouchableOpacity, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { ActivityIndicator } from '../ui/AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from '../ui/DesignTokens';
 import UIButton from '../ui/UIButton';
@@ -99,6 +100,13 @@ function savingsLabel(description: string): string | null {
   return m ? i18n.t('auto.components__subscription__PlanPicker.s17', { v0: m[1] }) : null;
 }
 
+/** מחיר מלא אם משלמים חודש-חודש על אותה תקופה — המחיר המחוק בכרטיס */
+function fullPriceForPeriod(monthlyPrice: number, period: string): number {
+  return monthlyPrice * (PERIOD_MONTHS[period] ?? 1);
+}
+
+const T = (k: string, v?: Record<string, unknown>) => i18n.t(`auto.components__subscription__PlanPicker.${k}`, v);
+
 export function formatPlanPeriod(period: string): string {
   switch (period) {
     case 'monthly':
@@ -181,15 +189,7 @@ export default function PlanPicker({
   const premiumSelected = !!selectedPlanId && selectedPlanId !== 'free';
   const freeSelected = selectedPlanId === 'free';
 
-  const ctaText =
-    continueLabel ?? resolveContinueLabel(mode, selectedPlanId, currentPlanId);
 
-  const isDisabled =
-    continueDisabled ??
-    (!selectedPlanId ||
-      (mode === 'upgrade' &&
-        (!!selectedPlanId &&
-          (selectedPlanId === currentPlanId || selectedPlanId === 'free'))));
 
   const selectPlan = (id: string) => {
     if (selectedPlanId !== id) void HapticFeedback.selection();
@@ -204,16 +204,66 @@ export default function PlanPicker({
     },
   ];
 
-  const features = (items: string[]) => (
+  const features = (label: string, items: string[]) => (
     <View style={[styles.highlights, { borderTopColor: tokens.colors.border.divider }]}>
+      <Text style={[styles.featuresLabel, { color: tokens.colors.text.primary }]}>{label}</Text>
       {items.map((feature) => (
         <View key={feature} style={styles.highlightRow}>
-          <Ionicons name="checkmark" size={17} color={tokens.colors.text.secondary} />
-          <Text style={[styles.highlightText, { color: tokens.colors.text.primary }]}>{feature}</Text>
+          {/* וי ירוק בעיגול רך — כמו במחירון לדוגמה */}
+          <View style={[styles.checkDot, { backgroundColor: `${tokens.colors.primary.main}26` }]}>
+            <Ionicons name="checkmark" size={12} color={tokens.colors.primary.main} />
+          </View>
+          <Text style={[styles.highlightText, { color: tokens.colors.text.secondary }]}>{feature}</Text>
         </View>
       ))}
     </View>
   );
+
+  // הכפתור בתוך הכרטיס: לחיצה על כרטיס שלא נבחר בוחרת אותו וממשיכה מיד (אחרי שה-state מתעדכן)
+  const pendingContinue = useRef<string | null>(null);
+  useEffect(() => {
+    if (pendingContinue.current && pendingContinue.current === selectedPlanId) {
+      pendingContinue.current = null;
+      onContinue();
+    }
+  }, [selectedPlanId, onContinue]);
+  const cardCta = (planId: string) => {
+    const selected = selectedPlanId === planId;
+    const disabled =
+      (mode === 'upgrade' && (planId === currentPlanId || planId === 'free')) ||
+      (selected && (continueDisabled ?? false));
+    const label =
+      selected && continueLabel ? continueLabel : resolveContinueLabel(mode, planId, currentPlanId);
+    return (
+      <Pressable
+        onPress={() => {
+          if (disabled || loading) return;
+          void HapticFeedback.impactLight();
+          if (selected) onContinue();
+          else {
+            pendingContinue.current = planId;
+            onSelect(planId);
+          }
+        }}
+        disabled={disabled || loading}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: disabled || loading }}
+        style={({ pressed }) => [
+          styles.cardCta,
+          { backgroundColor: tokens.colors.text.primary, opacity: disabled ? 0.35 : 1 },
+          pressed && !disabled ? { transform: [{ scale: 0.98 }] } : null,
+        ]}
+      >
+        {loading && selected ? (
+          <ActivityIndicator color={tokens.colors.background.primary} />
+        ) : (
+          <Text style={[styles.cardCtaText, { color: tokens.colors.background.primary }]} numberOfLines={1}>
+            {label}
+          </Text>
+        )}
+      </Pressable>
+    );
+  };
 
 
   const perMonth = activePremium ? monthlyEquivalent(activePremium.price, activePremium.period) : 0;
@@ -253,51 +303,58 @@ export default function PlanPicker({
               }}
             />
 
+            {/* שם + שורת תיאור */}
             <View style={styles.planHead}>
               <Text style={[styles.planName, { color: tokens.colors.text.primary }]}>{i18n.t('auto.components__subscription__PlanPicker.s26')}</Text>
-              {savingsLabel(activePremium.description) && activePremium.period !== 'monthly' ? (
-                <View style={[styles.savePill, { backgroundColor: `${tokens.colors.primary.main}22` }]}>
-                  <Text style={[styles.saveText, { color: tokens.colors.primary.main }]}>
-                    {savingsLabel(activePremium.description)}
-                  </Text>
-                </View>
-              ) : null}
               {mode === 'upgrade' && currentPlanId === activePremium.id ? (
                 <View style={[styles.savePill, { backgroundColor: tokens.colors.background.tertiary }]}>
                   <Text style={[styles.saveText, { color: tokens.colors.text.primary }]}>{i18n.t('auto.components__subscription__PlanPicker.s27')}</Text>
                 </View>
               ) : null}
             </View>
+            <Text style={[styles.planSub, { color: tokens.colors.text.secondary }]} numberOfLines={2}>
+              {T('premiumSub')}
+            </Text>
 
-            {!showPrice ? null : IAP_ENABLED ? (
-              // מובייל: המחיר והמטבע מהחנות (Apple / Google) — חיוב מראש לכל התקופה, חידוש אוטומטי
-              <>
-                <View style={styles.priceRow}>
-                  <Text style={[styles.priceBig, { color: tokens.colors.text.primary }]}>
-                    {/* Until the store answers (or in Expo Go, where there's no store), the plan's own price — same steps as Apple */}
-                    {storePrices[activePremium.id]?.displayPrice ?? `₪${activePremium.price.toLocaleString(appLocale())}`}
+            {showPrice ? (() => {
+              const monthlyPrice = (premiumPlans.find((pl) => pl.period === 'monthly')?.price ?? activePremium.price);
+              const full = fullPriceForPeriod(monthlyPrice, activePremium.period);
+              const offPct = multiMonth && full > activePremium.price ? Math.round((1 - activePremium.price / full) * 100) : 0;
+              // החיוב בפועל הוא המחיר הבולט (דרישת Apple 3.1.2); השווי החודשי בשורה הקטנה
+              const billed = IAP_ENABLED
+                ? storePrices[activePremium.id]?.displayPrice ?? `₪${activePremium.price.toLocaleString(appLocale())}`
+                : `₪${activePremium.price.toLocaleString(appLocale())}`;
+              return (
+                <>
+                  {offPct > 0 ? (
+                    <View style={styles.strikeRow}>
+                      <Text style={[styles.strikePrice, { color: tokens.colors.text.danger }]}>
+                        ₪{full.toLocaleString(appLocale())}
+                      </Text>
+                      <View style={[styles.savePill, { backgroundColor: `${tokens.colors.primary.main}22` }]}>
+                        <Text style={[styles.saveText, { color: tokens.colors.primary.main }]}>{T('off', { v0: offPct })}</Text>
+                      </View>
+                    </View>
+                  ) : null}
+                  <View style={styles.priceRow}>
+                    <Text style={[styles.priceBig, { color: tokens.colors.text.primary }]}>{billed}</Text>
+                    <Text style={[styles.priceUnit, { color: tokens.colors.text.secondary }]}>{formatPlanPeriod(activePremium.period)}</Text>
+                  </View>
+                  <Text style={[styles.priceNote, { color: tokens.colors.text.secondary }]}>
+                    {multiMonth
+                      ? T('perMonthEq', { v0: perMonth.toLocaleString(appLocale()) })
+                      : T('noCommitment')}
                   </Text>
-                  <Text style={[styles.priceUnit, { color: tokens.colors.text.secondary }]}>{formatPlanPeriod(activePremium.period)}</Text>
-                </View>
-                <Text style={[styles.priceNote, { color: tokens.colors.text.secondary }]}>
-                  מתחדש אוטומטית · אפשר לבטל בכל עת בהגדרות החנות
-                </Text>
-              </>
-            ) : (
-              <>
-                <View style={styles.priceRow}>
-                  <Text style={[styles.priceBig, { color: tokens.colors.text.primary }]}>₪{perMonth}</Text>
-                  <Text style={[styles.priceUnit, { color: tokens.colors.text.secondary }]}>{i18n.t('auto.components__subscription__PlanPicker.s28')}</Text>
-                </View>
-                <Text style={[styles.priceNote, { color: tokens.colors.text.secondary }]}>
-                  {multiMonth
-                    ? i18n.t('auto.components__subscription__PlanPicker.s29', { v0: activePremium.price.toLocaleString(appLocale()), v1: PERIOD_MONTHS[activePremium.period] })
-                    : i18n.t('auto.components__subscription__PlanPicker.s30')}
-                </Text>
-              </>
-            )}
+                </>
+              );
+            })() : null}
 
-            {features(activePremium.highlights)}
+            {cardCta(activePremium.id)}
+
+            {features(
+              T('premiumIncludes'),
+              activePremium.highlights.filter((h) => h !== i18n.t('auto.components__subscription__PlanPicker.s8')),
+            )}
           </TouchableOpacity>
   ) : null;
 
@@ -312,12 +369,16 @@ export default function PlanPicker({
       <View style={styles.planHead}>
         <Text style={[styles.planName, { color: tokens.colors.text.primary }]}>{freePlan.name}</Text>
       </View>
+      <Text style={[styles.planSub, { color: tokens.colors.text.secondary }]} numberOfLines={2}>
+        {T('freeSub')}
+      </Text>
       <View style={styles.priceRow}>
         <Text style={[styles.priceBig, { color: tokens.colors.text.primary }]}>₪0</Text>
         <Text style={[styles.priceUnit, { color: tokens.colors.text.secondary }]}>{i18n.t('auto.components__subscription__PlanPicker.s28')}</Text>
       </View>
       <Text style={[styles.priceNote, { color: tokens.colors.text.secondary }]}>{i18n.t('auto.components__subscription__PlanPicker.s31')}</Text>
-      {features(freePlan.highlights)}
+      {cardCta(freePlan.id)}
+      {features(T('freeIncludes'), freePlan.highlights)}
     </TouchableOpacity>
   ) : null;
 
@@ -389,15 +450,6 @@ export default function PlanPicker({
         ) : null}
       </View>
 
-      <UIButton
-        title={ctaText}
-        variant="primary"
-        fullWidth
-        disabled={isDisabled || loading}
-        loading={loading}
-        onPress={onContinue}
-        style={styles.cta}
-      />
       {premiumSelected ? (
         <View style={styles.trustRow}>
           <Ionicons name="lock-closed" size={13} color={tokens.colors.text.tertiary} />
@@ -529,6 +581,48 @@ const styles = StyleSheet.create({
     marginTop: APP_LAYOUT.titleSubtitleGap,
     textAlign: 'right',
   },
+  planSub: {
+    ...appCardSubtitleStyle,
+    width: undefined,
+    marginTop: 2,
+    textAlign: 'right',
+    writingDirection: TEXT_DIR,
+  },
+  strikeRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: APP_LAYOUT.componentGap,
+  },
+  strikePrice: {
+    fontSize: APP_TYPE.cardTitle.fontSize,
+    lineHeight: APP_TYPE.cardTitle.lineHeight,
+    fontWeight: APP_TYPE.cardTitle.fontWeight,
+    textDecorationLine: 'line-through',
+    fontVariant: ['tabular-nums'],
+    writingDirection: 'ltr',
+  },
+  cardCta: {
+    marginTop: APP_LAYOUT.componentGap + 2,
+    minHeight: 48,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  cardCtaText: {
+    fontSize: APP_TYPE.cardTitle.fontSize,
+    fontWeight: APP_TYPE.cardTitle.fontWeight,
+    writingDirection: TEXT_DIR,
+  },
+  featuresLabel: {
+    ...appCardTitleStyle,
+    width: undefined,
+    fontSize: APP_TYPE.cardBody.fontSize,
+    textAlign: 'right',
+    writingDirection: TEXT_DIR,
+  },
+  checkDot: { width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   highlights: {
     marginTop: APP_LAYOUT.componentGap + 2,
     gap: 11,

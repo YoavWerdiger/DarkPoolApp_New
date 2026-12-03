@@ -64,14 +64,13 @@ describe('settings / group-info typography', () => {
     expect(groupInfoSrc).toMatch(/groupName: \{[\s\S]*?settingsHeroType/);
     expect(groupInfoSrc).toMatch(/sectionHeaderTitle: \{[\s\S]*?settingsGroupLabelStyle/);
     expect(groupInfoSrc).toMatch(/renderSectionHeader\(\s*'מדיה'/);
-    expect(groupInfoSrc).toMatch(/renderSectionHeader\('פעולות'\)/);
-    // הוסר: עיצוב / מבנה שונה בכוונה אחרי שהטסט נכתב (Soft UI, i18n, טופולוגיה)
+    // הוסר: כותרת «פעולות» — ההתראות והמסומנות עברו לאריחי פעולה מהירה מתחת לראש, והיציאה / מחיקה
+    // בכרטיס הרסני נפרד בתחתית בלי כותרת (כמו בפרטי קבוצה ב-iOS)
     expect(groupInfoSrc).not.toContain('renderCardHeader');
-    const mediaBlock = groupInfoSrc.slice(
-      groupInfoSrc.indexOf("renderSectionHeader("),
-      groupInfoSrc.indexOf("renderSectionHeader('פעולות')"),
-    );
+    const mediaBlock = groupInfoSrc.slice(groupInfoSrc.indexOf('renderSectionHeader('));
     expect(mediaBlock.indexOf('renderSectionHeader')).toBeLessThan(mediaBlock.indexOf('<UICard'));
+    expect(groupInfoSrc).toContain('styles.quickRow');
+    expect(groupInfoSrc).toContain('styles.dangerCard');
   });
 
   it('keeps notification group labels outside soft cards', () => {

@@ -2044,7 +2044,11 @@
     "s45": "Delete this group?",
     "s46": "The group, its messages and media will be deleted for all members. This can't be undone.",
     "s47": "Delete",
-    "s48": "Couldn't delete the group. Try again."
+    "s48": "Couldn't delete the group. Try again.",
+    "qaMute": "Mute",
+    "qaMuted": "Muted",
+    "qaStarred": "Starred",
+    "qaAdd": "Add"
   },
   "screens__Portfolios__tabs__TransactionsTab": {
     "s1": "Delete transaction",

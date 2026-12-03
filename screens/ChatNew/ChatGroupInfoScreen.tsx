@@ -8,9 +8,8 @@ import { TEXT_DIR } from '../../lib/i18n/language';
 import { isAnnouncementGroup } from '../../utils/isAnnouncementGroup';
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, TextInput, KeyboardAvoidingView, Platform, Animated, LayoutAnimation, UIManager } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, Animated, LayoutAnimation, UIManager } from 'react-native';
 import { Image } from 'expo-image';
-import { AppSwitch } from '../../components/ui/AppSwitch';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useChat } from '../../context/ChatContext';
 import { useAuth } from '../../context/AuthContext';
@@ -22,16 +21,10 @@ import { scheduleAfterNavigationTransition } from '../../hooks/afterNavigationTr
 import { ChatGroupMember, ChatMemberRole } from '../../types/chat.types';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  Bell,
-  BellOff,
   ChevronDown,
-  LogOut,
-  Plus,
   Star,
-  Trash2,
   Users,
 } from '../../components/ui/icons';
-import { ChevronLeft } from '../../lib/i18n/dirIcons';
 import { Collapsible } from '../../components/ui/Collapsible';
 import UICard from '../../components/ui/UICard';
 import ErrorState from '../../components/ui/ErrorState';
@@ -553,8 +546,8 @@ export default function ChatGroupInfoScreen() {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
           >
-          <UICard variant="soft" padding="none" style={[styles.heroCard, styles.sectionBlock]}>
-            <View style={styles.heroBlock}>
+          {/* ראש הקבוצה — בלי כרטיס: תמונה, שם, כמה חברים ותיאור */}
+          <View style={styles.heroBlock}>
               {groupAvatar ? (
                 <Image source={groupAvatar} style={styles.avatar} />
               ) : (
@@ -569,14 +562,48 @@ export default function ChatGroupInfoScreen() {
                 {isolateNumericRuns(i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s33', { v0: sortedMembers.length }))}
               </Text>
               {currentGroup.description ? (
-                <>
-                  <View style={styles.heroDivider} />
-                  <Text style={styles.aboutText}>{currentGroup.description}</Text>
-                </>
+                <Text style={styles.aboutText}>{currentGroup.description}</Text>
               ) : null}
-            </View>
-          </UICard>
+          </View>
 
+          {/* פעולות מהירות — מה שמשתמשים בו הכי הרבה, מתחת לראש (כמו בפרטי קבוצה ב-iOS) */}
+          <View style={styles.quickRow}>
+            <QuickAction
+              icon={isMuted ? 'notifications-off-outline' : 'notifications-outline'}
+              label={isMuted ? i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaMuted') : i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaMute')}
+              active={isMuted}
+              onPress={() => {
+                void HapticFeedback.selection();
+                void handleToggleMute(!isMuted);
+              }}
+              styles={styles}
+              tokens={DesignTokens}
+            />
+            <QuickAction
+              icon="star-outline"
+              label={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaStarred')}
+              onPress={() => {
+                void HapticFeedback.selection();
+                handleStarredMessages();
+              }}
+              styles={styles}
+              tokens={DesignTokens}
+            />
+            {isAdmin ? (
+              <QuickAction
+                icon="person-add-outline"
+                label={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaAdd')}
+                onPress={() => {
+                  void HapticFeedback.selection();
+                  handleAddMembers();
+                }}
+                styles={styles}
+                tokens={DesignTokens}
+              />
+            ) : null}
+          </View>
+
+          {groupMediaItems.length > 0 ? (
           <View style={styles.sectionBlock}>
             {renderSectionHeader(
               i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s34'),
@@ -613,26 +640,16 @@ export default function ChatGroupInfoScreen() {
                       </TouchableOpacity>
                     ))}
                   </View>
-                ) : (
-                  <Text style={styles.emptyMediaText}>{i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s36')}</Text>
-                )}
+                ) : null}
               </View>
             </UICard>
           </View>
+          ) : null}
 
           <View style={styles.sectionBlock}>
             {renderSectionHeader(
               i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s37'),
-              isAdmin ? (
-                <TouchableOpacity
-                  onPress={() => { void HapticFeedback.selection(); handleAddMembers(); }}
-                  style={styles.addButton}
-                  hitSlop={8}
-                >
-                  <Plus size={20} color={DesignTokens.colors.text.primary} strokeWidth={2} />
-                  <Text style={styles.addButtonText}>{i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s38')}</Text>
-                </TouchableOpacity>
-              ) : undefined,
+              undefined,
             )}
             <UICard variant="soft" padding="none" style={styles.sectionSurface}>
               {activeMembers.map((member, index) => (
@@ -677,86 +694,30 @@ export default function ChatGroupInfoScreen() {
             </UICard>
           </View>
 
-          <View style={styles.sectionBlock}>
-            {renderSectionHeader(i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s40'))}
-            <UICard variant="soft" padding="none" style={styles.sectionSurface}>
-              <View style={styles.menuRow}>
-                {/* «התראות»: דלוק = מקבלים התראות (כמו במסך ההתראות). המצב השמור הוא muted — הפוך */}
-                <AppSwitch
-                  value={!isMuted}
-                  onValueChange={(on) => { void handleToggleMute(!on); }}
-                  trackColor={{
-                    false: theme.switchTrackOff,
-                    true: DesignTokens.colors.primary.main,
-                  }}
-                  thumbColor={!isMuted ? DesignTokens.colors.text.primary : theme.switchThumbOff}
-                  ios_backgroundColor={theme.switchTrackOff}
-                  style={{ transform: [{ scaleX: 0.82 }, { scaleY: 0.82 }] }}
-                />
-                <View style={styles.menuTextCol}>
-                  <Text style={styles.menuTitle}>{i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s41')}</Text>
-                </View>
-                <View style={styles.leadingIcon}>
-                  {isMuted ? (
-                    <BellOff size={20} color={DesignTokens.colors.text.primary} strokeWidth={2} />
-                  ) : (
-                    <Bell size={20} color={DesignTokens.colors.text.primary} strokeWidth={2} />
-                  )}
-                </View>
-              </View>
-              <View style={styles.separator} />
-              <TouchableOpacity
-                style={styles.menuRow}
-                onPress={() => { void HapticFeedback.selection(); handleStarredMessages(); }}
-                activeOpacity={0.7}
-              >
-                <ChevronLeft size={20} color={DesignTokens.colors.text.tertiary} strokeWidth={2} />
-                <View style={styles.menuTextCol}>
-                  <Text style={styles.menuTitle}>{i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s42')}</Text>
-                </View>
-                <View style={styles.leadingIcon}>
-                  <Star size={20} color={DesignTokens.colors.text.primary} strokeWidth={2} />
-                </View>
-              </TouchableOpacity>
-              {/* הכרזות — כל המשתמשים חברים קבועים, אין יציאה */}
-              {!isAnnouncementGroup(currentGroup?.name, groupId) ? (
-              <>
-              <View style={styles.separator} />
-              <TouchableOpacity
-                style={styles.menuRow}
+          {/* פעולות הרסניות — כרטיס נפרד בתחתית, טקסט אדום ממורכז (לא ליד המתגים) */}
+          {!isAnnouncementGroup(currentGroup?.name, groupId) ? (
+            <UICard variant="soft" padding="none" style={[styles.sectionSurface, styles.dangerCard]}>
+              <Pressable
+                style={({ pressed }) => [styles.dangerRow, pressed && styles.rowPressed]}
                 onPress={() => { void HapticFeedback.impactLight(); handleLeaveGroup(); }}
-                activeOpacity={0.7}
+                accessibilityRole="button"
               >
-                <ChevronLeft size={20} color={DesignTokens.colors.text.tertiary} strokeWidth={2} />
-                <View style={styles.menuTextCol}>
-                  <Text style={[styles.menuTitle, styles.menuTitleDanger]}>{i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s43')}</Text>
-                </View>
-                <View style={styles.leadingIcon}>
-                  <LogOut size={20} color={DesignTokens.colors.danger.main} strokeWidth={2} />
-                </View>
-              </TouchableOpacity>
-              </>
-              ) : null}
-              {isAppAdmin && !isAnnouncementGroup(currentGroup?.name, groupId) ? (
-              <>
-              <View style={styles.separator} />
-              <TouchableOpacity
-                style={styles.menuRow}
-                onPress={() => { void HapticFeedback.impactLight(); handleDeleteGroup(); }}
-                activeOpacity={0.7}
-              >
-                <ChevronLeft size={20} color={DesignTokens.colors.text.tertiary} strokeWidth={2} />
-                <View style={styles.menuTextCol}>
-                  <Text style={[styles.menuTitle, styles.menuTitleDanger]}>{i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s44')}</Text>
-                </View>
-                <View style={styles.leadingIcon}>
-                  <Trash2 size={20} color={DesignTokens.colors.danger.main} strokeWidth={2} />
-                </View>
-              </TouchableOpacity>
-              </>
+                <Text style={styles.dangerText}>{i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s43')}</Text>
+              </Pressable>
+              {isAppAdmin ? (
+                <>
+                  <View style={styles.separator} />
+                  <Pressable
+                    style={({ pressed }) => [styles.dangerRow, pressed && styles.rowPressed]}
+                    onPress={() => { void HapticFeedback.impactLight(); handleDeleteGroup(); }}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.dangerText}>{i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s44')}</Text>
+                  </Pressable>
+                </>
               ) : null}
             </UICard>
-          </View>
+          ) : null}
           </ScrollView>
         </View>
       </SafeAreaView>
@@ -833,8 +794,41 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
   },
   heroBlock: {
     alignItems: 'center',
-    padding: APP_LAYOUT.cardPadding,
+    paddingTop: 8,
+    paddingBottom: 20,
+    paddingHorizontal: APP_LAYOUT.cardPadding,
+    gap: 4,
   },
+  quickRow: {
+    flexDirection: 'row',
+    direction: ROOT_DIR,
+    gap: 10,
+    marginBottom: APP_LAYOUT.sectionGap - 8,
+  },
+  quickTile: {
+    flex: 1,
+    minHeight: 68,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 12,
+  },
+  quickLabel: {
+    ...settingsMetaType,
+    textAlign: 'center',
+    writingDirection: TEXT_DIR,
+  },
+  dangerCard: { marginTop: APP_LAYOUT.sectionGap - 8 },
+  dangerRow: { minHeight: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: APP_LAYOUT.cardPadding },
+  dangerText: {
+    ...settingsBodyType,
+    fontWeight: '600',
+    color: tokens.colors.danger.main,
+    textAlign: 'center',
+    writingDirection: TEXT_DIR,
+  },
+  rowPressed: { opacity: 0.6 },
   sectionBlock: {
     marginBottom: APP_LAYOUT.cardStackGap,
   },
@@ -868,9 +862,9 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     paddingVertical: APP_LAYOUT.cardPadding,
   },
   avatar: {
-    width: 108,
-    height: 108,
-    borderRadius: 54,
+    width: 96,
+    height: 96,
+    borderRadius: 48,
     marginBottom: APP_LAYOUT.cardStackGap,
   },
   avatarPlaceholder: {
@@ -1123,3 +1117,39 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     color: tokens.colors.text.secondary,
   },
 });
+
+/** אריח פעולה מהירה: אייקון + תווית; active = מצב דלוק (למשל מושתק) בגוון רך */
+function QuickAction({
+  icon,
+  label,
+  onPress,
+  active = false,
+  styles,
+  tokens,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  label: string;
+  onPress: () => void;
+  active?: boolean;
+  styles: ReturnType<typeof createStyles>;
+  tokens: ReturnType<typeof useDesignTokens>;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        styles.quickTile,
+        { backgroundColor: active ? tokens.colors.background.tertiary : tokens.colors.background.cardSolid },
+        pressed && { transform: [{ scale: 0.97 }] },
+      ]}
+    >
+      <Ionicons name={icon} size={22} color={tokens.colors.text.primary} />
+      <Text style={[styles.quickLabel, { color: tokens.colors.text.primary }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}

@@ -807,15 +807,6 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
   },
   dangerBlock: { marginTop: APP_LAYOUT.sectionGap - 8, gap: APP_LAYOUT.cardStackGap },
   dangerButton: { borderRadius: 999 },
-  dangerRow: { minHeight: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: APP_LAYOUT.cardPadding },
-  dangerText: {
-    ...settingsBodyType,
-    fontWeight: '600',
-    color: tokens.colors.danger.main,
-    textAlign: 'center',
-    writingDirection: TEXT_DIR,
-  },
-  rowPressed: { opacity: 0.6 },
   sectionBlock: {
     marginBottom: APP_LAYOUT.cardStackGap,
   },

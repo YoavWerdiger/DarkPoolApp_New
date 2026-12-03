@@ -203,25 +203,24 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                 </Text>
                 <UserBadges userId={userId} size={badgeSizeForLineHeight(APP_TYPE.screenTitle.lineHeight)} />
               </View>
-              {/* Three facts spread evenly across the sheet — value on top, label under it */}
-              <View style={styles.statsRow}>
-                <View style={styles.statCol}>
-                  <Text style={styles.statValue}>{stats.followerCount.toLocaleString(appLocale())}</Text>
-                  <Text style={styles.statLabel}>{i18n.t(`${K}s14`)}</Text>
+              {/* The facts as quiet tags under the name — value bold, label beside it */}
+              <View style={styles.tagsRow}>
+                <View style={[styles.tag, { backgroundColor: tokens.colors.background.cardSolid }]}>
+                  <Text style={styles.tagText}>
+                    <Text style={styles.tagValue}>{stats.followerCount.toLocaleString(appLocale())}</Text> {i18n.t(`${K}s14`)}
+                  </Text>
                 </View>
-                <View style={[styles.statDivider, { backgroundColor: tokens.colors.border.divider }]} />
-                <View style={styles.statCol}>
-                  <Text style={styles.statValue}>{stats.followingCount.toLocaleString(appLocale())}</Text>
-                  <Text style={styles.statLabel}>{i18n.t(`${K}s15`)}</Text>
+                <View style={[styles.tag, { backgroundColor: tokens.colors.background.cardSolid }]}>
+                  <Text style={styles.tagText}>
+                    <Text style={styles.tagValue}>{stats.followingCount.toLocaleString(appLocale())}</Text> {i18n.t(`${K}s15`)}
+                  </Text>
                 </View>
                 {profileSince ? (
-                  <>
-                    <View style={[styles.statDivider, { backgroundColor: tokens.colors.border.divider }]} />
-                    <View style={styles.statCol}>
-                      <Text style={styles.statValue} numberOfLines={1}>{profileSince}</Text>
-                      <Text style={styles.statLabel}>{i18n.t(`${K}lSince`)}</Text>
-                    </View>
-                  </>
+                  <View style={[styles.tag, { backgroundColor: tokens.colors.background.cardSolid }]}>
+                    <Text style={styles.tagText} numberOfLines={1}>
+                      {i18n.t(`${K}lSince`)} <Text style={styles.tagValue}>{profileSince}</Text>
+                    </Text>
+                  </View>
                 ) : null}
               </View>
 
@@ -267,21 +266,27 @@ export default function PublicProfileScreen({ route, navigation }: any) {
               {!isSelf && userId ? (
                 // Report and block, side by side under the follow CTA
                 <View style={styles.modRow}>
-                  <UIButton
-                    title={i18n.t(`${K}report`)}
-                    variant="secondary"
-                    size="lg"
-                    style={styles.modBtn}
-                    onPress={() => void report()}
-                  />
-                  <UIButton
-                    title={isBlocked ? i18n.t(`${K}unblock`) : i18n.t(`${K}block`)}
-                    variant="secondary"
-                    size="lg"
-                    style={styles.modBtn}
-                    textStyle={isBlocked ? undefined : { color: tokens.colors.danger.main }}
-                    onPress={() => void toggleBlock()}
-                  />
+                  <View style={styles.modCell}>
+                    <UIButton
+                      title={i18n.t(`${K}report`)}
+                      variant="secondary"
+                      size="lg"
+                      fullWidth
+                      style={styles.modBtn}
+                      onPress={() => void report()}
+                    />
+                  </View>
+                  <View style={styles.modCell}>
+                    <UIButton
+                      title={isBlocked ? i18n.t(`${K}unblock`) : i18n.t(`${K}block`)}
+                      variant="secondary"
+                      size="lg"
+                      fullWidth
+                      style={styles.modBtn}
+                      textStyle={isBlocked ? undefined : { color: tokens.colors.danger.main }}
+                      onPress={() => void toggleBlock()}
+                    />
+                  </View>
                 </View>
               ) : null}
               {isSelf ? (
@@ -325,14 +330,15 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     name: { ...APP_TYPE.screenTitle, color: tokens.colors.text.primary, flexShrink: 1, textAlign: 'center' },
     meta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
     cta: { marginTop: 28, borderRadius: 999, alignSelf: 'stretch' },
-    statsRow: { flexDirection: 'row-reverse', alignSelf: 'stretch', alignItems: 'center', marginTop: 20 },
-    statCol: { flex: 1, alignItems: 'center', gap: 2 },
-    statValue: { ...APP_TYPE.cardTitle, color: tokens.colors.text.primary, fontVariant: ['tabular-nums'] },
-    statLabel: { ...APP_TYPE.caption, color: tokens.colors.text.secondary },
-    statDivider: { width: StyleSheet.hairlineWidth, height: 32 },
+    tagsRow: { flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 16 },
+    tag: { height: 36, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center' },
+    tagText: { ...APP_TYPE.cardBody, color: tokens.colors.text.secondary, fontVariant: ['tabular-nums'] },
+    tagValue: { fontWeight: '600', color: tokens.colors.text.primary },
     // Report on the right, block on the left (reading order)
     modRow: { flexDirection: 'row-reverse', alignSelf: 'stretch', gap: 12, marginTop: 12 },
-    modBtn: { flex: 1, borderRadius: 999, backgroundColor: tokens.colors.background.cardSolid },
+    // UIButton puts flex on its inner face, so each one gets its own flex:1 cell to share the row
+    modCell: { flex: 1 },
+    modBtn: { borderRadius: 999, backgroundColor: tokens.colors.background.cardSolid },
     rankStrip: { alignSelf: 'stretch', borderRadius: 24, padding: APP_LAYOUT.cardPadding, marginTop: 16, gap: 12 },
     rankStripTop: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
     rankName: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },

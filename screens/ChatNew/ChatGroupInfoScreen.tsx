@@ -1,6 +1,6 @@
 import { ROOT_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
-import { TEXT_DIR } from '../../lib/i18n/language';
+import { TEXT_DIR, getStoredLanguage, isRtlLanguage } from '../../lib/i18n/language';
 // ============================================
 // Chat Group Info Screen - Modern Design
 // ============================================
@@ -8,7 +8,7 @@ import { TEXT_DIR } from '../../lib/i18n/language';
 import { isAnnouncementGroup } from '../../utils/isAnnouncementGroup';
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, Animated, LayoutAnimation, UIManager } from 'react-native';
+import { I18nManager, View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, Animated, LayoutAnimation, UIManager } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useChat } from '../../context/ChatContext';
@@ -20,14 +20,9 @@ import { useLockParentDrawerWhileFocused } from '../../hooks/useLockParentDrawer
 import { scheduleAfterNavigationTransition } from '../../hooks/afterNavigationTransition';
 import { ChatGroupMember, ChatMemberRole } from '../../types/chat.types';
 import {
-  Bell,
-  BellOff,
   ChevronDown,
   Play,
-  Star,
-  UserPlus,
   Users,
-  type LucideIcon,
 } from '../../components/ui/icons';
 import { Collapsible } from '../../components/ui/Collapsible';
 import UICard from '../../components/ui/UICard';
@@ -72,6 +67,10 @@ if (
 ) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
+
+/** Icon first, then the label, in reading order — UIButton's iconPosition is physical */
+const ICON_BEFORE_TEXT: 'left' | 'right' =
+  isRtlLanguage(getStoredLanguage()) === I18nManager.isRTL ? 'left' : 'right';
 
 export default function ChatGroupInfoScreen() {
   const navigation = useNavigation();
@@ -569,38 +568,36 @@ export default function ChatGroupInfoScreen() {
 
           </UICard>
 
+          {/* Quick actions — the app's standard pill buttons (icon and label on one line), side by side */}
           <View style={styles.quickRow}>
-            <QuickAction
-              icon={isMuted ? BellOff : Bell}
-              label={isMuted ? i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaMuted') : i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaMute')}
-              active={isMuted}
-              onPress={() => {
-                void HapticFeedback.selection();
-                void handleToggleMute(!isMuted);
-              }}
-              styles={styles}
-              tokens={DesignTokens}
+            <UIButton
+              title={isMuted ? i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaMuted') : i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaMute')}
+              icon={isMuted ? 'notifications-off-outline' : 'notifications-outline'}
+              iconPosition={ICON_BEFORE_TEXT}
+              variant="secondary"
+              size="md"
+              style={{ ...styles.quickButton, backgroundColor: DesignTokens.colors.background.cardSolid }}
+              textStyle={isMuted ? { color: DesignTokens.colors.text.accent } : undefined}
+              onPress={() => void handleToggleMute(!isMuted)}
             />
-            <QuickAction
-              icon={Star}
-              label={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaStarred')}
-              onPress={() => {
-                void HapticFeedback.selection();
-                handleStarredMessages();
-              }}
-              styles={styles}
-              tokens={DesignTokens}
+            <UIButton
+              title={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaStarred')}
+              icon="star-outline"
+              iconPosition={ICON_BEFORE_TEXT}
+              variant="secondary"
+              size="md"
+              style={{ ...styles.quickButton, backgroundColor: DesignTokens.colors.background.cardSolid }}
+              onPress={handleStarredMessages}
             />
             {isAdmin ? (
-              <QuickAction
-                icon={UserPlus}
-                label={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaAdd')}
-                onPress={() => {
-                  void HapticFeedback.selection();
-                  handleAddMembers();
-                }}
-                styles={styles}
-                tokens={DesignTokens}
+              <UIButton
+                title={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaAdd')}
+                icon="person-add-outline"
+                iconPosition={ICON_BEFORE_TEXT}
+                variant="secondary"
+                size="md"
+                style={{ ...styles.quickButton, backgroundColor: DesignTokens.colors.background.cardSolid }}
+                onPress={handleAddMembers}
               />
             ) : null}
           </View>
@@ -804,21 +801,7 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     gap: APP_LAYOUT.cardStackGap,
     marginBottom: APP_LAYOUT.sectionGap - 8,
   },
-  quickTile: {
-    flex: 1,
-    minHeight: 68,
-    borderRadius: UI_CARD_RADIUS, // same rounding as every card in the app
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 12,
-    backgroundColor: tokens.colors.background.cardSolid,
-  },
-  quickLabel: {
-    ...settingsMetaType,
-    textAlign: 'center',
-    writingDirection: TEXT_DIR,
-  },
+  quickButton: { flex: 1, minWidth: 0 },
   dangerCard: { marginTop: APP_LAYOUT.sectionGap - 8 },
   dangerRow: { minHeight: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: APP_LAYOUT.cardPadding },
   dangerText: {
@@ -1064,39 +1047,3 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     color: tokens.colors.text.secondary,
   },
 });
-
-/** אריח פעולה מהירה: אייקון + תווית; active = מצב דלוק (למשל מושתק) בגוון רך */
-function QuickAction({
-  icon: Icon,
-  label,
-  onPress,
-  active = false,
-  styles,
-  tokens,
-}: {
-  icon: LucideIcon;
-  label: string;
-  onPress: () => void;
-  active?: boolean;
-  styles: ReturnType<typeof createStyles>;
-  tokens: ReturnType<typeof useDesignTokens>;
-}) {
-  const [pressed, setPressed] = useState(false);
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      accessibilityLabel={label}
-      onPressIn={() => setPressed(true)}
-      onPressOut={() => setPressed(false)}
-      // Plain style (no function style — it isn't applied here and the tile lost its flex:1)
-      style={[styles.quickTile, pressed && { transform: [{ scale: 0.97 }] }]}
-    >
-      <Icon size={20} color={active ? tokens.colors.text.accent : tokens.colors.text.primary} strokeWidth={1.75} />
-      <Text style={[styles.quickLabel, { color: active ? tokens.colors.text.accent : tokens.colors.text.secondary }]} numberOfLines={1}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}

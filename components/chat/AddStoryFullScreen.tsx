@@ -73,6 +73,7 @@ import {
   DRAW_COLORS,
   DRAW_STROKE_WIDTHS,
   pickWideAngleLens,
+  pickUltraWideLens,
   pickBestPictureSize,
   BgStyle,
   TextOverlayItem,
@@ -108,6 +109,13 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
   /** iOS: שם עדשה מקומי (לא deviceType) — בוחרים wide 1x ולא ultrawide 0.5x */
   const [selectedLens, setSelectedLens] = useState<string | undefined>(undefined);
   const [pictureSize, setPictureSize] = useState<string | undefined>(undefined);
+  /** Like the system camera: Photo (tap = photo, hold = quick video) or Video (tap starts / stops) */
+  const [captureKind, setCaptureKind] = useState<'photo' | 'video'>('photo');
+  /** Seconds recorded so far — the red timer at the top */
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  /** iOS back lenses: 1× wide and 0.5× ultra-wide (when the phone has one) */
+  const [lensIds, setLensIds] = useState<{ wide?: string; ultra?: string }>({});
+  const [lensChoice, setLensChoice] = useState<'wide' | 'ultra'>('wide');
 
   const [mediaUri, setMediaUri] = useState<string | null>(null);
   const [mediaType, setMediaType] = useState<'image' | 'video'>('image');
@@ -504,6 +512,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
       if (Platform.OS === 'ios' && typeof cam.getAvailableLensesAsync === 'function') {
         const lenses = await cam.getAvailableLensesAsync();
         const wide = pickWideAngleLens(lenses);
+        const ultra = pickUltraWideLens(lenses);
+        setLensIds({ wide, ultra });
         if (wide) setSelectedLens(wide);
       }
       if (typeof cam.getAvailablePictureSizesAsync === 'function') {
@@ -562,6 +572,29 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
       logger.debug('AddStoryFullScreen', 'takePicture finally — isCapturing reset');
     }
   }, [camMode, isRecording]);
+
+  useEffect(() => {
+    if (!isRecording) {
+      setRecordSeconds(0);
+      return;
+    }
+    const startedAt = Date.now();
+    const id = setInterval(() => setRecordSeconds(Math.floor((Date.now() - startedAt) / 1000)), 250);
+    return () => clearInterval(id);
+  }, [isRecording]);
+
+  const pickLens = useCallback(
+    (choice: 'wide' | 'ultra') => {
+      const id = choice === 'ultra' ? lensIds.ultra : lensIds.wide;
+      if (!id || isRecording) return;
+      void HapticFeedback.selection();
+      setLensChoice(choice);
+      setSelectedLens(id);
+      setCameraZoom(0);
+      zoomSV.value = 0;
+    },
+    [lensIds, isRecording, zoomSV],
+  );
 
   const stopRecording = useCallback(() => {
     if (recordTimerRef.current) clearTimeout(recordTimerRef.current);
@@ -673,8 +706,14 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
       void requestCameraWithDialog(permission, requestPermission);
       return;
     }
+    if (captureKind === 'video') {
+      // Video mode: tap starts, tap again stops — like the system camera
+      if (isRecording) stopRecording();
+      else void startRecording();
+      return;
+    }
     takePicture();
-  }, [takePicture, permission, requestPermission]);
+  }, [takePicture, permission, requestPermission, captureKind, isRecording, startRecording, stopRecording]);
 
   const handleCaptureLongPress = useCallback(() => {
     logger.debug('AddStoryFullScreen', `capture long-press → record (platform=${Platform.OS})`);
@@ -682,11 +721,12 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
   }, [startRecording]);
 
   const handleCapturePressOut = useCallback(() => {
-    if (isRecording) {
+    // Hold-to-record (QuickTake) ends on release only in Photo mode; Video mode stops on the next tap
+    if (isRecording && captureKind === 'photo') {
       logger.debug('AddStoryFullScreen', 'capture pressOut → stopRecording');
       stopRecording();
     }
-  }, [isRecording, stopRecording]);
+  }, [isRecording, stopRecording, captureKind]);
 
   const openTextEditor = useCallback((overlayId?: string) => {
     setEditingOverlayId(overlayId || null);
@@ -898,7 +938,11 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                     } catch {
                       return;
                     }
-                    if (wide) setSelectedLens((prev) => (prev === wide ? prev : wide));
+                    const ultra = pickUltraWideLens(lenses ?? []);
+                    setLensIds((prev) => (prev.wide === wide && prev.ultra === ultra ? prev : { wide, ultra }));
+                    // Keep 0.5× if that's what the user picked
+                    if (lensChoice === 'ultra' && ultra) setSelectedLens((prev) => (prev === ultra ? prev : ultra));
+                    else if (wide) setSelectedLens((prev) => (prev === wide ? prev : wide));
                   }}
                 />
               ) : (
@@ -1053,6 +1097,50 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               )}
             </Animated.View>
 
+            {/* 0.5× / 1× — like the system camera; switching lenses mid-recording would cut the clip */}
+            {Platform.OS === 'ios' && facing === 'back' && lensIds.ultra && lensIds.wide ? (
+              <View style={s.lensRow} pointerEvents="box-none">
+                {(['ultra', 'wide'] as const).map((k) => {
+                  const active = lensChoice === k;
+                  return (
+                    <TouchableOpacity
+                      key={k}
+                      onPress={() => pickLens(k)}
+                      disabled={isRecording}
+                      style={[s.lensChip, active && s.lensChipActive]}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                    >
+                      <Text style={[s.lensText, active && s.lensTextActive]}>
+                        {k === 'ultra' ? (active ? '0.5×' : '.5') : active ? '1×' : '1'}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            ) : null}
+
+            {/* Photo · Video — what the shutter does, stated before you press it */}
+            {!isRecording ? (
+              <View style={s.kindRow} pointerEvents="box-none">
+                {(['photo', 'video'] as const).map((k) => (
+                  <TouchableOpacity
+                    key={k}
+                    onPress={() => {
+                      if (captureKind === k) return;
+                      void HapticFeedback.selection();
+                      setCaptureKind(k);
+                    }}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: captureKind === k }}
+                  >
+                    <Text style={[s.kindText, captureKind === k && s.kindTextActive]}>{i18n.t(`auto.components__chat__AddStoryFullScreen.${k}`)}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : null}
+
             <View style={s.captureRow} pointerEvents="box-none">
               <TouchableOpacity
                 style={s.galleryBtn}
@@ -1075,7 +1163,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               <Pressable
                 style={s.captureOuter}
                 onPress={handleCapturePress}
-                onLongPress={handleCaptureLongPress}
+                onLongPress={captureKind === 'photo' ? handleCaptureLongPress : undefined}
                 onPressOut={handleCapturePressOut}
                 delayLongPress={320}
                 disabled={isCapturing}
@@ -1086,6 +1174,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               >
                 <View style={[
                   s.captureInner,
+                  captureKind === 'video' && !isRecording && s.captureVideoIdle,
                   isRecording && s.captureRecording,
                   isCapturing && { opacity: 0.7 },
                 ]} />
@@ -1109,6 +1198,17 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
           </View>
         </>
       )}
+
+      {/* Recording timer — the system camera's red counter */}
+      {isRecording ? (
+        <View style={[s.recTimerWrap, { top: insets.top + 12 }]} pointerEvents="none">
+          <View style={s.recTimer}>
+            <Text style={s.recTimerText}>
+              {`${String(Math.floor(recordSeconds / 60)).padStart(2, '0')}:${String(recordSeconds % 60).padStart(2, '0')}`}
+            </Text>
+          </View>
+        </View>
+      ) : null}
 
       {/* ══ Text chrome — OUTSIDE Pan ══ */}
       {mode === 'text' && (

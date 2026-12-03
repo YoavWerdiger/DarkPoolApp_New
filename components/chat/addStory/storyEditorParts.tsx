@@ -85,6 +85,17 @@ export const DRAW_STROKE_WIDTHS = [3, 6, 10, 16];
  * onAvailableLensesChanged (בלי try) והקריס את מסך הוספת הסטורי בפרודקשן.
  * מחזיר את ה-deviceType (הערך ש-selectedLens מצפה לו); תומך גם בפורמט הישן (מחרוזת).
  */
+/** iOS ultra-wide (0.5×) back lens, if the phone has one */
+export function pickUltraWideLens(lenses: readonly (string | { deviceType?: string; localizedName?: string })[]): string | undefined {
+  if (!Array.isArray(lenses)) return undefined;
+  for (const lens of lenses) {
+    const id = typeof lens === 'string' ? lens : lens?.deviceType ?? '';
+    const label = (typeof lens === 'string' ? lens : `${lens?.localizedName ?? ''} ${lens?.deviceType ?? ''}`).toLowerCase();
+    if (id && /ultrawide|ultra wide|ultra-wide|אולטרה/.test(label) && !/dual|triple|כפול|משולש/.test(label)) return id;
+  }
+  return undefined;
+}
+
 export function pickWideAngleLens(lenses: readonly (string | { deviceType?: string; localizedName?: string })[]): string | undefined {
   if (!Array.isArray(lenses) || !lenses.length) return undefined;
   const scored = lenses

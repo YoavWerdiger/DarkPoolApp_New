@@ -4201,7 +4201,9 @@
     "s21": "Back",
     "s22": "Camera",
     "s23": "Uploading story…",
-    "s24": "This will only take a moment"
+    "s24": "This will only take a moment",
+    "photo": "Photo",
+    "video": "Video"
   },
   "components__chat__TradeMessage": {
     "s1": "Entry",

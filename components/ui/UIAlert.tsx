@@ -149,8 +149,13 @@ const UIAlert: React.FC<UIAlertProps> = ({
 
   // יותר משני כפתורים (למשל בחירת סיבת דיווח) — עמודה, אחרת לא נכנסים בשורה
   const stackButtons = buttons.length > 2;
+  // Two buttons in a row: the action first and «ביטול» last, laid out in reading order —
+  // in Hebrew the cancel sits on the right and the action (delete, confirm) on the left
+  const rowButtons = stackButtons
+    ? buttons
+    : [...buttons.filter((b) => b.style !== 'cancel'), ...buttons.filter((b) => b.style === 'cancel')];
   const buttonContainerStyle: ViewStyle = {
-    flexDirection: stackButtons ? 'column' : 'row-reverse',
+    flexDirection: stackButtons ? 'column' : 'row',
     direction: ROOT_DIR,
     alignItems: 'stretch',
     alignSelf: 'stretch',
@@ -237,7 +242,7 @@ const UIAlert: React.FC<UIAlertProps> = ({
               </ScrollView>
 
               <View style={buttonContainerStyle}>
-                {buttons.map((button, index) => (
+                {rowButtons.map((button, index) => (
                   <View key={index} style={getButtonStyle()}>
                     <Pressable
                       onPress={() => handleButtonPress(button)}

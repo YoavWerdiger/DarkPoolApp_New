@@ -1,3 +1,4 @@
+import { BlurView } from 'expo-blur';
 /** חלקי עורך הסטורי — הועברו מ-AddStoryFullScreen.tsx (פריט 52, פיצול קבצים ענקיים). */
 import i18n from '../../../lib/i18n';
 import { useState, useEffect, useRef } from 'react';
@@ -85,6 +86,21 @@ export const DRAW_STROKE_WIDTHS = [3, 6, 10, 16];
  * onAvailableLensesChanged (בלי try) והקריס את מסך הוספת הסטורי בפרודקשן.
  * מחזיר את ה-deviceType (הערך ש-selectedLens מצפה לו); תומך גם בפורמט הישן (מחרוזת).
  */
+/**
+ * Glass behind the story chrome (round buttons, switchers): a live blur of the picture under it,
+ * like the system camera's controls. Dark material — the controls sit on a photo, in either theme.
+ */
+export function GlassFill() {
+  return (
+    <BlurView
+      intensity={40}
+      tint="systemUltraThinMaterialDark"
+      style={StyleSheet.absoluteFill}
+      pointerEvents="none"
+    />
+  );
+}
+
 /** iOS ultra-wide (0.5×) back lens, if the phone has one */
 export function pickUltraWideLens(lenses: readonly (string | { deviceType?: string; localizedName?: string })[]): string | undefined {
   if (!Array.isArray(lenses)) return undefined;

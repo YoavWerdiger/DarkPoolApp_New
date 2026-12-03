@@ -6,6 +6,8 @@ import StaticDesignTokens from '../../../components/ui/DesignTokens';
 import { blackAlpha, whiteAlpha } from '../../../components/ui/designTokensStatic';
 
 import { recordRedAlpha } from '../../ui/designTokensStatic';
+const GLASS_TINT = whiteAlpha(0.06);
+
 export const s = StyleSheet.create({
   fullFlex: { flex: 1 },
   recordedVideo: {
@@ -73,7 +75,8 @@ export const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: CHROME_FILL,
+    backgroundColor: GLASS_TINT,
+    overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: CHROME_LINE,
     justifyContent: 'center',
@@ -199,12 +202,26 @@ export const s = StyleSheet.create({
     paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: CHROME_FILL,
+    backgroundColor: GLASS_TINT,
+    overflow: 'hidden',
   },
   lensChipActive: { minWidth: 40, height: 40, borderRadius: 20 },
   lensText: { color: M.text, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
   lensTextActive: { color: '#FFD60A', fontSize: 13 },
-  kindRow: { flexDirection: 'row', justifyContent: 'center', gap: 24, marginBottom: 4 },
+  kindRow: { alignItems: 'center', marginBottom: 14 },
+  // Photo · Video as a bordered glass track, a bit taller than the old text row
+  kindTrack: {
+    flexDirection: 'row',
+    gap: 2,
+    padding: 3,
+    borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: CHROME_LINE,
+    backgroundColor: GLASS_TINT,
+    overflow: 'hidden',
+  },
+  kindItem: { height: 34, paddingHorizontal: 16, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  kindItemActive: { backgroundColor: whiteAlpha(0.18) },
   kindText: { color: 'rgba(255,255,255,0.6)', fontSize: 14, fontWeight: '600', letterSpacing: 0.3 },
   kindTextActive: { color: '#FFD60A' },
   recTimerWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 60 },
@@ -222,7 +239,8 @@ export const s = StyleSheet.create({
     width: GALLERY_THUMB,
     height: GALLERY_THUMB,
     borderRadius: GALLERY_THUMB / 2,
-    backgroundColor: CHROME_FILL,
+    backgroundColor: GLASS_TINT,
+    overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: CHROME_LINE,
     justifyContent: 'center',
@@ -241,7 +259,8 @@ export const s = StyleSheet.create({
   },
   modeSwitcherTrack: {
     flexDirection: 'row',
-    backgroundColor: CHROME_FILL,
+    backgroundColor: GLASS_TINT,
+    overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: CHROME_LINE,
     borderRadius: 19, // pill radius 16 + padding 3
@@ -430,7 +449,8 @@ export const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: CHROME_FILL,
+    backgroundColor: GLASS_TINT,
+    overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: CHROME_LINE,
     justifyContent: 'center',

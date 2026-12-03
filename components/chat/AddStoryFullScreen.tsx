@@ -74,6 +74,7 @@ import {
   DRAW_STROKE_WIDTHS,
   pickWideAngleLens,
   pickUltraWideLens,
+  GlassFill,
   pickBestPictureSize,
   BgStyle,
   TextOverlayItem,
@@ -1046,7 +1047,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                 logger.debug('AddStoryFullScreen', 'close press (camera chrome)');
                 onClose();
               }}
-            >
+            ><GlassFill />
               <X size={24} color={M.text} strokeWidth={2} />
             </TouchableOpacity>
             <View style={{ flex: 1 }} />
@@ -1057,7 +1058,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               <TouchableOpacity
                 style={s.topIconBtn}
                 onPress={() => setFlash(!flash)}
-              >
+              ><GlassFill />
                 {flash ? <Zap size={22} color={M.text} strokeWidth={2} /> : <ZapOff size={22} color={M.text} strokeWidth={2} />}
               </TouchableOpacity>
             )}
@@ -1110,7 +1111,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                       style={[s.lensChip, active && s.lensChipActive]}
                       accessibilityRole="button"
                       accessibilityState={{ selected: active }}
-                    >
+                    ><GlassFill />
                       <Text style={[s.lensText, active && s.lensTextActive]}>
                         {k === 'ultra' ? (active ? '0.5×' : '.5') : active ? '1×' : '1'}
                       </Text>
@@ -1123,9 +1124,12 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
             {/* Photo · Video — what the shutter does, stated before you press it */}
             {!isRecording ? (
               <View style={s.kindRow} pointerEvents="box-none">
+                <View style={s.kindTrack}>
+                <GlassFill />
                 {(['photo', 'video'] as const).map((k) => (
                   <TouchableOpacity
                     key={k}
+                    style={[s.kindItem, captureKind === k && s.kindItemActive]}
                     onPress={() => {
                       if (captureKind === k) return;
                       void HapticFeedback.selection();
@@ -1138,6 +1142,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                     <Text style={[s.kindText, captureKind === k && s.kindTextActive]}>{i18n.t(`auto.components__chat__AddStoryFullScreen.${k}`)}</Text>
                   </TouchableOpacity>
                 ))}
+                </View>
               </View>
             ) : null}
 
@@ -1191,7 +1196,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                   setFacing((f) => (f === 'back' ? 'front' : 'back'));
                 }}
                 activeOpacity={0.7}
-              >
+              ><GlassFill />
                 <SwitchCamera size={26} color={M.text} strokeWidth={2} />
               </TouchableOpacity>
             </View>
@@ -1222,7 +1227,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               logger.debug('AddStoryFullScreen', 'close press (text chrome)');
               onClose();
             }}
-          >
+          ><GlassFill />
             <X size={24} color={M.text} strokeWidth={2} />
           </TouchableOpacity>
           <View style={{ flex: 1 }} />
@@ -1354,13 +1359,13 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
       {!drawMode && !showTextEditor && !showEmojiPicker && (
         <View style={[s.previewTopBar, s.chromeLayer, { paddingTop: insets.top + 10 }]} pointerEvents="box-none">
           <View style={s.previewTools}>
-            <TouchableOpacity style={s.topIconBtn} onPress={() => setDrawMode(true)} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s18')}>
+            <TouchableOpacity style={s.topIconBtn} onPress={() => setDrawMode(true)} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s18')}><GlassFill />
               <Brush size={22} color={M.text} strokeWidth={2} />
             </TouchableOpacity>
-            <TouchableOpacity style={s.topIconBtn} onPress={() => setShowEmojiPicker(true)} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s19')}>
+            <TouchableOpacity style={s.topIconBtn} onPress={() => setShowEmojiPicker(true)} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s19')}><GlassFill />
               <Smile size={22} color={M.text} strokeWidth={2} />
             </TouchableOpacity>
-            <TouchableOpacity style={s.topIconBtn} onPress={() => openTextEditor()} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s20')}>
+            <TouchableOpacity style={s.topIconBtn} onPress={() => openTextEditor()} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s20')}><GlassFill />
               <Type size={22} color={M.text} strokeWidth={2} />
             </TouchableOpacity>
           </View>
@@ -1370,7 +1375,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s21')}
-          >
+          ><GlassFill />
             <Ionicons name={dirIcon('chevron-forward')} size={26} color={M.text} />
           </TouchableOpacity>
         </View>
@@ -1395,7 +1400,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               onPress={undoLastDraw}
               disabled={drawPaths.length === 0}
               activeOpacity={0.7}
-            >
+            ><GlassFill />
               <Undo2 size={20} color={M.text} strokeWidth={2} />
             </TouchableOpacity>
 
@@ -1404,7 +1409,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               onPress={clearDrawing}
               disabled={drawPaths.length === 0}
               activeOpacity={0.7}
-            >
+            ><GlassFill />
               <Trash2 size={20} color={M.text} strokeWidth={2} />
             </TouchableOpacity>
           </View>
@@ -1539,7 +1544,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               style={[s.modeSwitcherOverlay, s.chromeLayer, { bottom: insets.bottom + 14 }]}
               pointerEvents="box-none"
             >
-              <View style={s.modeSwitcherTrack}>
+              <View style={s.modeSwitcherTrack}><GlassFill />
                 <Reanimated.View style={[s.modeSwitcherHighlight, indicatorAnimStyle]} />
                 <TouchableOpacity
                   style={s.modePill}

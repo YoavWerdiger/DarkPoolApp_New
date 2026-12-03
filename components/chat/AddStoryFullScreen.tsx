@@ -5,6 +5,7 @@ import i18n from '../../lib/i18n';
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { logger } from '../../utils/logger';
+import { KeyboardAvoidingView as KCKeyboardAvoidingView, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import { I18nManager, View, Text, TouchableOpacity, StyleSheet, Modal, Pressable, Image, Dimensions, TextInput, KeyboardAvoidingView, Platform, ScrollView, FlatList, Animated, Keyboard } from 'react-native';
 import { ActivityIndicator } from '../ui/AppSpinner';
 import { enterCameraAudioSession, ensurePermissionOrSettings, exitCameraAudioSession , requestCameraWithDialog } from '../../lib/cameraSession';
@@ -38,6 +39,7 @@ import Reanimated, {
   withSpring,
   withTiming,
   interpolate,
+  Extrapolation,
   Easing,
   cancelAnimation,
   runOnJS,
@@ -133,16 +135,11 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
   const [isUploading, setIsUploading] = useState(false);
   const [textContent, setTextContent] = useState('');
   const [textBgIndex, setTextBgIndex] = useState(0);
-  /** With the keyboard up the colours sit right on top of it; without it they clear the mode switcher */
-  const [keyboardUp, setKeyboardUp] = useState(false);
-  useEffect(() => {
-    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setKeyboardUp(true));
-    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setKeyboardUp(false));
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
+  // Text mode: the colour row rides the keyboard frame by frame (no jump when it opens/closes)
+  const { progress: kbProgress } = useReanimatedKeyboardAnimation();
+  const paletteLiftStyle = useAnimatedStyle(() => ({
+    paddingBottom: interpolate(kbProgress.value, [0, 1], [insets.bottom + 52, 10], Extrapolation.CLAMP),
+  }));
   const [recentPhotos, setRecentPhotos] = useState<MediaRecentAsset[]>(
     () => peekMediaRecents('all')?.assets ?? [],
   );
@@ -990,10 +987,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
 
         {/* ── Panel 1: Text content (no Pan wrapper) ── */}
         <View style={s.modePanel}>
-          <KeyboardAvoidingView
-            style={s.fullFlex}
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          >
+          <KCKeyboardAvoidingView style={s.fullFlex} behavior="padding">
             <LinearGradient
               colors={GRADIENT_BACKGROUNDS[textBgIndex]}
               style={s.fullFlex}
@@ -1022,7 +1016,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                 <Text style={s.textCounter} pointerEvents="none">{textContent.length}/250</Text>
               </View>
 
-              <View style={[s.textBgPicker, { paddingBottom: keyboardUp ? 10 : insets.bottom + 52 }]}>
+              <Reanimated.View style={[s.textBgPicker, paletteLiftStyle]}>
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
@@ -1043,9 +1037,9 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                     </TouchableOpacity>
                   ))}
                 </ScrollView>
-              </View>
+              </Reanimated.View>
             </LinearGradient>
-          </KeyboardAvoidingView>
+          </KCKeyboardAvoidingView>
         </View>
       </Reanimated.View>
 

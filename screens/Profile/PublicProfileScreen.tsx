@@ -25,10 +25,8 @@ import { formatPaidTenure, rankColor, rankProgress, type RankMetal } from '../..
 import { useUserBadges } from '../../hooks/useUserBadges';
 import { fetchPublicUserProfile, type PublicUserProfile } from '../../services/userFollowService';
 import { HapticFeedback } from '../../utils/hapticFeedback';
-import { showAppDialog } from '../../utils/appDialog';
 import { blockFlow, reportFlow, unblockFlow } from '../../components/moderation/contentActions';
 import { useBlockedUsers } from '../../hooks/useBlockedUsers';
-import { MoreHorizontal } from '../../components/ui/icons';
 
 const K = 'auto.screens__Profile__PublicProfileScreen.';
 
@@ -42,13 +40,6 @@ const RANK_NAMES: Record<RankMetal, string> = {
   diamond: i18n.t(`${K}s6`),
   brand: 'DarkPool',
 };
-
-function formatMemberSince(iso: string | null): string | null {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return i18n.t(`${K}s7`, { v0: d.toLocaleDateString(appLocale(), { month: 'long', year: 'numeric' }) });
-}
 
 /** Sheet close animation length — the transparent route pops after it */
 const CLOSE_MS = 220;
@@ -108,21 +99,12 @@ export default function PublicProfileScreen({ route, navigation }: any) {
   );
 
   const name = profile?.displayName ?? '';
-  const memberSince = formatMemberSince(profile?.memberSince ?? null);
-
-  const openMoreMenu = useCallback(async () => {
-    void HapticFeedback.selection();
-    const choice = await showAppDialog({
-      title: name || i18n.t(`${K}more`),
-      buttons: [
-        { text: i18n.t(`${K}report`) },
-        isBlocked ? { text: i18n.t(`${K}unblock`) } : { text: i18n.t(`${K}block`), style: 'destructive' as const },
-        { text: i18n.t(`${K}cancel`), style: 'cancel' as const },
-      ],
-    });
-    if (choice === 0) await reportFlow({ targetType: 'user', targetId: userId, targetUserId: userId, targetName: name });
-    else if (choice === 1) await (isBlocked ? unblockFlow(userId) : blockFlow(userId, name));
-  }, [isBlocked, name, userId]);
+  const profileSince = (() => {
+    const iso = profile?.memberSince;
+    if (!iso) return null;
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString(appLocale(), { month: 'long', year: 'numeric' });
+  })();
 
   const openRanks = () => {
     void HapticFeedback.selection();
@@ -142,17 +124,6 @@ export default function PublicProfileScreen({ route, navigation }: any) {
         showBrandBackground={false}
       >
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
-          {!isSelf && userId ? (
-            <TouchableOpacity
-              onPress={() => void openMoreMenu()}
-              style={[styles.moreBtn, { backgroundColor: tokens.colors.background.cardSolid }]}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={i18n.t(`${K}more`)}
-            >
-              <MoreHorizontal size={18} color={tokens.colors.text.primary} strokeWidth={2} />
-            </TouchableOpacity>
-          ) : null}
 
           {loading && !profile ? (
             <View style={styles.loading}>
@@ -185,27 +156,65 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                 </Text>
                 <UserBadges userId={userId} size={badgeSizeForLineHeight(APP_TYPE.screenTitle.lineHeight)} />
               </View>
-              {memberSince ? <Text style={styles.meta}>{memberSince}</Text> : null}
+              {/* Facts as a tidy card: rank, tenure, next rank, member since — label on one side, value on the other */}
+              <View style={[styles.infoCard, { backgroundColor: tokens.colors.background.cardSolid }]}>
+                <InfoRow label={i18n.t(`${K}lRank`)} styles={styles} onPress={progress ? openRanks : undefined}>
+                  {progress && metalColor ? (
+                    <View style={styles.rankValue}>
+                      <RankMarkIcon metal={progress.rank.metal} size={16} />
+                      <Text style={[styles.infoValue, { color: metalColor }]}>{RANK_NAMES[progress.rank.metal]}</Text>
+                    </View>
+                  ) : (
+                    <Text style={[styles.infoValue, styles.infoMuted]}>{i18n.t(`${K}none`)}</Text>
+                  )}
+                </InfoRow>
+                <View style={styles.infoDivider} />
+                <InfoRow label={i18n.t(`${K}lTenure`)} styles={styles}>
+                  <Text style={[styles.infoValue, !progress && styles.infoMuted]}>
+                    {progress ? formatPaidTenure(badges?.paidDays ?? 0) : i18n.t(`${K}none`)}
+                  </Text>
+                </InfoRow>
+                {progress ? (
+                  <>
+                    <View style={styles.infoDivider} />
+                    <InfoRow label={i18n.t(`${K}lNext`)} styles={styles}>
+                      <Text style={styles.infoValue}>
+                        {progress.next && progress.daysToNext != null
+                          ? i18n.t(`${K}nextIn`, { v0: progress.daysToNext, v1: RANK_NAMES[progress.next.metal] })
+                          : i18n.t(`${K}top`)}
+                      </Text>
+                    </InfoRow>
+                  </>
+                ) : null}
+                {profileSince ? (
+                  <>
+                    <View style={styles.infoDivider} />
+                    <InfoRow label={i18n.t(`${K}lSince`)} styles={styles}>
+                      <Text style={styles.infoValue}>{profileSince}</Text>
+                    </InfoRow>
+                  </>
+                ) : null}
+              </View>
 
-              {progress && metalColor ? (
-                <Pressable
-                  onPress={openRanks}
-                  style={[styles.rankChip, { backgroundColor: tokens.colors.background.cardSolid }]}
-                  accessibilityRole="button"
-                >
-                  <RankMarkIcon metal={progress.rank.metal} size={16} />
-                  <Text style={[styles.rankText, { color: metalColor }]} numberOfLines={1}>
-                    {RANK_NAMES[progress.rank.metal]}
-                  </Text>
-                  <Text style={styles.rankMeta} numberOfLines={1}>
-                    {formatPaidTenure(badges?.paidDays ?? 0)}
-                  </Text>
-                </Pressable>
-              ) : null}
-              {progress?.next && progress.daysToNext != null ? (
-                <Text style={styles.hint}>
-                  {i18n.t(`${K}s22`, { v0: progress.daysToNext, v1: RANK_NAMES[progress.next.metal] })}
-                </Text>
+              {!isSelf && userId ? (
+                // Report / block — two pills side by side at the bottom, block in red
+                <View style={styles.actionsRow}>
+                  <UIButton
+                    title={i18n.t(`${K}report`)}
+                    variant="secondary"
+                    size="lg"
+                    style={{ ...styles.actionPill, backgroundColor: tokens.colors.background.cardSolid }}
+                    onPress={() => void reportFlow({ targetType: 'user', targetId: userId, targetUserId: userId, targetName: name })}
+                  />
+                  <UIButton
+                    title={isBlocked ? i18n.t(`${K}unblock`) : i18n.t(`${K}block`)}
+                    variant="secondary"
+                    size="lg"
+                    style={{ ...styles.actionPill, backgroundColor: tokens.colors.background.cardSolid }}
+                    textStyle={isBlocked ? undefined : { color: tokens.colors.danger.main }}
+                    onPress={() => void (isBlocked ? unblockFlow(userId) : blockFlow(userId, name))}
+                  />
+                </View>
               ) : null}
 
               {isSelf ? (
@@ -230,23 +239,38 @@ export default function PublicProfileScreen({ route, navigation }: any) {
   );
 }
 
+function InfoRow({
+  label,
+  children,
+  onPress,
+  styles,
+}: {
+  label: string;
+  children: React.ReactNode;
+  onPress?: () => void;
+  styles: ReturnType<typeof createStyles>;
+}) {
+  const body = (
+    <View style={styles.infoRow}>
+      <Text style={styles.infoLabel}>{label}</Text>
+      <View style={styles.infoValueWrap}>{children}</View>
+    </View>
+  );
+  return onPress ? (
+    <TouchableOpacity onPress={onPress} activeOpacity={0.7} accessibilityRole="button">
+      {body}
+    </TouchableOpacity>
+  ) : (
+    body
+  );
+}
+
 function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
   return StyleSheet.create({
     sheet: {
       alignItems: 'center',
       paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
       paddingTop: 8,
-    },
-    moreBtn: {
-      position: 'absolute',
-      top: 0,
-      left: APP_LAYOUT.screenPaddingHorizontal,
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 2,
     },
     loading: { height: 180, alignItems: 'center', justifyContent: 'center' },
     avatar: { width: 104, height: 104, borderRadius: 52 },
@@ -259,24 +283,22 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, maxWidth: '100%' },
     name: { ...APP_TYPE.screenTitle, color: tokens.colors.text.primary, flexShrink: 1, textAlign: 'center' },
     meta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
-    rankChip: {
-      flexDirection: 'row',
+    cta: { marginTop: 20, borderRadius: 999 },
+    infoCard: { alignSelf: 'stretch', borderRadius: 24, paddingHorizontal: APP_LAYOUT.cardPadding, marginTop: 20 },
+    infoRow: {
+      flexDirection: 'row-reverse',
       alignItems: 'center',
-      gap: 6,
-      height: 32,
-      paddingHorizontal: 14,
-      borderRadius: 16,
-      marginTop: 16,
+      justifyContent: 'space-between',
+      minHeight: 52,
+      gap: 12,
     },
-    rankText: { ...APP_TYPE.caption, fontWeight: '600' },
-    rankMeta: { ...APP_TYPE.caption, color: tokens.colors.text.secondary, fontVariant: ['tabular-nums'] },
-    hint: {
-      ...APP_TYPE.caption,
-      color: tokens.colors.text.tertiary,
-      marginTop: 8,
-      textAlign: 'center',
-      fontVariant: ['tabular-nums'],
-    },
-    cta: { marginTop: 24, borderRadius: 999 },
+    infoLabel: { ...APP_TYPE.cardBody, color: tokens.colors.text.secondary, textAlign: 'right' },
+    infoValueWrap: { flexShrink: 1, alignItems: 'flex-start' },
+    infoValue: { ...APP_TYPE.cardBody, fontWeight: '600', color: tokens.colors.text.primary, fontVariant: ['tabular-nums'] },
+    infoMuted: { color: tokens.colors.text.tertiary, fontWeight: '400' },
+    infoDivider: { height: StyleSheet.hairlineWidth, backgroundColor: tokens.colors.border.divider },
+    rankValue: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    actionsRow: { flexDirection: 'row', alignSelf: 'stretch', gap: APP_LAYOUT.cardStackGap, marginTop: 20 },
+    actionPill: { flex: 1, borderRadius: 999 },
   });
 }

@@ -1660,7 +1660,14 @@
     "report": "Report user",
     "block": "Block",
     "unblock": "Unblock",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "lRank": "Rank",
+    "lTenure": "Tenure",
+    "lNext": "Next rank",
+    "lSince": "Member since",
+    "nextIn": "{{v1}} · in {{v0}} days",
+    "top": "The highest",
+    "none": "Not yet"
   },
   "components__ui__WeekDayStrip": {
     "s1": "Sun",

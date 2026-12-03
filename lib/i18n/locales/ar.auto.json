@@ -3075,7 +3075,14 @@
     "report": "الإبلاغ عن المستخدم",
     "block": "حظر",
     "unblock": "إلغاء الحظر",
-    "cancel": "إلغاء"
+    "cancel": "إلغاء",
+    "lRank": "الرتبة",
+    "lTenure": "الأقدمية",
+    "lNext": "الرتبة التالية",
+    "lSince": "عضو منذ",
+    "nextIn": "{{v1}} · بعد {{v0}} يومًا",
+    "top": "الأعلى",
+    "none": "ليس بعد"
   },
   "screens__Onboarding__OnboardingInterestsScreen": {
     "s1": "الأسهم",

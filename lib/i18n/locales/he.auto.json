@@ -3075,7 +3075,14 @@
     "report": "דיווח על המשתמש",
     "block": "חסימה",
     "unblock": "ביטול חסימה",
-    "cancel": "ביטול"
+    "cancel": "ביטול",
+    "lRank": "דרגה",
+    "lTenure": "ותק",
+    "lNext": "הדרגה הבאה",
+    "lSince": "חבר מאז",
+    "nextIn": "{{v1}} · עוד {{v0}} ימים",
+    "top": "הגבוהה ביותר",
+    "none": "עדיין אין"
   },
   "screens__Onboarding__OnboardingInterestsScreen": {
     "s1": "מניות",

@@ -696,29 +696,30 @@ export default function ChatGroupInfoScreen() {
             </UICard>
           </View>
 
-          {/* פעולות הרסניות — כרטיס נפרד בתחתית, טקסט אדום ממורכז (לא ליד המתגים) */}
+          {/* Leaving / deleting — the app's CTA pill (full width, fully round), red label on the card colour */}
           {!isAnnouncementGroup(currentGroup?.name, groupId) ? (
-            <UICard variant="soft" padding="none" style={[styles.sectionSurface, styles.dangerCard]}>
-              <Pressable
-                style={({ pressed }) => [styles.dangerRow, pressed && styles.rowPressed]}
-                onPress={() => { void HapticFeedback.impactLight(); handleLeaveGroup(); }}
-                accessibilityRole="button"
-              >
-                <Text style={styles.dangerText}>{i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s43')}</Text>
-              </Pressable>
+            <View style={styles.dangerBlock}>
+              <UIButton
+                title={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s43')}
+                variant="secondary"
+                size="lg"
+                fullWidth
+                style={{ ...styles.dangerButton, backgroundColor: DesignTokens.colors.background.cardSolid }}
+                textStyle={{ color: DesignTokens.colors.danger.main }}
+                onPress={handleLeaveGroup}
+              />
               {isAppAdmin ? (
-                <>
-                  <View style={styles.separator} />
-                  <Pressable
-                    style={({ pressed }) => [styles.dangerRow, pressed && styles.rowPressed]}
-                    onPress={() => { void HapticFeedback.impactLight(); handleDeleteGroup(); }}
-                    accessibilityRole="button"
-                  >
-                    <Text style={styles.dangerText}>{i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s44')}</Text>
-                  </Pressable>
-                </>
+                <UIButton
+                  title={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s44')}
+                  variant="secondary"
+                  size="lg"
+                  fullWidth
+                  style={{ ...styles.dangerButton, backgroundColor: DesignTokens.colors.background.cardSolid }}
+                  textStyle={{ color: DesignTokens.colors.danger.main }}
+                  onPress={handleDeleteGroup}
+                />
               ) : null}
-            </UICard>
+            </View>
           ) : null}
           </ScrollView>
         </View>
@@ -804,7 +805,8 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     gap: APP_LAYOUT.cardStackGap,
     marginBottom: APP_LAYOUT.sectionGap - 8,
   },
-  dangerCard: { marginTop: APP_LAYOUT.sectionGap - 8 },
+  dangerBlock: { marginTop: APP_LAYOUT.sectionGap - 8, gap: APP_LAYOUT.cardStackGap },
+  dangerButton: { borderRadius: 999 },
   dangerRow: { minHeight: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: APP_LAYOUT.cardPadding },
   dangerText: {
     ...settingsBodyType,

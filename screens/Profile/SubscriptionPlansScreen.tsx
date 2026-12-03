@@ -131,11 +131,6 @@ export default function SubscriptionPlansScreen({ navigation }: any) {
           loading={purchasing}
           // Through the store there's no payment form — the button subscribes
           continueLabel={IAP_ENABLED && selectedPlanId && selectedPlanId !== 'free' && selectedPlanId !== currentPlanId ? 'הצטרפות ל-Premium' : undefined}
-          intro={
-            planName
-              ? i18n.t('auto.screens__Profile__SubscriptionPlansScreen.s5', { v0: planName })
-              : i18n.t('auto.screens__Profile__SubscriptionPlansScreen.s6')
-          }
           banner={
             checkoutReady
               ? null

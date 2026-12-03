@@ -445,7 +445,18 @@ function AppContent() {
               {/* פיתוח בלבד — השוואת תוויות (screens/Dev/LabelLabScreen) */}
               {__DEV__ ? <Stack.Screen name="DevLabelLab" component={require('./screens/Dev/LabelLabScreen').default} /> : null}
               {/* פרופיל ציבורי של משתמש — נפתח מכל מקום (lib/openUserProfile) */}
-              <Stack.Screen name="PublicProfile" component={PublicProfileScreen} />
+              {/* A sheet over the current screen, not a page — transparent so the screen underneath stays visible */}
+              <Stack.Screen
+                name="PublicProfile"
+                component={PublicProfileScreen}
+                options={{
+                  presentation: 'transparentModal',
+                  animation: 'none',
+                  headerShown: false,
+                  gestureEnabled: false,
+                  contentStyle: { backgroundColor: 'transparent' },
+                }}
+              />
               {/* צופה הסטוריז — מסך (לא Modal של RN): transparentModal כדי שבמשיכה למטה ייראה המסך שמתחת (lib/storyViewerSession) */}
               {/* יצירת סטורי — מסך רגיל בסטאק (push/pop), לא מודל נייטיב: גם Modal של RN וגם fullScreenModal
                   השאירו אחרי שיתוף שכבת UIKit שקופה שבלעה נגיעות (JS חי, הנגיעות לא הגיעו לקהילה) */}

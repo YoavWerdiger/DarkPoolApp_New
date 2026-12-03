@@ -59,8 +59,8 @@ export default function PublicProfileScreen({ route, navigation }: any) {
   const { isDarkMode } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  // The sheet is the card surface, so fills inside it need one step off it (white sheet → canvas grey)
-  const fill = isDarkMode ? tokens.colors.background.navChrome : tokens.colors.background.primary;
+  // Like the join-group sheet: the sheet is the page colour, and tags / buttons / rank sit on it in card colour (white in light)
+  const fill = tokens.colors.background.cardSolid;
   const styles = useMemo(() => createStyles(tokens, fill), [tokens, fill]);
   const isSelf = !!user && user.id === userId;
   const blockedUsers = useBlockedUsers();
@@ -172,6 +172,7 @@ export default function PublicProfileScreen({ route, navigation }: any) {
         useModal={false}
         edgeToEdge
         showBrandBackground={false}
+        backgroundColor={tokens.colors.background.primary}
       >
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
 

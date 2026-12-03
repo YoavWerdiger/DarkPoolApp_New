@@ -59,7 +59,7 @@ export default function PublicProfileScreen({ route, navigation }: any) {
   const { isDarkMode } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  // Like the join-group sheet: the sheet is the page colour, and tags / buttons / rank sit on it in card colour (white in light)
+  // Like the join-group sheet: the sheet is the page colour, and the stats card / buttons / rank sit on it in card colour (white in light)
   const fill = tokens.colors.background.cardSolid;
   const styles = useMemo(() => createStyles(tokens, fill), [tokens, fill]);
   const isSelf = !!user && user.id === userId;
@@ -181,11 +181,7 @@ export default function PublicProfileScreen({ route, navigation }: any) {
             <View style={styles.skeleton}>
               <SkeletonBox width={104} height={104} borderRadius={52} />
               <SkeletonBox width={160} height={22} borderRadius={11} style={{ marginTop: 22 }} />
-              <View style={styles.tagsRow}>
-                <SkeletonBox width={96} height={36} borderRadius={18} />
-                <SkeletonBox width={96} height={36} borderRadius={18} />
-                <SkeletonBox width={120} height={36} borderRadius={18} />
-              </View>
+              <SkeletonBox width="100%" height={88} borderRadius={24} style={{ marginTop: 20 }} />
               <SkeletonBox width="100%" height={56} borderRadius={28} style={{ marginTop: 24 }} />
             </View>
           ) : !profile ? (
@@ -227,24 +223,27 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                 </Text>
                 <UserBadges userId={userId} size={badgeSizeForLineHeight(APP_TYPE.screenTitle.lineHeight)} />
               </View>
-              {/* The facts as quiet tags under the name — value bold, label beside it */}
-              <View style={styles.tagsRow}>
-                <View style={styles.tag}>
-                  <Text style={styles.tagText}>
-                    <Text style={styles.tagValue}>{stats.followerCount.toLocaleString(appLocale())}</Text> {i18n.t(`${K}s14`)}
-                  </Text>
+              {/* The facts in one card, like the KPI cells elsewhere — number on top, what it counts under it */}
+              <View style={styles.statsCard}>
+                <View style={styles.statCell}>
+                  <Text style={styles.statValue}>{stats.followerCount.toLocaleString(appLocale())}</Text>
+                  <Text style={styles.statLabel}>{i18n.t(`${K}s14`)}</Text>
                 </View>
-                <View style={styles.tag}>
-                  <Text style={styles.tagText}>
-                    <Text style={styles.tagValue}>{stats.followingCount.toLocaleString(appLocale())}</Text> {i18n.t(`${K}s15`)}
-                  </Text>
+                <View style={styles.statDivider} />
+                <View style={styles.statCell}>
+                  <Text style={styles.statValue}>{stats.followingCount.toLocaleString(appLocale())}</Text>
+                  <Text style={styles.statLabel}>{i18n.t(`${K}s15`)}</Text>
                 </View>
                 {profileSince ? (
-                  <View style={styles.tag}>
-                    <Text style={styles.tagText} numberOfLines={1}>
-                      {i18n.t(`${K}lSince`)} <Text style={styles.tagValue}>{profileSince}</Text>
-                    </Text>
-                  </View>
+                  <>
+                    <View style={styles.statDivider} />
+                    <View style={styles.statCell}>
+                      <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                        {profileSince}
+                      </Text>
+                      <Text style={styles.statLabel}>{i18n.t(`${K}lSince`)}</Text>
+                    </View>
+                  </>
                 ) : null}
               </View>
 
@@ -363,16 +362,25 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>, fill: string) 
     meta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
     ctaCell: { alignSelf: 'stretch', marginTop: 24 },
     cta: { borderRadius: 999 },
-    tagsRow: { flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 12 },
-    tag: { height: 36, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', backgroundColor: fill },
-    tagText: { ...APP_TYPE.cardBody, color: tokens.colors.text.secondary, fontVariant: ['tabular-nums'] },
-    tagValue: { fontWeight: '600', color: tokens.colors.text.primary },
+    statsCard: {
+      flexDirection: 'row-reverse',
+      alignSelf: 'stretch',
+      alignItems: 'center',
+      backgroundColor: fill,
+      borderRadius: 24,
+      paddingVertical: 16,
+      marginTop: 20,
+    },
+    statCell: { flex: 1, alignItems: 'center', gap: 4, paddingHorizontal: 8 },
+    statValue: { ...APP_TYPE.cardMetricValueSecondary, color: tokens.colors.text.primary, fontVariant: ['tabular-nums'] },
+    statLabel: { ...APP_TYPE.caption, color: tokens.colors.text.secondary },
+    statDivider: { width: StyleSheet.hairlineWidth, height: 36, backgroundColor: tokens.colors.border.divider },
     // Report on the right, block on the left (reading order)
     modRow: { flexDirection: 'row-reverse', alignSelf: 'stretch', gap: 12, marginTop: 12 },
     // UIButton puts flex on its inner face, so each one gets its own flex:1 cell to share the row
     modCell: { flex: 1 },
     modBtn: { borderRadius: 999, backgroundColor: fill },
-    rankStrip: { alignSelf: 'stretch', backgroundColor: fill, borderRadius: 24, padding: APP_LAYOUT.cardPadding, marginTop: 20, gap: 12 },
+    rankStrip: { alignSelf: 'stretch', backgroundColor: fill, borderRadius: 24, padding: APP_LAYOUT.cardPadding, marginTop: 12, gap: 12 },
     rankStripTop: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
     rankName: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
     rankNameText: { ...APP_TYPE.cardTitle },

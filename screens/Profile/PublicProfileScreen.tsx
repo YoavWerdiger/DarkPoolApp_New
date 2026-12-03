@@ -120,11 +120,10 @@ export default function PublicProfileScreen({ route, navigation }: any) {
   );
 
   const name = profile?.displayName ?? '';
-  const profileSince = (() => {
-    const iso = profile?.memberSince;
-    if (!iso) return null;
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString(appLocale(), { month: 'long', year: 'numeric' });
+
+  const sinceYear = (() => {
+    const d = profile?.memberSince ? new Date(profile.memberSince) : null;
+    return d && !Number.isNaN(d.getTime()) ? String(d.getFullYear()) : null;
   })();
 
   const toggleFollow = useCallback(async () => {
@@ -181,8 +180,7 @@ export default function PublicProfileScreen({ route, navigation }: any) {
             <View style={styles.skeleton}>
               <SkeletonBox width={104} height={104} borderRadius={52} />
               <SkeletonBox width={160} height={22} borderRadius={11} style={{ marginTop: 22 }} />
-              <SkeletonBox width={180} height={14} borderRadius={7} style={{ marginTop: 14 }} />
-              <SkeletonBox width={120} height={12} borderRadius={6} style={{ marginTop: 8 }} />
+              <SkeletonBox width={240} height={16} borderRadius={8} style={{ marginTop: 14 }} />
               <SkeletonBox width="100%" height={56} borderRadius={28} style={{ marginTop: 24 }} />
             </View>
           ) : !profile ? (
@@ -224,17 +222,18 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                 </Text>
                 <UserBadges userId={userId} size={badgeSizeForLineHeight(APP_TYPE.screenTitle.lineHeight)} />
               </View>
-              {/* The facts as one quiet line under the name — numbers in the primary colour, the rest muted */}
+              {/* One line of facts — the numbers carry it (big, bold), the words sit small and muted beside them */}
               <Text style={styles.factsLine}>
                 <Text style={styles.factsValue}>{stats.followerCount.toLocaleString(appLocale())}</Text> {i18n.t(`${K}s14`)}
-                {'  ·  '}
+                {'      '}
                 <Text style={styles.factsValue}>{stats.followingCount.toLocaleString(appLocale())}</Text> {i18n.t(`${K}s15`)}
+                {sinceYear ? (
+                  <>
+                    {'      '}
+                    {i18n.t(`${K}since`)} <Text style={styles.factsValue}>{sinceYear}</Text>
+                  </>
+                ) : null}
               </Text>
-              {profileSince ? (
-                <Text style={styles.sinceLine}>
-                  {i18n.t(`${K}lSince`)} {profileSince}
-                </Text>
-              ) : null}
 
               {/* Rank strip — the one piece of colour: the rank in its metal, tenure, and the road to the next */}
               {progress && metalColor ? (
@@ -351,9 +350,8 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>, fill: string) 
     meta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
     ctaCell: { alignSelf: 'stretch', marginTop: 24 },
     cta: { borderRadius: 999 },
-    factsLine: { ...APP_TYPE.cardBody, color: tokens.colors.text.secondary, textAlign: 'center', marginTop: 8, fontVariant: ['tabular-nums'] },
-    factsValue: { fontWeight: '600', color: tokens.colors.text.primary },
-    sinceLine: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, textAlign: 'center', marginTop: 2 },
+    factsLine: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, textAlign: 'center', marginTop: 10 },
+    factsValue: { ...APP_TYPE.cardTitle, color: tokens.colors.text.primary, fontVariant: ['tabular-nums'] },
     // Report on the right, block on the left (reading order)
     modRow: { flexDirection: 'row-reverse', alignSelf: 'stretch', gap: 12, marginTop: 12 },
     // UIButton puts flex on its inner face, so each one gets its own flex:1 cell to share the row

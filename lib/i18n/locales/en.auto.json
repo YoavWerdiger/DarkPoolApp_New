@@ -1665,6 +1665,7 @@
     "lTenure": "Tenure",
     "lNext": "Next rank",
     "lSince": "Member since",
+    "since": "Since",
     "nextIn": "{{v1}} · in {{v0}} days",
     "top": "The highest",
     "none": "Not yet"

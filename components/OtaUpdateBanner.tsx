@@ -16,7 +16,7 @@ import { logger } from '../utils/logger';
 
 const TAG = 'ota';
 /** Don't ask the update server more than once in this window when the app comes back to the foreground */
-const MIN_CHECK_GAP_MS = 10 * 60 * 1000;
+const MIN_CHECK_GAP_MS = 60 * 1000;
 const BADGE = 120;
 const SPLASH_LIGHT = require('../assets/splash-icon-light.png');
 const SPLASH_DARK = require('../assets/splash-icon.png');

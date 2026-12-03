@@ -1,6 +1,6 @@
 import { ROOT_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
-import { TEXT_DIR, getStoredLanguage, isRtlLanguage } from '../../lib/i18n/language';
+import { TEXT_DIR } from '../../lib/i18n/language';
 // ============================================
 // Chat Group Info Screen - Modern Design
 // ============================================
@@ -8,7 +8,7 @@ import { TEXT_DIR, getStoredLanguage, isRtlLanguage } from '../../lib/i18n/langu
 import { isAnnouncementGroup } from '../../utils/isAnnouncementGroup';
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { I18nManager, View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, Animated, LayoutAnimation, UIManager } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform, Animated, LayoutAnimation, UIManager } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useChat } from '../../context/ChatContext';
@@ -20,12 +20,18 @@ import { useLockParentDrawerWhileFocused } from '../../hooks/useLockParentDrawer
 import { scheduleAfterNavigationTransition } from '../../hooks/afterNavigationTransition';
 import { ChatGroupMember, ChatMemberRole } from '../../types/chat.types';
 import {
+  Bell,
+  BellOff,
   ChevronDown,
   Play,
+  Star,
+  UserPlus,
+  type LucideIcon,
   Users,
 } from '../../components/ui/icons';
 import { Collapsible } from '../../components/ui/Collapsible';
 import UICard from '../../components/ui/UICard';
+import { APP_CTA_LABEL_FONT } from '../../components/ui/appFont';
 import ErrorState from '../../components/ui/ErrorState';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import UIButton from '../../components/ui/UIButton';
@@ -67,10 +73,6 @@ if (
 ) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
-
-/** Icon first, then the label, in reading order — UIButton's iconPosition is physical */
-const ICON_BEFORE_TEXT: 'left' | 'right' =
-  isRtlLanguage(getStoredLanguage()) === I18nManager.isRTL ? 'left' : 'right';
 
 export default function ChatGroupInfoScreen() {
   const navigation = useNavigation();
@@ -568,36 +570,37 @@ export default function ChatGroupInfoScreen() {
 
           </UICard>
 
-          {/* Quick actions — the app's standard pill buttons (icon and label on one line), side by side */}
+          {/* Quick actions — full-round pills sharing the card's width equally. Muted fills with the CTA
+              colour (dark on light) so the state reads at a glance; otherwise the regular card colour. */}
           <View style={styles.quickRow}>
-            <UIButton
-              title={isMuted ? i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaMuted') : i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaMute')}
-              icon={isMuted ? 'notifications-off-outline' : 'notifications-outline'}
-              iconPosition={ICON_BEFORE_TEXT}
-              variant="secondary"
-              size="md"
-              style={{ ...styles.quickButton, backgroundColor: DesignTokens.colors.background.cardSolid }}
-              textStyle={isMuted ? { color: DesignTokens.colors.text.accent } : undefined}
-              onPress={() => void handleToggleMute(!isMuted)}
+            <ActionPill
+              icon={isMuted ? BellOff : Bell}
+              label={isMuted ? i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaMuted') : i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaMute')}
+              filled={isMuted}
+              onPress={() => {
+                void HapticFeedback.selection();
+                void handleToggleMute(!isMuted);
+              }}
+              tokens={DesignTokens}
             />
-            <UIButton
-              title={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaStarred')}
-              icon="star-outline"
-              iconPosition={ICON_BEFORE_TEXT}
-              variant="secondary"
-              size="md"
-              style={{ ...styles.quickButton, backgroundColor: DesignTokens.colors.background.cardSolid }}
-              onPress={handleStarredMessages}
+            <ActionPill
+              icon={Star}
+              label={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaStarred')}
+              onPress={() => {
+                void HapticFeedback.selection();
+                handleStarredMessages();
+              }}
+              tokens={DesignTokens}
             />
             {isAdmin ? (
-              <UIButton
-                title={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaAdd')}
-                icon="person-add-outline"
-                iconPosition={ICON_BEFORE_TEXT}
-                variant="secondary"
-                size="md"
-                style={{ ...styles.quickButton, backgroundColor: DesignTokens.colors.background.cardSolid }}
-                onPress={handleAddMembers}
+              <ActionPill
+                icon={UserPlus}
+                label={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaAdd')}
+                onPress={() => {
+                  void HapticFeedback.selection();
+                  handleAddMembers();
+                }}
+                tokens={DesignTokens}
               />
             ) : null}
           </View>
@@ -801,7 +804,6 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     gap: APP_LAYOUT.cardStackGap,
     marginBottom: APP_LAYOUT.sectionGap - 8,
   },
-  quickButton: { flex: 1, minWidth: 0 },
   dangerCard: { marginTop: APP_LAYOUT.sectionGap - 8 },
   dangerRow: { minHeight: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: APP_LAYOUT.cardPadding },
   dangerText: {
@@ -885,7 +887,7 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     gap: 6,
   },
   mediaItem: {
-    flex: 1,
+    width: '23.5%', // a quarter of the row, minus the gaps — two photos stay thumbnails
     aspectRatio: 1,
     borderRadius: 12,
     overflow: 'hidden',
@@ -1047,3 +1049,49 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     color: tokens.colors.text.secondary,
   },
 });
+
+/**
+ * Action pill with the exact metrics of the app's UIButton (52 tall, fully round, CTA font, 17pt);
+ * flex:1 so the pills split the row evenly. Filled = the app's CTA colour.
+ */
+function ActionPill({
+  icon: Icon,
+  label,
+  onPress,
+  filled = false,
+  tokens,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onPress: () => void;
+  filled?: boolean;
+  tokens: ReturnType<typeof useDesignTokens>;
+}) {
+  const fg = filled ? tokens.colors.background.primary : tokens.colors.text.primary;
+  const bg = filled ? tokens.colors.primary.lightCta : tokens.colors.background.cardSolid;
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityState={{ selected: filled }}
+      style={{
+        flex: 1,
+        minHeight: 52,
+        borderRadius: 999,
+        flexDirection: 'row',
+        direction: ROOT_DIR,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        paddingHorizontal: 12,
+        backgroundColor: bg,
+      }}
+    >
+      <Icon size={20} color={fg} strokeWidth={2} />
+      <Text numberOfLines={1} style={{ ...APP_CTA_LABEL_FONT, fontSize: 17, lineHeight: 22, color: fg, writingDirection: TEXT_DIR }}>
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+}

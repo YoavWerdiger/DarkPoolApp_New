@@ -807,7 +807,7 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
   quickTile: {
     flex: 1,
     minHeight: 68,
-    borderRadius: 16,
+    borderRadius: UI_CARD_RADIUS, // same rounding as every card in the app
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,

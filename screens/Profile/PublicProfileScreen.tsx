@@ -218,16 +218,27 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                 </Text>
                 <UserBadges userId={userId} size={badgeSizeForLineHeight(APP_TYPE.screenTitle.lineHeight)} />
               </View>
-              {/* Followers · following, then the one action — Follow as the app's CTA */}
-              <Text style={styles.meta}>
-                {[
-                  `${stats.followerCount.toLocaleString(appLocale())} ${i18n.t(`${K}s14`)}`,
-                  `${stats.followingCount.toLocaleString(appLocale())} ${i18n.t(`${K}s15`)}`,
-                  profileSince ? `${i18n.t(`${K}lSince`)} ${profileSince}` : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Text>
+              {/* Three facts spread evenly across the sheet — value on top, label under it */}
+              <View style={styles.statsRow}>
+                <View style={styles.statCol}>
+                  <Text style={styles.statValue}>{stats.followerCount.toLocaleString(appLocale())}</Text>
+                  <Text style={styles.statLabel}>{i18n.t(`${K}s14`)}</Text>
+                </View>
+                <View style={[styles.statDivider, { backgroundColor: tokens.colors.border.divider }]} />
+                <View style={styles.statCol}>
+                  <Text style={styles.statValue}>{stats.followingCount.toLocaleString(appLocale())}</Text>
+                  <Text style={styles.statLabel}>{i18n.t(`${K}s15`)}</Text>
+                </View>
+                {profileSince ? (
+                  <>
+                    <View style={[styles.statDivider, { backgroundColor: tokens.colors.border.divider }]} />
+                    <View style={styles.statCol}>
+                      <Text style={styles.statValue} numberOfLines={1}>{profileSince}</Text>
+                      <Text style={styles.statLabel}>{i18n.t(`${K}lSince`)}</Text>
+                    </View>
+                  </>
+                ) : null}
+              </View>
               {!isSelf ? (
                 <UIButton
                   title={following ? i18n.t(`${K}s17`) : i18n.t(`${K}s18`)}
@@ -307,7 +318,12 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, maxWidth: '100%' },
     name: { ...APP_TYPE.screenTitle, color: tokens.colors.text.primary, flexShrink: 1, textAlign: 'center' },
     meta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
-    cta: { marginTop: 16, borderRadius: 999 },
+    cta: { marginTop: 20, borderRadius: 999, alignSelf: 'stretch' },
+    statsRow: { flexDirection: 'row-reverse', alignSelf: 'stretch', alignItems: 'center', marginTop: 20 },
+    statCol: { flex: 1, alignItems: 'center', gap: 2 },
+    statValue: { ...APP_TYPE.cardTitle, color: tokens.colors.text.primary, fontVariant: ['tabular-nums'] },
+    statLabel: { ...APP_TYPE.caption, color: tokens.colors.text.secondary },
+    statDivider: { width: StyleSheet.hairlineWidth, height: 32 },
     moreBtn: { position: 'absolute', top: 0, left: APP_LAYOUT.screenPaddingHorizontal, zIndex: 2 },
     rankStrip: { alignSelf: 'stretch', borderRadius: 24, padding: APP_LAYOUT.cardPadding, marginTop: 16, gap: 12 },
     rankStripTop: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },

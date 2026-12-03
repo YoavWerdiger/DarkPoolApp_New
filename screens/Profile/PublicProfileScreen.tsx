@@ -259,7 +259,15 @@ export default function PublicProfileScreen({ route, navigation }: any) {
               accessibilityRole={progress ? 'button' : 'image'}
               accessibilityLabel={progress ? i18n.t('auto.screens__Profile__PublicProfileScreen.s19', { v0: RANK_NAMES[progress.rank.metal] }) : name}
             >
-              <AvatarRankRing uri={profile.avatarUrl} name={name} progress={progress ? progress.progress : null} color={metalColor} />
+              {progress && metalColor ? (
+                <AvatarRankRing uri={profile.avatarUrl} name={name} progress={progress.progress} color={metalColor} />
+              ) : profile.avatarUrl ? (
+                <Image source={{ uri: profile.avatarUrl }} style={styles.heroAvatar} />
+              ) : (
+                <View style={[styles.heroAvatar, styles.avatarFallback]}>
+                  <Text style={styles.avatarInitial}>{name.charAt(0) || '?'}</Text>
+                </View>
+              )}
             </Pressable>
 
             {progress && metalColor ? (
@@ -295,30 +303,34 @@ export default function PublicProfileScreen({ route, navigation }: any) {
             ) : null}
           </View>
 
-          {/* One quiet row under the card: the numbers, and the one action */}
-          <View style={styles.socialRow}>
+          {/* The numbers, centred and evenly spaced — then the one action, full width */}
+          <View style={styles.statsRow}>
+            <Stat label={i18n.t('auto.screens__Profile__PublicProfileScreen.s24')} value={posts.length} styles={styles} />
+            <View style={styles.statDivider} />
             <Stat label={i18n.t('auto.screens__Profile__PublicProfileScreen.s14')} value={stats.followerCount} onPress={() => openList('followers')} styles={styles} />
+            <View style={styles.statDivider} />
             <Stat label={i18n.t('auto.screens__Profile__PublicProfileScreen.s15')} value={stats.followingCount} onPress={() => openList('following')} styles={styles} />
-            <View style={{ flex: 1 }} />
-            {isSelf ? (
-              <UIButton
-                title={i18n.t('auto.screens__Profile__PublicProfileScreen.s16')}
-                variant="secondary"
-                size="md"
-                style={styles.followButton}
-                onPress={() => navigation.navigate('Profile')}
-              />
-            ) : (
-              <UIButton
-                title={following ? i18n.t('auto.screens__Profile__PublicProfileScreen.s17') : i18n.t('auto.screens__Profile__PublicProfileScreen.s18')}
-                variant={following ? 'secondary' : 'primary'}
-                size="md"
-                style={styles.followButton}
-                loading={followBusy}
-                onPress={() => void toggleFollow()}
-              />
-            )}
           </View>
+          {isSelf ? (
+            <UIButton
+              title={i18n.t('auto.screens__Profile__PublicProfileScreen.s16')}
+              variant="secondary"
+              size="md"
+              fullWidth
+              style={{ ...styles.followButton, backgroundColor: tokens.colors.background.cardSolid }}
+              onPress={() => navigation.navigate('Profile')}
+            />
+          ) : (
+            <UIButton
+              title={following ? i18n.t('auto.screens__Profile__PublicProfileScreen.s17') : i18n.t('auto.screens__Profile__PublicProfileScreen.s18')}
+              variant={following ? 'secondary' : 'primary'}
+              size="md"
+              fullWidth
+              style={following ? { ...styles.followButton, backgroundColor: tokens.colors.background.cardSolid } : styles.followButton}
+              loading={followBusy}
+              onPress={() => void toggleFollow()}
+            />
+          )}
 
           {/* ציוצים — כמו בפיד: כרטיס לכל ציוץ, מרווח אחיד בין כרטיסים וכותרת עם מרווח קבוע לתוכן */}
           <View style={styles.section}>
@@ -484,7 +496,7 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       ...APP_TYPE.cardSubtitle,
       color: tokens.colors.text.secondary,
     },
-    hero: { alignItems: 'center', marginBottom: 28 },
+    hero: { alignItems: 'center', marginBottom: 20 },
     rankChip: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -501,14 +513,21 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     heroName: { ...APP_TYPE.screenTitle, color: tokens.colors.text.primary, flexShrink: 1, textAlign: 'center' },
     heroMeta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
     heroHint: { ...APP_TYPE.caption, color: tokens.colors.text.tertiary, marginTop: 2, textAlign: 'center', fontVariant: ['tabular-nums'] },
-    socialRow: {
+    statsRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 20,
-      marginBottom: APP_LAYOUT.sectionGap - 8,
+      justifyContent: 'center',
+      marginBottom: 16,
     },
-    followButton: { borderRadius: 999, minWidth: 120 },
+    statDivider: {
+      width: StyleSheet.hairlineWidth,
+      height: 28,
+      backgroundColor: tokens.colors.border.divider,
+    },
+    followButton: { borderRadius: 999, marginBottom: APP_LAYOUT.sectionGap - 8 },
+    heroAvatar: { width: 104, height: 104, borderRadius: 52 },
     stat: {
+      minWidth: 96,
       alignItems: 'center',
       paddingVertical: 4,
     },
@@ -528,9 +547,13 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       gap: APP_LAYOUT.sectionHeaderToContent,
       marginTop: 4,
     },
+    // Quiet group label (like «חברים» / «מדיה» elsewhere), not a second headline
     sectionTitle: {
-      ...appSectionTitleStyle,
-      color: tokens.colors.text.primary,
+      ...appPhysicalRightText,
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: '600',
+      color: tokens.colors.text.secondary,
     },
     postsList: {
       gap: APP_LAYOUT.cardStackGap,

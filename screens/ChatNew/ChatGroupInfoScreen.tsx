@@ -1085,13 +1085,17 @@ function QuickAction({
   styles: ReturnType<typeof createStyles>;
   tokens: ReturnType<typeof useDesignTokens>;
 }) {
+  const [pressed, setPressed] = useState(false);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.quickTile, pressed && { backgroundColor: tokens.colors.background.primary }]}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      // Plain style (no function style — it isn't applied here and the tile lost its flex:1)
+      style={[styles.quickTile, pressed && { backgroundColor: tokens.colors.background.primary }]}
     >
       <Icon size={20} color={active ? tokens.colors.text.accent : tokens.colors.text.primary} strokeWidth={1.75} />
       <Text style={[styles.quickLabel, { color: active ? tokens.colors.text.accent : tokens.colors.text.secondary }]} numberOfLines={1}>

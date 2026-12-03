@@ -901,7 +901,7 @@ function ChatMessage({
             ) : null}
             <UserNameRow
               userId={message.sender_id}
-              size={badgeSizeForLineHeight(centered ? 22 : APP_TYPE.cardSubtitle.lineHeight)}
+              size={badgeSizeForLineHeight(centered ? 20 : APP_TYPE.cardSubtitle.lineHeight)}
               style={
                 (message.message_type === MessageType.IMAGE ||
                  message.message_type === MessageType.VIDEO ||

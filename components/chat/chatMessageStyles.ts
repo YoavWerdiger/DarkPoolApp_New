@@ -180,21 +180,24 @@ export const createStyles = (tokens: any) => {
   senderNameTouch: {
     alignSelf: 'stretch',
   },
-  // Announcements: a full-width bubble, so the sender reads like a post author — bigger photo and name
+  // Announcements: photo right beside the name (reading order: photo, then name), not pinned to the far edge
   centeredSenderRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
+    justifyContent: 'flex-start',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 6,
+    alignSelf: 'stretch',
+    gap: 8,
+    marginBottom: 8,
   },
   centeredSenderAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
   },
+  // A step under the message text, so the author labels the post instead of competing with it
   centeredSenderName: {
-    fontSize: 16,
-    lineHeight: 22,
+    fontSize: 14,
+    lineHeight: 20,
     fontWeight: '600',
   },
   // שורת שם + תגים; ריפוד המדיה עבר מהטקסט לשורה

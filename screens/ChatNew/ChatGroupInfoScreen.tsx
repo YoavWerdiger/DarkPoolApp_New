@@ -538,7 +538,9 @@ export default function ChatGroupInfoScreen() {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
           >
-          {/* ראש הקבוצה — בלי כרטיס: תמונה, שם, כמה חברים ותיאור */}
+          {/* One card for who the group is and what you do with it: photo, name, members, description —
+              then the quick actions as an even segmented row under a hairline */}
+          <UICard variant="soft" padding="none" style={[styles.sectionSurface, styles.heroCardWrap]}>
           <View style={styles.heroBlock}>
               {groupAvatar ? (
                 <Image source={groupAvatar} style={styles.avatar} />
@@ -565,7 +567,6 @@ export default function ChatGroupInfoScreen() {
               ) : null}
           </View>
 
-          {/* פעולות מהירות — מה שמשתמשים בו הכי הרבה, מתחת לראש (כמו בפרטי קבוצה ב-iOS) */}
           <View style={styles.quickRow}>
             <QuickAction
               icon={isMuted ? BellOff : Bell}
@@ -578,6 +579,7 @@ export default function ChatGroupInfoScreen() {
               styles={styles}
               tokens={DesignTokens}
             />
+            <View style={styles.quickDivider} />
             <QuickAction
               icon={Star}
               label={i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.qaStarred')}
@@ -588,6 +590,7 @@ export default function ChatGroupInfoScreen() {
               styles={styles}
               tokens={DesignTokens}
             />
+            {isAdmin ? <View style={styles.quickDivider} /> : null}
             {isAdmin ? (
               <QuickAction
                 icon={UserPlus}
@@ -601,6 +604,7 @@ export default function ChatGroupInfoScreen() {
               />
             ) : null}
           </View>
+          </UICard>
 
           {groupMediaItems.length > 0 ? (
           <View style={styles.sectionBlock}>
@@ -786,27 +790,33 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     alignItems: 'center',
     paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
   },
+  heroCardWrap: { marginBottom: APP_LAYOUT.sectionGap - 8 },
   heroBlock: {
     alignItems: 'center',
-    paddingTop: 8,
+    paddingTop: 24,
     paddingBottom: 20,
     paddingHorizontal: APP_LAYOUT.cardPadding,
     gap: 4,
   },
+  // Segmented actions inside the card: equal columns, hairline above and between
   quickRow: {
     flexDirection: 'row',
     direction: ROOT_DIR,
-    gap: 10,
-    marginBottom: APP_LAYOUT.sectionGap - 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: tokens.colors.border.divider,
   },
   quickTile: {
     flex: 1,
-    minHeight: 72,
-    borderRadius: 16,
+    minHeight: 64,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 12,
+  },
+  quickDivider: {
+    width: StyleSheet.hairlineWidth,
+    marginVertical: 12,
+    backgroundColor: tokens.colors.border.divider,
   },
   quickLabel: {
     ...settingsMetaType,
@@ -852,17 +862,17 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
     color: tokens.colors.text.primary,
   },
   avatar: {
-    width: 104,
-    height: 104,
-    borderRadius: 52,
+    width: 88,
+    height: 88,
+    borderRadius: 44,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: tokens.colors.border.divider,
     marginBottom: APP_LAYOUT.cardStackGap,
   },
   avatarPlaceholder: {
-    width: 104,
-    height: 104,
-    borderRadius: 52,
+    width: 88,
+    height: 88,
+    borderRadius: 44,
     marginBottom: APP_LAYOUT.cardStackGap,
     backgroundColor: tokens.colors.background.tertiary,
     justifyContent: 'center',
@@ -1081,14 +1091,10 @@ function QuickAction({
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       accessibilityLabel={label}
-      style={({ pressed }) => [
-        styles.quickTile,
-        { backgroundColor: active ? tokens.colors.background.tertiary : tokens.colors.background.cardSolid },
-        pressed && { transform: [{ scale: 0.97 }] },
-      ]}
+      style={({ pressed }) => [styles.quickTile, pressed && { backgroundColor: tokens.colors.background.primary }]}
     >
-      <Icon size={22} color={tokens.colors.text.primary} strokeWidth={1.75} />
-      <Text style={[styles.quickLabel, { color: tokens.colors.text.primary }]} numberOfLines={1}>
+      <Icon size={20} color={active ? tokens.colors.text.accent : tokens.colors.text.primary} strokeWidth={1.75} />
+      <Text style={[styles.quickLabel, { color: active ? tokens.colors.text.accent : tokens.colors.text.secondary }]} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>

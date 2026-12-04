@@ -179,12 +179,17 @@ const EconomicEventCard: React.FC<{
 
   const getActualColor = (): string => {
     const actual = parseEconomicNumber(event.actual);
+    // Against the forecast; without one (the official sources don't publish forecasts) — against
+    // the previous release, so a result still reads as better / worse
     const forecast = parseEconomicNumber(event.forecast);
-    if (!isFinite(actual) || !isFinite(forecast)) {
+    const base = isFinite(forecast) ? forecast : parseEconomicNumber(event.previous);
+    if (!isFinite(actual) || !isFinite(base) || actual === base) {
       return DesignTokens.colors.text.primary;
     }
-    // כלל פשוט: תוצאה >= תחזית → ירוק עדין, אחרת אדום עדין
-    return actual >= forecast ? DesignTokens.colors.primary.main : DesignTokens.colors.danger.main;
+    // Higher is worse for unemployment, jobless claims and crude inventories (as trading calendars color them)
+    const higherIsWorse = /unemployment|jobless|claims|\bU6\b|crude oil inventor|cushing|crude oil stock/i.test(event.title || '');
+    const better = higherIsWorse ? actual < base : actual > base;
+    return better ? DesignTokens.colors.primary.main : DesignTokens.colors.danger.main;
   };
 
   const screenPad = APP_LAYOUT.screenPaddingHorizontal;

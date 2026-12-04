@@ -157,12 +157,6 @@ function Body({ report, onClose }: { report: EarningsReport; onClose: () => void
     [symbol, report.report_date, isDarkMode],
   );
 
-  const scheduleRows: Array<{ icon: IonName; label: string; value: string }> = [
-    { icon: 'calendar-outline', label: i18n.t('auto.screens__News__EarningsDetailSheet.s6'), value: dateLabel(report.report_date) },
-    { icon: timing?.icon ?? 'time-outline', label: i18n.t('auto.screens__News__EarningsDetailSheet.s7'), value: timing?.label ?? i18n.t('auto.screens__News__EarningsDetailSheet.s8') },
-    ...(quarter ? [{ icon: 'layers-outline' as IonName, label: i18n.t('auto.screens__News__EarningsDetailSheet.s9'), value: quarter }] : []),
-  ];
-
   return (
     <View style={styles.container}>
       {/* ראש כמו בשיט הטיקר ברשימת המעקב: שורת כפתורים, ומתחת זהות (לוגו / טיקר / חברה) מול המועד */}
@@ -206,6 +200,24 @@ function Body({ report, onClose }: { report: EarningsReport; onClose: () => void
               </View>
             </View>
           </View>
+          {/* When it reports, right under who — timing in its session colour, then date and quarter */}
+          <View style={styles.chipsRow}>
+            {timing ? (
+              <View style={styles.chip}>
+                <Ionicons name={timing.icon} size={15} color={timing.color} />
+                <Text style={styles.chipText}>{timing.label}</Text>
+              </View>
+            ) : null}
+            <View style={styles.chip}>
+              <Ionicons name="calendar-outline" size={15} color={tokens.colors.text.secondary} />
+              <Text style={[styles.chipText, styles.chipNum]}>{dateLabel(report.report_date)}</Text>
+            </View>
+            {quarter ? (
+              <View style={styles.chip}>
+                <Text style={[styles.chipText, styles.chipNum]}>{quarter}</Text>
+              </View>
+            ) : null}
+          </View>
         </View>
       </View>
 
@@ -223,6 +235,7 @@ function Body({ report, onClose }: { report: EarningsReport; onClose: () => void
               label={i18n.t('auto.screens__News__EarningsDetailSheet.s14')}
               value={reported ? fmtEps(epsActual) : fmtEps(epsEst)}
               pct={reported ? epsPct : null}
+              sub={reported && epsEst != null ? i18n.t('auto.screens__News__EarningsDetailSheet.estLine', { v0: fmtEps(epsEst) }) : null}
               color={reported ? tone(epsPct) : tokens.colors.text.primary}
               showDivider
             />
@@ -231,6 +244,7 @@ function Body({ report, onClose }: { report: EarningsReport; onClose: () => void
               label={i18n.t('auto.screens__News__EarningsDetailSheet.s15')}
               value={reported ? fmtRevenue(revActual) : fmtRevenue(revEst)}
               pct={reported ? revPct : null}
+              sub={reported && revEst != null ? i18n.t('auto.screens__News__EarningsDetailSheet.estLine', { v0: fmtRevenue(revEst) }) : null}
               color={reported ? tone(revPct) : tokens.colors.text.primary}
               showDivider={false}
             />
@@ -249,14 +263,6 @@ function Body({ report, onClose }: { report: EarningsReport; onClose: () => void
           </UICard>
         </View>
 
-        <View>
-          <Text style={styles.groupHeading}>{i18n.t('auto.screens__News__EarningsDetailSheet.s17')}</Text>
-          <UICard variant="soft" glassIntensity="subtle" padding="none">
-            {scheduleRows.map((r, i) => (
-              <DetailRow key={r.label} icon={r.icon} label={r.label} value={r.value} showDivider={i < scheduleRows.length - 1} />
-            ))}
-          </UICard>
-        </View>
       </ScrollView>
 
       <ShareDestinationSheet
@@ -276,6 +282,7 @@ function ResultRow({
   label,
   value,
   pct,
+  sub,
   color,
   showDivider,
 }: {
@@ -283,6 +290,8 @@ function ResultRow({
   label: string;
   value: string;
   pct: number | null;
+  /** «צפי $X» under the result, so the beat / miss has its reference */
+  sub?: string | null;
   color: string;
   showDivider: boolean;
 }) {
@@ -293,6 +302,7 @@ function ResultRow({
   return (
     <View>
       <View style={styles.row}>
+        <View style={styles.resultStack}>
         <View style={styles.resultValueCol}>
           <Text style={[styles.resultValue, { color }]} numberOfLines={1}>
             {value}
@@ -310,26 +320,8 @@ function ResultRow({
             </View>
           ) : null}
         </View>
-        <View style={styles.rowLabelCol}>
-          <Text style={styles.rowLabel} numberOfLines={1}>{label}</Text>
+          {sub ? <Text style={styles.resultSub}>{sub}</Text> : null}
         </View>
-        <View style={styles.rowIcon}>
-          <Ionicons name={icon} size={20} color={tokens.colors.text.primary} />
-        </View>
-      </View>
-      {showDivider ? <View style={styles.rowDivider} /> : null}
-    </View>
-  );
-}
-
-/** שורה כמו ב«נתוני היום» בשיט המניה: אייקון, כותרת, ערך */
-function DetailRow({ icon, label, value, showDivider }: { icon: IonName; label: string; value: string; showDivider: boolean }) {
-  const tokens = useDesignTokens();
-  const styles = useStyles();
-  return (
-    <View>
-      <View style={styles.row}>
-        <Text style={styles.rowValue} numberOfLines={1}>{value}</Text>
         <View style={styles.rowLabelCol}>
           <Text style={styles.rowLabel} numberOfLines={1}>{label}</Text>
         </View>
@@ -454,7 +446,6 @@ function useStyles() {
           flexDirection: 'row-reverse',
           alignItems: 'center',
           gap: 8,
-          maxWidth: '64%',
         },
         resultValue: {
           ...appCardBodyStyle,
@@ -466,20 +457,21 @@ function useStyles() {
         },
         verdictPill: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
         verdictText: { ...APP_TYPE.caption, fontWeight: '600', fontVariant: ['tabular-nums'] },
+        // Chips sit on the page-coloured sheet in card colour; reading order from the right
+        chipsRow: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8, marginTop: 14 },
         chip: {
-          flexDirection: 'row',
+          flexDirection: 'row-reverse',
           alignItems: 'center',
           gap: 6,
-          paddingHorizontal: 10,
-          paddingVertical: 6,
+          height: 32,
+          paddingHorizontal: 12,
           borderRadius: 999,
+          backgroundColor: tokens.colors.background.cardSolid,
         },
-        chipText: {
-          ...APP_TYPE.caption,
-          color: tokens.colors.text.primary,
-          writingDirection: TEXT_DIR,
-          fontVariant: ['tabular-nums'],
-        },
+        chipText: { ...APP_TYPE.cardSubtitle, fontWeight: '500', color: tokens.colors.text.primary, writingDirection: TEXT_DIR },
+        chipNum: { fontVariant: ['tabular-nums'], writingDirection: 'ltr' },
+        resultStack: { maxWidth: '64%', alignItems: 'flex-start', gap: 2 },
+        resultSub: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, fontVariant: ['tabular-nums'] },
         resultCards: { direction: UI_DIR, flexDirection: 'row', gap: APP_LAYOUT.cardStackGap },
         resultCard: { flex: 1, overflow: 'hidden', borderRadius: tokens.borderRadius.xl },
         accentBar: {

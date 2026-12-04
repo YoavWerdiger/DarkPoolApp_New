@@ -3423,6 +3423,7 @@
     "s1": "Major market indices"
   },
   "screens__News__EarningsDetailSheet": {
+    "estLine": "Est. {{v0}}",
     "s1": "In line",
     "s2": "Beat",
     "s3": "Miss",

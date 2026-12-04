@@ -30,7 +30,8 @@ import { MarketsTradingView } from '../Markets/components/MarketsTradingView';
 import { getTradingViewEarningsChartHTML } from '../Markets/embeds/tradingViewEmbeds';
 import { useTheme } from '../../context/ThemeContext';
 import { HapticFeedback } from '../../utils/hapticFeedback';
-import type { EarningsReport } from '../../services/earningsService';
+import EarningsService, { type EarningsReport } from '../../services/earningsService';
+import { HistoryCard, VerdictCard, type HistoryPoint } from './EarningsResultsViz';
 import ShareDestinationSheet from '../../components/share/ShareDestinationSheet';
 import { buildEarningsAttachment } from '../../types/shareableEntity';
 import { SESSION_ACCENT } from './sessionPillColors';
@@ -70,11 +71,6 @@ function fmtRevenue(n: number | null): string {
 function surprisePct(actual: number | null, est: number | null): number | null {
   if (actual == null || est == null || est === 0) return null;
   return ((actual - est) / Math.abs(est)) * 100;
-}
-function verdictLabel(pct: number | null): string {
-  if (pct == null) return '';
-  if (Math.abs(pct) < 0.05) return i18n.t('auto.screens__News__EarningsDetailSheet.s1');
-  return pct > 0 ? i18n.t('auto.screens__News__EarningsDetailSheet.s2') : i18n.t('auto.screens__News__EarningsDetailSheet.s3');
 }
 function symbolOf(report: EarningsReport): string {
   return (report.ticker || (report.code || '').replace(/\.US$/i, '') || '').trim().toUpperCase();
@@ -152,6 +148,32 @@ function Body({ report, onClose }: { report: EarningsReport; onClose: () => void
     return p > 0 ? tokens.colors.primary.main : tokens.colors.danger.main;
   })();
 
+  // Last quarters of the same company (EPS), up to and including this report
+  const [history, setHistory] = React.useState<HistoryPoint[]>([]);
+  React.useEffect(() => {
+    const code = report.code || (symbol ? `${symbol}.US` : '');
+    if (!code) return;
+    let cancelled = false;
+    void EarningsService.getBySymbol(code).then((rows) => {
+      if (cancelled) return;
+      const upTo = (report.report_date ?? '').slice(0, 10);
+      const pts = rows
+        .filter((r) => (r.report_date ?? '').slice(0, 10) <= upTo)
+        .slice(0, 5)
+        .map((r) => ({
+          date: (r.report_date ?? '').slice(0, 10),
+          actual: toNum(r.actual),
+          estimate: toNum(r.estimate ?? r.eps_estimate),
+        }))
+        .filter((p) => p.actual != null || p.estimate != null)
+        .reverse();
+      setHistory(pts);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [report.code, report.report_date, symbol]);
+
   const chartHtml = useMemo(
     () => getTradingViewEarningsChartHTML(symbol, report.report_date, isDarkMode),
     [symbol, report.report_date, isDarkMode],
@@ -226,30 +248,20 @@ function Body({ report, onClose }: { report: EarningsReport; onClose: () => void
         contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* תוצאות — שני כרטיסים נפרדים, לכל אחד פס צבע משלו */}
-        <View>
-          <Text style={styles.groupHeading}>{reported ? i18n.t('auto.screens__News__EarningsDetailSheet.s12') : i18n.t('auto.screens__News__EarningsDetailSheet.s13')}</Text>
-          <UICard variant="soft" glassIntensity="subtle" padding="none">
-            <ResultRow
-              icon="pie-chart-outline"
-              label={i18n.t('auto.screens__News__EarningsDetailSheet.s14')}
-              value={reported ? fmtEps(epsActual) : fmtEps(epsEst)}
-              pct={reported ? epsPct : null}
-              sub={reported && epsEst != null ? i18n.t('auto.screens__News__EarningsDetailSheet.estLine', { v0: fmtEps(epsEst) }) : null}
-              color={reported ? tone(epsPct) : tokens.colors.text.primary}
-              showDivider
-            />
-            <ResultRow
-              icon="cash-outline"
-              label={i18n.t('auto.screens__News__EarningsDetailSheet.s15')}
-              value={reported ? fmtRevenue(revActual) : fmtRevenue(revEst)}
-              pct={reported ? revPct : null}
-              sub={reported && revEst != null ? i18n.t('auto.screens__News__EarningsDetailSheet.estLine', { v0: fmtRevenue(revEst) }) : null}
-              color={reported ? tone(revPct) : tokens.colors.text.primary}
-              showDivider={false}
-            />
-          </UICard>
-        </View>
+        {/* The verdict first — headline, then EPS and revenue against the estimate */}
+        <VerdictCard
+          reported={reported}
+          reportDate={report.report_date}
+          eps={{ label: i18n.t('auto.screens__News__EarningsDetailSheet.s14'), actual: epsActual, estimate: epsEst, pct: epsPct, format: fmtEps }}
+          revenue={{ label: i18n.t('auto.screens__News__EarningsDetailSheet.s15'), actual: revActual, estimate: revEst, pct: revPct, format: fmtRevenue }}
+        />
+
+        {history.length >= 2 ? (
+          <View>
+            <Text style={styles.groupHeading}>{i18n.t('auto.screens__News__EarningsDetailSheet.history')}</Text>
+            <HistoryCard points={history} format={fmtEps} />
+          </View>
+        ) : null}
 
         <View>
           <Text style={styles.groupHeading}>{i18n.t('auto.screens__News__EarningsDetailSheet.s16')}</Text>
@@ -272,64 +284,6 @@ function Body({ report, onClose }: { report: EarningsReport; onClose: () => void
         // אחרי שיתוף בפועל (מנווט לצ׳אט / לציוצים) — סוגרים גם את שיט הפירוט
         onShared={onClose}
       />
-    </View>
-  );
-}
-
-/** שורת תוצאה — תווית מימין; משמאל ערך בצבע ותגית «מכה / מפספסת ±X%» על רקע רך */
-function ResultRow({
-  icon,
-  label,
-  value,
-  pct,
-  sub,
-  color,
-  showDivider,
-}: {
-  icon: IonName;
-  label: string;
-  value: string;
-  pct: number | null;
-  /** «צפי $X» under the result, so the beat / miss has its reference */
-  sub?: string | null;
-  color: string;
-  showDivider: boolean;
-}) {
-  const tokens = useDesignTokens();
-  const styles = useStyles();
-  const verdict = verdictLabel(pct);
-  const neutral = pct == null || Math.abs(pct) < 0.05;
-  return (
-    <View>
-      <View style={styles.row}>
-        <View style={styles.resultStack}>
-        <View style={styles.resultValueCol}>
-          <Text style={[styles.resultValue, { color }]} numberOfLines={1}>
-            {value}
-          </Text>
-          {verdict ? (
-            <View
-              style={[
-                styles.verdictPill,
-                { backgroundColor: neutral ? tokens.colors.background.primary : `${color}22` },
-              ]}
-            >
-              <Text style={[styles.verdictText, { color: neutral ? tokens.colors.text.secondary : color }]}>
-                {neutral ? verdict : `${verdict} \u2066${pct! > 0 ? '+' : ''}${pct!.toFixed(1)}%\u2069`}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-          {sub ? <Text style={styles.resultSub}>{sub}</Text> : null}
-        </View>
-        <View style={styles.rowLabelCol}>
-          <Text style={styles.rowLabel} numberOfLines={1}>{label}</Text>
-        </View>
-        <View style={styles.rowIcon}>
-          <Ionicons name={icon} size={20} color={tokens.colors.text.primary} />
-        </View>
-      </View>
-      {showDivider ? <View style={styles.rowDivider} /> : null}
     </View>
   );
 }

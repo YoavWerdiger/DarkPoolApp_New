@@ -3423,6 +3423,15 @@
     "s1": "Major market indices"
   },
   "screens__News__EarningsDetailSheet": {
+    "vBeat": "Beat estimates",
+    "vMiss": "Missed estimates",
+    "vInline": "In line",
+    "vUpcoming": "Analyst estimates",
+    "today": "Today",
+    "inDays": "In {{v0}} days",
+    "history": "Recent reports",
+    "beatCount": "Beat {{v0}} of {{v1}}",
+    "actual": "Actual",
     "estLine": "Est. {{v0}}",
     "s1": "In line",
     "s2": "Beat",

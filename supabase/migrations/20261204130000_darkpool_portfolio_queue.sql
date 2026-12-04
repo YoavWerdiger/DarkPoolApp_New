@@ -80,11 +80,16 @@ as $$
              where b.ticker = upper(split_part(i.person_id, ':', 1)) -- tickers are stored upper-case; keeps idx_dpi_ticker_date
                and b.insider_name = substr(i.person_id, length(split_part(i.person_id, ':', 1)) + 2))
     from (
-      select s.person_id, null::text as ticker
-      from public.dark_pool_person_portfolio_snapshots s
-      where s.kind = 'insider'
-      union
-      select f.person_id, f.ticker from featured f where f.kind = 'insider'
+      -- one row per insider (a featured one also has a snapshot — keep the featured ticker)
+      select x.person_id, max(x.ticker) as ticker
+      from (
+        select s.person_id, null::text as ticker
+        from public.dark_pool_person_portfolio_snapshots s
+        where s.kind = 'insider'
+        union all
+        select f.person_id, f.ticker from featured f where f.kind = 'insider'
+      ) x
+      group by x.person_id
     ) i
   ),
   scored as (

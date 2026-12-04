@@ -3423,6 +3423,7 @@
     "s1": "Major market indices"
   },
   "screens__News__EarningsDetailSheet": {
+    "title": "Report details",
     "vBeat": "Beat estimates",
     "vMiss": "Missed estimates",
     "vInline": "In line",

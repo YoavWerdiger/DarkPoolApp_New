@@ -173,6 +173,12 @@ function Body({ report, onClose }: { report: EarningsReport; onClose: () => void
       {/* ראש כמו בשיט הטיקר ברשימת המעקב: שורת כפתורים, ומתחת זהות (לוגו / טיקר / חברה) מול המועד */}
       <View style={styles.header}>
         <View style={styles.topBar}>
+          {/* Sheet title, centred on the sheet regardless of which buttons are present */}
+          <View style={styles.titleWrap} pointerEvents="none">
+            <Text style={styles.sheetTitle} numberOfLines={1}>
+              {i18n.t('auto.screens__News__EarningsDetailSheet.title')}
+            </Text>
+          </View>
           <View style={styles.closeSlot}>
             <DayNavBlurButton glass glassIntensity="light" onPress={onClose} size={HEADER_BACK_BTN_SIZE} accessibilityLabel={i18n.t('auto.screens__News__EarningsDetailSheet.s10')}>
               <Ionicons name={dirIcon('chevron-forward')} size={22} color={tokens.colors.text.primary} />
@@ -305,6 +311,13 @@ function useStyles() {
           flexShrink: 0,
         },
         topSpacer: { flex: 1 },
+        titleWrap: {
+          position: 'absolute', top: 0, bottom: 0, left: 0, right: 0,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: HEADER_BACK_BTN_SIZE + 12,
+        },
+        sheetTitle: { ...APP_TYPE.cardTitle, color: tokens.colors.text.primary },
         heroBlock: { marginBottom: APP_LAYOUT.stackGapSmall },
         priceRow: {
           direction: UI_DIR,

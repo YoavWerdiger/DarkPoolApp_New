@@ -2840,6 +2840,7 @@
     "s1": "מדדי שוק מרכזיים"
   },
   "screens__News__EarningsDetailSheet": {
+    "title": "פירוט דוח",
     "vBeat": "הכתה את הצפי",
     "vMiss": "פספסה את הצפי",
     "vInline": "בקו הצפי",

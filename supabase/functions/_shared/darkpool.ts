@@ -386,7 +386,7 @@ function detectConfluence(
     ticker: input.ticker,
     signal_type: 'INSIDER_DARKPOOL_CONFLUENCE',
     score: breakdown.total,
-    reason: `${nearest.insider_name || 'בכיר'} רכש ${fmtUsd(nearest.value)} לפני ${days} ימים + צבירה ב-Dark Pool ${fmtUsd(premium)}`,
+    reason: `קנייה של ${fmtUsd(nearest.value)} על ידי ${nearest.insider_name || 'בכיר'} לפני ${days} ימים + צבירה ב-Dark Pool ${fmtUsd(premium)}`,
     metrics: {
       premium_total: premium,
       relative_volume: relative,
@@ -731,7 +731,7 @@ export function buildTemplateInsight(
       const d = metrics.insider_days_ago ?? 0;
       const ins = metrics.insider_name || 'בכיר';
       const v = metrics.insider_value ? fmtUsd(metrics.insider_value) : '';
-      return `${ins} רכש ${v} ב-${c} לפני ${d} ימים, ובמקביל ${p} ב-Dark Pool. קונפלוונס insider + מוסדי.`;
+      return `קנייה של ${v} ב-${c} על ידי ${ins} לפני ${d} ימים, ובמקביל ${p} ב-Dark Pool. קונפלוונס insider + מוסדי.`;
     }
   }
 }

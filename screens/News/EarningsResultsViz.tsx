@@ -1,5 +1,4 @@
 import i18n from '../../lib/i18n';
-import { appLocale } from '../../lib/i18n/locale';
 /**
  * The earnings sheet is three cards with one job each, all built the same way
  * (group label above, white card, card padding inside):
@@ -7,7 +6,7 @@ import { appLocale } from '../../lib/i18n/locale';
  *     sheet), and under it one quiet line — a beat / miss tag with the surprise %, and the estimate.
  *     Before the report: the estimates, and when it comes.
  *   HistoryCard — the last quarters on one small chart: hollow dot = estimate, filled = actual
- *     (green beat / red miss), month under each; the line above it says «מכה ב-X מתוך Y».
+ *     (green beat / red miss), the quarter («Q3 26») under each; the line above it says «מכה ב-X מתוך Y».
  *   (the price chart stays in the sheet)
  *   EPS and revenue are two cards side by side, not one split card.
  * Physical layout (row-reverse = from the right), like the rest of the sheet.
@@ -42,6 +41,21 @@ function daysUntil(iso: string | null | undefined): number | null {
   const t0 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   const [y, m, day] = d.split('-').map(Number);
   return Math.round((Date.UTC(y, m - 1, day) - t0) / 86400000);
+}
+
+/**
+ * «Q3 26» — the quarter the report covers. Reports come out in the month(s) after the quarter ends,
+ * so a report in Oct–Dec covers Q3, Jan–Mar covers Q4 of the year before (calendar quarters; a
+ * company with a shifted fiscal year still reads in the familiar calendar terms).
+ */
+function quarterLabel(iso: string): string {
+  const d = iso.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  const [y, m] = d.split('-').map(Number);
+  const covered = Math.floor((m - 1) / 3); // 0 → Q4 of last year
+  const q = covered === 0 ? 4 : covered;
+  const yy = String((covered === 0 ? y - 1 : y) % 100).padStart(2, '0');
+  return `\u2066Q${q} ${yy}\u2069`;
 }
 
 function useSurpriseColor() {
@@ -206,14 +220,11 @@ export function HistoryCard({ points }: { points: HistoryPoint[] }) {
         </View>
 
         <View style={styles.axis}>
-          {points.map((p) => {
-            const d = new Date(`${p.date.slice(0, 10)}T12:00:00Z`);
-            return (
-              <Text key={p.date} style={styles.axisLabel} numberOfLines={1}>
-                {Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(appLocale(), { month: 'short', year: '2-digit' })}
-              </Text>
-            );
-          })}
+          {points.map((p) => (
+            <Text key={p.date} style={styles.axisLabel} numberOfLines={1}>
+              {quarterLabel(p.date)}
+            </Text>
+          ))}
         </View>
       </View>
     </UICard>

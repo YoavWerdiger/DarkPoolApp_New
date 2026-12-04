@@ -375,7 +375,8 @@
     "s30": "Show all ({{v0}})",
     "s31": "Got it",
     "s32": "Price",
-    "s33": "Total"
+    "s33": "Total",
+    "s7Of": "{{v0}} shares"
   },
   "App": {
     "s1": "Verify your identity to enter the app",

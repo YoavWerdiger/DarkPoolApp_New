@@ -199,7 +199,7 @@ function TradesPositionView() {
                       <Text style={heroStyles.actionRest}>
                         {' '}
                         {shares != null
-                          ? i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s7', { v0: toDataIsland(sharesText(shares)) })
+                          ? i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s7Of', { v0: toDataIsland(sharesText(shares)) })
                           : params.marketValue != null
                             ? i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s11', { v0: toDataIsland(usd(params.marketValue)) })
                             : i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s12')}

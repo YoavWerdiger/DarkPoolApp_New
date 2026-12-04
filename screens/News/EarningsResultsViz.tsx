@@ -9,6 +9,7 @@ import { appLocale } from '../../lib/i18n/locale';
  *   HistoryCard — the last quarters on one small chart: hollow dot = estimate, filled = actual
  *     (green beat / red miss), month under each; the line above it says «מכה ב-X מתוך Y».
  *   (the price chart stays in the sheet)
+ *   EPS and revenue are two cards side by side, not one split card.
  * Physical layout (row-reverse = from the right), like the rest of the sheet.
  */
 import React, { useMemo, useState } from 'react';
@@ -69,13 +70,15 @@ export function ResultsCard({
   const when =
     days == null || days < 0 ? null : days === 0 ? i18n.t(`${K}today`) : i18n.t(`${K}inDays`, { v0: days });
   return (
-    <UICard variant="soft" glassIntensity="subtle" padding="none">
-      <View style={styles.cells}>
+    // Two cards side by side — the page colour between them is the separator
+    <View style={styles.cells}>
+      <UICard variant="soft" glassIntensity="subtle" padding="none" style={styles.cellCard}>
         <MetricCell m={eps} reported={reported} when={when} />
-        <View style={styles.cellDivider} />
+      </UICard>
+      <UICard variant="soft" glassIntensity="subtle" padding="none" style={styles.cellCard}>
         <MetricCell m={revenue} reported={reported} when={when} />
-      </View>
-    </UICard>
+      </UICard>
+    </View>
   );
 }
 
@@ -222,13 +225,9 @@ function useStyles() {
   return useMemo(
     () =>
       StyleSheet.create({
-        cells: { flexDirection: 'row-reverse' },
-        cell: { flex: 1, padding: APP_LAYOUT.cardPadding, alignItems: 'flex-end' },
-        cellDivider: {
-          width: StyleSheet.hairlineWidth,
-          marginVertical: APP_LAYOUT.cardPadding,
-          backgroundColor: tokens.colors.border.divider,
-        },
+        cells: { flexDirection: 'row-reverse', gap: APP_LAYOUT.cardStackGap },
+        cellCard: { flex: 1 },
+        cell: { padding: APP_LAYOUT.cardPadding, alignItems: 'flex-end' },
         cellLabel: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary },
         cellValue: {
           ...APP_TYPE.cardMetricValue,

@@ -185,18 +185,23 @@ serve(async (req) => {
       4,
       Math.max(2, Number(Deno.env.get('MATERIALIZE_YAHOO_CONCURRENCY') || '3'))
     );
-    let yahooTickers = Array.from(tickerHints);
+    const yahooTickers = Array.from(tickerHints);
     const yahooCap = Math.min(
       120,
       Math.max(20, Number(Deno.env.get('MATERIALIZE_MAX_YAHOO_TICKERS') || '56'))
     );
-    if ((mode === 'hot' || mode === 'politicians') && yahooTickers.length > yahooCap) {
-      yahooTickers = yahooTickers.slice(0, yahooCap);
-    }
+    // Every ticker is read from the price cache; only fetches from the provider are capped per run
+    // (the rest come from the cache now and are refreshed on a later run). Before, the ticker list itself
+    // was cut at the cap, so holdings past it were valued without any price.
+    const capFetch = mode === 'hot' || mode === 'politicians' || mode === 'queue';
     const pricesByTicker = await ensureYahooPriceMaps(
       supabase,
       yahooTickers,
-      { forceRefresh: !!body.force_refresh_prices, concurrency: yahooConcurrency }
+      {
+        forceRefresh: !!body.force_refresh_prices,
+        concurrency: yahooConcurrency,
+        maxFetch: capFetch ? yahooCap : undefined,
+      }
     );
 
     let ok = 0;

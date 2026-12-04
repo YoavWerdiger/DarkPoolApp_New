@@ -20,6 +20,7 @@ declare
   v_fingerprint text;
   v_summary text;
   v_alert_id bigint;
+  v_stale_hours numeric;
 begin
   -- Failed cron runs (SQL error inside the job)
   select coalesce(jsonb_agg(jsonb_build_object('job', jobname, 'fails', fails, 'error', err) order by fails desc), '[]'::jsonb)
@@ -58,7 +59,12 @@ begin
   -- A handful of client timeouts an hour is noise (see header); alert only when it piles up
   where kind <> 'timeout' or n >= 10;
 
-  if jsonb_array_length(v_cron) = 0 and jsonb_array_length(v_http) = 0 then
+  -- Featured DarkPool portfolios that fell behind (the refresh queue keeps them under a day old)
+  if to_regprocedure('public.darkpool_portfolio_queue_stats()') is not null then
+    select coalesce(oldest_featured_hours, 0) into v_stale_hours from public.darkpool_portfolio_queue_stats();
+  end if;
+
+  if jsonb_array_length(v_cron) = 0 and jsonb_array_length(v_http) = 0 and coalesce(v_stale_hours, 0) <= 26 then
     return null;
   end if;
 
@@ -76,6 +82,10 @@ begin
       e->>'count')), array[]::text[])
     into v_lines from jsonb_array_elements(v_http) e;
 
+  if coalesce(v_stale_hours, 0) > 26 then
+    v_lines := v_lines || format('תיקים מומלצים לא עודכנו %s שעות', round(v_stale_hours));
+  end if;
+
   -- Fingerprint = which jobs / which kinds, never counts or error text
   select md5(coalesce(string_agg(k, '|' order by k), ''))
     into v_fingerprint
@@ -83,6 +93,8 @@ begin
     select 'cron:' || (e->>'job') as k from jsonb_array_elements(v_cron) e
     union all
     select 'http:' || (e->>'kind') from jsonb_array_elements(v_http) e
+    union all
+    select 'portfolios:stale' where coalesce(v_stale_hours, 0) > 26
   ) f;
 
   if exists (

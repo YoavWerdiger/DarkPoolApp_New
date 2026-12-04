@@ -5404,8 +5404,8 @@
   "components__OtaUpdateBanner": {
     "ready": "A new version is ready",
     "restart": "Update",
-    "title": "A new update is ready for you",
-    "body": "We improved performance and the overall experience so everything runs faster and smoother. Installing takes just a few seconds.",
+    "title": "A new version is available",
+    "body": "This version includes improvements and ongoing updates to your DarkPool experience. Installing takes a few seconds.",
     "later": "Not now",
     "installing": "Installing the update…",
     "installingSub": "Just a moment, almost there",

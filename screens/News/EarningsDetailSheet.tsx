@@ -31,7 +31,7 @@ import { getTradingViewEarningsChartHTML } from '../Markets/embeds/tradingViewEm
 import { useTheme } from '../../context/ThemeContext';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import EarningsService, { type EarningsReport } from '../../services/earningsService';
-import { HistoryCard, VerdictCard, type HistoryPoint } from './EarningsResultsViz';
+import { HistoryCard, ResultsCard, type HistoryPoint } from './EarningsResultsViz';
 import ShareDestinationSheet from '../../components/share/ShareDestinationSheet';
 import { buildEarningsAttachment } from '../../types/shareableEntity';
 import { SESSION_ACCENT } from './sessionPillColors';
@@ -136,17 +136,6 @@ function Body({ report, onClose }: { report: EarningsReport; onClose: () => void
   const quarter =
     report.period || report.period_year ? [report.period, report.period_year].filter(Boolean).join(' ') : null;
 
-  const tone = (pct: number | null) =>
-    pct == null || Math.abs(pct) < 0.05
-      ? tokens.colors.text.primary
-      : pct > 0
-        ? tokens.colors.primary.main
-        : tokens.colors.danger.main;
-  const barColor = (() => {
-    const p = epsPct ?? revPct;
-    if (p == null || Math.abs(p) < 0.05) return null;
-    return p > 0 ? tokens.colors.primary.main : tokens.colors.danger.main;
-  })();
 
   // Last quarters of the same company (EPS), up to and including this report
   const [history, setHistory] = React.useState<HistoryPoint[]>([]);
@@ -248,18 +237,21 @@ function Body({ report, onClose }: { report: EarningsReport; onClose: () => void
         contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* The verdict first — headline, then EPS and revenue against the estimate */}
-        <VerdictCard
-          reported={reported}
-          reportDate={report.report_date}
-          eps={{ label: i18n.t('auto.screens__News__EarningsDetailSheet.s14'), actual: epsActual, estimate: epsEst, pct: epsPct, format: fmtEps }}
-          revenue={{ label: i18n.t('auto.screens__News__EarningsDetailSheet.s15'), actual: revActual, estimate: revEst, pct: revPct, format: fmtRevenue }}
-        />
+        {/* Every section the same: group label, then one card */}
+        <View>
+          <Text style={styles.groupHeading}>{reported ? i18n.t('auto.screens__News__EarningsDetailSheet.s12') : i18n.t('auto.screens__News__EarningsDetailSheet.s13')}</Text>
+          <ResultsCard
+            reported={reported}
+            reportDate={report.report_date}
+            eps={{ label: i18n.t('auto.screens__News__EarningsDetailSheet.s14'), actual: epsActual, estimate: epsEst, pct: epsPct, format: fmtEps }}
+            revenue={{ label: i18n.t('auto.screens__News__EarningsDetailSheet.s15'), actual: revActual, estimate: revEst, pct: revPct, format: fmtRevenue }}
+          />
+        </View>
 
         {history.length >= 2 ? (
           <View>
             <Text style={styles.groupHeading}>{i18n.t('auto.screens__News__EarningsDetailSheet.history')}</Text>
-            <HistoryCard points={history} format={fmtEps} />
+            <HistoryCard points={history} />
           </View>
         ) : null}
 

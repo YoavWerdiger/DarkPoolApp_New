@@ -220,11 +220,16 @@ Deno.serve(async (req) => {
   for (const e of due) {
     const spec = specs.get(e.title)!;
     let value: number | null = null;
+    // The release before this one — fills «previous» when the calendar row has none
+    let prevValue: number | null = null;
 
     if (spec.source === 'bls') {
       const obs = bls.get(spec.series_id) ?? [];
       const i = obs.findIndex((o) => o.key === referenceMonth(e.date, spec.lag_months));
-      if (i >= 0) value = compute(obs, i, spec.calc, 12);
+      if (i >= 0) {
+        value = compute(obs, i, spec.calc, 12);
+        prevValue = compute(obs, i - 1, spec.calc, 12);
+      }
     } else if (pollFred) {
       const ck = `${spec.series_id}@${e.date}`;
       if (!fredCache.has(ck)) fredCache.set(ck, await fetchFredVintage(spec.series_id, e.date));
@@ -232,6 +237,7 @@ Deno.serve(async (req) => {
       // Only a value first published on the release date counts
       if (v && v.latestPublished === e.date && v.obs.length) {
         value = compute(v.obs, v.obs.length - 1, spec.calc, v.periodsPerYear);
+        prevValue = compute(v.obs, v.obs.length - 2, spec.calc, v.periodsPerYear);
       }
     }
 
@@ -240,9 +246,13 @@ Deno.serve(async (req) => {
       continue;
     }
     const actual = format(value, spec.decimals);
+    const patch: Record<string, string> = { actual };
+    if (!e.previous && prevValue != null && Number.isFinite(prevValue)) {
+      patch.previous = format(prevValue, spec.decimals);
+    }
     const { data: upd, error } = await supabase
       .from('economic_events')
-      .update({ actual })
+      .update(patch)
       .eq('id', e.id)
       .or('actual.is.null,actual.eq.')
       .select('id');

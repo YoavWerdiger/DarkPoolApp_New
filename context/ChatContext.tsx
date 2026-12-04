@@ -250,6 +250,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
   // State
   const [groups, setGroups] = useState<ChatGroup[]>([]);
+  const groupsRef = useRef<ChatGroup[]>([]);
+  groupsRef.current = groups;
 
   // badge על אייקון האפליקציה = סך ההודעות שלא נקראו (מתאפס כשהכול נקרא)
   const totalUnread = useMemo(
@@ -657,6 +659,36 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     }
     // חשוב: user?.id ולא [user] — TOKEN_REFRESHED יוצר אובייקט user חדש ומפעיל לולאת load/realtime
   }, [user?.id]);
+
+  // Groups list «last message» when a message is edited / deleted (realtime from others, or our own
+  // action — broadcast doesn't echo to the sender). Only the group's latest message matters:
+  // an edit patches the preview locally; a delete needs the previous message, so the list reloads
+  // (the DB trigger already recomputed it).
+  const groupPreviewReloadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const syncGroupPreviewOnChange = useCallback(
+    (groupId: string, message: Partial<ChatMessage>, kind: 'UPDATE' | 'DELETE') => {
+      const g = groupsRef.current.find((x) => x.id === groupId);
+      if (!g?.last_message_at || !message.created_at) return;
+      if (Date.parse(message.created_at) < Date.parse(g.last_message_at)) return;
+      if (kind === 'DELETE' || message.is_deleted || message.deleted_for_everyone) {
+        if (groupPreviewReloadTimer.current) clearTimeout(groupPreviewReloadTimer.current);
+        groupPreviewReloadTimer.current = setTimeout(() => {
+          groupPreviewReloadTimer.current = null;
+          void loadGroups();
+        }, 400);
+        return;
+      }
+      const preview = getChatMessagePreview(message.message_type as string, message.content as string);
+      if (!preview || preview === g.last_message_preview) return;
+      setGroups((prev) => {
+        const next = prev.map((x) => (x.id === groupId ? { ...x, last_message_preview: preview } : x));
+        const uid = userRef.current?.id;
+        if (uid) queryClient.setQueryData(appQueryKeys.chatGroups(uid), next);
+        return next;
+      });
+    },
+    [loadGroups],
+  );
 
   // ============================================
   // Shared helper: fetch reply_to data for a message (cached)
@@ -2036,6 +2068,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
     if (data) {
       setMessages(prev => prev.map(m => m.id === messageId ? data : m));
+      if (data.group_id) syncGroupPreviewOnChange(data.group_id, data, 'UPDATE');
       return { success: true };
     }
 
@@ -2059,6 +2092,10 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     );
 
     if (!error) {
+      const deleted = messagesRef.current.find((m) => m.id === messageId);
+      if (deleteForEveryone && deleted?.group_id) {
+        syncGroupPreviewOnChange(deleted.group_id, { ...deleted, is_deleted: true }, 'UPDATE');
+      }
       if (deleteForEveryone) {
         // מחיקה לכולם — נשארת במקום כ«מחקת את ההודעה» (כמו וואטסאפ)
         setMessages((prev) =>
@@ -2508,6 +2545,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     };
 
     subscribeAllGroups();
+    chatRealtimeService.setGroupMessageChangeListener(syncGroupPreviewOnChange);
 
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     const appStateRef = { current: AppState.currentState };

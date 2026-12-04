@@ -560,6 +560,14 @@ function handleTypingEvent(groupId: string, payload: any): void {
   emitTyping(groupId);
 }
 
+type GroupMessageChangeListener = (groupId: string, message: ChatMessage, kind: 'UPDATE' | 'DELETE') => void;
+let groupMessageChangeListener: GroupMessageChangeListener | null = null;
+
+/** The chats list registers here to keep «last message» right when a message is edited or deleted. */
+export function setGroupMessageChangeListener(fn: GroupMessageChangeListener | null): void {
+  groupMessageChangeListener = fn;
+}
+
 function handleGroupMessageEvent(groupId: string, kind: 'INSERT' | 'UPDATE' | 'DELETE', payload: any): void {
   const message = payload as ChatMessage;
   if (!message?.id) return;
@@ -585,6 +593,15 @@ function handleGroupMessageEvent(groupId: string, kind: 'INSERT' | 'UPDATE' | 'D
     // הודעה מהמשתמש שהקליד — מנקים את ה«מקליד...» שלו מיד
     if (message.sender_id && typingByGroup.get(groupId)?.has(message.sender_id)) {
       handleTypingEvent(groupId, { user_id: message.sender_id, is_typing: false });
+    }
+  }
+
+  // Groups list: an edited / deleted message may be the one shown as the group's last message
+  if (kind !== 'INSERT' && groupMessageChangeListener) {
+    try {
+      groupMessageChangeListener(groupId, message, kind);
+    } catch (e) {
+      logger.error(TAG, 'groupMessageChange callback error', e);
     }
   }
 
@@ -1171,6 +1188,7 @@ export function isMembershipRealtimeHealthy(userId: string): boolean {
 
 export const chatRealtimeService = {
   subscribeToGroup,
+  setGroupMessageChangeListener,
   isGroupRealtimeSubscribed,
   isMembershipRealtimeHealthy,
   enrichChatMessageSender,

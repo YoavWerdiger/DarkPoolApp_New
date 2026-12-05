@@ -334,10 +334,11 @@ serve(async (req) => {
         const newActual = cleanValue(event.actual)
         const newActualStr = newActual || ''
         
-        // בדיקה אם צריך לעדכן
-        if (oldActual === newActualStr && oldActual !== '') {
+        // Fill only: a result already there (often from BLS / FRED, seconds after release) is never
+        // overwritten, and an empty value is never written — one result, one push
+        if (oldActual !== '' || newActualStr === '') {
           totalSkipped++
-          continue // כבר מעודכן
+          continue
         }
         
         // עדכון התוצאה

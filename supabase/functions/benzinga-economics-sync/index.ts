@@ -410,11 +410,18 @@ serve(async (req) => {
       totalProcessed++
 
       try {
+        // Never write an empty actual / forecast / previous over a filled one: the actual may already
+        // have come from BLS / FRED (economic-official-results) — blanking it would let the push trigger
+        // fire a second time when the result is filled again. Upsert only updates the columns sent.
+        const row: Record<string, unknown> = { ...event }
+        for (const k of ['actual', 'forecast', 'previous']) {
+          if (row[k] == null || row[k] === '') delete row[k]
+        }
         const { data, error } = await supabase
           .from('economic_events')
-          .upsert(event, { 
+          .upsert(row, {
             onConflict: 'id',
-            ignoreDuplicates: false 
+            ignoreDuplicates: false
           })
 
         if (error) {

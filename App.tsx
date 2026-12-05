@@ -9,10 +9,11 @@ import AuthStack from './navigation/AuthStack';
 import MainTabs from './navigation/MainTabs';
 import MainNativeTabs from './navigation/MainNativeTabs';
 import AppMenuScreen from './screens/Menu/AppMenuScreen';
+import DarkPoolStack from './navigation/DarkPoolStack';
+import LearningStack from './navigation/LearningStack';
 import JournalStack from './navigation/JournalStack';
 import TweetsScreen from './screens/Tweets/TweetsScreen';
 import WatchlistScreen from './screens/Watchlist/WatchlistScreen';
-import NewsEconomicCalendarScreen from './screens/News/NewsEconomicCalendarScreen';
 import NewsEarningsScreen from './screens/News/NewsEarningsScreen';
 import MarketsHeatmapScreen from './screens/Markets/MarketsHeatmapScreen';
 import LikedArticlesScreen from './screens/News/LikedArticlesScreen';
@@ -457,9 +458,9 @@ function AppContent() {
                   <Stack.Screen name="Journal" component={JournalStack} options={{ animation: 'default' }} />
                   <Stack.Screen name="Tweets" component={TweetsScreen} options={{ animation: 'default' }} />
                   <Stack.Screen name="NewsEarnings" component={NewsEarningsScreen} options={{ animation: 'default' }} />
-                  <Stack.Screen name="Watchlist" component={WatchlistScreen} options={{ animation: 'default' }} />
+                  <Stack.Screen name="DarkPool" component={DarkPoolStack} options={{ animation: 'default' }} />
+                  <Stack.Screen name="Courses" component={LearningStack} options={{ animation: 'default' }} />
                   <Stack.Screen name="Markets" component={WatchlistScreen} options={{ animation: 'default' }} />
-                  <Stack.Screen name="NewsCalendar" component={NewsEconomicCalendarScreen} options={{ animation: 'default' }} />
                   <Stack.Screen name="MarketsHeatmap" component={MarketsHeatmapScreen} options={{ animation: 'default' }} />
                   <Stack.Screen name="NewsLiked" component={LikedArticlesScreen} options={{ animation: 'default' }} />
                   {/* The menu — a sheet from the bottom */}

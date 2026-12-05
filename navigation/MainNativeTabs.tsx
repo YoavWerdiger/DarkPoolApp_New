@@ -4,7 +4,7 @@
  * iOS: UITabBarController via react-native-screens → Liquid Glass on iOS 26 (minimizes on scroll),
  * the regular blurred bar on older iOS. Android: the Material 3 bottom navigation. Both native.
  *
- * Five tabs; everything else (watchlist, earnings, economic calendar, heatmap, tweets, saved…) lives in
+ * Five tabs; everything else (insiders, academy, earnings, heatmap, tweets, saved…) lives in
  * the menu screen (AppMenu), opened from the round button at the top of every main screen.
  * Tab route names stay the old drawer names so existing navigate('Main', { screen }) calls keep working.
  */
@@ -19,9 +19,9 @@ import { IS_RTL_UI } from '../lib/i18n/direction';
 import { useDesignTokens } from '../components/ui/DesignTokens';
 import ChatStack from './ChatStack';
 import PortfoliosStack from './PortfoliosStack';
-import DarkPoolStack from './DarkPoolStack';
 import NewsScreen from '../screens/News';
-import LearningStack from './LearningStack';
+import WatchlistScreen from '../screens/Watchlist/WatchlistScreen';
+import NewsEconomicCalendarScreen from '../screens/News/NewsEconomicCalendarScreen';
 
 const Tabs = createNativeBottomTabNavigator();
 
@@ -29,7 +29,7 @@ const Tabs = createNativeBottomTabNavigator();
 export const MAIN_TABS_NAVIGATOR_ID = 'MainTabs' as const;
 
 type TabDef = {
-  name: 'Chat' | 'Courses' | 'Portfolios' | 'DarkPool' | 'News';
+  name: 'Chat' | 'News' | 'Portfolios' | 'Watchlist' | 'NewsCalendar';
   title: string;
   /** iOS SF Symbol (+ filled variant when selected) */
   sf: string;
@@ -40,23 +40,17 @@ type TabDef = {
 
 const TABS: TabDef[] = [
   { name: 'Chat', title: i18n.t('drawer.chat'), sf: 'person.2', sfSelected: 'person.2.fill', ion: 'people-outline' },
-  { name: 'Courses', title: i18n.t('drawer.courses'), sf: 'graduationcap', sfSelected: 'graduationcap.fill', ion: 'school-outline' },
-  { name: 'Portfolios', title: i18n.t('drawer.portfolios'), sf: 'book.closed', sfSelected: 'book.closed.fill', ion: 'book-outline' },
-  { name: 'DarkPool', title: i18n.t('drawer.darkPool'), sf: 'eye', sfSelected: 'eye.fill', ion: 'eye-outline' },
   { name: 'News', title: i18n.t('drawer.news'), sf: 'newspaper', sfSelected: 'newspaper.fill', ion: 'newspaper-outline' },
+  { name: 'Portfolios', title: i18n.t('drawer.portfolios'), sf: 'book.closed', sfSelected: 'book.closed.fill', ion: 'book-outline' },
+  { name: 'Watchlist', title: i18n.t('drawer.watchlist'), sf: 'star', sfSelected: 'star.fill', ion: 'star-outline' },
+  { name: 'NewsCalendar', title: i18n.t('drawer.calendar'), sf: 'calendar', sfSelected: 'calendar', ion: 'calendar-outline' },
 ];
 
 /**
  * The bar shows only on a tab's main pages — inside a system (a chat room, group details, a portfolio, a
  * trade, a lesson…) it hides, like iOS hides it on pushed screens.
  */
-const MAIN_ROUTES = new Set([
-  'ChatGroupsList',
-  'CoursesScreen',
-  'MyLearningScreen',
-  'PortfoliosHub',
-  'DarkPoolHome',
-]);
+const MAIN_ROUTES = new Set(['ChatGroupsList', 'PortfoliosHub']);
 
 function tabBarHiddenFor(route: RouteProp<ParamListBase>): boolean {
   const nested = getFocusedRouteNameFromRoute(route);
@@ -65,10 +59,10 @@ function tabBarHiddenFor(route: RouteProp<ParamListBase>): boolean {
 
 const COMPONENTS: Record<TabDef['name'], React.ComponentType<any>> = {
   Chat: ChatStack,
-  Portfolios: PortfoliosStack,
-  DarkPool: DarkPoolStack,
   News: NewsScreen,
-  Courses: LearningStack,
+  Portfolios: PortfoliosStack,
+  Watchlist: WatchlistScreen,
+  NewsCalendar: NewsEconomicCalendarScreen,
 };
 
 /** Android: the tab icons as images (rendered once from the icon font) */

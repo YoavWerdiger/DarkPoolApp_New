@@ -3497,7 +3497,13 @@
     "s14": "Quiet day",
     "s15": "Markets are calm - no major economic releases scheduled for today",
     "s16": "No economic events found in {{v0}}",
-    "s17": "Back to today"
+    "s17": "Back to today",
+    "vAboveForecast": "Above forecast",
+    "vBelowForecast": "Below forecast",
+    "vInline": "In line",
+    "vAbovePrev": "Up from previous",
+    "vBelowPrev": "Down from previous",
+    "vSame": "Unchanged"
   },
   "screens__DarkPool__components__ConfluenceCard": {
     "s1": "Insider",

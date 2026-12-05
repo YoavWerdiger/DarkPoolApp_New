@@ -177,20 +177,32 @@ const EconomicEventCard: React.FC<{
   // דגל צבעוני אחרי שם הדוח — רק לחשיבות אדומה/כתומה
   const showFlag = importanceLevel === 'high' || importanceLevel === 'medium';
 
-  const getActualColor = (): string => {
+  // The result against the forecast — or, without one (the official sources publish none), against
+  // the previous release: colour says better / worse, the arrow and the line say which way and vs what
+  const actualVerdict = (() => {
     const actual = parseEconomicNumber(event.actual);
-    // Against the forecast; without one (the official sources don't publish forecasts) — against
-    // the previous release, so a result still reads as better / worse
     const forecast = parseEconomicNumber(event.forecast);
-    const base = isFinite(forecast) ? forecast : parseEconomicNumber(event.previous);
-    if (!isFinite(actual) || !isFinite(base) || actual === base) {
-      return DesignTokens.colors.text.primary;
+    const vsForecast = isFinite(forecast);
+    const base = vsForecast ? forecast : parseEconomicNumber(event.previous);
+    if (!isFinite(actual) || !isFinite(base)) return null;
+    if (actual === base) {
+      return { color: DesignTokens.colors.text.primary, up: null as boolean | null, caption: i18n.t(vsForecast ? 'auto.screens__News__EconomicCalendarTab.vInline' : 'auto.screens__News__EconomicCalendarTab.vSame') };
     }
+    const up = actual > base;
     // Higher is worse for unemployment, jobless claims and crude inventories (as trading calendars color them)
     const higherIsWorse = /unemployment|jobless|claims|\bU6\b|crude oil inventor|cushing|crude oil stock/i.test(event.title || '');
-    const better = higherIsWorse ? actual < base : actual > base;
-    return better ? DesignTokens.colors.primary.main : DesignTokens.colors.danger.main;
-  };
+    const better = higherIsWorse ? !up : up;
+    return {
+      color: better ? DesignTokens.colors.primary.main : DesignTokens.colors.danger.main,
+      up,
+      caption: i18n.t(
+        vsForecast
+          ? up ? 'auto.screens__News__EconomicCalendarTab.vAboveForecast' : 'auto.screens__News__EconomicCalendarTab.vBelowForecast'
+          : up ? 'auto.screens__News__EconomicCalendarTab.vAbovePrev' : 'auto.screens__News__EconomicCalendarTab.vBelowPrev',
+      ),
+    };
+  })();
+  const getActualColor = (): string => actualVerdict?.color ?? DesignTokens.colors.text.primary;
 
   const screenPad = APP_LAYOUT.screenPaddingHorizontal;
   const cardRadius = UI_CARD_RADIUS;
@@ -323,17 +335,45 @@ const EconomicEventCard: React.FC<{
                           >
                             {col.label}
                           </Text>
-                          <Text
-                            style={{
-                              ...APP_TYPE.cardBody,
-                              fontWeight: APP_TYPE.cardTitle.fontWeight,
-                              color: col.color,
-                              textAlign: 'center',
-                              fontVariant: ['tabular-nums'],
-                            }}
-                          >
-                            {formatEconomicDisplayValue(col.value, event.title)}
-                          </Text>
+                          {col.key === 'actual' ? (
+                            <>
+                              {/* The result leads: bigger, in its colour, with the direction */}
+                              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                                {actualVerdict?.up != null ? (
+                                  <Ionicons name={actualVerdict.up ? 'caret-up' : 'caret-down'} size={14} color={col.color} />
+                                ) : null}
+                                <Text
+                                  style={{
+                                    ...APP_TYPE.cardTitle,
+                                    fontSize: 20,
+                                    lineHeight: 24,
+                                    color: col.color,
+                                    textAlign: 'center',
+                                    fontVariant: ['tabular-nums'],
+                                  }}
+                                >
+                                  {formatEconomicDisplayValue(col.value, event.title)}
+                                </Text>
+                              </View>
+                              {actualVerdict ? (
+                                <Text style={{ ...APP_TYPE.caption, color: col.color, marginTop: 2, textAlign: 'center' }}>
+                                  {actualVerdict.caption}
+                                </Text>
+                              ) : null}
+                            </>
+                          ) : (
+                            <Text
+                              style={{
+                                ...APP_TYPE.cardBody,
+                                fontWeight: APP_TYPE.cardTitle.fontWeight,
+                                color: col.color,
+                                textAlign: 'center',
+                                fontVariant: ['tabular-nums'],
+                              }}
+                            >
+                              {formatEconomicDisplayValue(col.value, event.title)}
+                            </Text>
+                          )}
                         </View>
                       </React.Fragment>
                     ))}

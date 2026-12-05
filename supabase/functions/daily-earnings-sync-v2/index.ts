@@ -1256,11 +1256,47 @@ serve(async (req) => {
     const reportedStart = new Date(today); reportedStart.setDate(reportedStart.getDate() - 90)
     const reportedStartStr = reportedStart.toISOString().split('T')[0]
 
+    // Parse budget (1,000 credits / month): the schedule changes slowly — refresh it from Parse at most
+    // once every 11 hours (≈ twice a day, 2 calls each) and stop at 900 a month. Results within the day
+    // come from update-earnings-results-live (UW / Finnhub first). Calls are logged in provider_call_log;
+    // without that table only the 03:00 / 15:00 UTC runs call Parse.
+    let parseAllowed = !!apiKey
+    if (apiKey) {
+      const monthStart = `${todayStr.slice(0, 7)}-01T00:00:00Z`
+      const { count, error: cntErr } = await supabase
+        .from('provider_call_log')
+        .select('id', { count: 'exact', head: true })
+        .eq('provider', 'parse')
+        .gte('called_at', monthStart)
+      if (cntErr) {
+        const h = new Date().getUTCHours()
+        parseAllowed = (h === 3 || h === 15) && new Date().getUTCMinutes() < 5
+      } else {
+        const { data: lastSync } = await supabase
+          .from('provider_call_log')
+          .select('called_at')
+          .eq('provider', 'parse')
+          .eq('purpose', 'schedule_sync')
+          .order('called_at', { ascending: false })
+          .limit(1)
+        const lastAt = lastSync?.[0]?.called_at ? Date.parse(lastSync[0].called_at) : 0
+        parseAllowed = (count ?? 0) < 900 && Date.now() - lastAt >= 11 * 3600_000
+      }
+      if (parseAllowed) {
+        await supabase
+          .from('provider_call_log')
+          .insert([{ provider: 'parse', purpose: 'schedule_sync' }, { provider: 'parse', purpose: 'schedule_sync' }])
+          .then(() => {}, () => {})
+      } else {
+        console.log('[parse] skipped — refreshed within the last 11 h or monthly budget reached')
+      }
+    }
+
     // 1. PRIMARY — Parse/earningshub upcoming (estimates + revenue_estimate)
     console.log(`[parse] Fetching upcoming earnings (${todayStr} -> ${upcomingEndStr})...`)
     let upcomingItems: ParseEarningsItem[] = []
     let parseUpcomingError: string | null = null
-    if (apiKey) {
+    if (apiKey && parseAllowed) {
       try {
         const upcomingRaw = await callParseEndpoint('get_upcoming_earnings', apiKey, {
           start_date: todayStr,
@@ -1283,7 +1319,7 @@ serve(async (req) => {
     console.log(`[parse] Fetching reported earnings (${reportedStartStr} -> ${todayStr})...`)
     let reportedItems: ParseEarningsItem[] = []
     let parseReportedError: string | null = null
-    if (apiKey) {
+    if (apiKey && parseAllowed) {
       try {
         const reportedRaw = await callParseEndpoint('get_reported_earnings', apiKey, {
           start_date: reportedStartStr,

@@ -22,7 +22,7 @@ interface EarningsEntry {
   revenue_estimate?: string | number | null;
   ticker: string;
   /** benzinga = השלמה בלבד: ממלא דוח שעוד אין לו תוצאה, לא דורס ערך קיים (מונע פוש כפול) */
-  source?: 'parse' | 'finnhub' | 'benzinga';
+  source?: 'parse' | 'finnhub' | 'benzinga' | 'uw';
 }
 
 function parseNumber(val: string | number | null | undefined): number | null {
@@ -153,163 +153,180 @@ serve(async (req) => {
     
     const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
-    console.log('📡 Fetching today\'s actuals (Parse primary, Finnhub/Benzinga fallback)...')
+    const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(now)
+    const uwKey = (Deno.env.get('UNUSUAL_WHALES_API_KEY') ?? '').trim()
+
+    // 0) Gate — only spend requests while a report of today still lacks its EPS or revenue
+    const { data: pendingRows } = await supabase
+      .from('earnings_calendar')
+      .select('ticker, code, actual, revenue_actual')
+      .eq('report_date', todayIso)
+      .or('actual.is.null,revenue_actual.is.null')
+      .limit(500)
+    const pendingTickers = new Set(
+      (pendingRows ?? []).map((r: { ticker: string | null; code: string | null }) =>
+        String(r.ticker || String(r.code ?? '').replace(/\.US$/i, '')).toUpperCase(),
+      ),
+    )
+    if (!pendingTickers.size && windowName !== 'sweep') {
+      console.log('✅ Nothing pending today — no provider calls')
+      return new Response(
+        JSON.stringify({ success: true, message: 'No pending reports today', updated_count: 0 }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      )
+    }
+
+    console.log(`📡 Fetching today's actuals for ${pendingTickers.size} pending (UW → Finnhub → Parse budgeted)...`)
 
     let filteredEntries: EarningsEntry[] = []
     let sourceUsed = 'none'
+    const bySource: Record<string, EarningsEntry[]> = { uw: [], finnhub: [], parse: [] }
 
-    // ה-cron רץ כל דקה בחלון; Parse (בתשלום) רק כל 3 דקות — Benzinga בכל ריצה (מהיר, השלמה)
-    // Parse (בתשלום לפי שימוש) — גיבוי בלבד: כל 15 דק׳ בתוך החלון, לא בסריקה שמחוצה לו.
-    // Benzinga (מנוי) נושא את העדכון כל דקה.
-    const runParse = windowName !== 'sweep' && etMinute % 15 === 0
-    // 1) Parse OpenAPI: GET update_actuals_for_today (scraper 19f29e4b)
-    if (earningsApiKey && runParse) {
-      const updateUrl = 'https://api.parse.bot/scraper/19f29e4b-4d7f-4a6e-9fd5-61a2a712543d/update_actuals_for_today'
-      try {
-        const apiResponse = await fetch(updateUrl, {
-          method: 'GET',
-          headers: {
-            'Accept': 'application/json',
-            'X-API-Key': earningsApiKey
-          },
-        })
-
-        if (!apiResponse.ok) {
-          const errorText = await apiResponse.text()
-          throw new Error(`Failed to fetch today's actuals: ${apiResponse.status} - ${errorText}`)
-        }
-
-        const rawBody = await apiResponse.text()
-        let parsedBody: unknown
+    // 1) Unusual Whales — premarket / afterhours lists for today: EPS actual + estimate, close to release
+    if (uwKey) {
+      for (const session of ['premarket', 'afterhours'] as const) {
         try {
-          parsedBody = JSON.parse(rawBody)
-        } catch {
-          throw new Error(`Invalid JSON from Parse update_actuals_for_today: ${rawBody.slice(0, 300)}`)
-        }
-
-        if (Array.isArray(parsedBody)) {
-          filteredEntries = parsedBody as EarningsEntry[]
-        } else if (parsedBody && typeof parsedBody === 'object') {
-          const obj = parsedBody as Record<string, unknown>
-          if (Array.isArray(obj.data)) filteredEntries = obj.data as EarningsEntry[]
-          else if (Array.isArray(obj.entries)) filteredEntries = obj.entries as EarningsEntry[]
-          else if (Array.isArray(obj.results)) filteredEntries = obj.results as EarningsEntry[]
-          else if (obj.error) {
-            throw new Error(`Parse API error: ${String(obj.error)}`)
-          } else {
-            throw new Error(`Unexpected Parse response shape: keys=${Object.keys(obj).join(',')}`)
+          const r = await fetch(`https://api.unusualwhales.com/api/earnings/${session}?date=${todayIso}`, {
+            headers: { Authorization: `Bearer ${uwKey}`, Accept: 'application/json' },
+          })
+          const j = await r.json().catch(() => null) as { data?: Array<Record<string, unknown>> } | null
+          if (!r.ok) {
+            console.warn(`UW ${session} HTTP ${r.status}`)
+            continue
           }
-        } else {
-          throw new Error('Invalid API response format - expected array')
+          for (const e of j?.data ?? []) {
+            if (parseNumber(e.actual_eps as string) == null) continue
+            bySource.uw.push({
+              ticker: String(e.symbol ?? '').toUpperCase(),
+              company_name: String(e.full_name ?? ''),
+              eps_actual: e.actual_eps as string,
+              eps_estimate: (e.street_mean_est as string) ?? null,
+              report_date: String(e.report_date ?? todayIso).slice(0, 10),
+              report_time: session === 'premarket' ? 'bmo' : 'amc',
+              revenue_actual: null,
+              revenue_estimate: null,
+              source: 'uw',
+            })
+          }
+        } catch (uwErr) {
+          console.warn(`UW ${session} failed:`, uwErr instanceof Error ? uwErr.message : String(uwErr))
         }
-        sourceUsed = 'parse'
-      } catch (parseErr) {
-        console.warn(
-          '⚠️ Parse actuals failed — trying Finnhub/Benzinga:',
-          parseErr instanceof Error ? parseErr.message.slice(0, 250) : String(parseErr),
-        )
       }
-    } else if (!earningsApiKey) {
-      console.warn('⚠️ No Parse key — skipping straight to Finnhub/Benzinga')
+      console.log(`✅ UW: ${bySource.uw.length} entries with EPS`)
     }
-    filteredEntries = filteredEntries.map((e) => ({ ...e, source: 'parse' as const }))
 
-    // תאריך המסחר בניו יורק (לא UTC — אחרי 20:00 ET UTC כבר מחר)
-    const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(now)
-
-    if (filteredEntries.length === 0 && finnhubApiKey) {
+    // 2) Finnhub (free tier) — revenue, and EPS where UW has none
+    if (finnhubApiKey) {
       try {
-        const fhUrl =
+        const fhResp = await fetch(
           `https://finnhub.io/api/v1/calendar/earnings?from=${todayIso}&to=${todayIso}&token=${finnhubApiKey}`
-        const fhResp = await fetch(fhUrl)
+        )
         const fhText = await fhResp.text()
         if (fhResp.ok) {
           const fhData = JSON.parse(fhText) as { earningsCalendar?: Array<Record<string, unknown>> }
-          const items = fhData.earningsCalendar ?? []
-          filteredEntries = items
-            .filter((it) => it.epsActual != null || it.revenueActual != null)
-            .map((it) => ({
-              ticker: String(it.symbol ?? '').toUpperCase(),
-              company_name: String(it.symbol ?? ''),
-              report_date: String(it.date ?? todayIso).slice(0, 10),
-              report_time: String(it.hour ?? ''),
-              quarter: it.quarter != null ? `Q${it.quarter}` : null,
-              eps_actual: (it.epsActual as number | null) ?? null,
-              eps_estimate: (it.epsEstimate as number | null) ?? null,
-              revenue_actual: (it.revenueActual as number | null) ?? null,
-              revenue_estimate: (it.revenueEstimate as number | null) ?? null,
+          bySource.finnhub = (fhData.earningsCalendar ?? [])
+            .filter((e) => parseNumber(e.epsActual as number) != null || parseNumber(e.revenueActual as number) != null)
+            .map((e) => ({
+              ticker: String(e.symbol ?? '').toUpperCase(),
+              company_name: '',
+              eps_actual: e.epsActual as number,
+              eps_estimate: e.epsEstimate as number,
+              revenue_actual: e.revenueActual as number,
+              revenue_estimate: e.revenueEstimate as number,
+              report_date: String(e.date ?? todayIso),
+              report_time: String(e.hour ?? ''),
+              quarter: e.quarter != null ? `Q${e.quarter}` : null,
               source: 'finnhub' as const,
             }))
-            .filter((e) => !!e.ticker)
-          sourceUsed = 'finnhub'
-          console.log(`✅ Finnhub fallback: ${filteredEntries.length} entries with actuals`)
+          console.log(`✅ Finnhub: ${bySource.finnhub.length} entries`)
         } else {
-          console.warn(`Finnhub fallback HTTP ${fhResp.status}: ${fhText.slice(0, 200)}`)
+          console.warn(`Finnhub HTTP ${fhResp.status}: ${fhText.slice(0, 200)}`)
         }
       } catch (fhErr) {
-        console.warn('Finnhub fallback failed:', fhErr instanceof Error ? fhErr.message : String(fhErr))
+        console.warn('Finnhub failed:', fhErr instanceof Error ? fhErr.message : String(fhErr))
       }
     }
 
-    // Benzinga — תמיד בחלון (לא רק כשאין כלום): Parse מחזיר את רשימת היום עוד לפני התוצאות,
-    // ולכן בעבר הגיבוי לא רץ והתוצאות הגיעו ~30 דק׳ באיחור. ממזגים: רק טיקרים שאין להם כבר תוצאה מ-Parse.
-    if (benzingaApiKey) {
-      try {
-        const bzUrl = new URL('https://api.benzinga.com/api/v2.1/calendar/earnings')
-        bzUrl.searchParams.set('token', benzingaApiKey)
-        bzUrl.searchParams.set('parameters[date]', todayIso)
-        bzUrl.searchParams.set('pagesize', '1000')
-        // רק מה שהשתנה ב-10 הדקות האחרונות (חפיפה מעל מרווח הקריאות) — תשובה קטנה ומהירה.
-        // בכל רבע שעה עגול — בלי הסינון, כרשת ביטחון לכל היום
-        if (etMinute % 15 !== 0) {
-          bzUrl.searchParams.set('parameters[updated]', String(Math.floor(Date.now() / 1000) - 10 * 60))
-        }
-        const bzResp = await fetch(bzUrl.toString(), { headers: { Accept: 'application/json' } })
-        const bzText = await bzResp.text()
-        if (bzResp.ok) {
-          const bzData = JSON.parse(bzText) as { earnings?: Array<Record<string, unknown>> }
-          const items = bzData.earnings ?? []
-          const haveActual = new Set(
-            filteredEntries
-              .filter((e) => parseNumber(e.eps_actual) != null || parseNumber(e.revenue_actual) != null)
-              .map((e) => e.ticker.toUpperCase()),
-          )
-          const bzEntries = items
-            .filter((it) => {
-              const eps = String(it.eps ?? '').trim()
-              const rev = String(it.revenue ?? '').trim()
-              return eps !== '' || rev !== ''
-            })
-            .map((it) => ({
-              ticker: String(it.ticker ?? '').toUpperCase(),
-              company_name: String(it.name ?? it.ticker ?? ''),
-              report_date: String(it.date ?? todayIso).slice(0, 10),
-              report_time: String(it.time ?? ''),
-              quarter: (it.period as string | null) ?? null,
-              eps_actual: (it.eps as string | null) ?? null,
-              eps_estimate: (it.eps_est as string | null) ?? null,
-              revenue_actual: (it.revenue as string | null) ?? null,
-              revenue_estimate: (it.revenue_est as string | null) ?? null,
-              source: 'benzinga' as const,
-            }))
-            .filter((e) => !!e.ticker && !haveActual.has(e.ticker))
-          filteredEntries = [...filteredEntries, ...bzEntries]
-          if (sourceUsed === 'none') sourceUsed = 'benzinga'
-          else if (bzEntries.length) sourceUsed = `${sourceUsed}+benzinga`
-          console.log(`✅ Benzinga: ${bzEntries.length} entries filled`)
-        } else {
-          console.warn(`Benzinga fallback HTTP ${bzResp.status}: ${bzText.slice(0, 200)}`)
-        }
-      } catch (bzErr) {
-        console.warn('Benzinga fallback failed:', bzErr instanceof Error ? bzErr.message : String(bzErr))
+    // What is still missing after the free sources (pending tickers without EPS or without revenue)
+    const haveEps = new Set([...bySource.uw, ...bySource.finnhub].filter((e) => parseNumber(e.eps_actual) != null).map((e) => e.ticker))
+    const haveRev = new Set(bySource.finnhub.filter((e) => parseNumber(e.revenue_actual) != null).map((e) => e.ticker))
+    const stillMissing = Array.from(pendingTickers).filter((t) => !haveEps.has(t) || !haveRev.has(t))
+
+    // 3) Parse (1,000 credits / month) — only for what's still missing, ≥10 min apart, ≤900 a month.
+    //    Calls are logged in provider_call_log; without that table, at most every 30 minutes.
+    let runParse = false
+    if (earningsApiKey && windowName !== 'sweep' && stillMissing.length) {
+      const monthStart = `${todayIso.slice(0, 7)}-01T00:00:00Z`
+      const { count, error: cntErr } = await supabase
+        .from('provider_call_log')
+        .select('id', { count: 'exact', head: true })
+        .eq('provider', 'parse')
+        .gte('called_at', monthStart)
+      if (cntErr) {
+        runParse = etMinute % 30 === 0
+      } else {
+        const { data: lastCall } = await supabase
+          .from('provider_call_log')
+          .select('called_at')
+          .eq('provider', 'parse')
+          .order('called_at', { ascending: false })
+          .limit(1)
+        const lastAt = lastCall?.[0]?.called_at ? Date.parse(lastCall[0].called_at) : 0
+        runParse = (count ?? 0) < 900 && Date.now() - lastAt >= 10 * 60_000
+        if ((count ?? 0) >= 900) console.warn(`Parse monthly budget reached (${count}) — skipping`)
       }
     }
+    if (runParse) {
+      await supabase.from('provider_call_log').insert({ provider: 'parse', purpose: 'live_actuals' }).then(() => {}, () => {})
+      try {
+        const updateUrl = 'https://api.parse.bot/scraper/19f29e4b-4d7f-4a6e-9fd5-61a2a712543d/update_actuals_for_today'
+        const resp = await fetch(updateUrl, { headers: { 'X-API-Key': earningsApiKey!, Accept: 'application/json' } })
+        const rawBody = await resp.text()
+        if (!resp.ok) throw new Error(`Parse ${resp.status}: ${rawBody.slice(0, 200)}`)
+        const parsedBody = JSON.parse(rawBody) as unknown
+        const obj = (parsedBody ?? {}) as Record<string, unknown>
+        if (!Array.isArray(parsedBody) && obj.error) throw new Error(`Parse API error: ${String(obj.error)}`)
+        const list = Array.isArray(parsedBody)
+          ? parsedBody
+          : [obj.data, obj.entries, obj.results].find((x) => Array.isArray(x)) as unknown[] ?? []
+        bySource.parse = (list as EarningsEntry[]).map((e) => ({ ...e, ticker: String(e.ticker ?? '').toUpperCase(), source: 'parse' as const }))
+        console.log(`✅ Parse: ${bySource.parse.length} entries (missing before: ${stillMissing.length})`)
+      } catch (parseErr) {
+        console.warn('⚠️ Parse failed:', parseErr instanceof Error ? parseErr.message.slice(0, 250) : String(parseErr))
+      }
+    }
+
+    // One entry per ticker: EPS from Parse → UW → Finnhub, revenue from Parse → Finnhub
+    const merged = new Map<string, EarningsEntry>()
+    for (const src of ['finnhub', 'uw', 'parse'] as const) {
+      for (const e of bySource[src]) {
+        if (!e.ticker) continue
+        const cur = merged.get(e.ticker)
+        if (!cur) {
+          merged.set(e.ticker, { ...e })
+          continue
+        }
+        if (parseNumber(e.eps_actual) != null) {
+          cur.eps_actual = e.eps_actual
+          if (e.eps_estimate != null) cur.eps_estimate = e.eps_estimate
+          cur.source = e.source
+        }
+        if (parseNumber(e.revenue_actual) != null) {
+          cur.revenue_actual = e.revenue_actual
+          if (e.revenue_estimate != null) cur.revenue_estimate = e.revenue_estimate
+        }
+        if (e.company_name) cur.company_name = e.company_name
+        if (e.report_time) cur.report_time = e.report_time
+      }
+    }
+    filteredEntries = Array.from(merged.values())
+    sourceUsed = ['uw', 'finnhub', 'parse'].filter((k) => bySource[k].length).join('+') || 'none'
 
     if (filteredEntries.length === 0 && sourceUsed === 'none') {
       return new Response(
         JSON.stringify({
           success: true,
-          message: 'Parse unavailable (likely 402) and no Finnhub/Benzinga actuals for today',
+          message: 'No actuals yet from UW / Finnhub / Parse',
           updated_count: 0,
         }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
@@ -525,6 +542,30 @@ serve(async (req) => {
                   reportDate: String(remapData.report_date ?? target.report_date),
                 })
               }
+            }
+          } else if (epsActual !== null) {
+            // Not in our calendar (the schedule sync missed it) — add it with its result, so it shows
+            const { error: insErr } = await supabase.from('earnings_calendar').insert({
+              code,
+              ticker,
+              report_date: reportDate,
+              date: reportDate,
+              company_name: entry.company_name || null,
+              asset_name: entry.company_name || null,
+              before_after_market: beforeAfterMarket,
+              actual: epsActual,
+              estimate: epsEstimate,
+              difference: epsSurprise,
+              percent: epsSurprisePercent,
+              revenue_actual: revenueActual,
+              revenue_estimate: revenueEstimate,
+              api_source: entry.source === 'uw' ? 'unusualwhales.com' : entry.source === 'parse' ? 'earningshub.com' : 'finnhub.com',
+            })
+            if (insErr) {
+              console.warn(`⚠️ Insert ${code} (${reportDate}) failed:`, insErr.message)
+            } else {
+              console.log(`➕ Added ${code} (${reportDate}) from ${entry.source}`)
+              updatedCount++
             }
           } else {
             console.log(`⚠️ No existing record found for ${code} (${reportDate}) - skipping`)

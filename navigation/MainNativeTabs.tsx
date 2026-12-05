@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { createNativeBottomTabNavigator } from '@react-navigation/bottom-tabs/unstable';
 import type { NativeBottomTabIcon } from '@react-navigation/bottom-tabs/unstable';
 import i18n from '../lib/i18n';
+import { IS_RTL_UI } from '../lib/i18n/direction';
 import { useDesignTokens } from '../components/ui/DesignTokens';
 import ChatStack from './ChatStack';
 import PortfoliosStack from './PortfoliosStack';
@@ -41,7 +42,7 @@ const TABS: TabDef[] = [
   { name: 'Portfolios', title: i18n.t('drawer.portfolios'), sf: 'book.closed', sfSelected: 'book.closed.fill', ion: 'book-outline' },
   { name: 'DarkPool', title: i18n.t('drawer.darkPool'), sf: 'eye', sfSelected: 'eye.fill', ion: 'eye-outline' },
   { name: 'News', title: i18n.t('drawer.news'), sf: 'newspaper', sfSelected: 'newspaper.fill', ion: 'newspaper-outline' },
-  { name: 'NewsEarnings', title: i18n.t('drawer.earnings'), sf: 'chart.bar.doc.horizontal', sfSelected: 'chart.bar.doc.horizontal.fill', ion: 'stats-chart-outline' },
+  { name: 'NewsEarnings', title: i18n.t('drawer.earnings'), sf: 'chart.line.uptrend.xyaxis', sfSelected: 'chart.line.uptrend.xyaxis', ion: 'trending-up-outline' },
 ];
 
 const COMPONENTS: Record<TabDef['name'], React.ComponentType<any>> = {
@@ -91,7 +92,8 @@ export default function MainNativeTabs() {
         tabBarMinimizeBehavior: 'onScrollDown',
       }}
     >
-      {TABS.map((t) => (
+      {/* The native bar lays tabs out left→right; in Hebrew / Arabic the first tab belongs on the right */}
+      {(IS_RTL_UI ? [...TABS].reverse() : TABS).map((t) => (
         <Tabs.Screen
           key={t.name}
           name={t.name}

@@ -337,16 +337,16 @@ const EconomicEventCard: React.FC<{
                           </Text>
                           {col.key === 'actual' ? (
                             <>
-                              {/* The result leads: bigger, in its colour (better / worse), the arrow gives the direction */}
+                              {/* The result: same type as the other values, in its colour (better / worse), the arrow gives the direction */}
                               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                                 {actualVerdict?.up != null ? (
-                                  <Ionicons name={actualVerdict.up ? 'caret-up' : 'caret-down'} size={14} color={col.color} />
+                                  <Ionicons name={actualVerdict.up ? 'caret-up' : 'caret-down'} size={11} color={col.color} />
                                 ) : null}
                                 <Text
                                   style={{
-                                    ...APP_TYPE.cardTitle,
-                                    fontSize: 20,
-                                    lineHeight: 24,
+                                    // Same type as «קודם» / «תחזית» — only the colour and the arrow differ
+                                    ...APP_TYPE.cardBody,
+                                    fontWeight: APP_TYPE.cardTitle.fontWeight,
                                     color: col.color,
                                     textAlign: 'center',
                                     fontVariant: ['tabular-nums'],

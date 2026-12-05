@@ -159,6 +159,16 @@ export function formatEconomicDisplayValue(
     return stripEconomicPercentSuffix(s.trim());
   }
 
+  // Large figures read as K / M / B (18,060,000,000 → 18.06B) — the full digits broke across lines
+  const cleanSuffix = stripEconomicPercentSuffix(suffix);
+  if (!cleanSuffix && Math.abs(n) >= 100_000) {
+    const abs = Math.abs(n);
+    const [div, unit] =
+      abs >= 1e12 ? [1e12, 'T'] : abs >= 1e9 ? [1e9, 'B'] : abs >= 1e6 ? [1e6, 'M'] : [1e3, 'K'];
+    const compact = (n / div).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    return `${compact}${unit}`;
+  }
+
   const fracLen = intFrac.includes('.') ? intFrac.split('.')[1]?.length ?? 0 : 0;
   const maxFrac = Math.min(8, fracLen);
 

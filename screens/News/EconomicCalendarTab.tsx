@@ -337,7 +337,7 @@ const EconomicEventCard: React.FC<{
                           </Text>
                           {col.key === 'actual' ? (
                             <>
-                              {/* The result leads: bigger, in its colour, with the direction */}
+                              {/* The result leads: bigger, in its colour (better / worse), the arrow gives the direction */}
                               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                                 {actualVerdict?.up != null ? (
                                   <Ionicons name={actualVerdict.up ? 'caret-up' : 'caret-down'} size={14} color={col.color} />
@@ -355,11 +355,6 @@ const EconomicEventCard: React.FC<{
                                   {formatEconomicDisplayValue(col.value, event.title)}
                                 </Text>
                               </View>
-                              {actualVerdict ? (
-                                <Text style={{ ...APP_TYPE.caption, color: col.color, marginTop: 2, textAlign: 'center' }}>
-                                  {actualVerdict.caption}
-                                </Text>
-                              ) : null}
                             </>
                           ) : (
                             <Text

@@ -297,7 +297,10 @@ serve(async (req) => {
     // 4) Parse (1,000 credits / month) — only for what's still missing, ≥10 min apart, ≤900 a month.
     //    Calls are logged in provider_call_log; without that table, at most every 30 minutes.
     let runParse = false
-    if (earningsApiKey && windowName !== 'sweep' && stillMissing.length) {
+    // Off by default — the monthly quota froze the calendar; UW / Benzinga / Finnhub cover results.
+    // Set the PARSE_ENABLED=true secret to bring the budgeted fallback back.
+    const parseEnabled = (Deno.env.get('PARSE_ENABLED') ?? '').toLowerCase() === 'true'
+    if (parseEnabled && earningsApiKey && windowName !== 'sweep' && stillMissing.length) {
       const monthStart = `${todayIso.slice(0, 7)}-01T00:00:00Z`
       const { count, error: cntErr } = await supabase
         .from('provider_call_log')

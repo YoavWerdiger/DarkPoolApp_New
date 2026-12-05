@@ -90,6 +90,116 @@ function parseMarketTiming(timeStr: string | null | undefined): string | null {
   return null
 }
 
+/**
+ * Earnings schedule from Unusual Whales (paid plan, per-minute limits — no monthly quota): the
+ * premarket / afterhours list of every day from yesterday to +UW_SCHEDULE_DAYS, with timing, EPS
+ * estimate and market cap. One source for who reports when; Finnhub adds revenue estimates / actuals.
+ * Companies under $2B are skipped (the curated view drops them anyway).
+ *   • already in the calendar on that date → refresh timing / estimate (never touches results)
+ *   • in the calendar within ±10 days without a result → moved to UW's date (the date changed)
+ *   • not there → inserted
+ */
+const UW_SCHEDULE_DAYS = 21
+async function syncScheduleFromUw(
+  // deno-lint-ignore no-explicit-any
+  supabase: any,
+  uwKey: string,
+): Promise<{ fetched: number; inserted: number; updated: number; moved: number; failedDays: number }> {
+  const stats = { fetched: 0, inserted: 0, updated: 0, moved: 0, failedDays: 0 }
+  const addDays = (iso: string, n: number) => {
+    const d = new Date(`${iso}T12:00:00Z`)
+    d.setUTCDate(d.getUTCDate() + n)
+    return d.toISOString().slice(0, 10)
+  }
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
+  for (let i = -1; i <= UW_SCHEDULE_DAYS; i++) {
+    const day = addDays(today, i)
+    const dow = new Date(`${day}T12:00:00Z`).getUTCDay()
+    if (dow === 0 || dow === 6) continue
+    for (const session of ['premarket', 'afterhours'] as const) {
+      let rows: Array<Record<string, unknown>> = []
+      try {
+        const r = await fetch(`https://api.unusualwhales.com/api/earnings/${session}?date=${day}`, {
+          headers: { Authorization: `Bearer ${uwKey}`, Accept: 'application/json' },
+        })
+        if (!r.ok) {
+          stats.failedDays++
+          await r.body?.cancel()
+          continue
+        }
+        rows = ((await r.json()) as { data?: Array<Record<string, unknown>> }).data ?? []
+      } catch {
+        stats.failedDays++
+        continue
+      }
+      for (const e of rows) {
+        const ticker = String(e.symbol ?? '').toUpperCase().trim()
+        const cap = Number(e.marketcap ?? 0)
+        if (!ticker || !(cap >= 2e9)) continue
+        stats.fetched++
+        const reportDate = String(e.report_date ?? day).slice(0, 10)
+        const amc = session === 'afterhours'
+        const est = e.street_mean_est != null && e.street_mean_est !== '' ? Number(e.street_mean_est) : null
+        const timing = {
+          before_after_market: amc ? 'AfterMarket' : 'BeforeMarket',
+          report_time: amc ? 'amc' : 'bmo',
+          time: amc ? 'amc' : 'bmo',
+          earnings_date_time: `${reportDate}T${amc ? '21:05' : '12:00'}:00Z`,
+        }
+        const code = `${ticker}.US`
+        const { data: near } = await supabase
+          .from('earnings_calendar')
+          .select('id, report_date, actual')
+          .or(`ticker.eq.${ticker},code.eq.${code}`)
+          .gte('report_date', addDays(reportDate, -10))
+          .lte('report_date', addDays(reportDate, 10))
+          .order('report_date', { ascending: true })
+        const same = (near ?? []).find((x: { report_date: string }) => String(x.report_date).slice(0, 10) === reportDate)
+        if (same) {
+          if ((same as { actual: unknown }).actual != null) continue // reported — leave it
+          const patch: Record<string, unknown> = { ...timing, market_cap: cap, updated_at: new Date().toISOString() }
+          if (est != null && Number.isFinite(est)) {
+            patch.estimate = est
+            patch.eps_estimate = est
+          }
+          const { error } = await supabase.from('earnings_calendar').update(patch).eq('id', (same as { id: string }).id)
+          if (!error) stats.updated++
+          continue
+        }
+        const movable = (near ?? []).find((x: { actual: unknown }) => x.actual == null) as { id: string } | undefined
+        if (movable) {
+          const { error } = await supabase
+            .from('earnings_calendar')
+            .update({ ...timing, report_date: reportDate, date: reportDate, market_cap: cap, ...(est != null && Number.isFinite(est) ? { estimate: est, eps_estimate: est } : {}), updated_at: new Date().toISOString() })
+            .eq('id', movable.id)
+          if (!error) stats.moved++
+          continue
+        }
+        const { error } = await supabase.from('earnings_calendar').insert({
+          code,
+          ticker,
+          symbol: ticker,
+          report_date: reportDate,
+          date: reportDate,
+          company_name: e.full_name ? String(e.full_name) : null,
+          asset_name: e.full_name ? String(e.full_name) : null,
+          currency: 'USD',
+          market_cap: cap,
+          estimate: est,
+          eps_estimate: est,
+          quarter: e.ending_fiscal_quarter ? String(e.ending_fiscal_quarter) : null,
+          api_source: 'unusualwhales.com',
+          source: 'unusualwhales.com',
+          ...timing,
+        })
+        if (!error) stats.inserted++
+        else console.warn(`[uw-schedule] insert ${ticker} ${reportDate}:`, error.message)
+      }
+    }
+  }
+  return stats
+}
+
 async function callParseEndpoint(endpoint: string, apiKey: string, body: Record<string, unknown> = {}): Promise<unknown> {
   const url = `${PARSE_BASE_URL}/${endpoint}`
   const bodyStr = JSON.stringify(body)
@@ -1256,12 +1366,23 @@ serve(async (req) => {
     const reportedStart = new Date(today); reportedStart.setDate(reportedStart.getDate() - 90)
     const reportedStartStr = reportedStart.toISOString().split('T')[0]
 
+    // 0. Schedule — Unusual Whales (no monthly quota). Parse is no longer called: its 1,000-credit
+    //    monthly quota ran out on the 3rd and froze the calendar.
+    const uwScheduleKey = (Deno.env.get('UNUSUAL_WHALES_API_KEY') ?? '').trim()
+    let uwSchedule: Awaited<ReturnType<typeof syncScheduleFromUw>> | null = null
+    if (uwScheduleKey) {
+      uwSchedule = await syncScheduleFromUw(supabase, uwScheduleKey)
+      console.log(`[uw-schedule] ${JSON.stringify(uwSchedule)}`)
+    }
+
     // Parse budget (1,000 credits / month): the schedule changes slowly — refresh it from Parse at most
     // once every 11 hours (≈ twice a day, 2 calls each) and stop at 900 a month. Results within the day
     // come from update-earnings-results-live (UW / Finnhub first). Calls are logged in provider_call_log;
     // without that table only the 03:00 / 15:00 UTC runs call Parse.
-    let parseAllowed = !!apiKey
-    if (apiKey) {
+    // Parse is off (see above); the budgeted path stays for an explicit { use_parse: true } run
+    const reqBody = (await req.clone().json().catch(() => null)) as { use_parse?: boolean } | null
+    let parseAllowed = !!apiKey && reqBody?.use_parse === true
+    if (parseAllowed) {
       const monthStart = `${todayStr.slice(0, 7)}-01T00:00:00Z`
       const { count, error: cntErr } = await supabase
         .from('provider_call_log')
@@ -1772,6 +1893,7 @@ serve(async (req) => {
         parse_upcoming_error: parseUpcomingError,
         parse_reported_error: parseReportedError,
         benzinga_fetched: benzingaRecords.length,
+        uw_schedule: uwSchedule,
         finnhub_fetched: finnhubRecords.length,
         eodhd_fetched: eodhdRecords.length,
         uw_gapfill_fetched: uwRecords.length,

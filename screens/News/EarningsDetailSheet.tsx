@@ -23,6 +23,7 @@ import {
   appCardTitleStyle,
   appGroupLabelStyle,
   appPhysicalLeftText,
+  appSheetTitleStyle,
 } from '../../components/ui/appType';
 import { DayNavBlurButton, HEADER_BACK_BTN_SIZE } from '../../components/ui/DayNavBlurButton';
 import { TickerLogo } from '../../components/ui/TickerLogo';
@@ -317,7 +318,13 @@ function useStyles() {
           justifyContent: 'center',
           paddingHorizontal: HEADER_BACK_BTN_SIZE + 12,
         },
-        sheetTitle: { ...APP_TYPE.cardTitle, color: tokens.colors.text.primary },
+        // The app's sheet title (same as the other sheets), centred between the round buttons
+        sheetTitle: {
+          ...appSheetTitleStyle,
+          width: undefined,
+          textAlign: 'center',
+          color: tokens.colors.text.primary,
+        },
         heroBlock: { marginBottom: APP_LAYOUT.stackGapSmall },
         priceRow: {
           direction: UI_DIR,

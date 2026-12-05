@@ -164,7 +164,9 @@ serve(async (req) => {
           }
         }
       } else if (t.kind === 'fund_manager') {
-        fundCiks.push(t.id);
+        // At most FUNDS_PER_RUN funds per request (each loads price history for its top holdings);
+        // the rest stay due and come back on the next queue run
+        if (fundCiks.length < FUNDS_PER_RUN) fundCiks.push(t.id);
       }
     }
 
@@ -342,6 +344,8 @@ serve(async (req) => {
           });
           ok++;
         } else if (t.kind === 'fund_manager') {
+          // Over this run's fund cap — its prices weren't loaded; the queue brings it back next run
+          if (!fundCiks.includes(t.id)) continue;
           await materializeFund(supabase, t.id, pricesByTicker, mode);
           ok++;
         }
@@ -442,8 +446,10 @@ function fundSubtitle(fund: { name?: unknown; entity_type?: unknown; ticker?: un
 
 /** Daily points for funds / companies over the last FUND_DAILY_DAYS (13F is quarterly) */
 const FUND_DAILY_DAYS = 400;
-/** Holdings per filing priced daily (by value); the rest stay at their reported value */
-const FUND_DAILY_TOP = 150;
+const FUNDS_PER_RUN = 2;
+/** Holdings per filing priced daily (by value); the rest move with them. 150 × 8 funds per batch ran
+ * the worker out of memory (WORKER_RESOURCE_LIMIT) — 50 still covers most of the value. */
+const FUND_DAILY_TOP = 50;
 
 /**
  * Between two 13F filings the holdings are the last filing's: value(d) = Σ shares × close(d) for the

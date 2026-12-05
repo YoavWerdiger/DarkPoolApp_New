@@ -1,16 +1,14 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-/** אין סרגל טאבים תחתון (Drawer) — רק safe area + מרווח קטן לתוכן */
-const TAB_BAR_BASE_HEIGHT = 0;
+import { useTabBarInset } from '../navigation/tabBarInset';
 
 /**
- * Hook שמחזיר padding תחתון מותאם לניווט הראשי (Drawer).
- * default 12: מרווח נוסף מעל ה-safe area.
+ * Hook שמחזיר padding תחתון מותאם לניווט הראשי.
+ * בדף ראשי של לשונית (iOS) — הגובה שהסרגל מכסה; בכל מקום אחר — רק safe area.
+ * default 12: מרווח נוסף מעל.
  */
 export const useMainTabsHeight = (additionalPadding: number = 12) => {
   const insets = useSafeAreaInsets();
-  const safeBottom = insets.bottom || 0;
-  return TAB_BAR_BASE_HEIGHT + safeBottom + additionalPadding;
+  const tabBarInset = useTabBarInset();
+  const bottom = tabBarInset || insets.bottom || 0;
+  return bottom + additionalPadding;
 };
-
-

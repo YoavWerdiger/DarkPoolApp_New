@@ -8,9 +8,10 @@
  * the menu screen (AppMenu), opened from the round button at the top of every main screen.
  * Tab route names stay the old drawer names so existing navigate('Main', { screen }) calls keep working.
  */
-import React, { useEffect, useMemo, useState } from 'react';
-import { Platform, View } from 'react-native';
-import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TabBarInsetContext } from './tabBarInset';
 import { Ionicons } from '@expo/vector-icons';
 import { createNativeBottomTabNavigator } from '@react-navigation/bottom-tabs/unstable';
 import { getFocusedRouteNameFromRoute, type RouteProp, type ParamListBase } from '@react-navigation/native';
@@ -61,23 +62,15 @@ function tabBarHiddenFor(route: RouteProp<ParamListBase>): boolean {
 /** Height of the iOS tab bar above the home-indicator inset (UITabBar standard) */
 const IOS_TAB_BAR_HEIGHT = 49;
 
-/**
- * The iOS bar floats over the screen (translucent / Liquid Glass), so a tab's content would run under it.
- * While the bar shows, the tab ends above it, and the screens inside see a bottom safe-area inset of 0 so
- * they don't pad the home indicator a second time. Inside a system (bar hidden) nothing changes.
- */
+/** While the bar shows, the tab's main list learns how much of the bottom the bar covers (useTabBarInset) */
 function withTabBarInset(Screen: React.ComponentType<any>) {
   function TabScreenWithInset(props: { route: RouteProp<ParamListBase> }) {
     const insets = useSafeAreaInsets();
     const barShown = Platform.OS === 'ios' && !tabBarHiddenFor(props.route);
-    const innerInsets = useMemo(() => ({ ...insets, bottom: 0 }), [insets]);
-    if (!barShown) return <Screen {...props} />;
     return (
-      <View style={{ flex: 1, paddingBottom: insets.bottom + IOS_TAB_BAR_HEIGHT }}>
-        <SafeAreaInsetsContext.Provider value={innerInsets}>
-          <Screen {...props} />
-        </SafeAreaInsetsContext.Provider>
-      </View>
+      <TabBarInsetContext.Provider value={barShown ? insets.bottom + IOS_TAB_BAR_HEIGHT : 0}>
+        <Screen {...props} />
+      </TabBarInsetContext.Provider>
     );
   }
   return TabScreenWithInset;

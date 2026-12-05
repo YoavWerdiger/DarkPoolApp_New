@@ -311,7 +311,7 @@ export default function AddTradeScreen() {
             {step === 0 && (
               <>
                 <Text style={styles.stepIntro}>{i18n.t('auto.screens__Journal__AddTradeScreen.s12')}</Text>
-                {!BRANDFETCH_CLIENT_ID ? (
+                {__DEV__ && !BRANDFETCH_CLIENT_ID ? (
                   <Text style={styles.envHint}>{i18n.t('auto.screens__Journal__AddTradeScreen.s13')}</Text>
                 ) : null}
                 <View style={styles.symbolRow}>

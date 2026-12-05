@@ -317,7 +317,7 @@
     "s62": "Change from previous: {{v0}}",
     "s63": "Employment",
     "s64": "Expected release",
-    "s65": "Official FRED release date: {{v0}}",
+    "s65": "Official release date: {{v0}}",
     "s78": "General economy",
     "s79": "Economic event",
     "s80": "General",
@@ -2003,7 +2003,7 @@
     "s10": "Asset performance",
     "s11": "No assets to show",
     "s12": "{{v0}} of portfolio",
-    "s13": "Metrics are calculated from your portfolio's daily value series, using daily close prices from Yahoo Finance. Past performance is no guarantee of future results."
+    "s13": "Metrics are calculated from your portfolio's daily value, using daily closing prices. Past performance is no guarantee of future results."
   },
   "screens__ChatNew__ChatGroupInfoScreen": {
     "s1": "Online",
@@ -2290,8 +2290,8 @@
   },
   "screens__Portfolios__components__PortfolioActionsBottomSheet": {
     "s1": "Reset portfolio",
-    "s2": "This deletes all trades, transactions, snapshots and local broker positions, and resets the cash balance. The next Colmex sync will refill it from the account. This can't be undone.",
-    "s3": "This deletes all trades, transactions and snapshots, and resets the cash balance to 0. This can't be undone.",
+    "s2": "This deletes all trades, transactions, value history and local broker positions, and resets the cash balance. The next Colmex sync refills them from the account. This can't be undone.",
+    "s3": "This deletes all trades, transactions and value history, and resets the cash balance to 0. This can't be undone.",
     "s4": "Cancel",
     "s5": "Reset",
     "s6": "Error",
@@ -2880,9 +2880,9 @@
     "s3": "Trades in feed",
     "s4": "Tickers",
     "s5": "From Form4",
-    "s6": "From UW",
+    "s6": "",
     "s7": "With insider photo",
-    "s8": "Data updates from the server every hour (Form4 + Unusual Whales). Pull down to refresh.",
+    "s8": "Data updates every hour. Pull down to refresh.",
     "s9": " In full mode, Dark Pool prints and signals are shown too."
   },
   "screens__DarkPool__DarkPoolFollowingScreen": {
@@ -2973,13 +2973,13 @@
     "s3": "Politicians holding {{v0}}",
     "s4": "Reported holding value or portfolio allocation — not a trade log.",
     "s5": "No reported holders",
-    "s6": "No current holdings of {{v0}} by members of Congress were found. The list is based on Quiver's CurrentHolding / Allocation — not on STOCK Act filings.",
+    "s6": "No current holdings of {{v0}} by members of Congress were found.",
     "s7": "We couldn't load holders",
     "s8": "There's no fallback to the trade log. Try again in a moment.",
     "s9": "Member of Congress"
   },
   "screens__DarkPool__utils__exploreWarnings": {
-    "s1": "API quota — showing cached data."
+    "s1": "Showing saved data — an update is on its way."
   },
   "screens__DarkPool__utils__insiderFeedCalc": {
     "s1": "Sold",
@@ -3023,7 +3023,7 @@
     "s2": "Not enough market prices for the reported holdings basket.",
     "s3": "No reported holdings to chart.",
     "s4": "Not enough Form 4 filings to build a value chart.",
-    "s5": "Not enough Yahoo prices for the trade basket.",
+    "s5": "Not enough price data to show the chart.",
     "s6": "No trumpstocktrades trades to chart.",
     "s7": "Not enough reliable data to build a value chart."
   },
@@ -5186,7 +5186,7 @@
     "s7": "Invalid entity format",
     "s8": "You're not a member of this group",
     "s9": "Only community admins can send messages",
-    "s10": "The message type isn't up to date on the server. Run migration 010 in Supabase (file 010_chat_message_type_trade_and_media_group.sql) to allow trade and media_group.",
+    "s10": "This message type can't be sent right now.",
     "s11": "Error sending the message",
     "s12": "User",
     "s13": "Message not found",

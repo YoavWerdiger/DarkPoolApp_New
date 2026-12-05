@@ -8,8 +8,9 @@
  * the menu screen (AppMenu), opened from the round button at the top of every main screen.
  * Tab route names stay the old drawer names so existing navigate('Main', { screen }) calls keep working.
  */
-import React, { useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Platform, View } from 'react-native';
+import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { createNativeBottomTabNavigator } from '@react-navigation/bottom-tabs/unstable';
 import { getFocusedRouteNameFromRoute, type RouteProp, type ParamListBase } from '@react-navigation/native';
@@ -57,13 +58,42 @@ function tabBarHiddenFor(route: RouteProp<ParamListBase>): boolean {
   return nested != null && !MAIN_ROUTES.has(nested);
 }
 
-const COMPONENTS: Record<TabDef['name'], React.ComponentType<any>> = {
+/** Height of the iOS tab bar above the home-indicator inset (UITabBar standard) */
+const IOS_TAB_BAR_HEIGHT = 49;
+
+/**
+ * The iOS bar floats over the screen (translucent / Liquid Glass), so a tab's content would run under it.
+ * While the bar shows, the tab ends above it, and the screens inside see a bottom safe-area inset of 0 so
+ * they don't pad the home indicator a second time. Inside a system (bar hidden) nothing changes.
+ */
+function withTabBarInset(Screen: React.ComponentType<any>) {
+  function TabScreenWithInset(props: { route: RouteProp<ParamListBase> }) {
+    const insets = useSafeAreaInsets();
+    const barShown = Platform.OS === 'ios' && !tabBarHiddenFor(props.route);
+    const innerInsets = useMemo(() => ({ ...insets, bottom: 0 }), [insets]);
+    if (!barShown) return <Screen {...props} />;
+    return (
+      <View style={{ flex: 1, paddingBottom: insets.bottom + IOS_TAB_BAR_HEIGHT }}>
+        <SafeAreaInsetsContext.Provider value={innerInsets}>
+          <Screen {...props} />
+        </SafeAreaInsetsContext.Provider>
+      </View>
+    );
+  }
+  return TabScreenWithInset;
+}
+
+const RAW_COMPONENTS: Record<TabDef['name'], React.ComponentType<any>> = {
   Chat: ChatStack,
   News: NewsScreen,
   Portfolios: PortfoliosStack,
   Watchlist: WatchlistScreen,
   NewsCalendar: NewsEconomicCalendarScreen,
 };
+
+const COMPONENTS = Object.fromEntries(
+  Object.entries(RAW_COMPONENTS).map(([name, Screen]) => [name, withTabBarInset(Screen)]),
+) as Record<TabDef['name'], React.ComponentType<any>>;
 
 /** Android: the tab icons as images (rendered once from the icon font) */
 function useAndroidTabIcons(): Partial<Record<TabDef['name'], NativeBottomTabIcon>> {

@@ -60,3 +60,30 @@ SELECT e.id,
    FROM (earnings_calendar e
      LEFT JOIN stock_market_caps c ON ((c.symbol = earnings_cap_symbol(e.ticker, e.code))))
   WHERE ((COALESCE(NULLIF(c.market_cap, (0)::numeric), e.market_cap, (0)::numeric) >= (2000000000)::numeric) AND ((COALESCE(c.avg_volume, (0)::numeric) >= (1000000)::numeric) OR (COALESCE(NULLIF(c.market_cap, (0)::numeric), e.market_cap, (0)::numeric) >= (10000000000)::numeric)));
+
+-- Same rule in the purge: it deleted every upcoming report under 1M shares/day — AZO, CASY and TOL were
+-- added by the Unusual Whales schedule sync and deleted seconds later. $10B+ is never purged.
+create or replace function public.purge_small_cap_earnings()
+returns integer
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+declare n integer;
+begin
+  delete from public.earnings_calendar e
+  using public.stock_market_caps c
+  where c.symbol = public.earnings_cap_symbol(e.ticker, e.code)
+    and (
+      (c.market_cap > 0 and c.market_cap < 2000000000)
+      or (c.avg_volume is not null and c.avg_volume < 1000000
+          and coalesce(nullif(c.market_cap, 0), e.market_cap, 0) < 10000000000)
+    )
+    and e.report_date >= current_date
+    and e.actual is null;
+  get diagnostics n = row_count;
+  return n;
+end; $$;
+
+-- Refill what was purged
+select public.invoke_daily_earnings_sync_v2();

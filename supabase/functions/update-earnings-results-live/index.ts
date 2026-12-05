@@ -180,7 +180,7 @@ serve(async (req) => {
 
     let filteredEntries: EarningsEntry[] = []
     let sourceUsed = 'none'
-    const bySource: Record<string, EarningsEntry[]> = { uw: [], finnhub: [], parse: [] }
+    const bySource: Record<string, EarningsEntry[]> = { uw: [], benzinga: [], finnhub: [], parse: [] }
 
     // 1) Unusual Whales — premarket / afterhours lists for today: EPS actual + estimate, close to release
     if (uwKey) {
@@ -215,7 +215,49 @@ serve(async (req) => {
       console.log(`✅ UW: ${bySource.uw.length} entries with EPS`)
     }
 
-    // 2) Finnhub (free tier) — revenue, and EPS where UW has none
+    // 2) Benzinga — EPS and revenue, close to release (one retry: a fresh key sometimes answers 401)
+    const bzKey = (benzingaApiKey ?? '').trim()
+    if (bzKey) {
+      const bzUrl =
+        `https://api.benzinga.com/api/v2.1/calendar/earnings?token=${bzKey}` +
+        `&parameters[date_from]=${todayIso}&parameters[date_to]=${todayIso}&pagesize=1000`
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const r = await fetch(bzUrl, { headers: { accept: 'application/json' } })
+          if (r.status === 401 && attempt === 0) {
+            await r.body?.cancel()
+            await new Promise((res) => setTimeout(res, 1500))
+            continue
+          }
+          if (!r.ok) {
+            console.warn(`Benzinga HTTP ${r.status}`)
+            break
+          }
+          const j = await r.json() as { earnings?: Array<Record<string, unknown>> }
+          bySource.benzinga = (j.earnings ?? [])
+            .filter((e) => parseNumber(e.eps as string) != null || parseNumber(e.revenue as string) != null)
+            .map((e) => ({
+              ticker: String(e.ticker ?? '').toUpperCase(),
+              company_name: String(e.name ?? ''),
+              eps_actual: e.eps as string,
+              eps_estimate: (e.eps_est as string) || null,
+              revenue_actual: e.revenue as string,
+              revenue_estimate: (e.revenue_est as string) || null,
+              report_date: String(e.date ?? todayIso).slice(0, 10),
+              report_time: String(e.time ?? '') < '12:00:00' ? 'bmo' : 'amc',
+              quarter: e.period ? String(e.period) : null,
+              source: 'benzinga' as const,
+            }))
+          console.log(`✅ Benzinga: ${bySource.benzinga.length} entries`)
+          break
+        } catch (bzErr) {
+          console.warn('Benzinga failed:', bzErr instanceof Error ? bzErr.message : String(bzErr))
+          break
+        }
+      }
+    }
+
+    // 3) Finnhub (free tier) — revenue, and EPS where UW / Benzinga have none
     if (finnhubApiKey) {
       try {
         const fhResp = await fetch(
@@ -248,11 +290,11 @@ serve(async (req) => {
     }
 
     // What is still missing after the free sources (pending tickers without EPS or without revenue)
-    const haveEps = new Set([...bySource.uw, ...bySource.finnhub].filter((e) => parseNumber(e.eps_actual) != null).map((e) => e.ticker))
-    const haveRev = new Set(bySource.finnhub.filter((e) => parseNumber(e.revenue_actual) != null).map((e) => e.ticker))
+    const haveEps = new Set([...bySource.uw, ...bySource.benzinga, ...bySource.finnhub].filter((e) => parseNumber(e.eps_actual) != null).map((e) => e.ticker))
+    const haveRev = new Set([...bySource.benzinga, ...bySource.finnhub].filter((e) => parseNumber(e.revenue_actual) != null).map((e) => e.ticker))
     const stillMissing = Array.from(pendingTickers).filter((t) => !haveEps.has(t) || !haveRev.has(t))
 
-    // 3) Parse (1,000 credits / month) — only for what's still missing, ≥10 min apart, ≤900 a month.
+    // 4) Parse (1,000 credits / month) — only for what's still missing, ≥10 min apart, ≤900 a month.
     //    Calls are logged in provider_call_log; without that table, at most every 30 minutes.
     let runParse = false
     if (earningsApiKey && windowName !== 'sweep' && stillMissing.length) {
@@ -296,9 +338,9 @@ serve(async (req) => {
       }
     }
 
-    // One entry per ticker: EPS from Parse → UW → Finnhub, revenue from Parse → Finnhub
+    // One entry per ticker: EPS from Parse → UW → Benzinga → Finnhub, revenue from Parse → Benzinga → Finnhub
     const merged = new Map<string, EarningsEntry>()
-    for (const src of ['finnhub', 'uw', 'parse'] as const) {
+    for (const src of ['finnhub', 'benzinga', 'uw', 'parse'] as const) {
       for (const e of bySource[src]) {
         if (!e.ticker) continue
         const cur = merged.get(e.ticker)
@@ -320,7 +362,7 @@ serve(async (req) => {
       }
     }
     filteredEntries = Array.from(merged.values())
-    sourceUsed = ['uw', 'finnhub', 'parse'].filter((k) => bySource[k].length).join('+') || 'none'
+    sourceUsed = ['uw', 'benzinga', 'finnhub', 'parse'].filter((k) => bySource[k].length).join('+') || 'none'
 
     if (filteredEntries.length === 0 && sourceUsed === 'none') {
       return new Response(

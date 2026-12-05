@@ -998,20 +998,37 @@ export default function EconomicCalendarTab({
   );
 
   // רינדור רשימה ריקה - יום שקט
+  // Same pattern as the earnings tab: what's missing, and a way to the next day that has releases
   const renderEmptyState = () => {
     const isToday = selectedDate.toDateString() === new Date().toDateString();
-    const dateStr = selectedDate.toLocaleDateString(appLocale(), { 
+    const dateStr = selectedDate.toLocaleDateString(appLocale(), {
       weekday: 'long',
       day: 'numeric',
       month: 'long'
     });
+    const selectedKey = localDateStr(selectedDate);
+    const nextKey = filteredEvents
+      .map((e) => String(e.date ?? '').slice(0, 10))
+      .filter((d) => d > selectedKey)
+      .sort()[0];
+    const nextDate = nextKey ? new Date(`${nextKey}T12:00:00`) : null;
 
     return (
-      <EmptyState icon="calendar-outline" title={isToday ? i18n.t('auto.screens__News__EconomicCalendarTab.s13') : i18n.t('auto.screens__News__EconomicCalendarTab.s14')} subtitle={isToday 
-            ? i18n.t('auto.screens__News__EconomicCalendarTab.s15')
-            : i18n.t('auto.screens__News__EconomicCalendarTab.s16', { v0: dateStr })}>
-    </EmptyState>
-  );
+      <EmptyState
+        icon="calendar-outline"
+        title={isToday ? i18n.t('auto.screens__News__EconomicCalendarTab.s13') : i18n.t('auto.screens__News__EconomicCalendarTab.emptyTitleDay', { v0: dateStr })}
+        subtitle={isToday ? i18n.t('auto.screens__News__EconomicCalendarTab.s15') : i18n.t('auto.screens__News__EconomicCalendarTab.s16', { v0: dateStr })}
+      >
+        {nextDate ? (
+          <UIButton
+            title={i18n.t('auto.screens__News__EconomicCalendarTab.emptyNext', { v0: nextDate.toLocaleDateString(appLocale(), { day: 'numeric', month: 'short' }) })}
+            variant="primary"
+            onPress={() => setSelectedDate(nextDate)}
+            style={{ marginTop: APP_LAYOUT.componentGap }}
+          />
+        ) : null}
+      </EmptyState>
+    );
   };
 
   if (loading && events.length === 0) {

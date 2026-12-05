@@ -38,11 +38,11 @@ type TabDef = {
 };
 
 const TABS: TabDef[] = [
-  { name: 'Chat', title: i18n.t('drawer.chat'), sf: 'bubble.left.and.bubble.right', sfSelected: 'bubble.left.and.bubble.right.fill', ion: 'chatbubbles-outline' },
+  { name: 'Chat', title: i18n.t('drawer.chat'), sf: 'person.2', sfSelected: 'person.2.fill', ion: 'people-outline' },
   { name: 'Portfolios', title: i18n.t('drawer.portfolios'), sf: 'book.closed', sfSelected: 'book.closed.fill', ion: 'book-outline' },
   { name: 'DarkPool', title: i18n.t('drawer.darkPool'), sf: 'eye', sfSelected: 'eye.fill', ion: 'eye-outline' },
   { name: 'News', title: i18n.t('drawer.news'), sf: 'newspaper', sfSelected: 'newspaper.fill', ion: 'newspaper-outline' },
-  { name: 'NewsEarnings', title: i18n.t('drawer.earnings'), sf: 'chart.line.uptrend.xyaxis', sfSelected: 'chart.line.uptrend.xyaxis', ion: 'trending-up-outline' },
+  { name: 'NewsEarnings', title: i18n.t('drawer.earnings'), sf: 'dollarsign.circle', sfSelected: 'dollarsign.circle.fill', ion: 'cash-outline' },
 ];
 
 const COMPONENTS: Record<TabDef['name'], React.ComponentType<any>> = {

@@ -1573,7 +1573,7 @@ export default function ChatGroupsListScreen() {
     >
       <ChatSessionBackdrop />
       <MainDrawerRegistration />
-      <RNSafeAreaView style={styles.safeArea} edges={tabBarInset ? ['top'] : ['top', 'bottom']}>
+      <RNSafeAreaView style={[styles.safeArea, tabBarInset ? { paddingBottom: tabBarInset + 12 } : null]} edges={tabBarInset ? ['top'] : ['top', 'bottom']}>
         <View style={styles.container}>
           <MainDrawerScreenHeader
             title={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s45')}
@@ -1848,7 +1848,7 @@ export default function ChatGroupsListScreen() {
               contentContainerStyle={
                 listData.length === 0
                   ? styles.emptyListContainer
-                  : { paddingTop: 4, paddingBottom: 20 + tabBarInset }
+                  : { paddingTop: 4, paddingBottom: 20 }
               }
               keyboardShouldPersistTaps="handled"
               initialNumToRender={12}

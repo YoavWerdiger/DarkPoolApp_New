@@ -42,7 +42,7 @@ const TABS: TabDef[] = [
   { name: 'Chat', title: i18n.t('drawer.chat'), sf: 'person.2', sfSelected: 'person.2.fill', ion: 'people-outline' },
   { name: 'News', title: i18n.t('drawer.news'), sf: 'newspaper', sfSelected: 'newspaper.fill', ion: 'newspaper-outline' },
   { name: 'Portfolios', title: i18n.t('drawer.portfolios'), sf: 'book.closed', sfSelected: 'book.closed.fill', ion: 'book-outline' },
-  { name: 'Watchlist', title: i18n.t('drawer.watchlist'), sf: 'list.star', sfSelected: 'list.star', ion: 'list-outline' },
+  { name: 'Watchlist', title: i18n.t('drawer.watchlist'), sf: 'binoculars', sfSelected: 'binoculars.fill', ion: 'eye-outline' },
   { name: 'NewsCalendar', title: i18n.t('drawer.calendar'), sf: 'calendar', sfSelected: 'calendar', ion: 'calendar-outline' },
 ];
 

@@ -12,7 +12,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,13 +21,14 @@ import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
 import { DarkPoolSectionTabs } from './components/DarkPoolSectionTabs';
+import { AppSearchField } from '../../components/ui/AppSearchField';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { MainDrawerScreenHeader } from '../../components/ui/MainDrawerScreenHeader';
 import UICard from '../../components/ui/UICard';
 import { CHROME_UICARD } from '../../components/ui/chromeControl';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { LIGHT_CANVAS } from '../../components/ui/designTokensStatic';
-import { formFieldShellStyle } from '../../components/ui/formControl';
 import { ListItemSkeleton } from '../../components/ui/SkeletonLoader';
 import { useDarkPoolTabBarHeight } from '../../hooks/useDarkPoolTabBarHeight';
 import { useCongressFeed } from '../../hooks/useCongressFeed';
@@ -103,7 +103,6 @@ export default function DarkPoolSearchScreen() {
   const bottomPad = useDarkPoolTabBarHeight();
 
   const [query, setQuery] = useState('');
-  const [focused, setFocused] = useState(false);
   const [results, setResults] = useState<SymbolSearchResult[]>([]);
   const [searching, setSearching] = useState(false);
   const [recents, setRecents] = useState<Recent[]>([]);
@@ -213,25 +212,7 @@ export default function DarkPoolSearchScreen() {
           paddingBottom: bottomPad,
           paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
         },
-        // בתוך עץ rtl — row (לא row-reverse): הילד הראשון בימין
-        searchInner: {
-          direction: UI_DIR,
-          flexDirection: 'row',
-          alignItems: 'center',
-          minHeight: 52,
-          paddingHorizontal: 16,
-          gap: APP_LAYOUT.stackGapSmall,
-          borderRadius: tokens.borderRadius.search,
-          marginBottom: APP_LAYOUT.sectionGap,
-          ...formFieldShellStyle({ tokens, focused, multiline: false }),
-        },
-        searchInput: {
-          ...DARK_POOL_TYPE.body,
-          ...darkPoolPhysicalRightText,
-          flex: 1,
-          color: tokens.colors.text.primary,
-          padding: 0,
-        },
+        searchField: { marginBottom: APP_LAYOUT.sectionGap },
         section: {
           marginBottom: APP_LAYOUT.sectionGap,
         },
@@ -352,7 +333,7 @@ export default function DarkPoolSearchScreen() {
           color: tokens.colors.text.secondary,
         },
       }),
-    [tokens, focused, bottomPad],
+    [tokens, bottomPad],
   );
 
   const changeColor = (pct: number | null) =>
@@ -416,36 +397,20 @@ export default function DarkPoolSearchScreen() {
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.searchInner}>
-            <Ionicons name="search" size={18} color={tokens.colors.text.secondary} />
-            <TextInput
-              style={styles.searchInput}
-              value={query}
-              onChangeText={setQuery}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              onSubmitEditing={() => openTicker(results[0]?.symbol ?? query, results[0]?.description)}
-              placeholder={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s2')}
-              placeholderTextColor={tokens.colors.text.tertiary}
-              keyboardAppearance={(tokens.colors.background.primary as string) === LIGHT_CANVAS ? 'light' : 'dark'}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              returnKeyType="search"
-              accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s3')}
-            />
-            {query ? (
-              <Pressable
-                onPress={() => {
-                  void HapticFeedback.selection();
-                  setQuery('');
-                }}
-                hitSlop={10}
-                accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s4')}
-              >
-                <Ionicons name="close-circle" size={18} color={tokens.colors.text.secondary} />
-              </Pressable>
-            ) : null}
-          </View>
+          <AppSearchField
+            style={styles.searchField}
+            value={query}
+            onChangeText={setQuery}
+            onClear={() => {
+              void HapticFeedback.selection();
+              setQuery('');
+            }}
+            onSubmitEditing={() => openTicker(results[0]?.symbol ?? query, results[0]?.description)}
+            placeholder={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s2')}
+            keyboardAppearance={(tokens.colors.background.primary as string) === LIGHT_CANVAS ? 'light' : 'dark'}
+            autoCapitalize="characters"
+            accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s3')}
+          />
 
           {showResults ? (
             searching && results.length === 0 ? (
@@ -455,7 +420,12 @@ export default function DarkPoolSearchScreen() {
                 ))}
               </UICard>
             ) : results.length === 0 ? (
-              <Text style={styles.emptyText}>{i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s5')}</Text>
+              <EmptyState
+                compact
+                icon="search-outline"
+                title={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s15')}
+                subtitle={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s16')}
+              />
             ) : (
               <UICard {...CHROME_UICARD} style={styles.card}>
                 {results.map((r, i) =>
@@ -535,7 +505,15 @@ export default function DarkPoolSearchScreen() {
                     )}
                   </UICard>
                 </View>
-              ) : null}
+              ) : (
+                // עוד לא חיפשו — מסבירים מה מקבלים מחיפוש
+                <EmptyState
+                  compact
+                  icon="search-outline"
+                  title={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s13')}
+                  subtitle={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s14')}
+                />
+              )}
             </>
           )}
         </ScrollView>

@@ -1,4 +1,5 @@
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
+import { AppSearchField } from '../../components/ui/AppSearchField';
 import { UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR, getStoredLanguage, isRtlLanguage } from '../../lib/i18n/language';
@@ -1906,26 +1907,12 @@ export default function ChatGroupsListScreen() {
       >
         <View style={styles.searchSheetRoot}>
           <ChatSheetTopoHeader title={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s47')} onClose={closeSearchSheet} />
-          {/* RTL: שדה הטקסט מימין, הזכוכית המגדלת בקצה השמאלי */}
-          <View style={styles.searchPill}>
-            <TextInput
-              ref={searchInputRef}
-              style={styles.searchPillInput}
-              placeholder={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s52')}
-              placeholderTextColor={tokens.colors.text.tertiary}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              returnKeyType="search"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-            {searchQuery.length > 0 && (
-              <Pressable onPress={() => setSearchQuery('')} hitSlop={8}>
-                <Ionicons name="close-circle" size={18} color={tokens.colors.text.tertiary} />
-              </Pressable>
-            )}
-            <Search size={18} color={tokens.colors.text.tertiary} />
-          </View>
+          <AppSearchField
+            ref={searchInputRef}
+            placeholder={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s52')}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
           <FlatList
             data={searchSheetRows}
             renderItem={renderSearchRow}

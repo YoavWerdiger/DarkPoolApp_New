@@ -2781,7 +2781,11 @@
     "s9": "1 trade",
     "s10": "{{v0}} trades",
     "s11": "Recent",
-    "s12": "Clear"
+    "s12": "Clear",
+    "s13": "Search a stock",
+    "s14": "Type a ticker or company name to see which insiders, members of Congress and funds bought or sold it",
+    "s15": "No stocks found",
+    "s16": "Try a US ticker (AAPL) or the English name"
   },
   "screens__DarkPool__PersonPortfolioProfileScreen": {
     "s1": "Whale",

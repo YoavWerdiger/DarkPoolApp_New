@@ -4,7 +4,7 @@
  * iOS: UITabBarController via react-native-screens → Liquid Glass on iOS 26 (minimizes on scroll),
  * the regular blurred bar on older iOS. Android: the Material 3 bottom navigation. Both native.
  *
- * Five tabs; everything else (watchlist, economic calendar, heatmap, tweets, academy, saved…) lives in
+ * Five tabs; everything else (watchlist, earnings, economic calendar, heatmap, tweets, saved…) lives in
  * the menu screen (AppMenu), opened from the round button at the top of every main screen.
  * Tab route names stay the old drawer names so existing navigate('Main', { screen }) calls keep working.
  */
@@ -20,7 +20,7 @@ import ChatStack from './ChatStack';
 import PortfoliosStack from './PortfoliosStack';
 import DarkPoolStack from './DarkPoolStack';
 import NewsScreen from '../screens/News';
-import NewsEarningsScreen from '../screens/News/NewsEarningsScreen';
+import LearningStack from './LearningStack';
 
 const Tabs = createNativeBottomTabNavigator();
 
@@ -28,7 +28,7 @@ const Tabs = createNativeBottomTabNavigator();
 export const MAIN_TABS_NAVIGATOR_ID = 'MainTabs' as const;
 
 type TabDef = {
-  name: 'Chat' | 'Portfolios' | 'DarkPool' | 'News' | 'NewsEarnings';
+  name: 'Chat' | 'Courses' | 'Portfolios' | 'DarkPool' | 'News';
   title: string;
   /** iOS SF Symbol (+ filled variant when selected) */
   sf: string;
@@ -39,10 +39,10 @@ type TabDef = {
 
 const TABS: TabDef[] = [
   { name: 'Chat', title: i18n.t('drawer.chat'), sf: 'person.2', sfSelected: 'person.2.fill', ion: 'people-outline' },
+  { name: 'Courses', title: i18n.t('drawer.courses'), sf: 'graduationcap', sfSelected: 'graduationcap.fill', ion: 'school-outline' },
   { name: 'Portfolios', title: i18n.t('drawer.portfolios'), sf: 'book.closed', sfSelected: 'book.closed.fill', ion: 'book-outline' },
   { name: 'DarkPool', title: i18n.t('drawer.darkPool'), sf: 'eye', sfSelected: 'eye.fill', ion: 'eye-outline' },
   { name: 'News', title: i18n.t('drawer.news'), sf: 'newspaper', sfSelected: 'newspaper.fill', ion: 'newspaper-outline' },
-  { name: 'NewsEarnings', title: i18n.t('drawer.earnings'), sf: 'dollarsign.circle', sfSelected: 'dollarsign.circle.fill', ion: 'cash-outline' },
 ];
 
 const COMPONENTS: Record<TabDef['name'], React.ComponentType<any>> = {
@@ -50,7 +50,7 @@ const COMPONENTS: Record<TabDef['name'], React.ComponentType<any>> = {
   Portfolios: PortfoliosStack,
   DarkPool: DarkPoolStack,
   News: NewsScreen,
-  NewsEarnings: NewsEarningsScreen,
+  Courses: LearningStack,
 };
 
 /** Android: the tab icons as images (rendered once from the icon font) */

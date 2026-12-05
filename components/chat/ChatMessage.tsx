@@ -77,6 +77,45 @@ const clampBubbleAspect = (a: number) => Math.min(2, Math.max(0.6, a || 0.9));
 /** יחס שנמדד בטעינה (הודעות ישנות בלי media_width/height) — נשמר כדי שהבועה לא «תקפוץ» בגלילה חוזרת */
 const bubbleAspectCache = new Map<string, number>();
 
+
+/**
+ * Upload state on a media bubble: a spinner (no percentage) while the file uploads; when it's done the
+ * veil fades out instead of vanishing, so the picture doesn't jump in brightness.
+ */
+function UploadVeil({
+  uploading,
+  style,
+  children,
+}: {
+  uploading: boolean;
+  style: React.ComponentProps<typeof Reanimated.View>['style'];
+  children: React.ReactNode;
+}) {
+  const [mounted, setMounted] = React.useState(uploading);
+  const opacity = useSharedValue(uploading ? 1 : 0);
+  React.useEffect(() => {
+    if (uploading) {
+      setMounted(true);
+      opacity.value = withTiming(1, { duration: 120 });
+    } else {
+      opacity.value = withTiming(
+        0,
+        { duration: 280, easing: ReanimatedEasing.out(ReanimatedEasing.cubic) },
+        (finished) => {
+          if (finished) runOnJS(setMounted)(false);
+        },
+      );
+    }
+  }, [uploading, opacity]);
+  const fade = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  if (!mounted) return null;
+  return (
+    <Reanimated.View pointerEvents="none" style={[style, fade]}>
+      {children}
+    </Reanimated.View>
+  );
+}
+
 function BubbleImage({
   uri,
   cacheKey,
@@ -1293,7 +1332,7 @@ function renderMediaContent(
                 cacheKey={message.id}
                 initialAspect={aspectRatio}
                 knownAspect={!!(imgW && imgH)}
-                style={[styles.mediaImage, wideStyle, message.is_uploading && { opacity: 0.7 }]}
+                style={[styles.mediaImage, wideStyle]}
                 // Keyed by the picture, not the message id — the temp→server id swap must not reload it
                 recyclingKey={`bubble-${bubbleUri}`}
               />
@@ -1303,14 +1342,9 @@ function renderMediaContent(
               </View>
             )}
             {timeOverlayNode}
-            {message.is_uploading && (
-              <View style={[styles.uploadOverlay, { aspectRatio }]}>
-                <ActivityIndicator size="large" color={tokens.colors.primary.main} />
-                {message.upload_progress !== undefined && message.upload_progress > 0 && (
-                  <Text style={styles.uploadProgress}>{Math.round(message.upload_progress)}%</Text>
-                )}
-              </View>
-            )}
+            <UploadVeil uploading={!!message.is_uploading} style={[styles.uploadOverlay, { aspectRatio }]}>
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            </UploadVeil>
           </View>
         </TouchableOpacity>
       );
@@ -1359,23 +1393,17 @@ function renderMediaContent(
             {/* Overlay עדין — לא מסתיר את הפריים */}
             <View style={styles.videoOverlay} pointerEvents="none" />
 
-            {message.is_uploading ? (
-              // בזמן העלאה: ספינר בצבע ערכת הנושא על הבועה (במקום כפתור הניגון)
-              <View style={styles.playButtonContainer} pointerEvents="none">
-                <View style={styles.playButton}>
-                  <ActivityIndicator size="small" color={tokens.colors.primary.main} />
-                </View>
-                {message.upload_progress !== undefined && message.upload_progress > 0 ? (
-                  <Text style={styles.uploadProgress}>{Math.round(message.upload_progress)}%</Text>
-                ) : null}
+            <View style={styles.playButtonContainer} pointerEvents="none">
+              <View style={styles.playButton}>
+                <Ionicons name="play" size={22} color={tokens.colors.text.primary} style={{ marginLeft: 2 }} />
               </View>
-            ) : (
-              <View style={styles.playButtonContainer} pointerEvents="none">
-                <View style={styles.playButton}>
-                  <Ionicons name="play" size={22} color={tokens.colors.text.primary} style={{ marginLeft: 2 }} />
-                </View>
+            </View>
+            {/* While uploading a spinner sits on the play button; when done it fades into it */}
+            <UploadVeil uploading={!!message.is_uploading} style={styles.playButtonContainer}>
+              <View style={styles.playButton}>
+                <ActivityIndicator size="small" color={tokens.colors.primary.main} />
               </View>
-            )}
+            </UploadVeil>
 
             <LinearGradient
               colors={['transparent', StaticDesignTokens.colors.onMedia.scrimMedium]}

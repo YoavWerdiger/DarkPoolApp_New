@@ -370,7 +370,8 @@ export const createStyles = (tokens: any) => {
     left: 0,
     right: 0,
     bottom: 4,
-    backgroundColor: tokens.colors.background.overlay,
+    // A light veil — the picture stays readable under the spinner
+    backgroundColor: 'rgba(0, 0, 0, 0.28)',
     borderRadius: tokens.borderRadius.md,
     justifyContent: 'center',
     alignItems: 'center',

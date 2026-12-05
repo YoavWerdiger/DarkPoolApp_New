@@ -668,9 +668,16 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const syncGroupPreviewOnChange = useCallback(
     (groupId: string, message: Partial<ChatMessage>, kind: 'UPDATE' | 'DELETE') => {
       const g = groupsRef.current.find((x) => x.id === groupId);
-      if (!g?.last_message_at || !message.created_at) return;
-      if (Date.parse(message.created_at) < Date.parse(g.last_message_at)) return;
-      if (kind === 'DELETE' || message.is_deleted || message.deleted_for_everyone) {
+      if (!g) return;
+      const created = message.created_at ? Date.parse(message.created_at) : NaN;
+      const last = g.last_message_at ? Date.parse(g.last_message_at) : NaN;
+      // The list's last_message_at can be the phone clock of our own optimistic send (later than the
+      // server's created_at), and a hard-delete broadcast carries no created_at — so allow slack and,
+      // when unsure, reload from the server (the DB trigger already holds the right preview).
+      const surelyLatest = Number.isFinite(created) && Number.isFinite(last) && created >= last;
+      const maybeLatest = !Number.isFinite(created) || !Number.isFinite(last) || created >= last - 120_000;
+      if (!maybeLatest) return;
+      if (!surelyLatest || kind === 'DELETE' || message.is_deleted || message.deleted_for_everyone) {
         if (groupPreviewReloadTimer.current) clearTimeout(groupPreviewReloadTimer.current);
         groupPreviewReloadTimer.current = setTimeout(() => {
           groupPreviewReloadTimer.current = null;

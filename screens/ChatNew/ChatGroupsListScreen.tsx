@@ -1573,7 +1573,7 @@ export default function ChatGroupsListScreen() {
     >
       <ChatSessionBackdrop />
       <MainDrawerRegistration />
-      <RNSafeAreaView style={[styles.safeArea, tabBarInset ? { paddingBottom: tabBarInset + 12 } : null]} edges={tabBarInset ? ['top'] : ['top', 'bottom']}>
+      <RNSafeAreaView style={[styles.safeArea, tabBarInset ? { paddingBottom: tabBarInset + 1 } : null]} edges={tabBarInset ? ['top'] : ['top', 'bottom']}>
         <View style={styles.container}>
           <MainDrawerScreenHeader
             title={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s45')}

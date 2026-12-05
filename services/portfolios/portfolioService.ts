@@ -695,6 +695,191 @@ export function densifySnapshotRows(rows: SnapshotRowRaw[], untilDate: string): 
   return out;
 }
 
+/**
+ * Manual journal chart, rebuilt from the journal itself — every trading day from the first deposit /
+ * trade to today:
+ *   value(d) = cash(d) + Σ open trades on d: entry cost + (that day's close − entry price) × qty × leverage
+ * — the same model as the hero number (available cash + open positions), so the line ends on it.
+ * So a holding counts from its own entry date onward, moving the portfolio by its daily price change
+ * weighted by its quantity, together with all the other holdings — including a holding entered later
+ * with an earlier date (the daily snapshots only start when they were first written, so such a holding
+ * never reached the history before that day), and a journal without deposits charted only its P&L.
+ */
+export async function buildJournalSeriesFromTrades(
+  portfolioId: string,
+  rangeDays: number = 365
+): Promise<{ date: string; value: number; external_flow: number }[]> {
+  const cacheKey = `journal:${portfolioId}:${rangeDays}`;
+  const now = Date.now();
+  const cached = _historicalSeriesCache.get(cacheKey);
+  if (cached && now - cached.ts < _SERIES_CACHE_TTL_MS) return cached.data;
+
+  const [{ data: tradeData, error: tradeErr }, { data: txData, error: txErr }, { data: pf }] = await Promise.all([
+    supabase
+      .from('trades')
+      .select('symbol, direction, status, entry_date, exit_date, entry_price, quantity, leverage, profit_loss')
+      .eq('portfolio_id', portfolioId)
+      .order('entry_date', { ascending: true }),
+    supabase
+      .from('portfolio_transactions')
+      .select('date, type, amount')
+      .eq('portfolio_id', portfolioId)
+      .in('type', ['deposit', 'withdrawal', 'dividend', 'fee'])
+      .order('date', { ascending: true }),
+    supabase.from('portfolios').select('available_cash').eq('id', portfolioId).maybeSingle(),
+  ]);
+  const availableCash =
+    pf && (pf as { available_cash: number | null }).available_cash != null
+      ? Number((pf as { available_cash: number | null }).available_cash)
+      : null;
+  if (tradeErr) throw tradeErr;
+  if (txErr) throw txErr;
+
+  const trades = (tradeData ?? []) as (TradeRow & { profit_loss: number | null })[];
+  const cashTx = (txData ?? []) as { date: string; type: string; amount: number | null }[];
+  if (!trades.length && !cashTx.length) {
+    _historicalSeriesCache.set(cacheKey, { ts: now, data: [] });
+    return [];
+  }
+
+  const firstDate = [
+    ...trades.map((t) => t.entry_date.slice(0, 10)),
+    ...cashTx.map((t) => t.date.slice(0, 10)),
+  ].sort()[0];
+  const today = todayLocalKey();
+  const sinceDate = daysAgoLocalKey(rangeDays);
+
+  // Prices for every symbol that was open at some point in the window (enough history to reach entries)
+  const spanDays = Math.max(rangeDays, Math.ceil((Date.now() - Date.parse(`${firstDate}T00:00:00`)) / 86400000));
+  const yahooRange: '1mo' | '3mo' | '6mo' | '1y' | '5y' | 'max' =
+    spanDays <= 30 ? '1mo' : spanDays <= 90 ? '3mo' : spanDays <= 180 ? '6mo' : spanDays <= 365 ? '1y' : '5y';
+  const symbols = [...new Set(
+    trades
+      .filter((t) => !t.exit_date || t.exit_date.slice(0, 10) >= sinceDate)
+      .map((t) => t.symbol.toUpperCase())
+  )];
+  const priceHistory = new Map<string, { date: string; close: number }[]>();
+  await Promise.all(
+    symbols.map(async (sym) => {
+      try {
+        const prices = await getHistoricalPrices(sym, yahooRange);
+        priceHistory.set(sym, prices.slice().sort((a, b) => a.date.localeCompare(b.date)));
+      } catch {
+        // no prices → that holding is valued at cost (no unrealized) rather than dropping the day
+      }
+    })
+  );
+
+  const tradeMeta = trades.map((t) => {
+    const sym = t.symbol.toUpperCase();
+    const entryDate = t.entry_date.slice(0, 10);
+    const prices = priceHistory.get(sym);
+    return {
+      sym,
+      entryDate,
+      exitDate: t.exit_date ? t.exit_date.slice(0, 10) : null,
+      closed: String(t.status).toUpperCase() === 'CLOSED',
+      direction: t.direction,
+      entryPrice: Number(t.entry_price),
+      qty: Number(t.quantity),
+      lev: t.leverage ?? 1,
+      pnl: Number(t.profit_loss ?? 0),
+      // Price-scale anchor (reverse splits etc.), as in the snapshot chart
+      yahooAtEntry: prices ? _findPriceAtOrBefore(prices, entryDate) : null,
+    };
+  });
+
+  // Same model as the hero number (available cash + Σ open: entry cost + unrealized), day by day.
+  // Cash: deposits / dividends in, withdrawals / fees out; a buy spends its cost — when the journal has
+  // no cash for it (most manual journals have no deposits) the missing part is an implicit deposit, so
+  // buying never reads as a return; a close returns cost + realized P&L.
+  type Day = { date: string; cash: number; open: number; flow: number };
+  const days: Day[] = [];
+  // Starting capital: the journal's cash today minus everything that moved cash since the start
+  // (deposits − withdrawals + dividends − fees − buy costs + closed returns). E.g. 99,867,064 cash after
+  // buying 132,936 of stock = a journal that started with 100,000,000. Without a cash figure: 0, and
+  // purchases are funded by implicit deposits.
+  let startCash = 0;
+  if (availableCash != null) {
+    let delta = 0;
+    for (const t of cashTx) {
+      const a = Number(t.amount ?? 0);
+      delta += t.type === 'deposit' || t.type === 'dividend' ? a : -a;
+    }
+    for (const t of tradeMeta) {
+      delta -= t.entryPrice * t.qty;
+      if (t.closed && t.exitDate) delta += t.entryPrice * t.qty + t.pnl;
+    }
+    startCash = Math.max(0, availableCash - delta);
+  }
+  let cash = startCash;
+  let cashTxIdx = 0;
+  const entered = new Set<number>();
+  const exited = new Set<number>();
+  const cursor = new Date(`${firstDate}T12:00:00`);
+  for (let guard = 0; guard < 4000; guard++) {
+    const date = toLocalDateKey(cursor);
+    if (date > today) break;
+    const dow = cursor.getDay();
+    cursor.setDate(cursor.getDate() + 1);
+
+    let flow = 0;
+    while (cashTxIdx < cashTx.length && cashTx[cashTxIdx].date.slice(0, 10) <= date) {
+      const t = cashTx[cashTxIdx++];
+      const a = Number(t.amount ?? 0);
+      if (t.type === 'deposit') { cash += a; flow += a; }
+      else if (t.type === 'withdrawal') { cash -= a; flow -= a; }
+      else if (t.type === 'dividend') cash += a;
+      else if (t.type === 'fee') cash -= a;
+    }
+    tradeMeta.forEach((t, i) => {
+      if (!entered.has(i) && t.entryDate <= date) {
+        entered.add(i);
+        const cost = t.entryPrice * t.qty;
+        if (cash < cost) {
+          flow += cost - Math.max(cash, 0);
+          cash = Math.min(cash, 0);
+        } else {
+          cash -= cost;
+        }
+      }
+      if (entered.has(i) && !exited.has(i) && t.closed && t.exitDate && t.exitDate <= date) {
+        exited.add(i);
+        cash += t.entryPrice * t.qty + t.pnl;
+      }
+    });
+
+    // Weekends add nothing (no prices) — unless money moved that day
+    if ((dow === 0 || dow === 6) && flow === 0 && date !== today) continue;
+
+    let open = 0;
+    tradeMeta.forEach((t, i) => {
+      if (!entered.has(i) || exited.has(i)) return;
+      const cost = t.entryPrice * t.qty;
+      const prices = priceHistory.get(t.sym);
+      const raw = prices ? _findPriceAtOrBefore(prices, date) : null;
+      const market = raw == null ? null : brokerAlignedMarketPrice(raw, t.entryPrice, t.yahooAtEntry);
+      const unrealized =
+        market == null
+          ? 0
+          : t.direction === 'long'
+            ? (market - t.entryPrice) * t.qty * t.lev
+            : (t.entryPrice - market) * t.qty * t.lev;
+      open += cost + unrealized;
+    });
+    days.push({ date, cash, open, flow });
+  }
+
+  const out = days
+    .filter((d) => d.date >= sinceDate)
+    .map((d) => ({ date: d.date, value: Math.max(0, d.cash + d.open), external_flow: d.flow }));
+
+  const firstNonZero = out.findIndex((p) => p.value > 0);
+  const result = firstNonZero === -1 ? [] : out.slice(firstNonZero);
+  _historicalSeriesCache.set(cacheKey, { ts: now, data: result });
+  return result;
+}
+
 export async function buildHistoricalPortfolioSeriesFromSnapshots(
   portfolioId: string,
   rangeDays: number = 365

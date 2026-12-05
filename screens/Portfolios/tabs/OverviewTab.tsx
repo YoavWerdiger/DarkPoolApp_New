@@ -33,6 +33,7 @@ import {
   getValueHistory,
   buildHistoricalPortfolioSeries,
   buildHistoricalPortfolioSeriesFromSnapshots,
+  buildJournalSeriesFromTrades,
   computePortfolioAnalytics,
   expandingSharpeSeries,
   clearHistoricalSeriesCache,
@@ -178,7 +179,17 @@ export default function OverviewTab({
     }
     const load = async () => {
       try {
-        // Primary: snapshots + unrealized. Colmex/All צריך היסטוריה ארוכה (לא רק 1Y)
+        // Manual journal: rebuilt from its trades and deposits — every holding counts from its own entry
+        // date (snapshots start only when first written, so back-dated holdings were missing)
+        if (portfolio.source !== 'colmex_pro') {
+          const journal = await buildJournalSeriesFromTrades(portfolio.id, 365);
+          if (cancel) return;
+          if (journal.length >= 2) {
+            setChartSeries(journal);
+            return;
+          }
+        }
+        // Colmex (broker sync): snapshots + unrealized, long history
         const rangeDays = portfolio.source === 'colmex_pro' ? 2000 : 365;
         const snapshots = await buildHistoricalPortfolioSeriesFromSnapshots(portfolio.id, rangeDays);
         if (cancel) return;

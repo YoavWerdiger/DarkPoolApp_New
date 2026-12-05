@@ -123,6 +123,17 @@ export function getExplorePeopleMergedSync(opts?: {
  * מצטרפים לגריד אחרי המאוצרים (activity_score נמוך מהם), לפי כמות עסקאות.
  * אם ה-RPC עוד לא קיים / נכשל — רק המאוצרים (כמו קודם).
  */
+/** Politicians whose computed portfolio is empty (no holdings, no chart) — RPC; empty set if unavailable */
+async function fetchPoliticiansWithoutPortfolio(): Promise<Set<string>> {
+  try {
+    const { data, error } = await supabase.rpc('dark_pool_politicians_without_portfolio');
+    if (error || !Array.isArray(data)) return new Set();
+    return new Set((data as unknown[]).map((r) => String(typeof r === 'string' ? r : (r as Record<string, unknown>)?.dark_pool_politicians_without_portfolio ?? '')));
+  } catch {
+    return new Set();
+  }
+}
+
 async function fetchActiveCongressPeople(): Promise<ExplorePerson[]> {
   try {
     const { data, error } = await supabase.rpc('dark_pool_active_congress_people', {
@@ -171,13 +182,16 @@ async function fetchActiveCongressPeople(): Promise<ExplorePerson[]> {
 export async function fetchExplorePeopleMerged(opts?: {
   requirePhoto?: boolean;
 }): Promise<ExplorePerson[]> {
-  const [curated, congress] = await Promise.all([
+  const [curated, congress, empty] = await Promise.all([
     fetchCuratedExploreGrid(),
     fetchActiveCongressPeople(),
+    fetchPoliticiansWithoutPortfolio(),
   ]);
   const curatedIds = new Set(curated.map((p) => p.id));
+  // A profile is its portfolio and chart — politicians whose portfolio came out empty are hidden
+  const hasPortfolio = (p: ExplorePerson) => p.kind !== 'politician' || !empty.has(p.id);
   return buildExploreProfileGrid(
-    [...curated, ...congress.filter((p) => !curatedIds.has(p.id))],
+    [...curated.filter(hasPortfolio), ...congress.filter((p) => !curatedIds.has(p.id) && hasPortfolio(p))],
     { requirePhoto: opts?.requirePhoto }
   );
 }

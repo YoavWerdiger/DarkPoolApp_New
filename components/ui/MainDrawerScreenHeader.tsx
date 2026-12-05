@@ -1,9 +1,12 @@
-import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
+import { ROOT_DIR, UI_DIR, dirIcon } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useMemo } from 'react';
 import { View, Text, Pressable, StyleSheet, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import { USE_TAB_BAR } from '../../navigation/navMode';
+import { useIsInMainTab } from '../../navigation/tabBarInset';
 import { useDesignTokens } from './DesignTokens';
 import { APP_LAYOUT } from './appLayout';
 import { appPageTitleStyle, appScreenTitleStyle, appScreenSubtitleStyle, APP_TYPE } from './appType';
@@ -76,6 +79,10 @@ export function MainDrawerScreenHeader({
   const row = inRtlTree ? styles.rowLtrInRtlTree : styles.rowAppLtr;
 
   const showPageTitle = title.length > 0 && centerAccessory == null;
+  const navigation = useNavigation();
+  const inMainTab = useIsInMainTab();
+  // With the tab bar, a page opened from the menu returns where it came from — back instead of the menu button
+  const showBack = USE_TAB_BAR && !inMainTab && navigation.canGoBack();
 
   const subtitleNode = (align: 'center' | 'right') =>
     subtitleLoading && !subtitle ? (
@@ -115,7 +122,17 @@ export function MainDrawerScreenHeader({
     <View style={style}>
       <View style={[styles.appHeader, row]}>
         <View style={styles.appHeaderActionsMenu}>
-          {/* כפתור התפריט בירוק המותג (primary.main; lightCta הוא לבן/שחור) עם אייקון לבן */}
+          {showBack ? (
+            <DayNavBlurButton
+              onPress={() => navigation.goBack()}
+              size={DRAWER_MENU_BUTTON_SIZE}
+              glassIntensity="subtle"
+              accessibilityLabel={i18n.t('auto.components__chat__ChatScreenShell.s1')}
+            >
+              <Ionicons name={dirIcon('chevron-forward')} size={24} color={tokens.colors.text.primary} />
+            </DayNavBlurButton>
+          ) : (
+          /* כפתור התפריט בירוק המותג (primary.main; lightCta הוא לבן/שחור) עם אייקון לבן */
           <DayNavBlurButton
             onPress={onMenuPress}
             glass={false}
@@ -125,6 +142,7 @@ export function MainDrawerScreenHeader({
           >
             <Ionicons name="menu" size={24} color={PURE_WHITE} />
           </DayNavBlurButton>
+          )}
         </View>
         <View
           style={styles.titleBlock}

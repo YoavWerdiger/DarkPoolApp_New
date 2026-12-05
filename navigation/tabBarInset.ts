@@ -10,3 +10,10 @@ export const TabBarInsetContext = createContext(0);
 export function useTabBarInset(): number {
   return useContext(TabBarInsetContext);
 }
+
+/** True on screens rendered inside the main tab bar (any platform); false on pages pushed from the menu */
+export const InMainTabContext = createContext(false);
+
+export function useIsInMainTab(): boolean {
+  return useContext(InMainTabContext);
+}

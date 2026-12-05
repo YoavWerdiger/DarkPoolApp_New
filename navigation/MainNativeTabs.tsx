@@ -11,7 +11,7 @@
 import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TabBarInsetContext } from './tabBarInset';
+import { InMainTabContext, TabBarInsetContext } from './tabBarInset';
 import { Ionicons } from '@expo/vector-icons';
 import { createNativeBottomTabNavigator } from '@react-navigation/bottom-tabs/unstable';
 import { getFocusedRouteNameFromRoute, type RouteProp, type ParamListBase } from '@react-navigation/native';
@@ -68,9 +68,11 @@ function withTabBarInset(Screen: React.ComponentType<any>) {
     const insets = useSafeAreaInsets();
     const barShown = Platform.OS === 'ios' && !tabBarHiddenFor(props.route);
     return (
-      <TabBarInsetContext.Provider value={barShown ? insets.bottom + IOS_TAB_BAR_HEIGHT : 0}>
-        <Screen {...props} />
-      </TabBarInsetContext.Provider>
+      <InMainTabContext.Provider value>
+        <TabBarInsetContext.Provider value={barShown ? insets.bottom + IOS_TAB_BAR_HEIGHT : 0}>
+          <Screen {...props} />
+        </TabBarInsetContext.Provider>
+      </InMainTabContext.Provider>
     );
   }
   return TabScreenWithInset;

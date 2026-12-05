@@ -254,7 +254,8 @@ const sheetStyles = StyleSheet.create({
     paddingVertical: 12,
     gap: 12,
   },
-  rowWhen: { ...APP_TYPE.caption, textAlign: 'right', marginTop: 2 },
+  // Tight under the name: the name's 22pt line box already leaves air — no extra margin
+  rowWhen: { ...APP_TYPE.caption, textAlign: 'right', marginTop: -1 },
   emptyBadge: {
     width: 72,
     height: 72,
@@ -275,7 +276,7 @@ const sheetStyles = StyleSheet.create({
   },
   rowName: {
     fontSize: APP_TYPE.cardTitle.fontSize,
-    lineHeight: APP_TYPE.cardTitle.lineHeight,
+    lineHeight: 20,
     fontWeight: APP_TYPE.cardTitle.fontWeight,
     textAlign: 'right',
   },

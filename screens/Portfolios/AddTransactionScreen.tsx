@@ -26,7 +26,6 @@ import { formFieldShellStyle } from '../../components/ui/formControl';
 import { chromeSurfaceFill } from '../../components/ui/chromeControl';
 import { DayDividerPill } from '../../components/ui/DayDividerPill';
 import UIButton from '../../components/ui/UIButton';
-import BottomSheet from '../../components/ui/BottomSheet/BottomSheet';
 import UICard from '../../components/ui/UICard';
 import {
   JOURNAL_LAYOUT,
@@ -110,7 +109,6 @@ export default function AddTransactionScreen() {
   const [tradeDate, setTradeDate] = useState<Date>(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
-  const [showDateSheet, setShowDateSheet] = useState(false);
   const [notes, setNotes] = useState('');
   const [currency, setCurrency] = useState('USD');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -656,7 +654,6 @@ export default function AddTransactionScreen() {
   const pickerTheme = (tokens.colors.background.primary as string) === LIGHT_CANVAS ? 'light' : 'dark';
   // לוח שנה inline (~350) + שורת שעה + כפתור + כותרת
   const { height: windowHeight } = useWindowDimensions();
-  const dateSheetSnap = Math.min(0.92, 570 / windowHeight);
 
   const headerTitle = isEdit
     ? i18n.t('auto.screens__Portfolios__AddTransactionScreen.s24')
@@ -940,98 +937,62 @@ export default function AddTransactionScreen() {
             {/* Common: Date + Time */}
             <View style={styles.fieldBlock}>
               <FieldLabel label={mode === 'asset' ? i18n.t('auto.screens__Portfolios__AddTransactionScreen.s46') : i18n.t('auto.screens__Portfolios__AddTransactionScreen.s47')} />
-              <View style={styles.dateRow}>
-                <TouchableOpacity
-                  style={styles.datePill}
-                  activeOpacity={0.8}
-                  onPress={() => {
-                    void HapticFeedback.impactLight();
-                    if (Platform.OS === 'ios') setShowDateSheet(true);
-                    else setShowDatePicker(true);
-                  }}
-                >
-                  <Ionicons name="calendar-outline" size={18} color={tokens.colors.text.secondary} />
-                  <Text style={styles.datePillText}>
-                    {tradeDate.toLocaleDateString(appLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.datePill}
-                  activeOpacity={0.8}
-                  onPress={() => {
-                    void HapticFeedback.impactLight();
-                    if (Platform.OS === 'ios') setShowDateSheet(true);
-                    else setShowTimePicker(true);
-                  }}
-                >
-                  <Ionicons name="time-outline" size={18} color={tokens.colors.text.secondary} />
-                  <Text style={styles.datePillText}>
-                    {tradeDate.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' })}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              {/* iOS — שיט אחד: לוח שנה + שעה; אנדרואיד — הדיאלוגים המובנים */}
               {Platform.OS === 'ios' ? (
-                <BottomSheet
-                  isOpen={showDateSheet}
-                  onClose={() => setShowDateSheet(false)}
-                  snapPoints={[dateSheetSnap]}
-                  enablePanDownToClose
-                  showHandle
-                  showBrandBackground={false}
-                >
-                  <View style={styles.dateSheet}>
-                    <View style={styles.dateSheetHeader}>
-                      <Text style={styles.dateSheetTitle}>{mode === 'asset' ? i18n.t('auto.screens__Portfolios__AddTransactionScreen.s46') : i18n.t('auto.screens__Portfolios__AddTransactionScreen.s47')}</Text>
-                      <TouchableOpacity
-                        style={styles.nowChip}
-                        activeOpacity={0.7}
-                        onPress={() => {
-                          void HapticFeedback.selection();
-                          setTradeDate(new Date());
-                        }}
-                      >
-                        <Text style={styles.nowChipText}>{i18n.t('auto.screens__Portfolios__AddTransactionScreen.s48')}</Text>
-                      </TouchableOpacity>
-                    </View>
-                    <DateTimePicker
-                      value={tradeDate}
-                      mode="date"
-                      display="inline"
-                      locale="he-IL"
-                      themeVariant={pickerTheme}
-                      accentColor={tokens.colors.primary.main}
-                      maximumDate={isEdit ? undefined : new Date()}
-                      onChange={(_, d) => { if (d) setTradeDate(d); }}
-                      style={styles.dateSheetCalendar}
-                    />
-                    <View style={styles.timeRow}>
-                      <Text style={styles.timeRowLabel}>{i18n.t('auto.screens__Portfolios__AddTransactionScreen.s49')}</Text>
-                      <View style={styles.timeRowPicker}>
-                        <DateTimePicker
-                          value={tradeDate}
-                          mode="time"
-                          display="compact"
-                          locale="he-IL"
-                          themeVariant={pickerTheme}
-                          accentColor={tokens.colors.primary.main}
-                          onChange={(_, d) => { if (d) setTradeDate(d); }}
-                        />
-                      </View>
-                    </View>
-                    <UIButton
-                      title={i18n.t('auto.screens__Portfolios__AddTransactionScreen.s50')}
-                      variant="primary"
-                      size="lg"
-                      fullWidth
-                      onPress={() => setShowDateSheet(false)}
-                      style={{ marginTop: JOURNAL_LAYOUT.componentGap }}
-                    />
-                  </View>
-                </BottomSheet>
-              ) : showDatePicker ? (
+                // iOS: the system pickers — the compact buttons open the native calendar / time popovers
+                <View style={styles.dateRow}>
+                  <DateTimePicker
+                    value={tradeDate}
+                    mode="date"
+                    display="compact"
+                    locale={appLocale()}
+                    themeVariant={pickerTheme}
+                    accentColor={tokens.colors.primary.main}
+                    maximumDate={isEdit ? undefined : new Date()}
+                    onChange={(_, d) => { if (d) setTradeDate(d); }}
+                  />
+                  <DateTimePicker
+                    value={tradeDate}
+                    mode="time"
+                    display="compact"
+                    locale={appLocale()}
+                    themeVariant={pickerTheme}
+                    accentColor={tokens.colors.primary.main}
+                    onChange={(_, d) => { if (d) setTradeDate(d); }}
+                  />
+                </View>
+              ) : (
+                <View style={styles.dateRow}>
+                  <TouchableOpacity
+                    style={styles.datePill}
+                    activeOpacity={0.8}
+                    onPress={() => {
+                      void HapticFeedback.impactLight();
+                      setShowDatePicker(true);
+                    }}
+                  >
+                    <Ionicons name="calendar-outline" size={18} color={tokens.colors.text.secondary} />
+                    <Text style={styles.datePillText}>
+                      {tradeDate.toLocaleDateString(appLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.datePill}
+                    activeOpacity={0.8}
+                    onPress={() => {
+                      void HapticFeedback.impactLight();
+                      setShowTimePicker(true);
+                    }}
+                  >
+                    <Ionicons name="time-outline" size={18} color={tokens.colors.text.secondary} />
+                    <Text style={styles.datePillText}>
+                      {tradeDate.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' })}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {/* Android — the system dialogs */}
+              {Platform.OS !== 'ios' && showDatePicker ? (
                 <DateTimePicker
                   value={tradeDate}
                   mode="date"
@@ -1042,7 +1003,7 @@ export default function AddTransactionScreen() {
                     if (d) setTradeDate(d);
                   }}
                 />
-              ) : showTimePicker ? (
+              ) : Platform.OS !== 'ios' && showTimePicker ? (
                 <DateTimePicker
                   value={tradeDate}
                   mode="time"

@@ -270,6 +270,25 @@ function ChatInputImpl({
   const DesignTokens = useDesignTokens();
   const { isDarkMode } = useTheme();
   const { addOptimisticMediaMessage, updateOptimisticMessage } = useChatActions();
+  // The quoted message on the bubble shown while sending — without it a reply sent as voice / media
+  // appeared as a plain bubble and jumped into a reply bubble when the server's copy arrived
+  const replyToRef = useRef(replyTo);
+  replyToRef.current = replyTo;
+  const optimisticReplyFields = useCallback((): Partial<ChatMessage> => {
+    const r = replyToRef.current;
+    if (!r?.id) return {};
+    return {
+      reply_to_message_id: r.id,
+      reply_to: {
+        message_id: r.id,
+        content: r.content,
+        message_type: (r.messageType as ChatMessageType) ?? ChatMessageType.TEXT,
+        media_url: r.mediaUrl,
+        sender_id: '',
+        sender_name: r.senderName,
+      },
+    } as Partial<ChatMessage>;
+  }, []);
   const { user } = useAuth();
 
   /** על עיגול ירוק: כהה (לא לבן) — בבהיר inverse הוא לבן */
@@ -596,6 +615,7 @@ function ChatInputImpl({
       const tempId = makeLocalId();
       const clientMessageId = makeClientMessageId();
       const optimisticMessage: ChatMessage = {
+        ...optimisticReplyFields(),
         id: tempId,
         local_id: tempId,
         client_message_id: clientMessageId,
@@ -794,6 +814,8 @@ function ChatInputImpl({
       }
 
       const optimisticMessage: ChatMessage = {
+
+        ...optimisticReplyFields(),
         id: tempId,
         local_id: tempId,
         client_message_id: clientMessageId,
@@ -948,6 +970,8 @@ function ChatInputImpl({
       }
 
       const optimisticMessage: ChatMessage = {
+
+        ...optimisticReplyFields(),
         id: itemTempId,
         local_id: itemTempId,
         client_message_id: itemClientId,
@@ -1283,6 +1307,7 @@ function ChatInputImpl({
 
         // Create optimistic message immediately
         const optimisticMessage: ChatMessage = {
+          ...optimisticReplyFields(),
           id: tempId,
           local_id: tempId,
           client_message_id: clientMessageId,
@@ -2046,6 +2071,7 @@ function ChatInputImpl({
 
     // Create optimistic message immediately
     const optimisticMessage: ChatMessage = {
+      ...optimisticReplyFields(),
       id: tempId,
       local_id: tempId,
       client_message_id: clientMessageId,

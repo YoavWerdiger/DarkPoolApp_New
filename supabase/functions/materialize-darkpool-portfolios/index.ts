@@ -169,12 +169,24 @@ serve(async (req) => {
     }
 
     // Fund holdings tickers
-    if (fundCiks.length) {
+    // Only the latest filing of each fund (its current holdings). Before: every filing of every fund in
+    // one query capped at 2,000 rows (PostgREST returns ≤1,000), so funds with long histories lost most of
+    // their current tickers here → those holdings had no price, no current value and no return.
+    for (const cik of fundCiks) {
+      const { data: last } = await supabase
+        .from('dark_pool_fund_holdings')
+        .select('filing_date')
+        .eq('fund_cik', cik)
+        .order('filing_date', { ascending: false })
+        .limit(1);
+      const filingDate = last?.[0]?.filing_date;
+      if (!filingDate) continue;
       const { data: fundRows } = await supabase
         .from('dark_pool_fund_holdings')
         .select('ticker')
-        .in('fund_cik', fundCiks)
-        .limit(2000);
+        .eq('fund_cik', cik)
+        .eq('filing_date', filingDate)
+        .limit(1000);
       for (const r of fundRows ?? []) {
         const sym = String(r.ticker ?? '').toUpperCase();
         if (sym && sym.length <= 5) tickerHints.add(sym);

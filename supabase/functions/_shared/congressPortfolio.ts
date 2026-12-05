@@ -151,15 +151,20 @@ export function parseCongressAmount(raw?: string | null): number {
 /**
  * דילול סדרה יומית צפופה → נקודות מסחר + דגימה לפי maxGapDays.
  * מונע עקומת «שוק רציף» מזויפת מדיווחי STOCK Act דלילים.
+ * The last `denseDays` stay daily: the value there is the held quantity × that day's close (real data),
+ * and the app's 1W / 1M / 3M / 1Y views need it — weekly points left a week with 1–2 points.
+ * Older history keeps the weekly sampling (5Y / All views sample weekly anyway).
  */
 export function sparsifyValueSeries(
   series: ValuePoint[],
-  maxGapDays = 7
+  maxGapDays = 7,
+  denseDays = 400
 ): ValuePoint[] {
   if (series.length <= 3) return series;
   const sorted = [...series].sort((a, b) => a.date.localeCompare(b.date));
   const out: ValuePoint[] = [];
   let lastKept: string | null = null;
+  const denseFrom = new Date(Date.now() - denseDays * 86400000).toISOString().slice(0, 10);
   for (let i = 0; i < sorted.length; i++) {
     const p = sorted[i];
     const isEdge = i === 0 || i === sorted.length - 1;
@@ -168,7 +173,7 @@ export function sparsifyValueSeries(
       lastKept != null
         ? (Date.parse(p.date) - Date.parse(lastKept)) / 86400000
         : Infinity;
-    if (isEdge || hasFlow || gapDays >= maxGapDays) {
+    if (isEdge || hasFlow || p.date >= denseFrom || gapDays >= maxGapDays) {
       out.push({ ...p });
       lastKept = p.date;
     }

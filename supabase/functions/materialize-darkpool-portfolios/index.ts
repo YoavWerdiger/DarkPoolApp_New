@@ -29,6 +29,7 @@ import {
   type SnapshotKind,
 } from '../_shared/darkpoolPortfolioSnapshots.ts';
 import type { UwCongressTrade } from '../_shared/unusualWhales.ts';
+import { backcastPortfolioFromHoldings, loadQuiverHoldingsForBioguide } from '../_shared/quiverHoldingsPortfolio.ts';
 import { isOutlierTotal, loadAllFundHoldingRows, preferSecRows } from '../_shared/fundHoldingsRows.ts';
 import {
   buildInsiderOwnershipMetrics,
@@ -244,13 +245,22 @@ serve(async (req) => {
         if (t.kind === 'politician') {
           const inputs = congressInputs.get(t.id) ?? [];
           if (!inputs.length) {
+            // No trades on file — the disclosed holdings may still give a portfolio
+            const disclosed = await loadQuiverHoldingsForBioguide(supabase, t.id).catch(() => []);
+            let backcast = null as ReturnType<typeof backcastPortfolioFromHoldings>;
+            if (disclosed.length) {
+              const tickers = disclosed
+                .map((h) => String(h.Ticker ?? '').replace(/^\$/, '').trim().toUpperCase())
+                .filter((x) => x && x.length <= 5)
+                .slice(0, 30);
+              const px = await ensureYahooPriceMaps(supabase, tickers, { concurrency: yahooConcurrency, maxFetch: 30 });
+              backcast = backcastPortfolioFromHoldings(disclosed, px);
+            }
             await upsertPortfolioSnapshot(supabase, {
               person_id: t.id,
               kind: 'politician',
-              series: [],
-              holdings: [],
-              period_returns: {},
-              source_meta: { reason: 'no_trades', mode },
+              ...(backcast ?? { series: [], holdings: [], period_returns: {} }),
+              source_meta: backcast ? { mode, accuracy: 'quiver_holdings_backcast' } : { reason: 'no_trades', mode },
             });
             ok++;
             continue;
@@ -268,7 +278,7 @@ serve(async (req) => {
                 maxTickers: 40,
                 pricesByTicker,
               });
-          const fields = metrics
+          let fields = metrics
             ? metricsToSnapshotFields(metrics)
             : {
                 series: [],
@@ -278,6 +288,25 @@ serve(async (req) => {
                 total_return_pct: null,
                 metrics: null,
               };
+          let accuracy = isTrump ? 'trump_notional_mtm' : 'congress_yahoo_first_added';
+          // Optimistic fallback: the trade replay left no holdings / chart → current holdings from the
+          // disclosures (Quiver), backcast on daily closes
+          if (!fields.holdings.length || fields.series.length < 2) {
+            const disclosed = await loadQuiverHoldingsForBioguide(supabase, t.id).catch(() => []);
+            if (disclosed.length) {
+              const tickers = disclosed
+                .map((h) => String(h.Ticker ?? '').replace(/^\$/, '').trim().toUpperCase())
+                .filter((x) => x && x.length <= 5)
+                .slice(0, 30);
+              const px = await ensureYahooPriceMaps(supabase, tickers, { concurrency: yahooConcurrency, maxFetch: 30 });
+              for (const [k, v] of px) if (!pricesByTicker.has(k)) pricesByTicker.set(k, v);
+              const backcast = backcastPortfolioFromHoldings(disclosed, pricesByTicker);
+              if (backcast) {
+                fields = backcast as unknown as typeof fields;
+                accuracy = 'quiver_holdings_backcast';
+              }
+            }
+          }
           await upsertPortfolioSnapshot(supabase, {
             person_id: t.id,
             kind: 'politician',
@@ -285,7 +314,7 @@ serve(async (req) => {
             profile_meta: { trade_count: inputs.length, engine: isTrump ? 'trump' : 'congress' },
             source_meta: {
               mode,
-              accuracy: isTrump ? 'trump_notional_mtm' : 'congress_yahoo_first_added',
+              accuracy,
               yahoo_tickers: Array.from(pricesByTicker.keys()).length,
             },
           });

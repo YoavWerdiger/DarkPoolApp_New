@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTabBarInset } from '../../navigation/tabBarInset';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -86,6 +87,7 @@ export default function DarkPoolHomeScreen() {
   const refreshRing = useRefreshRing();
   const drawerGuard = useDrawerSwipeGuard();
   const tokens = useDesignTokens();
+  const tabBarInset = useTabBarInset();
   const navigation = useDarkPoolStackNav();
   const tabNav = useNavigation<BottomTabNavigationProp<DarkPoolTabParamList>>();
   const bottomPad = useDarkPoolTabBarHeight();
@@ -316,7 +318,7 @@ export default function DarkPoolHomeScreen() {
 
   return (
     <ScreenChrome rtl>
-      <SafeAreaView style={[styles.safe, darkPoolTransparentFill]} edges={['top']}>
+      <SafeAreaView style={[styles.safe, darkPoolTransparentFill, tabBarInset ? { paddingBottom: tabBarInset + 1 } : null]} edges={['top']}>
         <MainDrawerScreenHeader
           inRtlTree
           title={i18n.t('auto.screens__DarkPool__DarkPoolHomeScreen.s3')}

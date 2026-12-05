@@ -11,7 +11,7 @@ import { CustomDrawerContent } from '../../navigation/MainTabs';
 import { rootNavigationRef } from '../../navigation/rootNavigationRef';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 
-const TAB_ROUTES = ['Chat', 'News', 'Portfolios', 'Watchlist', 'NewsCalendar'];
+const TAB_ROUTES = ['Chat', 'News', 'Portfolios', 'DarkPool', 'Watchlist'];
 
 /** Stack screens whose home is a nested screen (as the drawer navigated them) */
 const STACK_HOME: Record<string, string> = {

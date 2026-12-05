@@ -9,7 +9,7 @@ import AuthStack from './navigation/AuthStack';
 import MainTabs from './navigation/MainTabs';
 import MainNativeTabs from './navigation/MainNativeTabs';
 import AppMenuScreen from './screens/Menu/AppMenuScreen';
-import DarkPoolStack from './navigation/DarkPoolStack';
+import NewsEconomicCalendarScreen from './screens/News/NewsEconomicCalendarScreen';
 import LearningStack from './navigation/LearningStack';
 import JournalStack from './navigation/JournalStack';
 import TweetsScreen from './screens/Tweets/TweetsScreen';
@@ -458,7 +458,7 @@ function AppContent() {
                   <Stack.Screen name="Journal" component={JournalStack} options={{ animation: 'default' }} />
                   <Stack.Screen name="Tweets" component={TweetsScreen} options={{ animation: 'default' }} />
                   <Stack.Screen name="NewsEarnings" component={NewsEarningsScreen} options={{ animation: 'default' }} />
-                  <Stack.Screen name="DarkPool" component={DarkPoolStack} options={{ animation: 'default' }} />
+                  <Stack.Screen name="NewsCalendar" component={NewsEconomicCalendarScreen} options={{ animation: 'default' }} />
                   <Stack.Screen name="Courses" component={LearningStack} options={{ animation: 'default' }} />
                   <Stack.Screen name="Markets" component={WatchlistScreen} options={{ animation: 'default' }} />
                   <Stack.Screen name="MarketsHeatmap" component={MarketsHeatmapScreen} options={{ animation: 'default' }} />

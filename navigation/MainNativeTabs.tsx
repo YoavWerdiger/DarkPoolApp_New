@@ -1,0 +1,111 @@
+/**
+ * Main navigation — the system tab bar (replaces the side drawer).
+ *
+ * iOS: UITabBarController via react-native-screens → Liquid Glass on iOS 26 (minimizes on scroll),
+ * the regular blurred bar on older iOS. Android: the Material 3 bottom navigation. Both native.
+ *
+ * Five tabs; everything else (watchlist, economic calendar, heatmap, tweets, academy, saved…) lives in
+ * the menu screen (AppMenu), opened from the round button at the top of every main screen.
+ * Tab route names stay the old drawer names so existing navigate('Main', { screen }) calls keep working.
+ */
+import React, { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { createNativeBottomTabNavigator } from '@react-navigation/bottom-tabs/unstable';
+import type { NativeBottomTabIcon } from '@react-navigation/bottom-tabs/unstable';
+import i18n from '../lib/i18n';
+import { useDesignTokens } from '../components/ui/DesignTokens';
+import ChatStack from './ChatStack';
+import PortfoliosStack from './PortfoliosStack';
+import DarkPoolStack from './DarkPoolStack';
+import NewsScreen from '../screens/News';
+import NewsEarningsScreen from '../screens/News/NewsEarningsScreen';
+
+const Tabs = createNativeBottomTabNavigator();
+
+/** Must match the id the screens look up (mainDrawerNav) */
+export const MAIN_TABS_NAVIGATOR_ID = 'MainTabs' as const;
+
+type TabDef = {
+  name: 'Chat' | 'Portfolios' | 'DarkPool' | 'News' | 'NewsEarnings';
+  title: string;
+  /** iOS SF Symbol (+ filled variant when selected) */
+  sf: string;
+  sfSelected: string;
+  /** Android — Ionicons rendered to an image */
+  ion: keyof typeof Ionicons.glyphMap;
+};
+
+const TABS: TabDef[] = [
+  { name: 'Chat', title: i18n.t('drawer.chat'), sf: 'bubble.left.and.bubble.right', sfSelected: 'bubble.left.and.bubble.right.fill', ion: 'chatbubbles-outline' },
+  { name: 'Portfolios', title: i18n.t('drawer.portfolios'), sf: 'book.closed', sfSelected: 'book.closed.fill', ion: 'book-outline' },
+  { name: 'DarkPool', title: i18n.t('drawer.darkPool'), sf: 'eye', sfSelected: 'eye.fill', ion: 'eye-outline' },
+  { name: 'News', title: i18n.t('drawer.news'), sf: 'newspaper', sfSelected: 'newspaper.fill', ion: 'newspaper-outline' },
+  { name: 'NewsEarnings', title: i18n.t('drawer.earnings'), sf: 'chart.bar.doc.horizontal', sfSelected: 'chart.bar.doc.horizontal.fill', ion: 'stats-chart-outline' },
+];
+
+const COMPONENTS: Record<TabDef['name'], React.ComponentType<any>> = {
+  Chat: ChatStack,
+  Portfolios: PortfoliosStack,
+  DarkPool: DarkPoolStack,
+  News: NewsScreen,
+  NewsEarnings: NewsEarningsScreen,
+};
+
+/** Android: the tab icons as images (rendered once from the icon font) */
+function useAndroidTabIcons(): Partial<Record<TabDef['name'], NativeBottomTabIcon>> {
+  const [icons, setIcons] = useState<Partial<Record<TabDef['name'], NativeBottomTabIcon>>>({});
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    let cancelled = false;
+    void Promise.all(
+      TABS.map(async (t) => [t.name, await Ionicons.getImageSource(t.ion, 24, '#000000')] as const),
+    ).then((pairs) => {
+      if (cancelled) return;
+      const next: Partial<Record<TabDef['name'], NativeBottomTabIcon>> = {};
+      for (const [name, source] of pairs) {
+        if (source) next[name] = { type: 'image', source } as NativeBottomTabIcon;
+      }
+      setIcons(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return icons;
+}
+
+export default function MainNativeTabs() {
+  const tokens = useDesignTokens();
+  const androidIcons = useAndroidTabIcons();
+
+  return (
+    <Tabs.Navigator
+      id={MAIN_TABS_NAVIGATOR_ID}
+      initialRouteName="Chat"
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: tokens.colors.text.primary,
+        tabBarInactiveTintColor: tokens.colors.text.secondary,
+        // iOS 26: the glass bar shrinks while scrolling down, like Apple's apps
+        tabBarMinimizeBehavior: 'onScrollDown',
+      }}
+    >
+      {TABS.map((t) => (
+        <Tabs.Screen
+          key={t.name}
+          name={t.name}
+          component={COMPONENTS[t.name]}
+          options={{
+            title: t.title,
+            tabBarIcon:
+              Platform.OS === 'ios'
+                ? ({ focused }: { focused: boolean }) =>
+                    ({ type: 'sfSymbol', name: (focused ? t.sfSelected : t.sf) as never }) as NativeBottomTabIcon
+                : androidIcons[t.name],
+          }}
+        />
+      ))}
+    </Tabs.Navigator>
+  );
+}

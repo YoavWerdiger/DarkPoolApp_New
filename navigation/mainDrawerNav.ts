@@ -1,6 +1,7 @@
 import { IS_RTL_UI } from '../lib/i18n/direction';
 import { DrawerActions } from '@react-navigation/native';
 import { rootNavigationRef } from './rootNavigationRef';
+import { USE_TAB_BAR } from './navMode';
 
 export function getMainDrawerPosition(): 'left' | 'right' {
   // עברית / ערבית — מימין; אנגלית (ממשק מראה) — משמאל
@@ -181,6 +182,19 @@ function openDrawerAfterSwitchToMain(navigation: DrawerParentNavigation) {
  * פותח את מגירת Main. מסכי Profile יושבים ב־Stack מעל Main — קודם חוזרים ל־Main ואז נפתחת מגירה.
  */
 export function dispatchOpenMainDrawer(navigation: DrawerParentNavigation) {
+  // Tab bar mode: the «menu» button opens the menu page (screens/Menu/AppMenuScreen)
+  if (USE_TAB_BAR) {
+    try {
+      if (rootNavigationRef.isReady()) {
+        rootNavigationRef.navigate('AppMenu' as never);
+        return;
+      }
+    } catch {
+      /* fall through */
+    }
+    (navigation as { navigate?: (name: string) => void }).navigate?.('AppMenu');
+    return;
+  }
   if (isRootProfileStackFocused()) {
     openDrawerAfterSwitchToMain(navigation);
     return;

@@ -7,6 +7,17 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import AuthStack from './navigation/AuthStack';
 import MainTabs from './navigation/MainTabs';
+import MainNativeTabs from './navigation/MainNativeTabs';
+import AppMenuScreen from './screens/Menu/AppMenuScreen';
+import LearningStack from './navigation/LearningStack';
+import JournalStack from './navigation/JournalStack';
+import TweetsScreen from './screens/Tweets/TweetsScreen';
+import WatchlistScreen from './screens/Watchlist/WatchlistScreen';
+import NewsEconomicCalendarScreen from './screens/News/NewsEconomicCalendarScreen';
+import MarketsHeatmapScreen from './screens/Markets/MarketsHeatmapScreen';
+import LikedArticlesScreen from './screens/News/LikedArticlesScreen';
+
+import { USE_TAB_BAR } from './navigation/navMode';
 import ProfileStack from './navigation/ProfileStack';
 import AdminStack from './navigation/AdminStack';
 import { View, Text, StyleSheet, AppState, TouchableOpacity, Platform, Modal } from 'react-native';
@@ -439,7 +450,26 @@ function AppContent() {
             <>
               {/* בלי הקפאה ב-blur: כשיצירת סטורי / הצופה נפתחים מעל, הקהילה הוקפאה (enableFreeze)
                   ולפעמים לא «הופשרה» בחזרה — נראתה רגילה אבל לא הגיבה להקשות */}
-              <Stack.Screen name="Main" component={MainTabs} options={{ freezeOnBlur: false }} />
+              <Stack.Screen name="Main" component={USE_TAB_BAR ? MainNativeTabs : MainTabs} options={{ freezeOnBlur: false }} />
+              {USE_TAB_BAR ? (
+                <>
+                  {/* The tools that aren't tabs — opened from the menu; same route names as in the drawer */}
+                  <Stack.Screen name="Courses" component={LearningStack} options={{ animation: 'default' }} />
+                  <Stack.Screen name="Journal" component={JournalStack} options={{ animation: 'default' }} />
+                  <Stack.Screen name="Tweets" component={TweetsScreen} options={{ animation: 'default' }} />
+                  <Stack.Screen name="Watchlist" component={WatchlistScreen} options={{ animation: 'default' }} />
+                  <Stack.Screen name="Markets" component={WatchlistScreen} options={{ animation: 'default' }} />
+                  <Stack.Screen name="NewsCalendar" component={NewsEconomicCalendarScreen} options={{ animation: 'default' }} />
+                  <Stack.Screen name="MarketsHeatmap" component={MarketsHeatmapScreen} options={{ animation: 'default' }} />
+                  <Stack.Screen name="NewsLiked" component={LikedArticlesScreen} options={{ animation: 'default' }} />
+                  {/* The menu — a sheet from the bottom */}
+                  <Stack.Screen
+                    name="AppMenu"
+                    component={AppMenuScreen}
+                    options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false }}
+                  />
+                </>
+              ) : null}
               <Stack.Screen name="Profile" component={ProfileStack} />
               <Stack.Screen name="Admin" component={AdminStack} />
               {/* פיתוח בלבד — השוואת תוויות (screens/Dev/LabelLabScreen) */}

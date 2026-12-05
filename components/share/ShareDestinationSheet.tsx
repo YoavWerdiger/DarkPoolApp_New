@@ -25,6 +25,7 @@ import { HapticFeedback } from '../../utils/hapticFeedback';
 import { APP_TYPE, appPhysicalRightText } from '../ui/appType';
 import { legacyAlert } from '../../utils/appDialog';
 import { rootNavigationRef } from '../../navigation/rootNavigationRef';
+import { USE_TAB_BAR } from '../../navigation/navMode';
 import { setEntityShareForGroup } from '../../lib/pendingShare';
 
 type Dest = 'menu' | 'chat';
@@ -126,10 +127,10 @@ export default function ShareDestinationSheet({
     onSharedTweet?.();
     onShared?.();
     if (rootNavigationRef.isReady()) {
-      rootNavigationRef.navigate('Main', {
-        screen: 'Tweets',
-        params: { composeAttachment: attachment, composeKey: Date.now() },
-      } as never);
+      const params = { composeAttachment: attachment, composeKey: Date.now() };
+      // Tab bar mode: Tweets is a root screen (not inside Main)
+      if (USE_TAB_BAR) (rootNavigationRef.navigate as (name: string, params?: object) => void)('Tweets', params);
+      else rootNavigationRef.navigate('Main', { screen: 'Tweets', params } as never);
     }
   }, [attachment, busy, onClose, onSharedTweet, user?.id]);
 

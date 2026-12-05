@@ -144,7 +144,8 @@ function formatActiveSince(createdAt: string | null | undefined): string {
  */
 const DRAWER_TYPE_PRODUCTION = Platform.OS === 'ios' ? ('slide' as const) : ('front' as const);
 
-function CustomDrawerContent(props: DrawerContentComponentProps) {
+/** Also rendered as the full-screen menu (AppMenuScreen) — without the items that are tabs there */
+export function CustomDrawerContent(props: DrawerContentComponentProps & { excludeRoutes?: string[] }) {
   const insets = useSafeAreaInsets();
   const { navigation, state } = props;
   const { user } = useAuth();
@@ -219,7 +220,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
         )}
       </View>
       <ScrollView style={drawerStyles.scroll} showsVerticalScrollIndicator={false}>
-        {DRAWER_ITEMS.map((item) => {
+        {DRAWER_ITEMS.filter((item) => !props.excludeRoutes?.includes(item.name)).map((item) => {
           const focused = activeRoute === item.name;
           return (
             <TouchableOpacity

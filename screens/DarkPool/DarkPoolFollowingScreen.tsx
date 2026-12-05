@@ -18,6 +18,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
+import { DarkPoolSectionTabs } from './components/DarkPoolSectionTabs';
 import { MainDrawerScreenHeader } from '../../components/ui/MainDrawerScreenHeader';
 import UIButton from '../../components/ui/UIButton';
 import UICard from '../../components/ui/UICard';
@@ -232,6 +233,7 @@ export default function DarkPoolFollowingScreen() {
           subtitleLoading={initialLoading}
           onMenuPress={openDrawer}
         />
+        <DarkPoolSectionTabs />
         <ScrollView onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
           style={darkPoolTransparentFill}
           contentContainerStyle={styles.scroll}

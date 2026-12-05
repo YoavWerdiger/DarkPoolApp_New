@@ -11,6 +11,8 @@ import DarkPoolHomeScreen from '../screens/DarkPool/DarkPoolHomeScreen';
 import DarkPoolExploreScreen from '../screens/DarkPool/DarkPoolExploreScreen';
 import DarkPoolFollowingScreen from '../screens/DarkPool/DarkPoolFollowingScreen';
 import DarkPoolSearchScreen from '../screens/DarkPool/DarkPoolSearchScreen';
+import { USE_TAB_BAR } from './navMode';
+import { useTabBarInset } from './tabBarInset';
 
 export type DarkPoolTabParamList = {
   DarkPoolFeed: undefined;
@@ -22,11 +24,14 @@ export type DarkPoolTabParamList = {
 const Tab = createBottomTabNavigator<DarkPoolTabParamList>();
 
 export default function DarkPoolTabs() {
-  const tabBarFrame = useDarkPoolTabBarFrameHeight();
+  const ownBarFrame = useDarkPoolTabBarFrameHeight();
+  const mainBarInset = useTabBarInset();
+  // With the main tab bar the sections are segmented tabs at the top (DarkPoolSectionTabs) — no bottom bar here
+  const tabBarFrame = USE_TAB_BAR ? (mainBarInset ? mainBarInset + 1 : 0) : ownBarFrame;
   return (
     <Tab.Navigator
       initialRouteName="DarkPoolExplore"
-      tabBar={(props) => <DarkPoolBottomTabBar {...props} />}
+      tabBar={(props) => (USE_TAB_BAR ? null : <DarkPoolBottomTabBar {...props} />)}
       screenOptions={{
         headerShown: false,
         // החלפה מיידית בין הטאבים (כמו לפני 10.10) — רק רקע הטאב בסרגל מחליק

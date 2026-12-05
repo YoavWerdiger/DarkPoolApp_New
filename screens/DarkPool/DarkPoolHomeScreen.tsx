@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTabBarInset } from '../../navigation/tabBarInset';
+import { DarkPoolSectionTabs } from './components/DarkPoolSectionTabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -87,7 +87,6 @@ export default function DarkPoolHomeScreen() {
   const refreshRing = useRefreshRing();
   const drawerGuard = useDrawerSwipeGuard();
   const tokens = useDesignTokens();
-  const tabBarInset = useTabBarInset();
   const navigation = useDarkPoolStackNav();
   const tabNav = useNavigation<BottomTabNavigationProp<DarkPoolTabParamList>>();
   const bottomPad = useDarkPoolTabBarHeight();
@@ -318,7 +317,7 @@ export default function DarkPoolHomeScreen() {
 
   return (
     <ScreenChrome rtl>
-      <SafeAreaView style={[styles.safe, darkPoolTransparentFill, tabBarInset ? { paddingBottom: tabBarInset + 1 } : null]} edges={['top']}>
+      <SafeAreaView style={[styles.safe, darkPoolTransparentFill]} edges={['top']}>
         <MainDrawerScreenHeader
           inRtlTree
           title={i18n.t('auto.screens__DarkPool__DarkPoolHomeScreen.s3')}
@@ -334,6 +333,7 @@ export default function DarkPoolHomeScreen() {
             </DayNavBlurButton>
           }
         />
+        <DarkPoolSectionTabs />
 
         {/* תמיד אותה רשימה: הכותרת והצ'יפים אמיתיים מהרגע הראשון; בטעינה — כרטיסי שלד במקום הכרטיסים */}
         <FlashList onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}

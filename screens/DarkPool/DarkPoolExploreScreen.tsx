@@ -35,6 +35,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image as ExpoImage } from 'expo-image';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
+import { DarkPoolSectionTabs } from './components/DarkPoolSectionTabs';
 import { MainDrawerScreenHeader } from '../../components/ui/MainDrawerScreenHeader';
 import UICard from '../../components/ui/UICard';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
@@ -549,6 +550,7 @@ export default function DarkPoolExploreScreen() {
             </DayNavBlurButton>
           }
         />
+        <DarkPoolSectionTabs />
 
         <ScrollView onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
           style={darkPoolTransparentFill}

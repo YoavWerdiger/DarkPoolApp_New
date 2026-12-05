@@ -21,6 +21,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
+import { DarkPoolSectionTabs } from './components/DarkPoolSectionTabs';
 import { MainDrawerScreenHeader } from '../../components/ui/MainDrawerScreenHeader';
 import UICard from '../../components/ui/UICard';
 import { CHROME_UICARD } from '../../components/ui/chromeControl';
@@ -407,6 +408,7 @@ export default function DarkPoolSearchScreen() {
     <ScreenChrome rtl>
       <SafeAreaView style={[darkPoolTransparentFill, darkPoolRtlContent]} edges={['top']}>
         <MainDrawerScreenHeader inRtlTree title={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s1')} onMenuPress={openDrawer} />
+        <DarkPoolSectionTabs />
         <ScrollView
           style={darkPoolTransparentFill}
           contentContainerStyle={styles.scroll}

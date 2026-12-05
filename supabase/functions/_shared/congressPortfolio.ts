@@ -745,11 +745,62 @@ export function computeProfileScore(input: {
   };
 }
 
-export function buildCongressPortfolioMetrics(
+/**
+ * A sale proves the stock was held. When the reports start with a sale (bought before the data begins
+ * — common for members who mostly disclose sales), the replay had nothing to sell from and dropped it,
+ * so the whole portfolio came out empty. Add an inferred opening buy of the missing quantity on the
+ * data's first day, at that day's price (or the sale price), so the holding counts from the start of the
+ * data until it's sold. Estimated — never a reliable cost basis.
+ */
+export function withInferredOpenings(
   txs: NormalizedCongressTx[],
+  pricesByTicker: Map<string, Map<string, number>>,
+): NormalizedCongressTx[] {
+  if (!txs.length) return txs;
+  const sorted = [...txs].sort((a, b) => a.date.localeCompare(b.date));
+  const start = sorted[0].date.slice(0, 10);
+  const held = new Map<string, number>();
+  const deficit = new Map<string, { qty: number; salePx: number }>();
+  for (const t of sorted) {
+    const cur = held.get(t.ticker) ?? 0;
+    if (t.side === 'buy') {
+      held.set(t.ticker, cur + t.qty);
+    } else {
+      const missing = t.qty - cur;
+      if (missing > 1e-8) {
+        const d = deficit.get(t.ticker) ?? { qty: 0, salePx: t.price };
+        d.qty += missing;
+        deficit.set(t.ticker, d);
+      }
+      held.set(t.ticker, Math.max(0, cur - t.qty));
+    }
+  }
+  if (!deficit.size) return txs;
+  const openings: NormalizedCongressTx[] = [];
+  for (const [ticker, d] of deficit) {
+    const px = priceOnOrBefore(pricesByTicker.get(ticker) ?? new Map(), start) || d.salePx;
+    if (!(px > 0)) continue;
+    openings.push({
+      date: start,
+      ticker,
+      side: 'buy',
+      amountUsd: d.qty * px,
+      price: px,
+      qty: d.qty,
+      qtyEstimated: true,
+      priceDisclosed: false,
+    });
+  }
+  // Openings first on the start day, so a same-day sale finds them
+  return [...openings, ...sorted];
+}
+
+export function buildCongressPortfolioMetrics(
+  rawTxs: NormalizedCongressTx[],
   pricesByTicker: Map<string, Map<string, number>>,
   rawTrades: CongressTradeInput[] = []
 ): CongressPortfolioMetrics {
+  const txs = withInferredOpenings(rawTxs, pricesByTicker);
   // סדרה יומית מלאה ל־TWR / סיכון; לגרף — דילול כנה (שבועי + ימי מסחר)
   const fullSeries = buildDailySeries(txs, pricesByTicker);
   const series = sparsifyValueSeries(fullSeries, 7);

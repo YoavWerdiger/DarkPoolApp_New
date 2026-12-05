@@ -251,7 +251,9 @@ export default function OverviewTab({
             bars: t.direction === 'short' ? bars.map((b) => ({ date: b.date, close: 1 / b.close })) : bars,
           };
         });
-        if (cash > 0 && stamps.length) legs.push({ weight: cash, bars: stamps.map((d) => ({ date: d, close: 1 })) });
+        // The manual journal's line is the invested part only — no cash leg there
+        const investedOnly = (chartSeries[chartSeries.length - 1] as { open_value?: number } | undefined)?.open_value != null;
+        if (!investedOnly && cash > 0 && stamps.length) legs.push({ weight: cash, bars: stamps.map((d) => ({ date: d, close: 1 })) });
         const next = appendWeightedIntraday(chartSeries, legs);
         setSessionSeries(next.length > chartSeries.length ? next : null);
         return;
@@ -494,23 +496,41 @@ export default function OverviewTab({
     portfolio.available_cash,
   ]);
 
+  // Today's point on the chart. The manual journal's line is the invested part (holdings + realized,
+  // no idle cash — see buildJournalSeriesFromTrades), so today = the last point with its open
+  // positions re-priced live; other portfolios use the full live value as before.
+  const chartLiveValue = useMemo(() => {
+    const last = chartSeries[chartSeries.length - 1] as { value: number; open_value?: number } | undefined;
+    if (!last || last.open_value == null) return livePortfolioValue;
+    const liveOpen = openTrades.reduce((sum, t) => {
+      const livePrice = openTradeQuotes.get(t.symbol)?.price ?? t.entry_price;
+      const lev = t.leverage ?? 1;
+      const unrealized =
+        t.direction === 'long'
+          ? (livePrice - t.entry_price) * t.quantity * lev
+          : (t.entry_price - livePrice) * t.quantity * lev;
+      return sum + t.entry_price * t.quantity + unrealized;
+    }, 0);
+    return last.value - last.open_value + liveOpen;
+  }, [chartSeries, openTrades, openTradeQuotes, livePortfolioValue]);
+
   // אחיד לכל סוגי התיקים: overlay של נקודת היום + fallback ל-2 נקודות (לגרף + מדדים)
   const filteredSeries = useMemo(() => {
     let base = sessionSeries ?? chartSeries;
-    if (base.length === 0 && livePortfolioValue != null && livePortfolioValue > 0) {
+    if (base.length === 0 && chartLiveValue != null && chartLiveValue > 0) {
       const todayStr = toLocalDateKey(new Date());
-      base = [{ date: todayStr, value: livePortfolioValue, external_flow: 0 }];
+      base = [{ date: todayStr, value: chartLiveValue, external_flow: 0 }];
     }
     if (base.length === 0) return [];
-    if (livePortfolioValue != null && base.length >= 1) {
+    if (chartLiveValue != null && base.length >= 1) {
       const todayStr = toLocalDateKey(new Date());
       const last = base[base.length - 1];
       if (last.date === todayStr) {
-        base = [...base.slice(0, -1), { ...last, value: livePortfolioValue }];
+        base = [...base.slice(0, -1), { ...last, value: chartLiveValue }];
       } else if (last.date < todayStr) {
         base = [
           ...base,
-          { date: todayStr, value: livePortfolioValue, external_flow: 0 },
+          { date: todayStr, value: chartLiveValue, external_flow: 0 },
         ];
       }
     }
@@ -526,7 +546,7 @@ export default function OverviewTab({
       ];
     }
     return base;
-  }, [chartSeries, sessionSeries, livePortfolioValue]);
+  }, [chartSeries, sessionSeries, chartLiveValue]);
 
   // מדדים וגרפים קטנים על אותה תקופה כמו בורר התקופה בגרף הגדול
   const periodSeries = useMemo(

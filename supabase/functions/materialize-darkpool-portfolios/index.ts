@@ -181,15 +181,32 @@ serve(async (req) => {
         .limit(1);
       const filingDate = last?.[0]?.filing_date;
       if (!filingDate) continue;
-      const { data: fundRows } = await supabase
-        .from('dark_pool_fund_holdings')
-        .select('ticker')
-        .eq('fund_cik', cik)
-        .eq('filing_date', filingDate)
-        .limit(1000);
-      for (const r of fundRows ?? []) {
-        const sym = String(r.ticker ?? '').toUpperCase();
-        if (sym && sym.length <= 5) tickerHints.add(sym);
+      // Every filing that sets holdings inside the daily window (see FUND_DAILY_DAYS) needs prices
+      const windowStart = new Date(Date.now() - (FUND_DAILY_DAYS + 100) * 86400000).toISOString().slice(0, 10);
+      // The largest FUND_DAILY_TOP holdings of each filing in the window (13F filings are quarter-end
+      // dates). Big banks hold 6,000+ tickers — pricing all of them would exhaust the worker; the
+      // rest keep their reported value in the daily line.
+      const from = windowStart < String(filingDate) ? windowStart : String(filingDate);
+      const quarterEnds: string[] = [];
+      for (let q = 0; q < 8; q++) {
+        const base = new Date(`${String(filingDate).slice(0, 10)}T00:00:00Z`);
+        const d = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth() - 3 * q + 1, 0));
+        const iso = d.toISOString().slice(0, 10);
+        if (iso < from) break;
+        quarterEnds.push(iso);
+      }
+      for (const qd of quarterEnds) {
+        const { data: fundRows } = await supabase
+          .from('dark_pool_fund_holdings')
+          .select('ticker')
+          .eq('fund_cik', cik)
+          .eq('filing_date', qd)
+          .order('value_usd', { ascending: false })
+          .limit(FUND_DAILY_TOP);
+        for (const r of fundRows ?? []) {
+          const sym = String(r.ticker ?? '').toUpperCase();
+          if (sym && sym.length <= 5) tickerHints.add(sym);
+        }
       }
     }
 
@@ -422,6 +439,103 @@ function fundSubtitle(fund: { name?: unknown; entity_type?: unknown; ticker?: un
   return String(fund.name || '13F');
 }
 
+
+/** Daily points for funds / companies over the last FUND_DAILY_DAYS (13F is quarterly) */
+const FUND_DAILY_DAYS = 400;
+/** Holdings per filing priced daily (by value); the rest stay at their reported value */
+const FUND_DAILY_TOP = 150;
+
+/**
+ * Between two 13F filings the holdings are the last filing's: value(d) = Σ shares × close(d) for the
+ * priced holdings (the largest FUND_DAILY_TOP), and the rest moves with them (see below).
+ * Older history stays one point per filing.
+ */
+function withDailyFundValues(
+  quarterly: Array<{ date: string; value: number }>,
+  rows: Array<{ filing_date: string | null; ticker: string | null; value_usd: number | null; shares: number | null }>,
+  pricesByTicker: Map<string, Map<string, number>>,
+): Array<{ date: string; value: number }> {
+  if (!quarterly.length) return quarterly;
+  const valid = new Set(quarterly.map((p) => p.date));
+  const today = new Date().toISOString().slice(0, 10);
+  const windowStart = new Date(Date.now() - FUND_DAILY_DAYS * 86400000).toISOString().slice(0, 10);
+
+  // Holdings per filing (only filings kept in the quarterly series — outliers are bad data)
+  const byFiling = new Map<string, Array<{ ticker: string; shares: number | null; value: number }>>();
+  for (const r of rows) {
+    const d = String(r.filing_date ?? '').slice(0, 10);
+    if (!valid.has(d)) continue;
+    const list = byFiling.get(d) ?? [];
+    list.push({
+      ticker: String(r.ticker ?? '').toUpperCase(),
+      shares: r.shares != null && Number(r.shares) > 0 ? Number(r.shares) : null,
+      value: Number(r.value_usd) || 0,
+    });
+    byFiling.set(d, list);
+  }
+  const filings = Array.from(byFiling.keys()).sort();
+  // The filing in effect on the window's first day may be older than the window
+  const effectiveFrom = filings.filter((d) => d <= windowStart).pop() ?? filings[0];
+  if (!effectiveFrom) return quarterly;
+
+  // Trading days: every date that has a close for any held ticker
+  const daySet = new Set<string>();
+  for (const f of filings) {
+    if (f < effectiveFrom) continue;
+    for (const h of byFiling.get(f)!) {
+      const m = pricesByTicker.get(h.ticker);
+      if (!m) continue;
+      for (const d of m.keys()) if (d >= windowStart && d <= today) daySet.add(d);
+    }
+  }
+  const days = Array.from(daySet).sort();
+  if (!days.length) return quarterly;
+
+  // Per filing: the priced part's value at the filing date (base) and the unpriced remainder. The
+  // remainder (small holdings of 6,000-ticker banks) moves with the priced part's daily change, so the
+  // line isn't damped by a frozen 30–40%.
+  const closeOnOrBefore = (m: Map<string, number> | undefined, d: string): number | null => {
+    if (!m) return null;
+    let best: string | null = null;
+    for (const k of m.keys()) if (k <= d && (best == null || k > best)) best = k;
+    return best != null ? m.get(best) ?? null : null;
+  };
+  const filingBase = new Map<string, { pricedBase: number; residual: number }>();
+  for (const f of filings) {
+    let pricedBase = 0;
+    let residual = 0;
+    for (const h of byFiling.get(f)!) {
+      const px = h.shares != null ? closeOnOrBefore(pricesByTicker.get(h.ticker), f) : null;
+      if (px != null && px > 0) pricedBase += h.shares! * px;
+      else residual += h.value;
+    }
+    filingBase.set(f, { pricedBase, residual });
+  }
+
+  const daily: Array<{ date: string; value: number }> = [];
+  let fi = filings.indexOf(effectiveFrom);
+  for (const d of days) {
+    while (fi + 1 < filings.length && filings[fi + 1] <= d) fi++;
+    if (filings[fi] > d) continue;
+    const { pricedBase, residual } = filingBase.get(filings[fi])!;
+    let priced = 0;
+    let unpricedToday = 0;
+    for (const h of byFiling.get(filings[fi])!) {
+      const basePx = h.shares != null ? closeOnOrBefore(pricesByTicker.get(h.ticker), filings[fi]) : null;
+      if (basePx == null || !(basePx > 0)) continue; // part of the residual
+      const px = pricesByTicker.get(h.ticker)?.get(d);
+      // a priced holding without today's close keeps its filing-date value
+      if (px != null && px > 0) priced += h.shares! * px;
+      else unpricedToday += h.shares! * basePx;
+    }
+    const pricedNow = priced + unpricedToday;
+    const scale = pricedBase > 0 ? pricedNow / pricedBase : 1;
+    const total = pricedNow + residual * scale;
+    if (total > 0) daily.push({ date: d, value: Math.round(total * 100) / 100 });
+  }
+  if (!daily.length) return quarterly;
+  return [...quarterly.filter((p) => p.date < daily[0].date), ...daily];
+}
 async function materializeFund(
   supabase: ReturnType<typeof createServiceSupabase>,
   cik: string,
@@ -469,11 +583,12 @@ async function materializeFund(
   }
 
   const allTotals = Array.from(totalsByDate.values());
-  const value_series = Array.from(totalsByDate.entries())
+  const quarterly = Array.from(totalsByDate.entries())
     // תקופה עם סכום חריג = שגיאת נתונים (Berkshire 2022-09-30 ‏$879B) — מתעלמים
     .filter(([, total]) => !isOutlierTotal(total, allTotals))
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([date, value]) => ({ date, value: Math.round(value * 100) / 100 }));
+  const value_series = withDailyFundValues(quarterly, historyRows ?? [], pricesByTicker);
 
   let holdings: Array<Record<string, unknown>> = [];
   if (filingDate) {

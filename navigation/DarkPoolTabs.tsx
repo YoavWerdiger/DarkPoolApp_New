@@ -52,7 +52,8 @@ export default function DarkPoolTabs() {
       <Tab.Screen name="DarkPoolExplore" component={DarkPoolExploreScreen} />
       <Tab.Screen name="DarkPoolFeed" component={DarkPoolHomeScreen} />
       <Tab.Screen name="DarkPoolSearch" component={DarkPoolSearchScreen} />
-      <Tab.Screen name="DarkPoolFollowing" component={DarkPoolFollowingScreen} />
+      {/* «מעקב» מוסתר כרגע */}
+      {!USE_TAB_BAR ? <Tab.Screen name="DarkPoolFollowing" component={DarkPoolFollowingScreen} /> : null}
     </Tab.Navigator>
   );
 }

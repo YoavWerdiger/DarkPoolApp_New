@@ -1,5 +1,5 @@
 /**
- * Insiders sections (Explore · Feed · Tickers · Following) as segmented tabs under the header — with the
+ * Insiders sections (Explore · Feed · Tickers — Following is hidden for now) as segmented tabs under the header — with the
  * main tab bar at the bottom, the section's own bottom bar would stack on top of it.
  * Same SegmentedTabs as the community screen.
  */
@@ -17,7 +17,6 @@ const OPTIONS: { id: Section; label: string }[] = [
   { id: 'DarkPoolExplore', label: i18n.t('auto.screens__DarkPool__components__DarkPoolBottomTabBar.s2') },
   { id: 'DarkPoolFeed', label: i18n.t('auto.screens__DarkPool__components__DarkPoolBottomTabBar.s1') },
   { id: 'DarkPoolSearch', label: i18n.t('auto.screens__DarkPool__components__DarkPoolBottomTabBar.s3') },
-  { id: 'DarkPoolFollowing', label: i18n.t('auto.screens__DarkPool__components__DarkPoolBottomTabBar.s4') },
 ];
 
 export function DarkPoolSectionTabs() {

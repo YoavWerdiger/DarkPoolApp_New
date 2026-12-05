@@ -12,6 +12,7 @@ import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { createNativeBottomTabNavigator } from '@react-navigation/bottom-tabs/unstable';
+import { getFocusedRouteNameFromRoute, type RouteProp, type ParamListBase } from '@react-navigation/native';
 import type { NativeBottomTabIcon } from '@react-navigation/bottom-tabs/unstable';
 import i18n from '../lib/i18n';
 import { IS_RTL_UI } from '../lib/i18n/direction';
@@ -44,6 +45,23 @@ const TABS: TabDef[] = [
   { name: 'DarkPool', title: i18n.t('drawer.darkPool'), sf: 'eye', sfSelected: 'eye.fill', ion: 'eye-outline' },
   { name: 'News', title: i18n.t('drawer.news'), sf: 'newspaper', sfSelected: 'newspaper.fill', ion: 'newspaper-outline' },
 ];
+
+/**
+ * The bar shows only on a tab's main pages — inside a system (a chat room, group details, a portfolio, a
+ * trade, a lesson…) it hides, like iOS hides it on pushed screens.
+ */
+const MAIN_ROUTES = new Set([
+  'ChatGroupsList',
+  'CoursesScreen',
+  'MyLearningScreen',
+  'PortfoliosHub',
+  'DarkPoolHome',
+]);
+
+function tabBarHiddenFor(route: RouteProp<ParamListBase>): boolean {
+  const nested = getFocusedRouteNameFromRoute(route);
+  return nested != null && !MAIN_ROUTES.has(nested);
+}
 
 const COMPONENTS: Record<TabDef['name'], React.ComponentType<any>> = {
   Chat: ChatStack,
@@ -98,14 +116,15 @@ export default function MainNativeTabs() {
           key={t.name}
           name={t.name}
           component={COMPONENTS[t.name]}
-          options={{
+          options={({ route }) => ({
             title: t.title,
+            tabBarStyle: tabBarHiddenFor(route) ? { display: 'none' } : undefined,
             tabBarIcon:
               Platform.OS === 'ios'
                 ? ({ focused }: { focused: boolean }) =>
                     ({ type: 'sfSymbol', name: (focused ? t.sfSelected : t.sf) as never }) as NativeBottomTabIcon
                 : androidIcons[t.name],
-          }}
+          })}
         />
       ))}
     </Tabs.Navigator>

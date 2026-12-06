@@ -1,5 +1,6 @@
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
 import { AppSearchField } from '../../components/ui/AppSearchField';
+import { CollapsingTitleBar, LargeTitle, useCollapsingBarTop } from '../../components/ui/CollapsingTitleBar';
 import i18n from '../../lib/i18n';
 import { appLocale } from '../../lib/i18n/locale';
 // ============================================
@@ -9,7 +10,7 @@ import { appLocale } from '../../lib/i18n/locale';
 import { Image, Image as ExpoImage } from 'expo-image';
 import { useToast } from '../../components/ui/Toast';
 import React, { useMemo, useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
-import { View, FlatList, Text, StyleSheet, TouchableOpacity, Pressable, ScrollView, type ImageSourcePropType } from 'react-native';
+import { Animated, View, FlatList, Text, StyleSheet, TouchableOpacity, Pressable, ScrollView, type ImageSourcePropType } from 'react-native';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { rootNavigationRef } from '../../navigation/rootNavigationRef';
@@ -175,6 +176,16 @@ export default function ChatGroupsListScreen() {
   const refreshRing = useRefreshRing();
   const tokens = useDesignTokens();
   const tabBarInset = useTabBarInset();
+  const collapsingBarTop = useCollapsingBarTop();
+  const collapseScrollY = useRef(new Animated.Value(0)).current;
+  const collapseOnScroll = useMemo(
+    () =>
+      Animated.event([{ nativeEvent: { contentOffset: { y: collapseScrollY } } }], {
+        useNativeDriver: true,
+        listener: refreshRing.onScroll as (e: unknown) => void,
+      }),
+    [collapseScrollY, refreshRing.onScroll],
+  );
   const { isDarkMode } = useTheme();
   const navigation = useNavigation();
   const { user } = useAuth();
@@ -1561,36 +1572,10 @@ export default function ChatGroupsListScreen() {
     )
     );
 
-  return (
-    <View
-      style={{ flex: 1, backgroundColor: 'transparent' }}
-      // אבחון «קפיאה»: נגיעה שמגיעה למסך הקהילה (אם לא מודפס — שכבה אחרת בולעת את הנגיעות)
-      onTouchStart={__DEV__ ? () => console.log('[story] touch reached community') : undefined}
-    >
-      <ChatSessionBackdrop />
-      <MainDrawerRegistration />
-      <RNSafeAreaView style={[styles.safeArea, tabBarInset ? { paddingBottom: tabBarInset + 1 } : null]} edges={tabBarInset ? ['top'] : ['top', 'bottom']}>
-        <View style={styles.container}>
-          <MainDrawerScreenHeader
-            title={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s45')}
-            onMenuPress={openMainDrawer}
-            titleAccessory={
-              isGlobalAdmin ? (
-                // + ליצירת קבוצה — בשורת הכותרת, מתחת לכפתור החיפוש
-                <DayNavBlurButton
-                  onPress={() => {
-                    void HapticFeedback.selection();
-                    setCreateGroupSheetVisible(true);
-                  }}
-                  glassIntensity="subtle"
-                  size={DRAWER_MENU_BUTTON_SIZE}
-                  accessibilityLabel={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s46')}
-                >
-                  <Ionicons name="add" size={24} color={tokens.colors.text.primary} />
-                </DayNavBlurButton>
-              ) : undefined
-            }
-            rightAccessory={
+  // Collapsing large title (WhatsApp / iOS style): the title, stories and filters scroll with the list;
+  // the fixed bar on top keeps the buttons and shows a small title on glass once the big one is gone
+  const barActions = (
+    <>
               <View style={styles.headerEndActions}>
                 <DayNavBlurButton
                   onPress={() => {
@@ -1608,9 +1593,26 @@ export default function ChatGroupsListScreen() {
                   />
                 </DayNavBlurButton>
               </View>
-            }
-          />
-
+              {isGlobalAdmin ? (
+                // + ליצירת קבוצה — בשורת הכותרת, מתחת לכפתור החיפוש
+                <DayNavBlurButton
+                  onPress={() => {
+                    void HapticFeedback.selection();
+                    setCreateGroupSheetVisible(true);
+                  }}
+                  glassIntensity="subtle"
+                  size={DRAWER_MENU_BUTTON_SIZE}
+                  accessibilityLabel={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s46')}
+                >
+                  <Ionicons name="add" size={24} color={tokens.colors.text.primary} />
+                </DayNavBlurButton>
+              ) : undefined}
+    </>
+  );
+  const listHeader = (
+    <View>
+      <View style={{ height: collapsingBarTop }} />
+      <LargeTitle title={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s45')} />
           {/* שורת סטטוסים */}
           <View style={styles.statusRow}>
             {/*
@@ -1804,9 +1806,6 @@ export default function ChatGroupsListScreen() {
           </View>
 
           <View style={styles.storiesDivider} />
-
-          {/* Chat list card – raised surface with rounded top corners */}
-          <View style={styles.listCard}>
           {/* Filters – Instagram style (search moved to header button → bottom sheet) */}
           <View style={styles.searchSection}>
             {/* סרגל הטאבים האחיד — רקע מחליק כמו בדף המסלול */}
@@ -1816,12 +1815,35 @@ export default function ChatGroupsListScreen() {
               onChange={setActiveTab}
             />
           </View>
+    </View>
+  );
+
+  return (
+    <View
+      style={{ flex: 1, backgroundColor: 'transparent' }}
+      // אבחון «קפיאה»: נגיעה שמגיעה למסך הקהילה (אם לא מודפס — שכבה אחרת בולעת את הנגיעות)
+      onTouchStart={__DEV__ ? () => console.log('[story] touch reached community') : undefined}
+    >
+      <ChatSessionBackdrop />
+      <MainDrawerRegistration />
+      <CollapsingTitleBar
+        title={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s45')}
+        scrollY={collapseScrollY}
+        actions={barActions}
+      />
+      <RNSafeAreaView style={[styles.safeArea, tabBarInset ? { paddingBottom: tabBarInset + 1 } : null]} edges={tabBarInset ? [] : ['bottom']}>
+        <View style={styles.container}>
+
+
+          {/* Chat list card – raised surface with rounded top corners */}
+          <View style={styles.listCard}>
 
           {/* Offline banner hidden globally per product decision */}
 
           {/* Chat List */}
           <View style={{ flex: 1, minHeight: 0 }}>
-            <FlatList onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
+            <Animated.FlatList onScroll={collapseOnScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
+              ListHeaderComponent={listHeader}
               data={listData}
               renderItem={renderRow}
               keyExtractor={(item) => item.id}

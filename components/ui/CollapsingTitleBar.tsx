@@ -1,0 +1,145 @@
+/**
+ * Large title that collapses on scroll — like WhatsApp / Apple's apps (iOS «Large Title» + scroll-edge bar).
+ *
+ * - `LargeTitle` sits inside the scroll content (list header) and scrolls away with the stories / filters.
+ * - `CollapsingTitleBar` is fixed on top: transparent while the large title shows; once the large title has
+ *   scrolled under it, the bar turns to glass (iOS) / the app canvas (Android) with a small centered title.
+ *   The page's buttons live in the bar, so they stay reachable while scrolling.
+ *
+ * Usage: an RN `Animated.Value` fed by the list's onScroll (native driver), the bar absolutely on top, and
+ * `topSpacer` + `<LargeTitle>` as the first items of the list header.
+ */
+import React from 'react';
+import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
+import { BlurView } from 'expo-blur';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useDesignTokens } from './DesignTokens';
+import { useTheme } from '../../context/ThemeContext';
+import { APP_LAYOUT } from './appLayout';
+import { APP_TYPE, appPageTitleStyle } from './appType';
+import { ROOT_DIR } from '../../lib/i18n/direction';
+import { TEXT_DIR } from '../../lib/i18n/language';
+
+/** Height of the fixed bar under the status bar (room for 48pt round buttons) */
+export const COLLAPSING_BAR_HEIGHT = 56;
+/** Height of the large title row inside the list */
+export const LARGE_TITLE_HEIGHT = 52;
+
+export function useCollapsingBarTop(): number {
+  const insets = useSafeAreaInsets();
+  return insets.top + COLLAPSING_BAR_HEIGHT;
+}
+
+export function LargeTitle({ title }: { title: string }) {
+  const tokens = useDesignTokens();
+  return (
+    <View style={styles.largeWrap} accessibilityRole="header">
+      <Text
+        style={[appPageTitleStyle, styles.largeText, { color: tokens.colors.text.primary }]}
+        numberOfLines={1}
+      >
+        {title}
+      </Text>
+    </View>
+  );
+}
+
+export function CollapsingTitleBar({
+  title,
+  scrollY,
+  actions,
+}: {
+  title: string;
+  scrollY: Animated.Value;
+  /** Buttons on the left side of the bar (search, +…) */
+  actions?: React.ReactNode;
+}) {
+  const tokens = useDesignTokens();
+  const { isDarkMode } = useTheme();
+  const insets = useSafeAreaInsets();
+  // The large title starts right under the bar; it's gone once scrolled by its own height
+  const surface = scrollY.interpolate({
+    inputRange: [LARGE_TITLE_HEIGHT - 16, LARGE_TITLE_HEIGHT + 4],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
+  const smallTitle = scrollY.interpolate({
+    inputRange: [LARGE_TITLE_HEIGHT - 8, LARGE_TITLE_HEIGHT + 8],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
+
+  return (
+    <View pointerEvents="box-none" style={[styles.bar, { paddingTop: insets.top, height: insets.top + COLLAPSING_BAR_HEIGHT }]}>
+      {/* Surface: glass on iOS, the app canvas on Android (real blur is heavy and looks muddy there) */}
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: surface }]}>
+        {Platform.OS === 'ios' ? (
+          <BlurView tint={isDarkMode ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'} intensity={100} style={StyleSheet.absoluteFill} />
+        ) : (
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: tokens.colors.background.primary }]} />
+        )}
+        <View style={[styles.hairline, { backgroundColor: tokens.colors.border.divider }]} />
+      </Animated.View>
+
+      <View pointerEvents="box-none" style={styles.row}>
+        <View style={styles.actions}>{actions}</View>
+        <Animated.Text
+          pointerEvents="none"
+          numberOfLines={1}
+          style={[styles.smallTitle, { color: tokens.colors.text.primary, opacity: smallTitle }]}
+        >
+          {title}
+        </Animated.Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 20,
+  },
+  hairline: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: StyleSheet.hairlineWidth,
+  },
+  row: {
+    direction: ROOT_DIR,
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
+  },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: APP_LAYOUT.stackGapSmall,
+    zIndex: 2,
+  },
+  smallTitle: {
+    position: 'absolute',
+    left: 80,
+    right: 80,
+    textAlign: 'center',
+    fontSize: APP_TYPE.cardTitle.fontSize,
+    fontWeight: '600',
+    writingDirection: TEXT_DIR,
+  },
+  largeWrap: {
+    direction: ROOT_DIR,
+    height: LARGE_TITLE_HEIGHT,
+    justifyContent: 'center',
+    paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
+  },
+  largeText: {
+    textAlign: 'right',
+    writingDirection: TEXT_DIR,
+  },
+});

@@ -290,7 +290,8 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>, inRtlTree: boo
       flex: 1,
     },
     compactWrap: {
-      paddingTop: 8,
+      // Breathing room under the status bar (the old menu row used to give it)
+      paddingTop: 24,
     },
     compactActions: {
       flexDirection: 'row',

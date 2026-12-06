@@ -1613,10 +1613,9 @@ export default function ChatGroupsListScreen() {
   );
   const listHeader = (
     <View>
-      {/* The list sits 6 (listCard margin) + 4 (content padding) lower than the bar — the title row
-          lines up with the bar's buttons */}
+      {/* The list sits 6 (listCard margin) + 4 (content padding) lower than the screen top */}
       <View style={{ height: collapsingBarTop - 10 }} />
-      <LargeTitle title={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s45')} />
+      <LargeTitle title={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s45')} actions={barActions} />
           {/* שורת סטטוסים */}
           <View style={styles.statusRow}>
             {/*

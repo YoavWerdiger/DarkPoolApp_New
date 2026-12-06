@@ -9,7 +9,7 @@
  * Usage: an RN `Animated.Value` fed by the list's onScroll (native driver), the bar absolutely on top, and
  * `topSpacer` + `<LargeTitle>` as the first items of the list header.
  */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -35,10 +35,12 @@ export function useCollapsingBarTop(): number {
   return insets.top + COLLAPSING_TOP_GAP;
 }
 
-export function LargeTitle({ title }: { title: string }) {
+/** The large title row — title on the right, the page's buttons on the left, in one row (always aligned) */
+export function LargeTitle({ title, actions }: { title: string; actions?: React.ReactNode }) {
   const tokens = useDesignTokens();
   return (
-    <View style={styles.largeWrap} accessibilityRole="header">
+    <View style={[styles.largeWrap, styles.largeRow]} accessibilityRole="header">
+      {actions ? <View style={styles.actions}>{actions}</View> : null}
       <Text
         style={[appPageTitleStyle, styles.largeText, { color: tokens.colors.text.primary }]}
         numberOfLines={1}
@@ -73,6 +75,15 @@ export function CollapsingTitleBar({
     outputRange: [0, 1],
     extrapolate: 'clamp',
   });
+  // The buttons ride in the large-title row; the bar gets its own copy only once that row has scrolled away
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    const id = scrollY.addListener(({ value }) => {
+      const next = value > LARGE_TITLE_HEIGHT;
+      setCollapsed((prev) => (prev === next ? prev : next));
+    });
+    return () => scrollY.removeListener(id);
+  }, [scrollY]);
   const lift = scrollY.interpolate({
     inputRange: [0, LARGE_TITLE_HEIGHT + 8],
     outputRange: [0, -COLLAPSE_LIFT],
@@ -106,7 +117,9 @@ export function CollapsingTitleBar({
       </Animated.View>
 
       <View pointerEvents="box-none" style={styles.row}>
-        <View style={styles.actions}>{actions}</View>
+        {collapsed ? (
+          <Animated.View style={[styles.actions, { opacity: surface }]}>{actions}</Animated.View>
+        ) : null}
         <Animated.Text
           pointerEvents="none"
           numberOfLines={1}
@@ -163,7 +176,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
   },
+  largeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: APP_LAYOUT.stackGapSmall,
+  },
   largeText: {
+    flex: 1,
     textAlign: 'right',
     writingDirection: TEXT_DIR,
   },

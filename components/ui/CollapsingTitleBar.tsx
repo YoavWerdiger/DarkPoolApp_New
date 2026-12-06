@@ -187,7 +187,6 @@ const styles = StyleSheet.create({
   largeWrap: {
     direction: ROOT_DIR,
     height: LARGE_TITLE_HEIGHT,
-    marginBottom: 8,
     justifyContent: 'center',
     paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
   },

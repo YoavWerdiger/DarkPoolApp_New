@@ -42,8 +42,10 @@ export const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => Styl
     flexDirection: 'row-reverse',
     alignItems: 'flex-start',
     paddingHorizontal: HP,
-    paddingTop: 8,
-    paddingBottom: 9,
+    // Centered between the header row and the divider: 4 (button inset in the 56 row) + 12 above the
+    // circles = 16, and 14 + the divider's 2 below the names = 16
+    paddingTop: 12,
+    paddingBottom: 14,
   },
   statusRowScroll: {
     flexGrow: 1,

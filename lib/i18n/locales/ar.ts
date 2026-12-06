@@ -28,6 +28,9 @@ const ar: ArabicTranslation<Translation> = {
     clear: 'مسح',
   },
   drawer: {
+    menuSettings: 'الإعدادات',
+    menuSupport: 'الدعم',
+    menuProfile: 'الملف الشخصي',
     more: 'المزيد',
     chat: 'المجتمع',
     courses: 'الأكاديمية',

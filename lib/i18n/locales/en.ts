@@ -16,6 +16,9 @@ const en: DeepPartial<Translation> = {
     clear: 'Clear',
   },
   drawer: {
+    menuSettings: 'Settings',
+    menuSupport: 'Support',
+    menuProfile: 'Profile',
     more: 'More',
     chat: 'Community',
     courses: 'Academy',

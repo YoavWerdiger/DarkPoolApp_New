@@ -468,7 +468,14 @@ function AppContent() {
                   <Stack.Screen
                     name="AppMenu"
                     component={AppMenuScreen}
-                    options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false }}
+                    // «עוד» — a native sheet sized to its content, with the grabber
+                    options={{
+                      presentation: 'formSheet',
+                      sheetAllowedDetents: 'fitToContents',
+                      sheetGrabberVisible: true,
+                      sheetCornerRadius: 28,
+                      headerShown: false,
+                    }}
                   />
                 </>
               ) : null}

@@ -128,7 +128,7 @@ function navigateDrawerItem(
 }
 
 /** `created_at` מגיע כמחרוזת ISO מהשרת — עלול להיות חסר או לא תקין */
-function formatActiveSince(createdAt: string | null | undefined): string {
+export function formatActiveSince(createdAt: string | null | undefined): string {
   if (!createdAt) return i18n.t('drawer.member');
   const date = new Date(createdAt);
   if (Number.isNaN(date.getTime())) return i18n.t('drawer.member');

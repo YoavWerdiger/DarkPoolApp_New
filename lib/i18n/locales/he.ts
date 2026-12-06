@@ -15,6 +15,9 @@ const he = {
     clear: 'נקה',
   },
   drawer: {
+    menuSettings: 'הגדרות',
+    menuSupport: 'תמיכה',
+    menuProfile: 'לפרופיל',
     more: 'עוד',
     chat: 'הקהילה',
     courses: 'האקדמיה',

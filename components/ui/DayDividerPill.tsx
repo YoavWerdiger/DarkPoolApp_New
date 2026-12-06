@@ -238,7 +238,7 @@ export function SlidingPillGroup<K extends string>({
         accessibilityLabel={accessibilityLabelFor ? accessibilityLabelFor(opt) : opt.label}
         onPress={() => {
           if (opt.id === value) return;
-          if (haptic) void HapticFeedback.tab();
+          if (haptic) void HapticFeedback.navigate();
           onChange(opt.id);
         }}
       >

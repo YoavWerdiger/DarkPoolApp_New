@@ -61,7 +61,7 @@ export function AndroidTabBar({
       {/* «עוד» — a separate round button on the left, like the detached glass tab on iOS */}
       <TouchableOpacity
         onPress={() => {
-          void HapticFeedback.tab();
+          void HapticFeedback.navigate();
           onMore();
         }}
         style={[styles.more, { backgroundColor: tokens.colors.background.cardSolid }]}
@@ -98,7 +98,7 @@ export function AndroidTabBar({
               onPress={() => {
                 const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (event.defaultPrevented) return;
-                void HapticFeedback.tab();
+                void HapticFeedback.navigate();
                 if (!isFocused) navigation.navigate(route.name, route.params);
               }}
               onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}

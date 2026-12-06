@@ -120,7 +120,7 @@ export function MarketsSegmentedControl<T extends string>({
             key={opt.id}
             onLayout={indicator.onItemLayout(opt.id)}
             onPress={() => {
-              if (!isActive) void HapticFeedback.tab();
+              if (!isActive) void HapticFeedback.navigate();
               onChange(opt.id);
             }}
             activeOpacity={0.7}

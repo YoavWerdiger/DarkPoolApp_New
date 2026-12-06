@@ -78,7 +78,7 @@ export function SegmentedTabs<K extends string>({
             }}
             onPress={() => {
               if (active) return;
-              if (haptic) void HapticFeedback.tab();
+              if (haptic) void HapticFeedback.navigate();
               onChange(opt.id);
             }}
             style={[styles.tab, active && !measured && { backgroundColor: tokens.colors.background.cardSolid }]}

@@ -76,7 +76,9 @@ export function CollapsingTitleBar({
     extrapolate: 'clamp',
   });
   // The buttons ride in the large-title row; the bar gets its own copy only once that row has scrolled away
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(
+    () => ((scrollY as unknown as { __getValue?: () => number }).__getValue?.() ?? 0) > LARGE_TITLE_HEIGHT,
+  );
   useEffect(() => {
     const id = scrollY.addListener(({ value }) => {
       const next = value > LARGE_TITLE_HEIGHT;

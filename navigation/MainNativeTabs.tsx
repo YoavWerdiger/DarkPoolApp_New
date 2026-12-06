@@ -8,12 +8,14 @@
  * the menu screen (AppMenu), opened from the round button at the top of every main screen.
  * Tab route names stay the old drawer names so existing navigate('Main', { screen }) calls keep working.
  */
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { InMainTabContext, TabBarInsetContext } from './tabBarInset';
 import { Ionicons } from '@expo/vector-icons';
 import { createNativeBottomTabNavigator } from '@react-navigation/bottom-tabs/unstable';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { AndroidTabBar } from './AndroidTabBar';
 import { getFocusedRouteNameFromRoute, type RouteProp, type ParamListBase } from '@react-navigation/native';
 import type { NativeBottomTabIcon } from '@react-navigation/bottom-tabs/unstable';
 import i18n from '../lib/i18n';
@@ -26,6 +28,8 @@ import WatchlistScreen from '../screens/Watchlist/WatchlistScreen';
 import DarkPoolStack from './DarkPoolStack';
 
 const Tabs = createNativeBottomTabNavigator();
+/** Android: JS tabs with our own capsule bar (AndroidTabBar) */
+const JsTabs = createBottomTabNavigator();
 
 /** Must match the id the screens look up (mainDrawerNav) */
 export const MAIN_TABS_NAVIGATOR_ID = 'MainTabs' as const;
@@ -66,10 +70,14 @@ const IOS_TAB_BAR_HEIGHT = 49;
 function withTabBarInset(Screen: React.ComponentType<any>) {
   function TabScreenWithInset(props: { route: RouteProp<ParamListBase> }) {
     const insets = useSafeAreaInsets();
-    const barShown = Platform.OS === 'ios' && !tabBarHiddenFor(props.route);
+    const barShown = !tabBarHiddenFor(props.route);
+    // iOS: the glass bar floats over the content → the part it covers. Android: the capsule bar sits under
+    // the content and already holds the home-indicator inset → 1 (a bar is there, nothing is covered), so
+    // screens don't pad the bottom inset a second time.
+    const inset = !barShown ? 0 : Platform.OS === 'ios' ? insets.bottom + IOS_TAB_BAR_HEIGHT : 1;
     return (
       <InMainTabContext.Provider value>
-        <TabBarInsetContext.Provider value={barShown ? insets.bottom + IOS_TAB_BAR_HEIGHT : 0}>
+        <TabBarInsetContext.Provider value={inset}>
           <Screen {...props} />
         </TabBarInsetContext.Provider>
       </InMainTabContext.Provider>
@@ -90,32 +98,35 @@ const COMPONENTS = Object.fromEntries(
   Object.entries(RAW_COMPONENTS).map(([name, Screen]) => [name, withTabBarInset(Screen)]),
 ) as Record<TabDef['name'], React.ComponentType<any>>;
 
-/** Android: the tab icons as images (rendered once from the icon font) */
-function useAndroidTabIcons(): Partial<Record<TabDef['name'], NativeBottomTabIcon>> {
-  const [icons, setIcons] = useState<Partial<Record<TabDef['name'], NativeBottomTabIcon>>>({});
-  useEffect(() => {
-    if (Platform.OS !== 'android') return;
-    let cancelled = false;
-    void Promise.all(
-      TABS.map(async (t) => [t.name, await Ionicons.getImageSource(t.ion, 24, '#000000')] as const),
-    ).then((pairs) => {
-      if (cancelled) return;
-      const next: Partial<Record<TabDef['name'], NativeBottomTabIcon>> = {};
-      for (const [name, source] of pairs) {
-        if (source) next[name] = { type: 'image', source } as NativeBottomTabIcon;
-      }
-      setIcons(next);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  return icons;
+const ANDROID_ICONS = Object.fromEntries(TABS.map((t) => [t.name, t.ion])) as Record<string, keyof typeof Ionicons.glyphMap>;
+
+function AndroidMainTabs() {
+  return (
+    <JsTabs.Navigator
+      id={MAIN_TABS_NAVIGATOR_ID}
+      initialRouteName="Chat"
+      backBehavior="firstRoute"
+      tabBar={(props) => <AndroidTabBar {...props} icons={ANDROID_ICONS} />}
+      screenOptions={{ headerShown: false, lazy: true, freezeOnBlur: true }}
+    >
+      {(IS_RTL_UI ? [...TABS].reverse() : TABS).map((t) => (
+        <JsTabs.Screen
+          key={t.name}
+          name={t.name}
+          component={COMPONENTS[t.name]}
+          options={({ route }) => ({
+            title: t.title,
+            tabBarStyle: tabBarHiddenFor(route) ? { display: 'none' } : undefined,
+          })}
+        />
+      ))}
+    </JsTabs.Navigator>
+  );
 }
 
 export default function MainNativeTabs() {
   const tokens = useDesignTokens();
-  const androidIcons = useAndroidTabIcons();
+  if (Platform.OS === 'android') return <AndroidMainTabs />;
 
   return (
     <Tabs.Navigator
@@ -138,11 +149,8 @@ export default function MainNativeTabs() {
           options={({ route }) => ({
             title: t.title,
             tabBarStyle: tabBarHiddenFor(route) ? { display: 'none' } : undefined,
-            tabBarIcon:
-              Platform.OS === 'ios'
-                ? ({ focused }: { focused: boolean }) =>
-                    ({ type: 'sfSymbol', name: (focused ? t.sfSelected : t.sf) as never }) as NativeBottomTabIcon
-                : androidIcons[t.name],
+            tabBarIcon: ({ focused }: { focused: boolean }) =>
+              ({ type: 'sfSymbol', name: (focused ? t.sfSelected : t.sf) as never }) as NativeBottomTabIcon,
           })}
         />
       ))}

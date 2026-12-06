@@ -8,7 +8,7 @@ import { EXPLORE_PROFILE_CARD, EXPLORE_RAIL_GAP } from '../utils/exploreGrid';
 import { SkeletonBox } from '../../../components/ui/SkeletonLoader';
 import { ExplorePortraitCard } from './ExplorePortraitCard';
 import { useDrawerSwipeGuard } from '../../../hooks/useDrawerSwipeGuard';
-import { RtlHorizontalScroll } from '../../../components/ui/RtlHorizontalScroll';
+import { ExploreRailScroller } from './ExploreRailScroller';
 
 interface Props {
   title: string;
@@ -38,7 +38,7 @@ export function ExploreRailSection({
         <View style={styles.header}>
           <Text style={styles.title}>{title}</Text>
         </View>
-        <View style={[styles.cardRow, styles.bleed, styles.bleedContent, { overflow: 'hidden' }]}>
+        <View style={[styles.cardRow, styles.bleedLeft, { overflow: 'hidden' }]}>
           {[0, 1, 2].map((i) => (
             <SkeletonBox
               key={i}
@@ -58,14 +58,13 @@ export function ExploreRailSection({
       <View style={styles.header}>
         <Text style={styles.title}>{title}</Text>
       </View>
-      <RtlHorizontalScroll
+      <ExploreRailScroller
         horizontal
         {...drawerGuard}
         nestedScrollEnabled
         directionalLockEnabled
         showsHorizontalScrollIndicator={false}
-        style={styles.bleed}
-        contentContainerStyle={[styles.cardRow, styles.bleedContent]}
+        contentContainerStyle={styles.cardRow}
       >
         {people.map((person) => (
           <ExplorePortraitCard
@@ -75,7 +74,7 @@ export function ExploreRailSection({
             showMetric={showMetric}
           />
         ))}
-      </RtlHorizontalScroll>
+      </ExploreRailScroller>
     </View>
   );
 }
@@ -96,13 +95,10 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       ...darkPoolSectionTitleStyle,
       color: tokens.colors.text.primary,
     },
-    // The rail runs to both screen edges (the page has side padding) and its cards start at the padding —
-    // they used to be clipped a padding before the far edge
-    bleed: {
-      marginHorizontal: -tokens.layout.screenPadding,
-    },
-    bleedContent: {
-      paddingHorizontal: tokens.layout.screenPadding,
+    // Skeleton row: like the rail — runs to the left screen edge, starts at the content line on the right
+    bleedLeft: {
+      marginLeft: -tokens.layout.screenPadding,
+      paddingLeft: tokens.layout.screenPadding,
     },
     cardRow: {
       direction: UI_DIR,

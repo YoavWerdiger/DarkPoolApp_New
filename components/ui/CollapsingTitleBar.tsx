@@ -16,18 +16,23 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDesignTokens } from './DesignTokens';
 import { useTheme } from '../../context/ThemeContext';
 import { APP_LAYOUT } from './appLayout';
-import { APP_TYPE, appPageTitleStyle } from './appType';
+import { appPageTitleStyle } from './appType';
 import { ROOT_DIR } from '../../lib/i18n/direction';
 import { TEXT_DIR } from '../../lib/i18n/language';
 
-/** Height of the fixed bar under the status bar (room for 48pt round buttons) */
+/** Height of the button row (48pt round buttons) — the large title sits in this same row */
 export const COLLAPSING_BAR_HEIGHT = 56;
-/** Height of the large title row inside the list */
-export const LARGE_TITLE_HEIGHT = 52;
+/** Gap under the status bar — same as the other main pages' title row */
+export const COLLAPSING_TOP_GAP = 24;
+/** The large title row = the button row (title on the right, buttons on the left, like the other pages) */
+export const LARGE_TITLE_HEIGHT = COLLAPSING_BAR_HEIGHT;
+/** Once collapsed, the bar tucks up by this much (the gap isn't needed over a scrolled list) */
+const COLLAPSE_LIFT = 16;
 
+/** Space the list header leaves above the large title (it lines up with the bar's buttons) */
 export function useCollapsingBarTop(): number {
   const insets = useSafeAreaInsets();
-  return insets.top + COLLAPSING_BAR_HEIGHT;
+  return insets.top + COLLAPSING_TOP_GAP;
 }
 
 export function LargeTitle({ title }: { title: string }) {
@@ -68,9 +73,24 @@ export function CollapsingTitleBar({
     outputRange: [0, 1],
     extrapolate: 'clamp',
   });
+  const lift = scrollY.interpolate({
+    inputRange: [0, LARGE_TITLE_HEIGHT + 8],
+    outputRange: [0, -COLLAPSE_LIFT],
+    extrapolate: 'clamp',
+  });
 
   return (
-    <View pointerEvents="box-none" style={[styles.bar, { paddingTop: insets.top, height: insets.top + COLLAPSING_BAR_HEIGHT }]}>
+    <Animated.View
+      pointerEvents="box-none"
+      style={[
+        styles.bar,
+        {
+          paddingTop: insets.top + COLLAPSING_TOP_GAP,
+          height: insets.top + COLLAPSING_TOP_GAP + COLLAPSING_BAR_HEIGHT,
+          transform: [{ translateY: lift }],
+        },
+      ]}
+    >
       {/* Surface: glass on iOS, the app canvas on Android (real blur is heavy and looks muddy there) */}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: surface }]}>
         {Platform.OS === 'ios' ? (
@@ -91,7 +111,7 @@ export function CollapsingTitleBar({
           {title}
         </Animated.Text>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -128,13 +148,14 @@ const styles = StyleSheet.create({
     left: 80,
     right: 80,
     textAlign: 'center',
-    fontSize: APP_TYPE.cardTitle.fontSize,
-    fontWeight: '600',
+    fontSize: 20,
+    fontWeight: '700',
     writingDirection: TEXT_DIR,
   },
   largeWrap: {
     direction: ROOT_DIR,
     height: LARGE_TITLE_HEIGHT,
+    marginBottom: 8,
     justifyContent: 'center',
     paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
   },

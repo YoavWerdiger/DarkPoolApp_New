@@ -159,8 +159,9 @@ export default function MainNativeTabs() {
         headerShown: false,
         tabBarActiveTintColor: tokens.colors.text.primary,
         tabBarInactiveTintColor: tokens.colors.text.secondary,
-        // iOS 26: the glass bar shrinks while scrolling down, like Apple's apps
-        tabBarMinimizeBehavior: 'onScrollDown',
+        // The bar stays full size while scrolling — the lists end above it, so a shrunken bar only left
+        // an empty strip (content doesn't run under it)
+        tabBarMinimizeBehavior: 'never',
         // Hebrew / Arabic: the bar itself runs right→left — the first tab on the right and the detached «עוד»
         // on the left (patched into the navigator, see patches/@react-navigation+bottom-tabs)
         ...({ tabBarLayoutDirection: IS_RTL_UI ? 'rtl' : 'ltr' } as object),

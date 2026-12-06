@@ -6,6 +6,7 @@ import { useDesignTokens } from './DesignTokens';
 import { LIGHT_CARD } from './designTokensStatic';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { useSheetSurface } from './BottomSheet/sheetSurface';
+import { LiquidGlassView } from './liquidGlass';
 
 /** ברירת מחדל — ניווט תאריכים / שיעור (~40pt) */
 export const DAY_NAV_BUTTON_SIZE = 40;
@@ -126,6 +127,34 @@ export function DayNavBlurButton({
         accessibilityLabel={accessibilityLabel}
       >
         <View style={face}>{children}</View>
+      </Pressable>
+    );
+  }
+
+  // iOS 26: Apple's Liquid Glass — the same material as the tab bar (interactive: it reacts to the touch)
+  if (LiquidGlassView) {
+    return (
+      <Pressable
+        onPress={
+          disabled || !onPress
+            ? undefined
+            : () => {
+                void HapticFeedback.navigate();
+                onPress();
+              }
+        }
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        style={disabled ? styles.disabled : undefined}
+      >
+        <LiquidGlassView
+          glassEffectStyle="regular"
+          isInteractive
+          style={[dim, styles.innerContent, { borderRadius: r }]}
+        >
+          {children}
+        </LiquidGlassView>
       </Pressable>
     );
   }

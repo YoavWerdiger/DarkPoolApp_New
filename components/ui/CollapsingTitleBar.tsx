@@ -94,7 +94,11 @@ export function CollapsingTitleBar({
       {/* Surface: glass on iOS, the app canvas on Android (real blur is heavy and looks muddy there) */}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: surface }]}>
         {Platform.OS === 'ios' ? (
-          <BlurView tint={isDarkMode ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'} intensity={100} style={StyleSheet.absoluteFill} />
+          <>
+            {/* A thin blur tinted with the page canvas — not the system's bright white chrome */}
+            <BlurView tint={isDarkMode ? 'systemUltraThinMaterialDark' : 'systemUltraThinMaterialLight'} intensity={60} style={StyleSheet.absoluteFill} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: tokens.colors.background.primary, opacity: 0.72 }]} />
+          </>
         ) : (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: tokens.colors.background.primary }]} />
         )}

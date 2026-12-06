@@ -1,4 +1,5 @@
 import React from 'react';
+import { GlassBackdrop, glassBg } from './GlassBackdrop';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import UICard from './UICard';
 import { useDesignTokens } from './DesignTokens';
@@ -59,7 +60,7 @@ export function GlassChip({
       accessibilityLabel={accessibilityLabel}
       style={[
         styles.chip,
-        { backgroundColor: tokens.colors.background.navChrome },
+        { backgroundColor: glassBg(tokens.colors.background.navChrome) },
         selected && {
           borderWidth: 1,
           borderColor: selectedBorder,
@@ -68,6 +69,8 @@ export function GlassChip({
       ]}
       contentContainerStyle={[styles.content, contentContainerStyle]}
     >
+      {/* iOS Liquid Glass: the chip's surface */}
+      <GlassBackdrop />
       {selected ? (
         <View pointerEvents="none" style={[styles.selectedFill, { backgroundColor: selectedFill }]} />
       ) : null}

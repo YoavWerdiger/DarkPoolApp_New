@@ -118,13 +118,32 @@ export function MainDrawerScreenHeader({
       )
     ) : null;
 
-  // Tab-bar mode on a main page: no menu button any more → one row — the big title on the right and the
-  // page's buttons on the left (no empty row above the title)
-  if (USE_TAB_BAR && !showBack && showPageTitle) {
+  // Tab-bar mode: no menu button any more → the big title on the right and the page's buttons on the left
+  // in one row (a main page has no row above it)
+  // A page opened from «עוד»: the back button alone on its row, and the page's buttons sit with the title
+  if (USE_TAB_BAR && showPageTitle) {
     const hasActions = rightAccessory != null || titleAccessory != null;
     return (
       <View style={style}>
-        <View style={[styles.pageTitleWrap, styles.compactWrap]} accessibilityRole="header" accessibilityLabel={title}>
+        {showBack ? (
+          <View style={[styles.appHeader, row]}>
+            <View style={styles.appHeaderActionsMenu}>
+              <DayNavBlurButton
+                onPress={() => navigation.goBack()}
+                size={DRAWER_MENU_BUTTON_SIZE}
+                glassIntensity="subtle"
+                accessibilityLabel={i18n.t('auto.components__chat__ChatScreenShell.s1')}
+              >
+                <Ionicons name={dirIcon('chevron-forward')} size={24} color={tokens.colors.text.primary} />
+              </DayNavBlurButton>
+            </View>
+          </View>
+        ) : null}
+        <View
+          style={[styles.pageTitleWrap, !showBack && styles.compactWrap]}
+          accessibilityRole="header"
+          accessibilityLabel={title}
+        >
           <View style={styles.pageTitleRow}>
             {hasActions ? (
               <View style={styles.compactActions}>

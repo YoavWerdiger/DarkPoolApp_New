@@ -14,6 +14,11 @@ import {
   mapInsiderTradeToCongressInput,
   metricsFromCongressTrades,
   priceOnOrBefore,
+  periodReturn,
+  ytdReturn,
+  twrPeriodReturnPct,
+  sparsifyValueSeries,
+  type ValuePoint,
   type CongressTradeInput,
 } from '../_shared/congressPortfolio.ts';
 import {
@@ -489,7 +494,7 @@ function withDailyFundValues(
   quarterly: Array<{ date: string; value: number }>,
   rows: Array<{ filing_date: string | null; ticker: string | null; value_usd: number | null; shares: number | null }>,
   pricesByTicker: Map<string, Map<string, number>>,
-): Array<{ date: string; value: number }> {
+): ValuePoint[] {
   if (!quarterly.length) return quarterly;
   const valid = new Set(quarterly.map((p) => p.date));
   const today = new Date().toISOString().slice(0, 10);
@@ -547,16 +552,13 @@ function withDailyFundValues(
     filingBase.set(f, { pricedBase, residual });
   }
 
-  const daily: Array<{ date: string; value: number }> = [];
-  let fi = filings.indexOf(effectiveFrom);
-  for (const d of days) {
-    while (fi + 1 < filings.length && filings[fi + 1] <= d) fi++;
-    if (filings[fi] > d) continue;
-    const { pricedBase, residual } = filingBase.get(filings[fi])!;
+  /** Value of one filing's holdings on day d (priced part at d's close, remainder moving with it) */
+  const filingValueOn = (filing: string, d: string): number => {
+    const { pricedBase, residual } = filingBase.get(filing)!;
     let priced = 0;
     let unpricedToday = 0;
-    for (const h of byFiling.get(filings[fi])!) {
-      const basePx = h.shares != null ? closeOnOrBefore(pricesByTicker.get(h.ticker), filings[fi]) : null;
+    for (const h of byFiling.get(filing)!) {
+      const basePx = h.shares != null ? closeOnOrBefore(pricesByTicker.get(h.ticker), filing) : null;
       if (basePx == null || !(basePx > 0)) continue; // part of the residual
       const px = pricesByTicker.get(h.ticker)?.get(d);
       // a priced holding without today's close keeps its filing-date value
@@ -565,8 +567,29 @@ function withDailyFundValues(
     }
     const pricedNow = priced + unpricedToday;
     const scale = pricedBase > 0 ? pricedNow / pricedBase : 1;
-    const total = pricedNow + residual * scale;
-    if (total > 0) daily.push({ date: d, value: Math.round(total * 100) / 100 });
+    return pricedNow + residual * scale;
+  };
+
+  // Like the insider engine: a new filing changes the holdings (money in / out), not the return —
+  // the jump on the switch day is an external_flow, so period returns stay time-weighted
+  const daily: ValuePoint[] = [];
+  let fi = filings.indexOf(effectiveFrom);
+  for (const d of days) {
+    const prevFi = fi;
+    while (fi + 1 < filings.length && filings[fi + 1] <= d) fi++;
+    if (filings[fi] > d) continue;
+    const total = filingValueOn(filings[fi], d);
+    if (!(total > 0)) continue;
+    let flow = 0;
+    if (fi !== prevFi && daily.length) {
+      const before = filingValueOn(filings[prevFi], d);
+      if (before > 0) flow = total - before;
+    }
+    daily.push({
+      date: d,
+      value: Math.round(total * 100) / 100,
+      ...(Math.abs(flow) > 0.01 ? { external_flow: Math.round(flow * 100) / 100 } : {}),
+    });
   }
   if (!daily.length) return quarterly;
   return [...quarterly.filter((p) => p.date < daily[0].date), ...daily];
@@ -674,18 +697,15 @@ async function materializeFund(
     });
   }
 
+  // Returns are time-weighted over the flows (a new filing's added money isn't a gain)
   const period_returns = buildPeriodReturns(value_series);
-  const first = value_series[0]?.value ?? 0;
   const last = value_series[value_series.length - 1]?.value ?? 0;
-  const total_return_pct =
-    value_series.length >= 2 && first > 0
-      ? Math.round(((last - first) / first) * 10000) / 100
-      : null;
+  const total_return_pct = twrPeriodReturnPct(value_series);
 
   await upsertPortfolioSnapshot(supabase, {
     person_id: cik,
     kind: 'fund_manager',
-    series: value_series,
+    series: sparsifyValueSeries(value_series, 7),
     holdings,
     period_returns,
     portfolio_value: fund.last_value_usd != null ? Number(fund.last_value_usd) : last || null,
@@ -706,39 +726,18 @@ async function materializeFund(
   });
 }
 
-function buildPeriodReturns(
-  series: Array<{ date: string; value: number }>
-): Record<string, number | null> {
+function buildPeriodReturns(series: ValuePoint[]): Record<string, number | null> {
   if (series.length < 2) {
     return { '1M': null, '3M': null, YTD: null, '1Y': null, '5Y': null, ALL: null };
   }
-  const last = series[series.length - 1];
-  const pctFromDays = (days: number): number | null => {
-    const cutoff = new Date(last.date);
-    cutoff.setDate(cutoff.getDate() - days);
-    const iso = cutoff.toISOString().slice(0, 10);
-    const start = series.find((p) => p.date >= iso);
-    if (!start || start.value <= 0) return null;
-    return Math.round(((last.value - start.value) / start.value) * 10000) / 100;
-  };
-  const yearStart = `${last.date.slice(0, 4)}-01-01`;
-  const ytdStart = series.find((p) => p.date >= yearStart);
-  const ytd =
-    ytdStart && ytdStart.value > 0
-      ? Math.round(((last.value - ytdStart.value) / ytdStart.value) * 10000) / 100
-      : null;
-  const first = series[0];
-  const all =
-    first.value > 0
-      ? Math.round(((last.value - first.value) / first.value) * 10000) / 100
-      : null;
+  // TWR (external_flow-aware) — same as insiders / members of Congress
   return {
-    '1M': pctFromDays(30),
-    '3M': pctFromDays(90),
-    YTD: ytd,
-    '1Y': pctFromDays(365),
-    '5Y': pctFromDays(365 * 5),
-    ALL: all,
+    '1M': periodReturn(series, 30),
+    '3M': periodReturn(series, 90),
+    YTD: ytdReturn(series),
+    '1Y': periodReturn(series, 365),
+    '5Y': periodReturn(series, 365 * 5),
+    ALL: twrPeriodReturnPct(series),
   };
 }
 

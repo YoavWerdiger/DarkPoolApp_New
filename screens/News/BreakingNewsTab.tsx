@@ -121,10 +121,15 @@ interface NewsDetailModalProps {
   onPrevious?: () => void;
 }
 
-/** כפתור סגירה בצבע הכרטיס, עם אנימציית הסגירה של ה-BottomSheet. */
+/**
+ * כפתור סגירה בצבע ה-CTA של ערכת הנושא (לא זכוכית), עם אנימציית הסגירה של ה-BottomSheet.
+ * על תמונה — צף בפינה; בלי תמונה (`inline`) — בשורה משלו מעל הכותרת, לא לצידה.
+ */
+const SHEET_CLOSE_SIZE = 36;
 const SheetCloseButton: React.FC<{
   fallback: () => void;
-}> = ({ fallback }) => {
+  inline?: boolean;
+}> = ({ fallback, inline = false }) => {
   const tokens = useDesignTokens();
   const animatedClose = useBottomSheetClose();
   const handleClose = useCallback(() => {
@@ -133,9 +138,27 @@ const SheetCloseButton: React.FC<{
   }, [animatedClose, fallback]);
 
   return (
-    <View style={{ position: 'absolute', top: 14, right: 14, zIndex: 100 }}>
-      <DayNavBlurButton onPress={handleClose} size={36} accessibilityLabel={i18n.t('auto.screens__News__BreakingNewsTab.s1')}>
-        <Ionicons name="chevron-down" size={20} color={tokens.colors.text.primary} />
+    <View
+      style={
+        inline
+          ? {
+              direction: 'ltr',
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
+              paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
+              paddingTop: 8,
+            }
+          : { position: 'absolute', top: 14, right: 14, zIndex: 100 }
+      }
+    >
+      <DayNavBlurButton
+        onPress={handleClose}
+        size={SHEET_CLOSE_SIZE}
+        glass={false}
+        style={{ backgroundColor: tokens.colors.primary.lightCta }}
+        accessibilityLabel={i18n.t('auto.screens__News__BreakingNewsTab.s1')}
+      >
+        <Ionicons name="chevron-down" size={20} color={tokens.colors.text.inverse} />
       </DayNavBlurButton>
     </View>
   );
@@ -233,7 +256,8 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
   const bodyNeedsScroll = (bodyNaturalH ?? estimatedBodyVisibleH) > NEWS_DETAIL_BODY_MAX_PX + 4;
 
   const shellContentH = useMemo(() => {
-    const topPad = article?.image_url ? 16 : 8;
+    // בלי תמונה: שורת כפתור הסגירה (8 + 36) מעל הכותרת
+    const topPad = article?.image_url ? 16 : 8 + 8 + SHEET_CLOSE_SIZE;
     const metaH = 32;
     const actionsH = 52;
     return topPad + titleH + metaH + bodyVisibleH + 20 + actionsH;
@@ -291,8 +315,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
           const h = e.nativeEvent.layout.height;
           if (h > 0) setTitleBlockH((prev) => (prev === h ? prev : h));
         }}
-        // בלי תמונה כפתור הסגירה (14 + 36) יושב בפינה — הכותרת לא נכנסת מתחתיו
-        style={[titleTextStyle, !article.image_url && { paddingRight: Math.max(0, 14 + 36 + 8 - detailPad) }]}
+        style={titleTextStyle}
       >
         {titleText}
       </Text>
@@ -541,7 +564,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
             <SheetCloseButton fallback={onClose} />
           </View>
         ) : (
-          <SheetCloseButton fallback={onClose} />
+          <SheetCloseButton fallback={onClose} inline />
         )}
 
         {articleBody}

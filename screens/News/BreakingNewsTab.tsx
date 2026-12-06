@@ -1,4 +1,5 @@
 import { AppSearchField } from '../../components/ui/AppSearchField';
+import { GlassBackdrop, glassBg } from '../../components/ui/GlassBackdrop';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { ROOT_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
@@ -407,7 +408,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
             paddingVertical: 12,
             paddingHorizontal: 16,
             borderRadius: 24,
-            backgroundColor: isLiked ? likePinkAlpha(0.22) : DesignTokens.colors.background.primary,
+            backgroundColor: isLiked ? likePinkAlpha(0.22) : glassBg(DesignTokens.colors.background.primary),
             borderWidth: 0,
           }}
           onPress={() => {
@@ -419,6 +420,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
           }}
           activeOpacity={0.7}
         >
+          {isLiked ? null : <GlassBackdrop radius={24} />}
           <Text
             style={{
               ...appSheetButtonLabelStyle,
@@ -457,12 +459,13 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
             paddingVertical: 12,
             paddingHorizontal: 16,
             borderRadius: 24,
-            backgroundColor: DesignTokens.colors.background.primary,
+            backgroundColor: glassBg(DesignTokens.colors.background.primary),
             borderWidth: 0,
           }}
           onPress={() => (shareAttachment ? setShareOpen(true) : onShare(article))}
           activeOpacity={0.7}
         >
+          <GlassBackdrop radius={24} />
           <Text
             style={{
               ...appSheetButtonLabelStyle,
@@ -785,7 +788,7 @@ export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, on
                 borderRadius: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: isLiked ? likePinkAlpha(0.15) : DesignTokens.colors.background.primary,
+                backgroundColor: isLiked ? likePinkAlpha(0.15) : glassBg(DesignTokens.colors.background.primary),
               }}
               onPress={(e) => {
                 e?.stopPropagation?.();
@@ -793,6 +796,7 @@ export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, on
               }}
               activeOpacity={0.7}
             >
+              {isLiked ? null : <GlassBackdrop radius={16} />}
               <Ionicons
                 name={isLiked ? 'heart' : 'heart-outline'}
                 size={16}
@@ -806,13 +810,14 @@ export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, on
                 borderRadius: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: DesignTokens.colors.background.primary,
+                backgroundColor: glassBg(DesignTokens.colors.background.primary),
               }}
               onPress={(e) => {
                 e?.stopPropagation?.();
                 handleSharePress();
               }}
             >
+              <GlassBackdrop radius={16} />
               <Ionicons name="share-outline" size={16} color={DesignTokens.colors.text.secondary} />
             </TouchableOpacity>
           </View>

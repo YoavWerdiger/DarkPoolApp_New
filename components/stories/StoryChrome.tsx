@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
+import { GlassBackdrop } from '../ui/GlassBackdrop';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Reanimated, {
   Easing,
@@ -116,6 +117,8 @@ export function ReactionButton({
       pointerEvents="auto"
     >
       <Reanimated.View style={[reactStyles.btnInner, isSelected && { backgroundColor: colors.background.primary }, style]}>
+        {/* iOS Liquid Glass: an unselected reaction sits on clear glass over the story */}
+        {isSelected ? null : <GlassBackdrop radius={23} clear />}
         <Text style={reactStyles.emoji}>{emoji}</Text>
       </Reanimated.View>
     </Pressable>

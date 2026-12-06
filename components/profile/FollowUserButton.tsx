@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { GlassBackdrop, glassBg } from '../ui/GlassBackdrop';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -92,9 +93,10 @@ export default function FollowUserButton({
       accessibilityLabel={following ? i18n.t('auto.components__profile__FollowUserButton.s5') : i18n.t('auto.components__profile__FollowUserButton.s6')}
       style={[
         styles.btn,
-        { backgroundColor: tokens.colors.background.primary },
+        { backgroundColor: glassBg(tokens.colors.background.primary) },
       ]}
     >
+      <GlassBackdrop />
       {/* אופטימי: התווית מתחלפת מיד (בלי ספינר); כשל — חוזרת לקודמת */}
       <Text style={[styles.label, { color: labelColor }]}>
         {following ? i18n.t('auto.components__profile__FollowUserButton.s7') : i18n.t('auto.components__profile__FollowUserButton.s6')}

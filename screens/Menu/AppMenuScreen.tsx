@@ -16,6 +16,7 @@ import { formatActiveSince } from '../../navigation/MainTabs';
 import { useAuth } from '../../context/AuthContext';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { APP_LAYOUT } from '../../components/ui/appLayout';
+import { GlassBackdrop, glassBg } from '../../components/ui/GlassBackdrop';
 import { appPhysicalRightText } from '../../components/ui/appType';
 import { UserNameRow, badgeSizeForLineHeight } from '../../components/ui/badges/UserBadges';
 import { HapticFeedback } from '../../utils/hapticFeedback';
@@ -112,7 +113,8 @@ export default function AppMenuScreen() {
             accessibilityRole="button"
             accessibilityLabel={t.label}
           >
-            <View style={styles.tileCircle}>
+            <View style={[styles.tileCircle, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}>
+              <GlassBackdrop />
               {t.feather ? (
                 <Feather name={t.icon as never} size={24} color={tokens.colors.text.primary} />
               ) : (

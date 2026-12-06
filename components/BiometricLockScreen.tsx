@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Fingerprint } from 'lucide-react-native';
 import i18n from '../lib/i18n';
 import { TEXT_DIR } from '../lib/i18n/language';
@@ -11,12 +11,24 @@ import UIButton from './ui/UIButton';
 
 const BADGE = 120;
 
-/** App locked behind Face ID / Touch ID — same full-screen placeholder language as the update screen */
+/**
+ * App locked behind Face ID / Touch ID — same full-screen placeholder language as the update screen.
+ * It lives in its own native Modal window: a fresh SafeAreaProvider seeded with the window's metrics gives
+ * the right insets on the very first frame (the parent's came in as 0 first → the button jumped / sat low).
+ */
 export default function BiometricLockScreen({ onUnlock }: { onUnlock: () => void }) {
+  return (
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <LockContent onUnlock={onUnlock} />
+    </SafeAreaProvider>
+  );
+}
+
+function LockContent({ onUnlock }: { onUnlock: () => void }) {
   const { colors } = useDesignTokens();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.root, { backgroundColor: colors.background.primary, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
+    <View style={[styles.root, { backgroundColor: colors.background.primary, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) + 16 }]}>
       <View style={styles.center}>
         <View style={[styles.badge, { backgroundColor: colors.background.cardSolid, borderColor: colors.border.divider }]}>
           <Fingerprint size={52} color={colors.text.primary} strokeWidth={1.75} />

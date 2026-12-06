@@ -254,6 +254,20 @@ function AppContent() {
     })();
   }, [userId, registrationDone, isLoading, biometricChecked, isBiometricEnabled, runBiometricAuth]);
 
+  // «פעיל עכשיו» נשמר גם בזמן שימוש רציף (כל 30 שנ׳). אחרת טעינה מחדש באמצע סשן (עדכון OTA, קריסה)
+  // נראית כמו פתיחה קרה אחרי >5 דק׳ — וזיהוי הפנים קופץ שוב ושוב בלי שיצאו מהאפליקציה.
+  useEffect(() => {
+    if (!userId || !registrationDone || biometricLocked) return;
+    const stamp = () => {
+      if (appState.current === 'active') {
+        void AsyncStorage.setItem(BIOMETRIC_SESSION_KEY, String(Date.now())).catch(silent('App'));
+      }
+    };
+    stamp();
+    const id = setInterval(stamp, 30_000);
+    return () => clearInterval(id);
+  }, [userId, registrationDone, biometricLocked]);
+
   // התנתקות: אין משתמש → בלי נעילה (ההגדרה עצמה נמחקת ב-signOut)
   useEffect(() => {
     if (userId) return;

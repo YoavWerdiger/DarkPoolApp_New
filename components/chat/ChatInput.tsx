@@ -23,6 +23,7 @@ import { Image as ExpoImage } from 'expo-image';
 import AttachMenuSheet from './AttachMenuSheet';
 import { ChatAttachCameraSheet } from './ChatAttachCameraSheet';
 import ChatComposerBar from './ChatComposerBar';
+import { LiquidGlassView } from '../ui/liquidGlass';
 import { runAfterSheetDismiss } from './mediaPickerLaunch';
 import PollCreationBottomSheet from './PollCreationBottomSheet';
 import {
@@ -2748,7 +2749,8 @@ function ChatInputImpl({
                 void HapticFeedback.impactLight();
                 showAttachmentOptions();
               }}
-              style={styles.iconButton}
+              // On the glass pill the attach button is plain (no disc inside the glass)
+              style={[styles.iconButton, LiquidGlassView ? { backgroundColor: 'transparent' } : null]}
               disabled={disabled || isUploading}
               activeOpacity={0.85}
               accessibilityRole="button"

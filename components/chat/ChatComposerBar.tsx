@@ -12,6 +12,7 @@ import {
   type TextInputProps, TouchableOpacity } from 'react-native';
 import { APP_TYPE } from '../ui/appType';
 import { Ionicons } from '@expo/vector-icons';
+import { LiquidGlassView } from '../ui/liquidGlass';
 import UICard from '../ui/UICard';
 import { CHROME_UICARD, chromeSurfaceCardStyle } from '../ui/chromeControl';
 import { useDesignTokens } from '../ui/DesignTokens';
@@ -94,6 +95,37 @@ export default function ChatComposerBar({
     <View style={[styles.container, containerStyle]}>
       {/* בלי צל — משטח chrome שטוח כמו שאר הטופו */}
       <View style={styles.pillShadow}>
+      {/* iOS Liquid Glass: the message pill is glass (same material as the tab bar); else the chrome card */}
+      {LiquidGlassView ? (
+        <LiquidGlassView
+          glassEffectStyle="regular"
+          isInteractive
+          style={[styles.pillOuter, pillStyle, { backgroundColor: 'transparent' }]}
+        >
+          <View style={styles.pillContent}>
+        {leading}
+        <TextInput
+          ref={inputRef}
+          nativeID={nativeID}
+          style={[styles.textInput, inputStyle]}
+          placeholder={placeholder}
+          placeholderTextColor={placeholderTextColor ?? tokens.colors.text.secondary}
+          value={value}
+          onChangeText={onChangeText}
+          onBlur={onBlur}
+          multiline={multiline}
+          numberOfLines={numberOfLines}
+          maxLength={maxLength}
+          editable={editable}
+          blurOnSubmit={blurOnSubmit}
+          showSoftInputOnFocus={showSoftInputOnFocus}
+          keyboardAppearance={keyboardAppearance}
+          importantForAutofill="no"
+        />
+        {overlay}
+          </View>
+        </LiquidGlassView>
+      ) : (
       <UICard
         {...CHROME_UICARD}
         style={[styles.pillOuter, chromeSurfaceCardStyle(tokens), pillStyle]}
@@ -120,6 +152,7 @@ export default function ChatComposerBar({
         />
         {overlay}
       </UICard>
+      )}
       </View>
 
       {trailing !== undefined ? (

@@ -1,6 +1,6 @@
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
 import { AppSearchField } from '../../components/ui/AppSearchField';
-import { CollapsingTitleBar, LargeTitle, LARGE_TITLE_HEIGHT, TITLE_UNDER_BRAND_HEIGHT, useCollapsingBarTop } from '../../components/ui/CollapsingTitleBar';
+import { CollapsingTitleBar, LargeTitle, useCollapsingBarTop } from '../../components/ui/CollapsingTitleBar';
 import { DarkPoolBrandMark } from '../../components/ui/DarkPoolBrandMark';
 import i18n from '../../lib/i18n';
 import { appLocale } from '../../lib/i18n/locale';
@@ -1840,7 +1840,6 @@ export default function ChatGroupsListScreen() {
         title={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s45')}
         scrollY={collapseScrollY}
         actions={barActions}
-        collapseAt={LARGE_TITLE_HEIGHT + TITLE_UNDER_BRAND_HEIGHT}
       />
       <RNSafeAreaView style={[styles.safeArea, tabBarContainerInset ? { paddingBottom: tabBarContainerInset + 1 } : null]} edges={tabBarInset ? [] : ['bottom']}>
         <View style={styles.container}>

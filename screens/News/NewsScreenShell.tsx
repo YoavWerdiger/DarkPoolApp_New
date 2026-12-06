@@ -8,6 +8,7 @@ import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
 import { dispatchOpenMainDrawer, type DrawerParentNavigation } from '../../navigation/mainDrawerNav';
 import { triggerDrawerMenuHaptic } from '../../utils/hapticFeedback';
 import { useMainTabsHeight } from '../../hooks/useMainTabsHeight';
+import { useTabBarScrollInset } from '../../navigation/tabBarInset';
 
 type Props = {
   title: string;
@@ -24,6 +25,7 @@ type Props = {
 export function NewsScreenShell({ title, children, headerRight, onBack }: Props) {
   const navigation = useNavigation();
   const mainTabsHeight = useMainTabsHeight();
+  const iosUnderBar = useTabBarScrollInset() > 0;
 
   const openMainDrawer = useCallback(() => {
     void triggerDrawerMenuHaptic();
@@ -46,7 +48,8 @@ export function NewsScreenShell({ title, children, headerRight, onBack }: Props)
           style={{
             flex: 1,
             minHeight: 0,
-            marginBottom: Math.max(0, mainTabsHeight - 12),
+            // iOS tab page: runs under the glass bar (the list pads its end); otherwise stops above it
+            marginBottom: iosUnderBar ? 0 : Math.max(0, mainTabsHeight - 12),
           }}
         >
           {children}

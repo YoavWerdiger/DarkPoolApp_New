@@ -12,7 +12,7 @@ import DarkPoolExploreScreen from '../screens/DarkPool/DarkPoolExploreScreen';
 import DarkPoolFollowingScreen from '../screens/DarkPool/DarkPoolFollowingScreen';
 import DarkPoolSearchScreen from '../screens/DarkPool/DarkPoolSearchScreen';
 import { USE_TAB_BAR } from './navMode';
-import { useTabBarInset } from './tabBarInset';
+import { useTabBarInset, useTabBarContainerInset } from './tabBarInset';
 
 export type DarkPoolTabParamList = {
   DarkPoolFeed: undefined;
@@ -27,7 +27,9 @@ export default function DarkPoolTabs() {
   const ownBarFrame = useDarkPoolTabBarFrameHeight();
   const mainBarInset = useTabBarInset();
   // With the main tab bar the sections are segmented tabs at the top (DarkPoolSectionTabs) — no bottom bar here
-  const tabBarFrame = USE_TAB_BAR ? (mainBarInset ? mainBarInset + 1 : 0) : ownBarFrame;
+  const containerInset = useTabBarContainerInset();
+  // iOS: under the glass bar (the screens pad their content); Android: stop at the bar
+  const tabBarFrame = USE_TAB_BAR ? (mainBarInset && containerInset ? containerInset + 1 : 0) : ownBarFrame;
   return (
     <Tab.Navigator
       initialRouteName="DarkPoolExplore"

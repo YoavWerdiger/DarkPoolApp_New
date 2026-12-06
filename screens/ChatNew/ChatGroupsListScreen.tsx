@@ -25,7 +25,7 @@ import {
 } from '../../lib/pendingStories';
 import { useSlidingIndicator } from '../../components/ui/SlidingIndicator';
 import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context';
-import { useTabBarInset } from '../../navigation/tabBarInset';
+import { useTabBarInset, useTabBarContainerInset, useTabBarScrollInset } from '../../navigation/tabBarInset';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { DayNavBlurButton, DRAWER_MENU_BUTTON_SIZE } from '../../components/ui/DayNavBlurButton';
 import { useIsAdmin } from '../../hooks/useIsAdmin';
@@ -177,6 +177,8 @@ export default function ChatGroupsListScreen() {
   const refreshRing = useRefreshRing();
   const tokens = useDesignTokens();
   const tabBarInset = useTabBarInset();
+  const tabBarContainerInset = useTabBarContainerInset();
+  const tabBarScrollInset = useTabBarScrollInset();
   const collapsingBarTop = useCollapsingBarTop();
   const collapseScrollY = useRef(new Animated.Value(0)).current;
   const collapseOnScroll = useMemo(
@@ -1839,7 +1841,7 @@ export default function ChatGroupsListScreen() {
         scrollY={collapseScrollY}
         actions={barActions}
       />
-      <RNSafeAreaView style={[styles.safeArea, tabBarInset ? { paddingBottom: tabBarInset + 1 } : null]} edges={tabBarInset ? [] : ['bottom']}>
+      <RNSafeAreaView style={[styles.safeArea, tabBarContainerInset ? { paddingBottom: tabBarContainerInset + 1 } : null]} edges={tabBarInset ? [] : ['bottom']}>
         <View style={styles.container}>
 
 
@@ -1874,7 +1876,7 @@ export default function ChatGroupsListScreen() {
               contentContainerStyle={
                 listData.length === 0
                   ? styles.emptyListContainer
-                  : { paddingTop: 4, paddingBottom: 20 }
+                  : { paddingTop: 4, paddingBottom: 20 + tabBarScrollInset }
               }
               keyboardShouldPersistTaps="handled"
               initialNumToRender={12}

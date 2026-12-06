@@ -12,7 +12,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTabBarInset } from '../../navigation/tabBarInset';
+import { useTabBarInset, useTabBarContainerInset } from '../../navigation/tabBarInset';
 import { useNavigation, useRoute, useFocusEffect, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -46,6 +46,7 @@ export default function PortfoliosHubScreen() {
   const tokens = useDesignTokens();
   const insets = useSafeAreaInsets();
   const tabBarInset = useTabBarInset();
+  const tabBarContainerInset = useTabBarContainerInset();
   // כניסה אופטימיסטית: רשימת התיקים והתיק האחרון מהזיכרון (סינכרוני) / מהדיסק — בלי שלב שלד
   const cachedList = getJournalPortfolioList();
   const [portfolios, setPortfolios] = useState<Portfolio[] | null>(cachedList?.portfolios ?? null);
@@ -124,7 +125,7 @@ export default function PortfoliosHubScreen() {
         safeArea: { ...journalRtlRoot, backgroundColor: 'transparent' },
         loadingRoot: { ...journalRtlRoot, backgroundColor: 'transparent' },
         // התוכן נחתך מעל ה-safe area התחתון ולא נגלל מתחתיו
-        content: { flex: 1, minHeight: 0, backgroundColor: 'transparent', marginBottom: tabBarInset || insets.bottom, overflow: 'hidden' },
+        content: { flex: 1, minHeight: 0, backgroundColor: 'transparent', marginBottom: tabBarInset ? tabBarContainerInset : insets.bottom, overflow: 'hidden' },
         createBtn: {
           width: DRAWER_MENU_BUTTON_SIZE,
           height: DRAWER_MENU_BUTTON_SIZE,
@@ -134,7 +135,7 @@ export default function PortfoliosHubScreen() {
           justifyContent: 'center',
         },
       }),
-    [tokens, insets.bottom, tabBarInset]
+    [tokens, insets.bottom, tabBarInset, tabBarContainerInset]
   );
 
   if (portfolios === null) {

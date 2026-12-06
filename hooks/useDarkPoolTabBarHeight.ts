@@ -1,4 +1,5 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTabBarScrollInset } from '../navigation/tabBarInset';
 
 /** גובה pill הטאבים (ללא safe area וללא רצועת רקע אטומה מעל) */
 export const DARK_POOL_TAB_BAR_HEIGHT = 58;
@@ -19,5 +20,6 @@ export function useDarkPoolTabBarFrameHeight(): number {
  * אז נשאר רק מרווח קטן בסוף הרשימה.
  */
 export function useDarkPoolTabBarHeight(extra = 8): number {
-  return extra;
+  // iOS main tab: the content runs under the glass tab bar — its end clears it
+  return extra + useTabBarScrollInset();
 }

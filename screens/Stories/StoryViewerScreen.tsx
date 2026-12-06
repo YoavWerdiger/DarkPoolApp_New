@@ -1,6 +1,7 @@
 // expo-status-bar (לא StatusBar של RN): תואם מחזור החיים מבוסס scene של SDK 58 — ה-API הישן קרס בפרודקשן
 import { StatusBar } from 'expo-status-bar';
 import { LiquidGlassView } from '../../components/ui/liquidGlass';
+import { GlassBackdrop, glassBg } from '../../components/ui/GlassBackdrop';
 import { GlassFill } from '../../components/chat/addStory/storyEditorParts';
 import { StoryErrorBoundary } from '../../components/stories/StoryErrorFallback';
 import { ROOT_DIR } from '../../lib/i18n/direction';
@@ -836,12 +837,13 @@ function StoryViewerScreenInner() {
               <Eye size={18} color={designTokens.colors.text.primary} strokeWidth={2} />
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.actionBtnRound, { backgroundColor: designTokens.colors.background.cardSolid }]}
+              style={[styles.actionBtnRound, { backgroundColor: glassBg(designTokens.colors.background.cardSolid), overflow: 'hidden' }]}
               activeOpacity={0.8}
               onPress={openDeleteConfirm}
               accessibilityRole="button"
               accessibilityLabel={i18n.t('auto.screens__Stories__StoryViewerScreen.s4')}
             >
+              <GlassBackdrop radius={24} />
               <Trash2 size={19} color={designTokens.colors.danger.main} strokeWidth={2} />
             </TouchableOpacity>
           </View>

@@ -1,4 +1,5 @@
 import { AppSearchField } from '../../components/ui/AppSearchField';
+import { GlassBackdrop, glassBg as liquidBg } from '../../components/ui/GlassBackdrop';
 import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import React, { useCallback, useMemo, useState } from 'react';
@@ -313,7 +314,7 @@ export default function PortfoliosTab() {
           height: 46,
           borderRadius: 23,
           overflow: 'hidden',
-          backgroundColor: tokens.colors.background.navChrome,
+          backgroundColor: liquidBg(tokens.colors.background.navChrome),
           borderWidth: 0,
         },
         sortBtnInner: {
@@ -384,6 +385,7 @@ export default function PortfoliosTab() {
           accessibilityLabel={i18n.t('auto.screens__Portfolios__PortfoliosTab.s11')}
           style={styles.sortBtnWrap}
         >
+          <GlassBackdrop />
           <View style={styles.sortBtnInner}>
             <Ionicons
               name="filter"

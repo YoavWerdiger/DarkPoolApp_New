@@ -1447,32 +1447,18 @@ export default function BreakingNewsTab({
           direction: ROOT_DIR,
         }}
       >
-        <TouchableOpacity
-          onPress={openLiked}
-          activeOpacity={0.88}
-          accessibilityRole="button"
-          accessibilityLabel={i18n.t('auto.screens__News__BreakingNewsTab.s17')}
-          style={{ flexShrink: 0, zIndex: 2 }}
-        >
-          <UICard
-            variant="blur"
+        {/* Saved articles — the shared round button (Liquid Glass on iOS, the blur surface elsewhere) */}
+        <View style={{ flexShrink: 0, zIndex: 2 }}>
+          <DayNavBlurButton
+            onPress={openLiked}
+            size={46}
+            glass
             glassIntensity="subtle"
-            padding="none"
-            style={{
-              width: 46,
-              height: 46,
-              borderRadius: 23,
-              overflow: 'hidden',
-            }}
-            contentContainerStyle={{
-              flex: 1,
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
+            accessibilityLabel={i18n.t('auto.screens__News__BreakingNewsTab.s17')}
           >
             <Ionicons name="heart-outline" size={22} color={DesignTokens.colors.text.primary} />
-          </UICard>
-        </TouchableOpacity>
+          </DayNavBlurButton>
+        </View>
 
         <AppSearchField
           style={{ flex: 1, minWidth: 0 }}

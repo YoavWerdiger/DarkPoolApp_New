@@ -120,27 +120,13 @@ export function MainDrawerScreenHeader({
 
   // Tab-bar mode: no menu button any more → the big title on the right and the page's buttons on the left
   // in one row (a main page has no row above it)
-  // A page opened from «עוד»: the back button alone on its row, and the page's buttons sit with the title
+  // One row: [page buttons] ……… title [back — only on a page opened from «עוד»]
   if (USE_TAB_BAR && showPageTitle) {
     const hasActions = rightAccessory != null || titleAccessory != null;
     return (
       <View style={style}>
-        {showBack ? (
-          <View style={[styles.appHeader, row]}>
-            <View style={styles.appHeaderActionsMenu}>
-              <DayNavBlurButton
-                onPress={() => navigation.goBack()}
-                size={DRAWER_MENU_BUTTON_SIZE}
-                glassIntensity="subtle"
-                accessibilityLabel={i18n.t('auto.components__chat__ChatScreenShell.s1')}
-              >
-                <Ionicons name={dirIcon('chevron-forward')} size={24} color={tokens.colors.text.primary} />
-              </DayNavBlurButton>
-            </View>
-          </View>
-        ) : null}
         <View
-          style={[styles.pageTitleWrap, !showBack && styles.compactWrap]}
+          style={[styles.pageTitleWrap, styles.compactWrap]}
           accessibilityRole="header"
           accessibilityLabel={title}
         >
@@ -154,6 +140,17 @@ export function MainDrawerScreenHeader({
             <Text style={[styles.pageTitle, styles.pageTitleFlex, { color: tokens.colors.text.primary }]} numberOfLines={1}>
               {title}
             </Text>
+            {/* A page opened from «עוד»: back sits right before the title, on the reading edge */}
+            {showBack ? (
+              <DayNavBlurButton
+                onPress={() => navigation.goBack()}
+                size={DRAWER_MENU_BUTTON_SIZE}
+                glassIntensity="subtle"
+                accessibilityLabel={i18n.t('auto.components__chat__ChatScreenShell.s1')}
+              >
+                <Ionicons name={dirIcon('chevron-forward')} size={24} color={tokens.colors.text.primary} />
+              </DayNavBlurButton>
+            ) : null}
           </View>
           {subtitleNode('right')}
         </View>

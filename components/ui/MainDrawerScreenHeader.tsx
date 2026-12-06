@@ -130,28 +130,44 @@ export function MainDrawerScreenHeader({
           accessibilityRole="header"
           accessibilityLabel={title}
         >
-          <View style={styles.pageTitleRow}>
-            {hasActions ? (
-              <View style={styles.compactActions}>
-                {rightAccessory}
-                {titleAccessory}
+          {showBack ? (
+            // A page opened from «עוד» — like WhatsApp: back (right) and the page's buttons (left) in the top
+            // row, the page's large title on its own row under the back button
+            <>
+              <View style={[styles.pageTitleRow, styles.backRow]}>
+                {hasActions ? (
+                  <View style={styles.compactActions}>
+                    {rightAccessory}
+                    {titleAccessory}
+                  </View>
+                ) : null}
+                <View style={styles.pageTitleFlex} />
+                <DayNavBlurButton
+                  onPress={() => navigation.goBack()}
+                  size={DRAWER_MENU_BUTTON_SIZE}
+                  glassIntensity="subtle"
+                  accessibilityLabel={i18n.t('auto.components__chat__ChatScreenShell.s1')}
+                >
+                  <Ionicons name={dirIcon('chevron-forward')} size={24} color={tokens.colors.text.primary} />
+                </DayNavBlurButton>
               </View>
-            ) : null}
-            <Text style={[styles.pageTitle, styles.pageTitleFlex, { color: tokens.colors.text.primary }]} numberOfLines={1}>
-              {title}
-            </Text>
-            {/* A page opened from «עוד»: back sits right before the title, on the reading edge */}
-            {showBack ? (
-              <DayNavBlurButton
-                onPress={() => navigation.goBack()}
-                size={DRAWER_MENU_BUTTON_SIZE}
-                glassIntensity="subtle"
-                accessibilityLabel={i18n.t('auto.components__chat__ChatScreenShell.s1')}
-              >
-                <Ionicons name={dirIcon('chevron-forward')} size={24} color={tokens.colors.text.primary} />
-              </DayNavBlurButton>
-            ) : null}
-          </View>
+              <Text style={[styles.pageTitle, { color: tokens.colors.text.primary }]} numberOfLines={1}>
+                {title}
+              </Text>
+            </>
+          ) : (
+            <View style={styles.pageTitleRow}>
+              {hasActions ? (
+                <View style={styles.compactActions}>
+                  {rightAccessory}
+                  {titleAccessory}
+                </View>
+              ) : null}
+              <Text style={[styles.pageTitle, styles.pageTitleFlex, { color: tokens.colors.text.primary }]} numberOfLines={1}>
+                {title}
+              </Text>
+            </View>
+          )}
           {subtitleNode('right')}
         </View>
         {section != null ? (
@@ -304,6 +320,9 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>, inRtlTree: boo
     },
     pageTitleFlex: {
       flex: 1,
+    },
+    backRow: {
+      marginBottom: APP_LAYOUT.stackGapSmall,
     },
     compactWrap: {
       // Breathing room under the status bar (the old menu row used to give it)

@@ -185,6 +185,8 @@ const styles = StyleSheet.create({
   },
   largeText: {
     flex: 1,
+    // Hebrew glyphs sit high in the 38pt line box — nudge to the buttons' optical center
+    transform: [{ translateY: 9 }],
     textAlign: 'right',
     writingDirection: TEXT_DIR,
   },

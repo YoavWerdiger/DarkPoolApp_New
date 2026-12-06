@@ -14,6 +14,7 @@ import { SUBSCRIPTION_PLANS } from '../../services/paymentService';
 import { useAuth } from '../../context/AuthContext';
 import { appQueryKeys } from '../../lib/appQueryKeys';
 import { HapticFeedback } from '../../utils/hapticFeedback';
+import { rootNavigationRef } from '../../navigation/rootNavigationRef';
 
 type PlanKey = keyof typeof SUBSCRIPTION_PLANS;
 
@@ -37,7 +38,7 @@ function resolvePlanName(planId?: string, planName?: string): string {
 
 /**
  * מסך חגיגי אחרי תשלום/שדרוג מוצלח — בסגנון "הכל מוכן!" מההרשמה.
- * CTA יחיד → Billing (מנוי וחיובים), בלי חזרה ל-PlanPicker.
+ * CTA יחיד → לאפליקציה (הקהילה), בלי חזרה ל-PlanPicker / תשלום. פרטי המנוי נשארים בפרופיל.
  */
 export default function SubscriptionWelcomeScreen({
   navigation,
@@ -79,23 +80,24 @@ export default function SubscriptionWelcomeScreen({
     ]).start();
   }, [badgeScale, contentOpacity]);
 
-  const goToBilling = useCallback(() => {
+  const goToApp = useCallback(() => {
     void HapticFeedback.medium();
-    navigation.reset({
-      index: 1,
-      routes: [{ name: 'ProfileMain' }, { name: 'Billing' }],
-    });
+    if (rootNavigationRef.isReady()) {
+      (rootNavigationRef.navigate as (n: string, p?: object) => void)('Main', { screen: 'Chat' });
+      return;
+    }
+    navigation.reset({ index: 0, routes: [{ name: 'ProfileMain' }] });
   }, [navigation]);
 
   // חסימת back ל-Plans/Checkout — רק דרך ה-CTA
   useFocusEffect(
     useCallback(() => {
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        goToBilling();
+        goToApp();
         return true;
       });
       return () => sub.remove();
-    }, [goToBilling])
+    }, [goToApp])
   );
 
   return (
@@ -106,7 +108,7 @@ export default function SubscriptionWelcomeScreen({
       showClose={false}
       showBack={false}
       footer={
-        <OnboardingButton title={i18n.t('auto.screens__Profile__SubscriptionWelcomeScreen.s2')} onPress={goToBilling} />
+        <OnboardingButton title={i18n.t('auto.screens__Profile__SubscriptionWelcomeScreen.s2')} onPress={goToApp} />
       }
     >
       <View style={styles.centered}>

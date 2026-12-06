@@ -474,6 +474,8 @@ function AppContent() {
                       sheetAllowedDetents: 'fitToContents',
                       sheetGrabberVisible: true,
                       sheetCornerRadius: 28,
+                      // iOS 26: the sheet's own glass shows through
+                      contentStyle: { backgroundColor: 'transparent' },
                       headerShown: false,
                     }}
                   />

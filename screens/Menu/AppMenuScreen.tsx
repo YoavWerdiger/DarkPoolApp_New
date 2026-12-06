@@ -1,8 +1,7 @@
 /**
  * «עוד» — the sheet opened from the detached round button in the tab bar.
  * Profile card on top, the tools that aren't tabs as a 3×2 grid of tiles (big icon in a circle + name, like a
- * control center — fast to scan), and settings / support as a quiet row at the bottom.
- * Presented as a native form sheet sized to its content.
+ * control center — fast to scan). A native form sheet sized to its content, on the system glass (no own background).
  */
 import React, { useCallback, useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -17,6 +16,7 @@ import { formatActiveSince } from '../../navigation/MainTabs';
 import { useAuth } from '../../context/AuthContext';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { APP_LAYOUT } from '../../components/ui/appLayout';
+import { appPhysicalRightText } from '../../components/ui/appType';
 import { UserNameRow, badgeSizeForLineHeight } from '../../components/ui/badges/UserBadges';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 
@@ -117,26 +117,6 @@ export default function AppMenuScreen() {
         ))}
       </View>
 
-      <View style={styles.footer}>
-        <TouchableOpacity
-          onPress={() => go('Profile', { screen: 'Settings' })}
-          style={styles.footerBtn}
-        activeOpacity={0.7}
-          accessibilityRole="button"
-        >
-          <Ionicons name="settings-outline" size={18} color={tokens.colors.text.secondary} />
-          <Text style={styles.footerLabel}>{i18n.t('drawer.menuSettings')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => go('Profile', { screen: 'ContactSupport' })}
-          style={styles.footerBtn}
-        activeOpacity={0.7}
-          accessibilityRole="button"
-        >
-          <Ionicons name="help-circle-outline" size={18} color={tokens.colors.text.secondary} />
-          <Text style={styles.footerLabel}>{i18n.t('drawer.menuSupport')}</Text>
-        </TouchableOpacity>
-      </View>
     </View>
   );
 }
@@ -145,7 +125,6 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
   return StyleSheet.create({
     root: {
       direction: UI_DIR,
-      backgroundColor: tokens.colors.background.primary,
       paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
       paddingTop: 28,
       gap: 24,
@@ -170,13 +149,13 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       lineHeight: 22,
       fontWeight: '600',
       color: tokens.colors.text.primary,
-      textAlign: 'right',
+      ...appPhysicalRightText,
     },
     profileMeta: {
       fontSize: 13,
       lineHeight: 18,
       color: tokens.colors.text.secondary,
-      textAlign: 'right',
+      ...appPhysicalRightText,
     },
     grid: {
       flexDirection: 'row',
@@ -202,25 +181,6 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       fontWeight: '500',
       color: tokens.colors.text.primary,
       textAlign: 'center',
-    },
-    footer: {
-      flexDirection: 'row',
-      gap: 10,
-    },
-    footerBtn: {
-      flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: 8,
-      height: 46,
-      borderRadius: 23,
-      backgroundColor: tokens.colors.background.cardSolid,
-    },
-    footerLabel: {
-      fontSize: 15,
-      fontWeight: '500',
-      color: tokens.colors.text.secondary,
     },
   });
 }

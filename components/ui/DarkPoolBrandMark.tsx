@@ -1,5 +1,5 @@
 /**
- * DarkPool logo — the green wordmark with the bull & bear mark beside it, exactly as on the membership card.
+ * DarkPool logo — the green wordmark (right) with the bull & bear mark (left), the membership card's assets.
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -15,18 +15,18 @@ export function DarkPoolBrandMark({ height = 40 }: { height?: number }) {
   const wordH = height / 2;
   return (
     <View style={styles.row} accessibilityLabel="DarkPool">
-      <Image source={WORDMARK} style={{ height: wordH, width: wordH * (637 / 64) }} contentFit="contain" />
       <Image
         source={MARK}
         style={{ height, width: height * (215 / 158) }}
         contentFit="contain"
         tintColor={WORDMARK_GREEN}
       />
+      <Image source={WORDMARK} style={{ height: wordH, width: wordH * (637 / 64) }} contentFit="contain" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // Physical order like the card: wordmark, then the mark on the right edge
+  // Physical order: the bull & bear on the left, the wordmark on the right (reading edge)
   row: { direction: 'ltr', flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

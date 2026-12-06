@@ -1619,7 +1619,7 @@ export default function ChatGroupsListScreen() {
       <LargeTitle
         title={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s45')}
         actions={barActions}
-        brand={<DarkPoolBrandMark height={32} />}
+        brand={<DarkPoolBrandMark height={36} />}
       />
           {/* שורת סטטוסים */}
           <View style={styles.statusRow}>

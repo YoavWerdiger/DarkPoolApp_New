@@ -10,6 +10,7 @@ import { useDesignTokens } from './DesignTokens';
 import { APP_TYPE } from './appType';
 import { IS_RTL_UI } from '../../lib/i18n/direction';
 import { HapticFeedback } from '../../utils/hapticFeedback';
+import { LiquidGlassView } from './liquidGlass';
 
 export type SegmentedTabOption<K extends string> = { id: K; label: string };
 
@@ -58,7 +59,14 @@ export function SegmentedTabs<K extends string>({
   // style חיצוני = מיקום/שוליים בלבד (עטיפה) — לא דורס את כיוון המסילה
   return (
     <View style={style}>
-    <View style={[styles.track, { backgroundColor: tokens.colors.background.tertiary }]} accessibilityRole="tablist">
+    <View
+      style={[styles.track, { backgroundColor: LiquidGlassView ? 'transparent' : tokens.colors.background.tertiary }]}
+      accessibilityRole="tablist"
+    >
+      {/* iOS Liquid Glass, stage 3: the track is glass; the sliding highlight stays a solid capsule */}
+      {LiquidGlassView ? (
+        <LiquidGlassView pointerEvents="none" glassEffectStyle="regular" style={[StyleSheet.absoluteFill, { borderRadius: 999 }]} />
+      ) : null}
       {/* שכבה פיזית (ltr): ה-x של onLayout תמיד משמאל */}
       <View style={styles.highlightLayer} pointerEvents="none">
         {measured ? (

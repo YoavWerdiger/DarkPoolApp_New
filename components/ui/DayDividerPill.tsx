@@ -20,6 +20,7 @@ import {
 import { useDesignTokens } from './DesignTokens';
 import { chromeSurfaceFill } from './chromeControl';
 import { HapticFeedback } from '../../utils/hapticFeedback';
+import { LiquidGlassView } from './liquidGlass';
 import { SlidingIndicatorLayer, useSlidingIndicator, type SlidingIndicator } from './SlidingIndicator';
 import { ScrollView } from 'react-native';
 
@@ -67,7 +68,8 @@ export function DayDividerPill({
   const flatStyle = StyleSheet.flatten(style) as ViewStyle | undefined;
   const radius =
     (flatStyle?.borderRadius as number | undefined) ?? tokens.borderRadius.lg;
-  const baseFill = chromeSurfaceFill(tokens);
+  // iOS Liquid Glass, stage 3: an unselected chip is glass (a layer behind it); the selected one stays solid
+  const baseFill = LiquidGlassView ? 'rgba(0,0,0,0)' : chromeSurfaceFill(tokens);
 
   // מושן: מעבר צבע לבחירה (מילוי + טקסט) ולחיצה שמתכווצת קלות — בכל הצ'יפים באפליקציה
   const reduceMotion = useReducedMotion();
@@ -119,6 +121,13 @@ export function DayDividerPill({
         staticFace,
       ]}
     >
+      {LiquidGlassView && !selected ? (
+        <LiquidGlassView
+          pointerEvents="none"
+          glassEffectStyle="regular"
+          style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
+        />
+      ) : null}
       {typeof children === 'string' ? (
         <Animated.Text
           style={[styles.text, selected && styles.textSelected, instantSelection ? null : textAnim]}

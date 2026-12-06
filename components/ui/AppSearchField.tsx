@@ -4,6 +4,7 @@
  */
 import React, { forwardRef } from 'react';
 import {
+  ActivityIndicator,
   Pressable,
   StyleSheet,
   TextInput,
@@ -28,13 +29,15 @@ export type AppSearchFieldProps = Omit<TextInputProps, 'style'> & {
   onClear?: () => void;
   /** מיקום / שוליים של התיבה */
   style?: StyleProp<ViewStyle>;
+  /** טעינת תוצאות — ספינר קטן ליד הזכוכית */
+  loading?: boolean;
   /** רכיב הקלט — BottomSheetTextInput בתוך שיט של gorhom */
   InputComponent?: React.ComponentType<any>;
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const AppSearchField = forwardRef<any, AppSearchFieldProps>(function AppSearchField(
-  { value, onChangeText, onClear, style, InputComponent = TextInput, placeholder, ...inputProps },
+  { value, onChangeText, onClear, style, loading = false, InputComponent = TextInput, placeholder, ...inputProps },
   ref,
 ) {
   const tokens = useDesignTokens();
@@ -47,7 +50,11 @@ export const AppSearchField = forwardRef<any, AppSearchFieldProps>(function AppS
       ]}
     >
       {/* זכוכית בקצה, ה־X לידה, הטקסט ממלא ומיושר לימין — כמו חיפוש הקבוצות */}
-      <Ionicons name="search" size={18} color={tokens.colors.text.secondary} />
+      {loading ? (
+        <ActivityIndicator size="small" color={tokens.colors.text.tertiary} style={styles.icon} />
+      ) : (
+        <Ionicons name="search" size={18} color={tokens.colors.text.secondary} style={styles.icon} />
+      )}
       {value.length > 0 ? (
         <Pressable
           onPress={onClear ?? (() => onChangeText(''))}
@@ -86,6 +93,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderWidth: 0,
   },
+  icon: { width: 18 },
   input: {
     flex: 1,
     fontSize: APP_TYPE.body.fontSize,

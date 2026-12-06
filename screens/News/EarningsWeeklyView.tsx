@@ -1,4 +1,5 @@
-import { ROOT_DIR, UI_DIR, dirIcon } from '../../lib/i18n/direction';
+import { AppSearchField } from '../../components/ui/AppSearchField';
+import { UI_DIR, dirIcon } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { appLocale } from '../../lib/i18n/locale';
@@ -8,14 +9,11 @@ import {
   Text,
   FlatList,
   Pressable,
-  TouchableOpacity,
   StyleSheet,
   Animated,
-  TextInput,
   ScrollView,
 } from 'react-native';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
-import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
 import { Sun, Moon, ChevronUp, Search } from '../../components/ui/icons';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
@@ -23,7 +21,6 @@ import UICard from '../../components/ui/UICard';
 import UIButton from '../../components/ui/UIButton';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
 import { APP_TYPE } from '../../components/ui/appType';
-import { formFieldShellStyle } from '../../components/ui/formControl';
 import { DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
 import { TickerLogo, prefetchTickerLogos } from '../../components/ui/TickerLogo';
 import { SkeletonBox, SkeletonLine } from '../../components/ui/SkeletonLoader';
@@ -675,61 +672,15 @@ const EarningsWeeklyView: React.FC<EarningsWeeklyViewProps> = ({
   const renderSearchBar = useCallback(
     () => (
       <View style={{ paddingHorizontal: screenPad, paddingTop: APP_LAYOUT.stackGapSmall }}>
-        {/* שדה חיפוש של הטופו — כמו ב«חקור» וב«טיקרים» (formFieldShellStyle, 52) */}
-        <View
-          style={[
-            formFieldShellStyle({ tokens: DesignTokens, focused: false, multiline: false }),
-            { borderRadius: DesignTokens.borderRadius.search },
-          ]}
-        >
-          <View
-            style={{
-              flexDirection: 'row-reverse',
-              alignItems: 'center',
-              paddingHorizontal: 16,
-              minHeight: 52,
-              gap: APP_LAYOUT.stackGapSmall,
-            }}
-          >
-            {searchQuery.length > 0 ? (
-              <TouchableOpacity
-                onPress={clearSearch}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                accessibilityRole="button"
-                accessibilityLabel={i18n.t('auto.screens__News__EarningsWeeklyView.s6')}
-              >
-                <Ionicons name="close-circle" size={20} color={DesignTokens.colors.text.tertiary} />
-              </TouchableOpacity>
-            ) : (
-              <View style={{ width: 20 }} />
-            )}
-            <TextInput
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder={i18n.t('auto.screens__News__EarningsWeeklyView.s7')}
-              placeholderTextColor={DesignTokens.colors.text.tertiary}
-                style={{
-                  flex: 1,
-                  ...APP_TYPE.body,
-                  color: DesignTokens.colors.text.primary,
-                  textAlign: 'right',
-                  writingDirection: TEXT_DIR,
-                  paddingVertical: 8,
-                }}
-              returnKeyType="search"
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="off"
-              clearButtonMode="never"
-              accessibilityLabel={i18n.t('auto.screens__News__EarningsWeeklyView.s8')}
-            />
-            {searchLoading && isSearchMode ? (
-              <ActivityIndicator size="small" color={DesignTokens.colors.text.tertiary} />
-            ) : (
-              <Ionicons name="search" size={18} color={DesignTokens.colors.text.secondary} />
-            )}
-          </View>
-        </View>
+        <AppSearchField
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          onClear={clearSearch}
+          loading={searchLoading && isSearchMode}
+          placeholder={i18n.t('auto.screens__News__EarningsWeeklyView.s7')}
+          autoComplete="off"
+          accessibilityLabel={i18n.t('auto.screens__News__EarningsWeeklyView.s8')}
+        />
       </View>
     ),
     [screenPad, searchQuery, clearSearch, DesignTokens, searchLoading, isSearchMode],

@@ -1,8 +1,8 @@
 import i18n from '../../lib/i18n';
+import { AppSearchField } from '../../components/ui/AppSearchField';
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useState, useCallback, useMemo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, TextInput, ScrollView } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
@@ -23,17 +23,14 @@ import { appQueryKeys } from '../../lib/appQueryKeys';
 import { EmptyState } from '../../components/ui/EmptyState';
 import {
   JOURNAL_LAYOUT,
-  JOURNAL_TYPE,
   journalBodyTextStyle,
   journalCardMetricLabelStyle,
   journalCardMetricValueSecondaryStyle,
-  journalPhysicalRightText,
   journalRow,
   journalRtlContent,
   journalSectionTitleStyle,
 } from './journalLayout';
 import { FlashList } from '@shopify/flash-list';
-import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
 import { formatDate } from '../../utils/format/date';
 export type { Trade } from './tradeTypes';
@@ -211,7 +208,6 @@ export default function TradesListTab() {
   }, [filteredTrades]);
 
 
-  const placeholderColor = whiteAlpha(0.4);
   const pnlColor =
     summary && summary.totalPnl >= 0
       ? DesignTokens.colors.primary.main
@@ -302,52 +298,17 @@ export default function TradesListTab() {
   return (
     <View style={[styles.container, styles.rtlRoot]}>
       <View style={styles.searchSection}>
-        <View accessibilityRole="search">
-        <DayDividerPill
-          style={[styles.searchPill, { backgroundColor: DesignTokens.colors.background.cardSolid }]}
-          contentContainerStyle={styles.searchPillContent}
+        <AppSearchField
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          onClear={() => {
+            void HapticFeedback.selection();
+            setSearchQuery('');
+          }}
+          placeholder={i18n.t('auto.screens__Journal__TradesListTab.s10')}
+          autoCapitalize="characters"
           accessibilityLabel={i18n.t('auto.screens__Journal__TradesListTab.s9')}
-        >
-          <View style={styles.searchLeadingIcon} pointerEvents="none" accessibilityElementsHidden>
-            <Ionicons
-              name="search"
-              size={20}
-              color={DesignTokens.colors.text.tertiary}
-            />
-          </View>
-          <TextInput
-            style={styles.searchInput}
-            placeholder={i18n.t('auto.screens__Journal__TradesListTab.s10')}
-            placeholderTextColor={placeholderColor}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            textAlign="right"
-            returnKeyType="search"
-            autoCorrect={false}
-            autoCapitalize="characters"
-            clearButtonMode="never"
-            accessibilityLabel={i18n.t('auto.screens__Journal__TradesListTab.s9')}
-          />
-          {q.length > 0 ? (
-            <TouchableOpacity
-              onPress={() => {
-                void HapticFeedback.selection();
-                setSearchQuery('');
-              }}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              style={styles.clearSearchBtn}
-              accessibilityRole="button"
-              accessibilityLabel={i18n.t('auto.screens__Journal__TradesListTab.s11')}
-            >
-              <Ionicons
-                name="close-circle"
-                size={22}
-                color={DesignTokens.colors.text.secondary}
-              />
-            </TouchableOpacity>
-          ) : null}
-        </DayDividerPill>
-        </View>
+        />
       </View>
 
       {loading && trades.length === 0 ? (
@@ -433,40 +394,11 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>, mainTabsHeight
     marginTop: tokens.spacing.xs,
     marginBottom: tokens.spacing.md,
   },
-  searchPill: {
-    width: '100%',
-    minHeight: 50,
-    borderRadius: tokens.borderRadius['3xl'],
-  },
-  searchPillContent: {
-    ...journalRow,
-    alignItems: 'center',
-    minHeight: 50,
-    paddingVertical: 4,
-    paddingHorizontal: 4,
-    paddingLeft: 10,
-    gap: 4,
-  },
-  searchLeadingIcon: {
-    paddingHorizontal: 6,
-  },
-  searchInput: {
-    flex: 1,
-    minWidth: 0,
-    ...journalPhysicalRightText,
-    fontSize: JOURNAL_TYPE.body.fontSize,
-    fontWeight: JOURNAL_TYPE.body.fontWeight,
-    lineHeight: JOURNAL_TYPE.body.lineHeight,
-    color: tokens.colors.text.primary,
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-  },
-  clearSearchBtn: {
-    padding: 4,
-    flexShrink: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+
+
+
+
+
   listWrap: {
     flex: 1,
     minHeight: 0,

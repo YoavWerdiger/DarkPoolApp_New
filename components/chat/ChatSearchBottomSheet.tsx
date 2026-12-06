@@ -1,16 +1,14 @@
+import { AppSearchField } from '../ui/AppSearchField';
 import { UI_DIR, dirIcon } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
-  TextInput,
   FlatList,
   StyleSheet,
   Pressable,
-  Platform,
 } from 'react-native';
-import { ActivityIndicator } from '../ui/AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
 import { useBottomSheetClose } from '../ui/BottomSheet/BottomSheet';
 import { useDesignTokens } from '../ui/DesignTokens';
@@ -179,7 +177,6 @@ export default function ChatSearchBottomSheet({
     );
   };
 
-  const canSearch = searchTerm.trim().length > 0 && !isSearching;
 
   const resultsBody = useMemo(() => {
     if (isSearching) {
@@ -236,60 +233,17 @@ export default function ChatSearchBottomSheet({
           <View style={styles.headerSideSpacer} />
         </View>
 
-        <View
-          style={[
-            styles.searchShell,
-            {
-              backgroundColor: tokens.colors.background.cardSolid,
-              borderColor: tokens.colors.border.divider,
-            },
-          ]}
-        >
-          <View style={styles.searchRow}>
-            <Ionicons name="search" size={18} color={tokens.colors.text.tertiary} />
-            <TextInput
-              ref={searchInputRef}
-              style={[styles.searchInput, { color: tokens.colors.text.primary }]}
-              placeholder={i18n.t('auto.components__chat__ChatSearchBottomSheet.s11')}
-              placeholderTextColor={tokens.colors.text.tertiary}
-              value={searchTerm}
-              onChangeText={(text) => setSearchTerm(sanitizeSearchInput(text))}
-              onSubmitEditing={() => void handleSearch()}
-              returnKeyType="search"
-              autoCapitalize="none"
-              autoCorrect={false}
-              textContentType="none"
-            />
-            {searchTerm.length > 0 ? (
-              <Pressable
-                onPress={handleClear}
-                hitSlop={8}
-                style={({ pressed }) => pressed && { opacity: 0.6 }}
-              >
-                <Ionicons name="close-circle" size={18} color={tokens.colors.text.tertiary} />
-              </Pressable>
-            ) : null}
-            <Pressable
-              onPress={() => void handleSearch()}
-              disabled={!canSearch}
-              style={({ pressed }) => [
-                styles.searchAction,
-                !canSearch && styles.searchActionDisabled,
-                pressed && canSearch && { opacity: 0.85 },
-              ]}
-            >
-              {isSearching ? (
-                <ActivityIndicator size="small" color={tokens.colors.text.inverse} />
-              ) : (
-                <Ionicons
-                  name="search"
-                  size={17}
-                  color={canSearch ? tokens.colors.text.inverse : tokens.colors.text.tertiary}
-                />
-              )}
-            </Pressable>
-          </View>
-        </View>
+        <AppSearchField
+          ref={searchInputRef}
+          style={styles.searchShell}
+          value={searchTerm}
+          onChangeText={(text) => setSearchTerm(sanitizeSearchInput(text))}
+          onClear={handleClear}
+          onSubmitEditing={() => void handleSearch()}
+          loading={isSearching}
+          placeholder={i18n.t('auto.components__chat__ChatSearchBottomSheet.s11')}
+          textContentType="none"
+        />
 
         <View style={styles.resultsWrap}>{resultsBody}</View>
       </View>
@@ -338,39 +292,6 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
     searchShell: {
       marginTop: 14,
       marginBottom: 12,
-      borderRadius: tokens.borderRadius.search,
-      overflow: 'hidden',
-      paddingHorizontal: 14,
-      paddingVertical: 4,
-      borderWidth: StyleSheet.hairlineWidth,
-    },
-    searchRow: {
-      flexDirection: 'row',
-      direction: UI_DIR,
-      alignItems: 'center',
-      gap: 10,
-      minHeight: 44,
-    },
-    searchInput: {
-      flex: 1,
-      ...appPhysicalRightText,
-      fontSize: APP_TYPE.body.fontSize,
-      lineHeight: APP_TYPE.body.lineHeight,
-      paddingVertical: Platform.OS === 'ios' ? 10 : 8,
-      backgroundColor: 'transparent',
-    },
-    searchAction: {
-      width: 34,
-      height: 34,
-      borderRadius: 17,
-      backgroundColor: tokens.colors.primary.lightCta,
-      alignItems: 'center',
-      justifyContent: 'center',
-      flexShrink: 0,
-    },
-    searchActionDisabled: {
-      backgroundColor: tokens.colors.background.tertiary,
-      opacity: 1,
     },
     resultsWrap: {
       flex: 1,

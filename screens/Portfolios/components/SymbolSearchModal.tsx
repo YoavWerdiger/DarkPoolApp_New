@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   Pressable,
 } from "react-native";
+import { AppSearchField } from '../../../components/ui/AppSearchField';
 import { ActivityIndicator } from '../../../components/ui/AppSpinner';
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -47,14 +48,12 @@ export function SymbolSearchModal({ visible, onClose, onSelect }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SymbolSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
-  const [focused, setFocused] = useState(false);
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!visible) {
       setQuery("");
       setResults([]);
-      setFocused(false);
     }
   }, [visible]);
 
@@ -108,23 +107,6 @@ export function SymbolSearchModal({ visible, onClose, onSelect }: Props) {
           paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
           paddingTop: APP_LAYOUT.stackGapSmall,
           paddingBottom: APP_LAYOUT.stackGapSmall,
-        },
-        searchInner: {
-          flexDirection: "row-reverse",
-          alignItems: "center",
-          minHeight: 52,
-          paddingHorizontal: 16,
-          gap: APP_LAYOUT.stackGapSmall,
-          borderRadius: tokens.borderRadius.search,
-          borderWidth: 0,
-          ...formFieldShellStyle({ tokens, focused, multiline: false }),
-        },
-        searchInput: {
-          ...APP_TYPE.body,
-          ...appPhysicalRightText,
-          flex: 1,
-          color: tokens.colors.text.primary,
-          padding: 0,
         },
         list: {
           flex: 1,
@@ -203,7 +185,7 @@ export function SymbolSearchModal({ visible, onClose, onSelect }: Props) {
           alignItems: "center",
         },
       }),
-    [tokens, focused],
+    [tokens],
   );
 
   return (
@@ -237,46 +219,22 @@ export function SymbolSearchModal({ visible, onClose, onSelect }: Props) {
             </View>
 
             <View style={styles.searchWrap}>
-              <View style={styles.searchInner}>
-                <Ionicons
-                  name="search"
-                  size={18}
-                  color={tokens.colors.text.secondary}
-                />
-                <TextInput
-                  style={styles.searchInput}
-                  value={query}
-                  onChangeText={setQuery}
-                  onFocus={() => setFocused(true)}
-                  onBlur={() => setFocused(false)}
-                  placeholder={i18n.t('auto.screens__Portfolios__components__SymbolSearchModal.s3')}
-                  placeholderTextColor={tokens.colors.text.tertiary}
-                  keyboardAppearance={
-                    (tokens.colors.background.primary as string) === LIGHT_CANVAS
-                      ? "light"
-                      : "dark"
-                  }
-                  autoFocus
-                  autoCapitalize="characters"
-                  autoCorrect={false}
-                  returnKeyType="search"
-                />
-                {query ? (
-                  <TouchableOpacity
-                    onPress={() => {
-                      void HapticFeedback.selection();
-                      setQuery("");
-                    }}
-                    hitSlop={10}
-                  >
-                    <Ionicons
-                      name="close-circle"
-                      size={18}
-                      color={tokens.colors.text.secondary}
-                    />
-                  </TouchableOpacity>
-                ) : null}
-              </View>
+              <AppSearchField
+                value={query}
+                onChangeText={setQuery}
+                onClear={() => {
+                  void HapticFeedback.selection();
+                  setQuery("");
+                }}
+                placeholder={i18n.t('auto.screens__Portfolios__components__SymbolSearchModal.s3')}
+                keyboardAppearance={
+                  (tokens.colors.background.primary as string) === LIGHT_CANVAS
+                    ? "light"
+                    : "dark"
+                }
+                autoFocus
+                autoCapitalize="characters"
+              />
             </View>
 
             {loading ? (

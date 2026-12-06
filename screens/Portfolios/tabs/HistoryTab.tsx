@@ -1,4 +1,5 @@
-import { ROOT_DIR, UI_DIR } from '../../../lib/i18n/direction';
+import { AppSearchField } from '../../../components/ui/AppSearchField';
+import { UI_DIR } from '../../../lib/i18n/direction';
 import i18n from '../../../lib/i18n';
 import { JournalListSkeleton } from '../../../components/ui/SkeletonLoader';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -6,10 +7,7 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
-  TextInput,
 } from 'react-native';
-import { ActivityIndicator } from '../../../components/ui/AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
 import UICard from '../../../components/ui/UICard';
 import { useDesignTokens } from '../../../components/ui/DesignTokens';
@@ -23,7 +21,6 @@ import ExportTradeImage, {
   type ExportableTrade,
 } from '../../../components/Journal/ExportTradeImage';
 import {
-  journalPhysicalRightText,
   journalSectionSubtitleStyle,
   journalSectionTitleStyle,
 } from '../../Journal/journalLayout';
@@ -112,24 +109,6 @@ export default function HistoryTab({ portfolioId, refreshKey, hideEmpty, onHasTr
           paddingHorizontal: 30,
         },
         searchRow: { marginBottom: 10 },
-        searchCardWrap: { borderRadius: tokens.borderRadius.search, overflow: 'hidden' },
-        searchInner: {
-          direction: ROOT_DIR,
-          flexDirection: 'row',
-          alignItems: 'center',
-          paddingHorizontal: 12,
-          minHeight: 40,
-        },
-        searchTextInput: {
-          flex: 1,
-          marginHorizontal: 8,
-          color: tokens.colors.text.primary,
-          ...journalPhysicalRightText,
-          fontSize: 15,
-          fontWeight: '400',
-          lineHeight: 22,
-          paddingVertical: 4,
-        },
         emptyResults: {
           alignItems: 'center',
           paddingTop: 28,
@@ -172,47 +151,16 @@ export default function HistoryTab({ portfolioId, refreshKey, hideEmpty, onHasTr
   return (
     <View style={layoutStyles.root}>
       <View style={layoutStyles.searchRow}>
-        <UICard
-          variant="soft"
-          glassIntensity="light"
-          padding="none"
-          style={layoutStyles.searchCardWrap}
-        >
-          <View style={layoutStyles.searchInner}>
-            <Ionicons
-              name="search"
-              size={18}
-              color={tokens.colors.text.tertiary}
-            />
-            <TextInput
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder={i18n.t('auto.screens__Portfolios__tabs__HistoryTab.s3')}
-              placeholderTextColor={tokens.colors.text.tertiary}
-              style={layoutStyles.searchTextInput}
-              returnKeyType="search"
-              autoCapitalize="characters"
-              autoCorrect={false}
-            />
-            {hasQuery ? (
-              <TouchableOpacity
-                onPress={() => {
-                  void HapticFeedback.selection();
-                  setSearchQuery('');
-                }}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              >
-                <Ionicons
-                  name="close-circle"
-                  size={20}
-                  color={tokens.colors.text.tertiary}
-                />
-              </TouchableOpacity>
-            ) : (
-              <View style={{ width: 20 }} />
-            )}
-          </View>
-        </UICard>
+        <AppSearchField
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          onClear={() => {
+            void HapticFeedback.selection();
+            setSearchQuery('');
+          }}
+          placeholder={i18n.t('auto.screens__Portfolios__tabs__HistoryTab.s3')}
+          autoCapitalize="characters"
+        />
       </View>
 
       {filteredTrades.length === 0 ? (

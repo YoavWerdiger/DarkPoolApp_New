@@ -1,17 +1,16 @@
-import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
+import { AppSearchField } from '../ui/AppSearchField';
+import { UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
   SectionList,
   StyleSheet,
   Platform,
   useWindowDimensions,
 } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { useDesignTokens } from '../ui/DesignTokens';
@@ -19,12 +18,11 @@ import { ChatSheetTopoHeader, useChatSheetDismiss, useChatSheetStyles } from './
 import BottomSheet from '../ui/BottomSheet/BottomSheet';
 import { APP_LAYOUT } from '../ui/appLayout';
 import { APP_TYPE, appPhysicalRightText } from '../ui/appType';
-import { formFieldInputStyle, formFieldPlaceholderColor, formFieldShellStyle } from '../ui/formControl';
 import {
   REACTION_EMOJI_CATEGORIES,
   emojiSearchHaystack,
 } from './reactionEmojiData';
-import { chatRtlRow, chatRtlText } from './chatDesignTokens';
+import { chatRtlText } from './chatDesignTokens';
 
 interface ReactionPickerProps {
   visible: boolean;
@@ -153,37 +151,14 @@ export function ReactionPickerContent({
       <View style={[styles.root, { paddingBottom: bottomPad, direction: UI_DIR }]}>
         <ChatSheetTopoHeader title={title} onClose={onClose} />
 
-        <View
-          style={[
-            formFieldShellStyle({ tokens, focused: false }),
-            styles.searchField,
-            styles.searchFieldGap,
-          ]}
-        >
-          <Ionicons name="search" size={18} color={tokens.colors.text.secondary} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder={i18n.t('auto.components__chat__ReactionPicker.s2')}
-            placeholderTextColor={formFieldPlaceholderColor(tokens)}
-            style={[formFieldInputStyle(tokens), styles.searchInput]}
-            autoCorrect={false}
-            autoCapitalize="none"
-            clearButtonMode="while-editing"
-            returnKeyType="search"
-            textContentType="none"
-            accessibilityLabel={i18n.t('auto.components__chat__ReactionPicker.s3')}
-          />
-          {query.length > 0 ? (
-            <TouchableOpacity
-              onPress={() => setQuery('')}
-              hitSlop={8}
-              accessibilityLabel={i18n.t('auto.components__chat__ReactionPicker.s4')}
-            >
-              <Ionicons name="close-circle" size={18} color={tokens.colors.text.tertiary} />
-            </TouchableOpacity>
-          ) : null}
-        </View>
+        <AppSearchField
+          style={styles.searchFieldGap}
+          value={query}
+          onChangeText={setQuery}
+          placeholder={i18n.t('auto.components__chat__ReactionPicker.s2')}
+          textContentType="none"
+          accessibilityLabel={i18n.t('auto.components__chat__ReactionPicker.s3')}
+        />
 
         <SectionList
           sections={sections}
@@ -293,18 +268,6 @@ const styles = StyleSheet.create({
   searchFieldGap: {
     marginTop: APP_LAYOUT.cardTitleToBodyGap,
     marginBottom: 6,
-  },
-  searchField: {
-    ...chatRtlRow,
-    direction: ROOT_DIR,
-    flexDirection: 'row',
-    gap: 8,
-    borderRadius: 9999,
-    paddingHorizontal: 16,
-    minHeight: 48,
-  },
-  searchInput: {
-    minHeight: 48,
   },
   listContent: {
     paddingBottom: 8,

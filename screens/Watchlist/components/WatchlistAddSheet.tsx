@@ -1,4 +1,5 @@
 import i18n from '../../../lib/i18n';
+import { AppSearchField } from '../../../components/ui/AppSearchField';
 import { ROOT_DIR, UI_DIR, dirIcon } from '../../../lib/i18n/direction';
 /**
  * «הוספת מניות» לרשימת מעקב (QA 16.1, 16.3) — לפי הטופו של השיטים (כמו בורר האימוג'י):
@@ -9,12 +10,9 @@ import { ROOT_DIR, UI_DIR, dirIcon } from '../../../lib/i18n/direction';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
-  ScrollView,
   SectionList,
   StyleSheet,
   Text,
-  TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { ActivityIndicator } from '../../../components/ui/AppSpinner';
@@ -25,11 +23,6 @@ import { useDesignTokens } from '../../../components/ui/DesignTokens';
 import { APP_LAYOUT } from '../../../components/ui/appLayout';
 import { APP_TYPE, appPhysicalRightText } from '../../../components/ui/appType';
 import { DayDividerPill } from '../../../components/ui/DayDividerPill';
-import {
-  formFieldInputStyle,
-  formFieldPlaceholderColor,
-  formFieldShellStyle,
-} from '../../../components/ui/formControl';
 import { ChatSheetTopoHeader } from '../../../components/chat/ChatBottomSheet';
 import { TickerLogo } from '../../Portfolios/components/TickerLogo';
 import { HapticFeedback } from '../../../utils/hapticFeedback';
@@ -73,7 +66,6 @@ export function WatchlistAddSheet({ visible, onClose, existingSymbols, onAdd, ti
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(tokens), [tokens]);
   const [query, setQuery] = useState('');
-  const [focused, setFocused] = useState(false);
   const [filter, setFilter] = useState<Filter>('popular');
   const [adding, setAdding] = useState<string | null>(null);
   const [addedNow, setAddedNow] = useState<ReadonlySet<string>>(new Set());
@@ -193,28 +185,14 @@ export function WatchlistAddSheet({ visible, onClose, existingSymbols, onAdd, ti
       <View style={[styles.root, { direction: UI_DIR }]}>
         <ChatSheetTopoHeader title={title ?? t('s1')} onClose={onClose} />
 
-        <View style={[formFieldShellStyle({ tokens, focused }), styles.searchField]}>
-          <Ionicons name="search" size={18} color={tokens.colors.text.secondary} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            placeholder={t('s2')}
-            placeholderTextColor={formFieldPlaceholderColor(tokens)}
-            style={[formFieldInputStyle(tokens), styles.searchInput]}
-            autoCorrect={false}
-            autoCapitalize="none"
-            returnKeyType="search"
-            textContentType="none"
-          />
-          {marketLoading ? <ActivityIndicator size="small" color={tokens.colors.text.tertiary} /> : null}
-          {query.length > 0 ? (
-            <TouchableOpacity onPress={() => setQuery('')} hitSlop={8}>
-              <Ionicons name="close-circle" size={18} color={tokens.colors.text.tertiary} />
-            </TouchableOpacity>
-          ) : null}
-        </View>
+        <AppSearchField
+          style={styles.searchField}
+          value={query}
+          onChangeText={setQuery}
+          loading={marketLoading}
+          placeholder={t('s2')}
+          textContentType="none"
+        />
 
         {!q ? (
           <RtlHorizontalScroll
@@ -311,16 +289,7 @@ export function WatchlistAddSheet({ visible, onClose, existingSymbols, onAdd, ti
 function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
   return StyleSheet.create({
     root: { flex: 1, paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal },
-    searchField: {
-      direction: ROOT_DIR,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-      borderRadius: 9999,
-      paddingHorizontal: 16,
-      marginTop: APP_LAYOUT.cardTitleToBodyGap,
-    },
-    searchInput: { flex: 1, minHeight: 48 },
+    searchField: { marginTop: APP_LAYOUT.cardTitleToBodyGap },
     chips: { flexGrow: 0, marginTop: 12, marginHorizontal: -APP_LAYOUT.screenPaddingHorizontal },
     // כמו שורת הצ'יפים בחקור — מתחילים מימין (UI_DIR)
     chipsRow: { direction: UI_DIR, paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal, gap: 8 },

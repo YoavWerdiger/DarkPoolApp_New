@@ -1,8 +1,6 @@
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
 import { AppSearchField } from '../../components/ui/AppSearchField';
-import { UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
-import { TEXT_DIR, getStoredLanguage, isRtlLanguage } from '../../lib/i18n/language';
 import { appLocale } from '../../lib/i18n/locale';
 // ============================================
 // Chat Groups List Screen - Modern Design (Exact Copy)
@@ -11,7 +9,7 @@ import { appLocale } from '../../lib/i18n/locale';
 import { Image, Image as ExpoImage } from 'expo-image';
 import { useToast } from '../../components/ui/Toast';
 import React, { useMemo, useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
-import { View, FlatList, Text, StyleSheet, TouchableOpacity, Pressable, TextInput, ScrollView, Animated, type ImageSourcePropType, I18nManager } from 'react-native';
+import { View, FlatList, Text, StyleSheet, TouchableOpacity, Pressable, ScrollView, type ImageSourcePropType } from 'react-native';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { rootNavigationRef } from '../../navigation/rootNavigationRef';
@@ -23,8 +21,6 @@ import {
   subscribePendingStories,
   type PendingStory,
 } from '../../lib/pendingStories';
-import { chromeSurfaceFill } from '../../components/ui/chromeControl';
-import { DayDividerPill, DayDividerSlidingLayer } from '../../components/ui/DayDividerPill';
 import { useSlidingIndicator } from '../../components/ui/SlidingIndicator';
 import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context';
 import { useTabBarInset } from '../../navigation/tabBarInset';
@@ -72,11 +68,10 @@ import { getMyPinnedGroups, setGroupPinned, toggleGroupMute as toggleGroupMuteRe
 import { showAppDialog, legacyAlert } from '../../utils/appDialog';
 import { HapticFeedback, triggerDrawerMenuHaptic } from '../../utils/hapticFeedback';
 import { ChatSessionBackdrop } from '../../components/chat/ChatSessionBackdrop';
-import { CHAT_LAYOUT, chatSectionTitleStyle } from '../../components/chat/chatLayout';
-import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
-import { APP_TYPE, appPhysicalRightText } from '../../components/ui/appType';
+import { APP_LAYOUT } from '../../components/ui/appLayout';
+import { APP_TYPE } from '../../components/ui/appType';
 import { SkeletonBox, SkeletonLine } from '../../components/ui/SkeletonLoader';
-import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
+import { RefreshRing, useRefreshRing } from '../../components/ui/RefreshRing';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { maybeAskForPushPermission } from '../../components/notifications/pushPrimer';
 import type { ScrollViewInstance, TextInputInstance } from 'react-native';

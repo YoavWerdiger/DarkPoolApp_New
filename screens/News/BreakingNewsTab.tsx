@@ -1,15 +1,16 @@
+import { AppSearchField } from '../../components/ui/AppSearchField';
+import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { ROOT_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { View, Text, TextInput, Pressable, TouchableOpacity, Image as RNImage, Linking, Modal, ScrollView, Animated, Dimensions, StyleSheet, Platform } from 'react-native';
+import { View, Text, Pressable, TouchableOpacity, Image as RNImage, ScrollView, Dimensions, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { Ionicons } from '@expo/vector-icons';
 import { DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
-// import { BottomSheetModal, BottomSheetBackdrop, BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useDesignTokens } from '../../components/ui/DesignTokens';
+// import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { SkeletonBox, SkeletonLine } from '../../components/ui/SkeletonLoader';
 import BottomSheet, {
   useBottomSheetClose,
@@ -19,12 +20,11 @@ import BottomSheet, {
 } from '../../components/ui/BottomSheet/BottomSheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../../lib/supabase';
-import { 
-  newsService, 
-  NewsArticle, 
+import {
+  newsService,
+  NewsArticle,
   formatNewsDate,
-  truncateText,
-  getNewsCategoryColor
+  getNewsCategoryColor,
 } from '../../services/newsService';
 import { LikedArticlesService } from '../../services/likedArticlesService';
 import { queryClient } from '../../lib/queryClient';
@@ -42,7 +42,7 @@ const BREAKING_NEWS_CACHE_LIMIT = 50;
 import { useNavigation } from '@react-navigation/native';
 import { useMainTabsHeight } from '../../hooks/useMainTabsHeight';
 import { HapticFeedback } from '../../utils/hapticFeedback';
-import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
+import { RefreshRing, useRefreshRing } from '../../components/ui/RefreshRing';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { FlashList } from '@shopify/flash-list';
 import { silent } from '../../utils/silentError';
@@ -1431,9 +1431,9 @@ export default function BreakingNewsTab({
             glassIntensity="subtle"
             padding="none"
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
+              width: 46,
+              height: 46,
+              borderRadius: 23,
               overflow: 'hidden',
             }}
             contentContainerStyle={{
@@ -1446,44 +1446,12 @@ export default function BreakingNewsTab({
           </UICard>
         </TouchableOpacity>
 
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <UICard
-            variant="blur"
-            glassIntensity="subtle"
-            padding="none"
-            style={{
-              borderRadius: DesignTokens.borderRadius.search,
-              overflow: 'hidden',
-            }}
-          >
-            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', paddingHorizontal: 12, minHeight: 40 }}>
-              {searchActive ? (
-                <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                  <Ionicons name="close-circle" size={20} color={DesignTokens.colors.text.tertiary} />
-                </TouchableOpacity>
-              ) : (
-                <View style={{ width: 20 }} />
-              )}
-              <TextInput
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                placeholder={i18n.t('auto.screens__News__BreakingNewsTab.s18')}
-                placeholderTextColor={DesignTokens.colors.text.tertiary}
-                style={{
-                  flex: 1,
-                  marginHorizontal: 8,
-                  color: DesignTokens.colors.text.primary,
-                  ...APP_TYPE.body,
-                  textAlign: 'right',
-                  writingDirection: TEXT_DIR,
-                  paddingVertical: 6,
-                }}
-                returnKeyType="search"
-              />
-              <Ionicons name="search" size={18} color={DesignTokens.colors.text.tertiary} />
-            </View>
-          </UICard>
-        </View>
+        <AppSearchField
+          style={{ flex: 1, minWidth: 0 }}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder={i18n.t('auto.screens__News__BreakingNewsTab.s18')}
+        />
       </View>
     );
   }, [DesignTokens, navigation, searchQuery, screenPad]);

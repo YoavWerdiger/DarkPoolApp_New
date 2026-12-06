@@ -1,26 +1,20 @@
+import { AppSearchField } from '../../components/ui/AppSearchField';
 import { dirIcon } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Search } from '../../components/ui/icons';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
 import {
   appCardBodyStyle,
   appCardTitleStyle,
   appGroupLabelStyle,
-  appPhysicalRightText,
 } from '../../components/ui/appType';
-import {
-  formFieldInputStyle,
-  formFieldPlaceholderColor,
-  formFieldShellStyle,
-} from '../../components/ui/formControl';
 import { ChatScreenShell, ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
 import { useTheme } from '../../context/ThemeContext';
 import { useChat, useChatActions } from '../../context/ChatContext';
@@ -65,7 +59,6 @@ export default function ShareToChatScreen() {
   const { primeGroupForOpen } = useChatActions();
   const { isAdmin: isAppAdmin } = useIsAdmin();
   const [query, setQuery] = useState('');
-  const [searchFocused, setSearchFocused] = useState(false);
   const [share, setShare] = useState<PendingShare | null>(() => peekIncomingShare());
 
   useEffect(
@@ -126,19 +119,12 @@ export default function ShareToChatScreen() {
           </View>
         ) : null}
 
-        <View style={[styles.searchBox, searchFocused && styles.searchBoxFocused]}>
-          <Search size={18} color={tokens.colors.text.secondary} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            onFocus={() => setSearchFocused(true)}
-            onBlur={() => setSearchFocused(false)}
-            placeholder={i18n.t('auto.screens__ChatNew__ShareToChatScreen.s7')}
-            placeholderTextColor={formFieldPlaceholderColor(tokens)}
-            style={styles.searchInput}
-            returnKeyType="search"
-          />
-        </View>
+        <AppSearchField
+          style={styles.searchBox}
+          value={query}
+          onChangeText={setQuery}
+          placeholder={i18n.t('auto.screens__ChatNew__ShareToChatScreen.s7')}
+        />
 
         <Text style={styles.groupLabel}>{i18n.t('auto.screens__ChatNew__ShareToChatScreen.s8')}</Text>
 
@@ -212,23 +198,7 @@ function createStyles(t: ReturnType<typeof useDesignTokens>) {
       color: t.colors.text.primary,
     },
     searchBox: {
-      ...formFieldShellStyle({ tokens: t, focused: false }),
-      flexDirection: 'row-reverse',
-      gap: APP_LAYOUT.stackGapSmall,
-      minHeight: 52,
-      paddingHorizontal: 16,
       marginHorizontal: HP,
-      borderRadius: t.borderRadius.search,
-    },
-    searchBoxFocused: {
-      backgroundColor: t.colors.background.tertiary,
-    },
-    searchInput: {
-      ...formFieldInputStyle(t),
-      ...appPhysicalRightText,
-      flex: 1,
-      minHeight: 52,
-      color: t.colors.text.primary,
     },
     /** תווית קבוצה — 15/500 אפורה, 8 עד התוכן */
     groupLabel: {

@@ -12,19 +12,16 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { Ionicons } from '@expo/vector-icons';
-import { formFieldShellStyle } from '../../components/ui/formControl';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
 import { LIGHT_CANVAS } from '../../components/ui/designTokensStatic';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { ExplorePortraitCard } from './components/ExplorePortraitCard';
 import { InvestorPortrait } from './components/InvestorPortrait';
 import { formatInsiderDisplayName } from './utils/investorPlaceholder';
-import { congressMemberLabel, isKnownCongressMember } from './utils/congressGender';
 import { ltrNameText, toDataIsland } from './utils/bidi';
 import { DarkPoolSectionHeader } from './components/DarkPoolSectionHeader';
 import { CHROME_UICARD } from '../../components/ui/chromeControl';
@@ -36,6 +33,7 @@ import { Image as ExpoImage } from 'expo-image';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
 import { DarkPoolSectionTabs } from './components/DarkPoolSectionTabs';
+import { AppSearchField } from '../../components/ui/AppSearchField';
 import { MainDrawerScreenHeader } from '../../components/ui/MainDrawerScreenHeader';
 import UICard from '../../components/ui/UICard';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
@@ -95,7 +93,7 @@ import {
   prefetchCuratedPersonPortfolios,
   prefetchPersonPortfolio,
 } from '../../services/darkpool/prefetchPersonPortfolio';
-import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
+import { RefreshRing, useRefreshRing } from '../../components/ui/RefreshRing';
 import InvestmentDisclaimer from '../../components/legal/InvestmentDisclaimer';
 
 // v2: כולל חברי קונגרס פעילים — מפתח חדש כדי שלא יוגש מטמון ישן של המאוצרים בלבד
@@ -165,7 +163,6 @@ export default function DarkPoolExploreScreen() {
     setSearchOpen(false);
     setQuery('');
   }, []);
-  const [searchFocused, setSearchFocused] = useState(false);
   // פיתוח בלבד: EXPO_PUBLIC_DEV_EXPLORE_SEARCH=1 — פותח את שיט החיפוש (לצילומי סימולטור)
   useEffect(() => {
     if (__DEV__ && process.env.EXPO_PUBLIC_DEV_EXPLORE_SEARCH) {
@@ -610,35 +607,20 @@ export default function DarkPoolExploreScreen() {
           {/* שורה אחת: כפתור סגירה + שדה החיפוש (בלי כותרת נפרדת) */}
           <View style={styles.searchTopRow}>
             <SearchSheetClose onClose={closeSearch} />
-          <View style={[styles.searchShell, formFieldShellStyle({ tokens, focused: searchFocused, multiline: false })]}>
-            <Ionicons name="search" size={18} color={tokens.colors.text.secondary} />
-            <TextInput
-              style={styles.searchInput}
-              value={query}
-              onChangeText={setQuery}
-              onFocus={() => setSearchFocused(true)}
-              onBlur={() => setSearchFocused(false)}
-              placeholder={i18n.t('auto.screens__DarkPool__DarkPoolExploreScreen.s13')}
-              placeholderTextColor={tokens.colors.text.tertiary}
-              keyboardAppearance={(tokens.colors.background.primary as string) === LIGHT_CANVAS ? 'light' : 'dark'}
-              autoCorrect={false}
-              autoFocus
-              returnKeyType="search"
-              accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolExploreScreen.s5')}
-            />
-            {query ? (
-              <Pressable
-                onPress={() => {
-                  void HapticFeedback.selection();
-                  setQuery('');
-                }}
-                hitSlop={10}
-                accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolExploreScreen.s9')}
-              >
-                <Ionicons name="close-circle" size={18} color={tokens.colors.text.secondary} />
-              </Pressable>
-            ) : null}
-          </View>
+          <AppSearchField
+            style={styles.searchShell}
+            value={query}
+            onChangeText={setQuery}
+            onClear={() => {
+              void HapticFeedback.selection();
+              setQuery('');
+            }}
+            placeholder={i18n.t('auto.screens__DarkPool__DarkPoolExploreScreen.s13')}
+            keyboardAppearance={(tokens.colors.background.primary as string) === LIGHT_CANVAS ? 'light' : 'dark'}
+            autoCapitalize="sentences"
+            autoFocus
+            accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolExploreScreen.s5')}
+          />
           </View>
           <ScrollView
             style={styles.sheetScroll}
@@ -708,17 +690,7 @@ function createStyles(
     },
     sheetScroll: { flex: 1 },
     sheetScrollContent: { paddingBottom: 48 },
-    searchShell: {
-      direction: UI_DIR,
-      flexDirection: 'row',
-      alignItems: 'center',
-      minHeight: 52,
-      paddingHorizontal: 16,
-      gap: APP_LAYOUT.stackGapSmall,
-      borderRadius: tokens.borderRadius.search,
-      flex: 1,
-      minWidth: 0,
-    },
+    searchShell: { flex: 1, minWidth: 0 },
     searchTopRow: {
       direction: UI_DIR,
       flexDirection: 'row',
@@ -726,13 +698,6 @@ function createStyles(
       gap: APP_LAYOUT.stackGapSmall,
       marginTop: APP_LAYOUT.stackGapSmall,
       marginBottom: APP_LAYOUT.componentGap,
-    },
-    searchInput: {
-      ...DARK_POOL_TYPE.body,
-      ...darkPoolPhysicalRightText,
-      flex: 1,
-      color: tokens.colors.text.primary,
-      padding: 0,
     },
     resultsGrid: {
       direction: UI_DIR,

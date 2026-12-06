@@ -1,3 +1,4 @@
+import { AppSearchField } from '../ui/AppSearchField';
 import { UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 // ============================================
@@ -7,14 +8,13 @@ import i18n from '../../lib/i18n';
 // ============================================
 
 import React, { useState, useCallback, useRef } from 'react';
-import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { ActivityIndicator } from '../ui/AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from '../ui/DesignTokens';
 import { GlassChip } from '../ui/GlassChip';
 import UICard from '../ui/UICard';
-import { CHROME_UICARD, chromeSurfaceCardStyle } from '../ui/chromeControl';
 import { searchUsers } from '../../services/chat/chatSearchService';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { isUserPresenceOnline } from '../../utils/userPresence';
@@ -154,33 +154,17 @@ export default function AddMemberSheet({
           <View style={{ width: 22 }} />
         </View>
 
-        <UICard
-          {...CHROME_UICARD}
-          style={[styles.searchContainer, chromeSurfaceCardStyle(tokens), { backgroundColor: tokens.colors.background.cardSolid }]}
-          contentContainerStyle={styles.searchContainerInner}
-        >
-          <Ionicons name="search" size={16} color={tokens.colors.text.tertiary} />
-          <TextInput
-            value={query}
-            onChangeText={handleQueryChange}
-            placeholder={i18n.t('auto.components__chat__AddMemberSheet.s4')}
-            placeholderTextColor={tokens.colors.text.tertiary}
-            style={[styles.searchInput, { color: tokens.colors.text.primary }]}
-            autoFocus
-            textAlign="right"
-            returnKeyType="search"
-          />
-          {query.length > 0 && (
-            <TouchableOpacity
-              onPress={() => {
-                void HapticFeedback.selection();
-                handleQueryChange('');
-              }}
-            >
-              <Ionicons name="close-circle" size={16} color={tokens.colors.text.tertiary} />
-            </TouchableOpacity>
-          )}
-        </UICard>
+        <AppSearchField
+          style={styles.searchContainer}
+          value={query}
+          onChangeText={handleQueryChange}
+          onClear={() => {
+            void HapticFeedback.selection();
+            handleQueryChange('');
+          }}
+          placeholder={i18n.t('auto.components__chat__AddMemberSheet.s4')}
+          autoFocus
+        />
 
         {isSearching ? (
           <ActivityIndicator size="large" color={tokens.colors.primary.main} style={{ marginTop: 32 }} />
@@ -219,23 +203,10 @@ const styles = StyleSheet.create({
   },
   searchContainer: {
     marginBottom: 8,
-    borderRadius: 14,
   },
-  searchContainerInner: {
-    ...chatRtlRow,
-    direction: UI_DIR,
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    gap: 8,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: APP_TYPE.body.fontSize,
-    lineHeight: APP_TYPE.body.lineHeight,
-    ...appPhysicalRightText,
-    padding: 0,
-  },
+
+
+
   userRow: {
     ...chatRtlRow,
     direction: UI_DIR,

@@ -1,3 +1,4 @@
+import { AppSearchField } from '../../components/ui/AppSearchField';
 import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import React, { useCallback, useMemo, useState } from 'react';
@@ -7,7 +8,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   FlatList,
-  TextInput,
   Dimensions,
   type LayoutChangeEvent,
 } from 'react-native';
@@ -40,7 +40,7 @@ import {
   journalRtlContent,
   journalSectionTitleStyle,
 } from '../Journal/journalLayout';
-import { RefreshRing, useRefreshRing, chainRing } from '../../components/ui/RefreshRing';
+import { RefreshRing, useRefreshRing } from '../../components/ui/RefreshRing';
 import { EmptyState } from '../../components/ui/EmptyState';
 
 import { brandGreenAlpha } from '../../components/ui/designTokensStatic';
@@ -309,9 +309,9 @@ export default function PortfoliosTab() {
         sortBtnWrap: {
           flexShrink: 0,
           zIndex: 2,
-          width: 44,
-          height: 44,
-          borderRadius: 22,
+          width: 46,
+          height: 46,
+          borderRadius: 23,
           overflow: 'hidden',
           backgroundColor: tokens.colors.background.navChrome,
           borderWidth: 0,
@@ -354,27 +354,7 @@ export default function PortfoliosTab() {
           color: tokens.colors.primary.main,
           fontWeight: '700',
         },
-        searchCardWrap: {
-          flex: 1,
-          minWidth: 0,
-          backgroundColor: tokens.colors.background.input,
-          borderRadius: tokens.borderRadius.search,
-          overflow: 'hidden',
-          borderWidth: 0,
-        },
-        searchInner: {
-          flexDirection: 'row-reverse',
-          alignItems: 'center',
-          paddingHorizontal: 14,
-          minHeight: 44,
-        },
-        searchTextInput: {
-          flex: 1,
-          marginHorizontal: 8,
-          color: tokens.colors.text.primary,
-          ...journalBodyTextStyle,
-          paddingVertical: 6,
-        },
+        searchCardWrap: { flex: 1, minWidth: 0 },
         emptyResults: {
           alignItems: 'center',
           paddingTop: 48,
@@ -417,40 +397,16 @@ export default function PortfoliosTab() {
           </View>
         </TouchableOpacity>
 
-        <View style={styles.searchCardWrap}>
-          <View style={styles.searchInner}>
-            {hasQuery ? (
-              <TouchableOpacity
-                onPress={() => {
-                  void HapticFeedback.selection();
-                  setSearchQuery('');
-                }}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              >
-                <Ionicons
-                  name="close-circle"
-                  size={20}
-                  color={tokens.colors.text.tertiary}
-                />
-              </TouchableOpacity>
-            ) : (
-              <View style={{ width: 20 }} />
-            )}
-            <TextInput
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder={i18n.t('auto.screens__Portfolios__PortfoliosTab.s12')}
-              placeholderTextColor={tokens.colors.text.tertiary}
-              style={styles.searchTextInput}
-              returnKeyType="search"
-            />
-            <Ionicons
-              name="search"
-              size={18}
-              color={tokens.colors.text.tertiary}
-            />
-          </View>
-        </View>
+        <AppSearchField
+          style={styles.searchCardWrap}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          onClear={() => {
+            void HapticFeedback.selection();
+            setSearchQuery('');
+          }}
+          placeholder={i18n.t('auto.screens__Portfolios__PortfoliosTab.s12')}
+        />
       </View>
     );
   }, [searchQuery, sortMode, styles, tokens]);

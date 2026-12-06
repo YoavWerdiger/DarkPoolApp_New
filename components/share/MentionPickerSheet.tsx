@@ -1,15 +1,15 @@
+import { AppSearchField } from '../ui/AppSearchField';
 import { ROOT_DIR, dirIcon } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { ActivityIndicator } from '../ui/AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from '../ui/DesignTokens';
 import { APP_LAYOUT } from '../ui/appLayout';
 import { APP_TYPE } from '../ui/appType';
-import { formFieldShellStyle } from '../ui/formControl';
 import BottomSheet from '../ui/BottomSheet/BottomSheet';
 import { DayNavBlurButton, DAY_NAV_BUTTON_SIZE } from '../ui/DayNavBlurButton';
 import { useAuth } from '../../context/AuthContext';
@@ -164,24 +164,12 @@ export default function MentionPickerSheet({
           <View style={styles.headerSideSpacer} />
         </View>
 
-        <View
-          style={[
-            formFieldShellStyle({ tokens, focused: false }),
-            styles.searchWrap,
-          ]}
-        >
-          <TextInput
-            value={query}
-            onChangeText={handleQueryChange}
-            placeholder={i18n.t('auto.components__share__MentionPickerSheet.s6')}
-            placeholderTextColor={tokens.colors.text.tertiary}
-            style={[styles.searchInput, { color: tokens.colors.text.primary }]}
-            textAlign="right"
-            autoCorrect={false}
-            autoCapitalize="none"
-          />
-          <Ionicons name="search" size={18} color={tokens.colors.text.tertiary} />
-        </View>
+        <AppSearchField
+          style={styles.searchWrap}
+          value={query}
+          onChangeText={handleQueryChange}
+          placeholder={i18n.t('auto.components__share__MentionPickerSheet.s6')}
+        />
 
         {loading && results.length === 0 ? (
           <View style={styles.center}>
@@ -295,21 +283,9 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       width: '100%',
     },
     searchWrap: {
-      flexDirection: 'row-reverse',
       marginHorizontal: APP_LAYOUT.screenPaddingHorizontal,
       marginTop: APP_LAYOUT.cardPadding,
       marginBottom: APP_LAYOUT.cardStackGap,
-      paddingHorizontal: 16,
-      minHeight: 52,
-      borderRadius: 999,
-      gap: 10,
-    },
-    searchInput: {
-      flex: 1,
-      ...APP_TYPE.body,
-      padding: 0,
-      textAlign: 'right',
-      writingDirection: TEXT_DIR,
     },
     center: {
       flex: 1,

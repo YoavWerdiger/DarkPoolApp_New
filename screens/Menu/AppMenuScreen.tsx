@@ -70,9 +70,9 @@ export default function AppMenuScreen() {
     <View
       style={[
         styles.root,
-        // iOS: the form sheet already keeps its content above the home indicator → only the section gap.
-        // Android: the sheet runs to the screen edge → the gesture-bar inset + the same gap.
-        { paddingBottom: Platform.OS === 'ios' ? SHEET_GAP : insets.bottom + SHEET_GAP },
+        // iOS: as before (the home-indicator inset). Android: the sheet runs to the screen edge, under the
+        // system navigation — the gesture bar or the 3 buttons (insets.bottom covers both) + the section gap.
+        { paddingBottom: Platform.OS === 'ios' ? Math.max(insets.bottom, 16) : insets.bottom + SHEET_GAP },
       ]}
     >
       <TouchableOpacity

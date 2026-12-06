@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from './DesignTokens';
+import { LiquidGlassView } from './liquidGlass';
 import { APP_TYPE } from './appType';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { ROOT_DIR } from '../../lib/i18n/direction';
@@ -41,11 +42,17 @@ export const AppSearchField = forwardRef<any, AppSearchFieldProps>(function AppS
   ref,
 ) {
   const tokens = useDesignTokens();
+  // iOS Liquid Glass, stage 2: the pill is glass (same material as the tab bar); elsewhere the card colour
+  const Shell = (LiquidGlassView ?? View) as React.ComponentType<React.ComponentProps<typeof View> & { glassEffectStyle?: 'regular'; isInteractive?: boolean }>;
   return (
-    <View
+    <Shell
+      {...(LiquidGlassView ? { glassEffectStyle: 'regular' as const, isInteractive: true } : {})}
       style={[
         styles.shell,
-        { backgroundColor: tokens.colors.background.cardSolid, borderRadius: tokens.borderRadius.search },
+        {
+          backgroundColor: LiquidGlassView ? 'transparent' : tokens.colors.background.cardSolid,
+          borderRadius: tokens.borderRadius.search,
+        },
         style,
       ]}
     >
@@ -79,7 +86,7 @@ export const AppSearchField = forwardRef<any, AppSearchFieldProps>(function AppS
         {...inputProps}
         style={[styles.input, { color: tokens.colors.text.primary }]}
       />
-    </View>
+    </Shell>
   );
 });
 

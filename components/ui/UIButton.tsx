@@ -246,9 +246,9 @@ const UIButton: React.FC<UIButtonProps> = ({
     if (disabled || loading) return;
     if (haptic) {
       if (variant === 'danger') {
-        void HapticFeedback.medium();
+        void HapticFeedback.press();
       } else {
-        void HapticFeedback.impactLight();
+        void HapticFeedback.action();
       }
     }
     onPress?.();

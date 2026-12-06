@@ -100,7 +100,7 @@ export function DayNavBlurButton({
     };
     const handlePress = onPress
       ? () => {
-          void HapticFeedback.impactLight();
+          void HapticFeedback.navigate();
           onPress();
         }
       : undefined;

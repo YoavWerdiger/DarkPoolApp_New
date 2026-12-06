@@ -56,7 +56,7 @@ export default function AppMenuScreen() {
   /** Close the sheet, then open the destination from the root stack */
   const go = useCallback(
     (name: string, params?: object) => {
-      void HapticFeedback.selection();
+      void HapticFeedback.navigate();
       if (navigation.canGoBack()) navigation.goBack();
       requestAnimationFrame(() => {
         if (!rootNavigationRef.isReady()) return;

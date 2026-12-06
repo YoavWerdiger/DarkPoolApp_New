@@ -154,7 +154,7 @@ export default function MainNativeTabs() {
       id={MAIN_TABS_NAVIGATOR_ID}
       initialRouteName="Chat"
       // A light tick on every press in the bar — a tab and «עוד» alike (Android's bar does the same)
-      screenListeners={{ tabPress: () => void HapticFeedback.selection() }}
+      screenListeners={{ tabPress: () => void HapticFeedback.navigate() }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: tokens.colors.text.primary,

@@ -186,6 +186,28 @@ export class HapticFeedback {
     }
   }
 
+  // ── שפת הרטט: קוראים לפי תפקיד, לא לפי עוצמה (טבלה מלאה: .cursor/rules/haptics-topology.mdc) ──
+
+  /** ניווט — מעבר לשונית/מקטע/מסך: סרגל הלשוניות, «עוד», לשוניות מקטעים, צ׳יפים שמחליפים תצוגה, כפתורי כותרת עגולים */
+  static navigate() {
+    return HapticFeedback.impactLight();
+  }
+
+  /** פעולה — כפתור CTA, שליחה, FAB, כפתור פעולה בשיט */
+  static action() {
+    return HapticFeedback.impactLight();
+  }
+
+  /** בחירת ערך עדינה — גלגל/סליידר, אימוג׳י, מתג, שורה ברשימת בחירה, מעבר תמונה */
+  static select() {
+    return HapticFeedback.selection();
+  }
+
+  /** לחיצה ארוכה / תחילת גרירה או הקלטה / פעולה הרסנית בכפתור */
+  static press() {
+    return HapticFeedback.impactMedium();
+  }
+
   /**
    * רטט לפתיחת תפריט / מגירה — לא תלוי ב־"רטט להתראות".
    * @deprecated מעדיף `triggerDrawerMenuHaptic()` (ייבוא ישיר)

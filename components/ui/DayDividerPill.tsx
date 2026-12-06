@@ -135,7 +135,7 @@ export function DayDividerPill({
     return (
       <Pressable
         onPress={() => {
-          if (haptic) void HapticFeedback.impactLight();
+          if (haptic) void HapticFeedback.navigate();
           onPress();
         }}
         onPressIn={() => {
@@ -238,7 +238,7 @@ export function SlidingPillGroup<K extends string>({
         accessibilityLabel={accessibilityLabelFor ? accessibilityLabelFor(opt) : opt.label}
         onPress={() => {
           if (opt.id === value) return;
-          if (haptic) void HapticFeedback.selection();
+          if (haptic) void HapticFeedback.navigate();
           onChange(opt.id);
         }}
       >

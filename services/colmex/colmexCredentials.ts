@@ -24,9 +24,10 @@ import { silent } from '../../utils/silentError';
 // Storage keys
 // --------------------------------------------------------------------------
 
-const KEY_USERNAME = 'colmex:username';
-const KEY_PASSWORD = 'colmex:password';
-const KEY_SESSION  = 'colmex:session';
+const KEY_USERNAME = 'colmex.username';
+const KEY_PASSWORD = 'colmex.password';
+// SecureStore keys: letters, digits, '.', '-', '_' only (':' threw — nothing was ever saved)
+const KEY_SESSION  = 'colmex.session';
 
 const SECURE_OPTIONS: SecureStore.SecureStoreOptions = {
   keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,

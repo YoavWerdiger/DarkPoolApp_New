@@ -13,7 +13,9 @@ import { supabase } from '../lib/supabase';
 import { makeClientMessageId } from './chat/chatOfflineQueue';
 import { logger } from '../utils/logger';
 
-const DEVICE_ID_KEY = 'darkpool:device_id';
+// SecureStore keys may only hold letters, digits, '.', '-' and '_'. The old key 'darkpool:device_id' threw on
+// every read/write (silently caught), so each cold start minted a new id → «connected on another device».
+const DEVICE_ID_KEY = 'darkpool.device_id';
 let cachedDeviceId: string | null = null;
 
 export async function getDeviceId(): Promise<string> {
@@ -78,7 +80,12 @@ export async function checkActiveDevice(): Promise<DeviceState> {
       await claimActiveDevice({ revokeOthers: true });
       return 'active';
     }
-    return state.device_id === deviceId ? 'active' : 'conflict';
+    if (state.device_id === deviceId) return 'active';
+    // Different id on record: ask the server. It accepts only a session newer than the other device's claim
+    // (this device signed in after it) and refuses a kicked device (session_superseded) — so this heals a
+    // device whose id changed (the old SecureStore key bug) without letting a replaced device take over.
+    const reclaimed = await claimActiveDevice({ revokeOthers: false });
+    return reclaimed ? 'active' : 'conflict';
   } catch (e) {
     logger.warn('deviceSession', 'check failed', e);
     return 'unknown';

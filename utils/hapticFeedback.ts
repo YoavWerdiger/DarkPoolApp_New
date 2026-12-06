@@ -188,9 +188,18 @@ export class HapticFeedback {
 
   // ── שפת הרטט: קוראים לפי תפקיד, לא לפי עוצמה (טבלה מלאה: .cursor/rules/haptics-topology.mdc) ──
 
-  /** ניווט — מעבר לשונית/מקטע/מסך: סרגל הלשוניות, «עוד», לשוניות מקטעים, צ׳יפים שמחליפים תצוגה, כפתורי כותרת עגולים */
+  /** ניווט — כפתורי כותרת עגולים (חזרה, חיפוש, +), גלולה בודדת שמחליפה תצוגה */
   static navigate() {
     return HapticFeedback.impactLight();
+  }
+
+  /**
+   * לשונית / מקטע — סרגל הלשוניות, «עוד» וכלי השיט שלו, לשוניות מקטעים, גלולות בחירה.
+   * iOS: טיק Selection (כמו שהיה — מרגיש נכון שם). אנדרואיד: Impact Light — ה-Selection שם כמעט
+   * לא מורגש, וזה מה שגרם לסרגל להרגיש חלש ולא תואם לשאר כפתורי הניווט.
+   */
+  static tab() {
+    return Platform.OS === 'android' ? HapticFeedback.impactLight() : HapticFeedback.selection();
   }
 
   /** פעולה — כפתור CTA, שליחה, FAB, כפתור פעולה בשיט */

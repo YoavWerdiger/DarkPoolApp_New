@@ -109,7 +109,7 @@ export function DarkPoolBottomTabBar({ state, navigation }: BottomTabBarProps) {
               }}
               showStaticFocus={focused && !measured}
               onPress={() => {
-                if (!focused) void HapticFeedback.navigate();
+                if (!focused) void HapticFeedback.tab();
                 const e = navigation.emit({
                   type: 'tabPress',
                   target: route.key,

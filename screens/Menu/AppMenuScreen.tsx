@@ -1,10 +1,10 @@
 /**
  * «עוד» — the sheet opened from the detached round button in the tab bar.
  * Profile card on top, the tools that aren't tabs as a 3×2 grid of tiles (big icon in a circle + name, like a
- * control center — fast to scan). A native form sheet sized to its content, on the system glass (no own background).
+ * control center — fast to scan). A native form sheet sized to its content, on the app canvas.
  */
 import React, { useCallback, useMemo } from 'react';
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useNavigation } from '@react-navigation/native';
@@ -125,8 +125,8 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
   return StyleSheet.create({
     root: {
       direction: UI_DIR,
-      // iOS: on the sheet's glass; Android has no glass → the app canvas
-      backgroundColor: Platform.OS === 'ios' ? 'transparent' : tokens.colors.background.primary,
+      // The app canvas (not the see-through system sheet)
+      backgroundColor: tokens.colors.background.primary,
       paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
       paddingTop: 28,
       gap: 24,

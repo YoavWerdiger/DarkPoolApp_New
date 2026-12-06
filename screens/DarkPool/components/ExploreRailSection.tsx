@@ -38,7 +38,7 @@ export function ExploreRailSection({
         <View style={styles.header}>
           <Text style={styles.title}>{title}</Text>
         </View>
-        <View style={[styles.cardRow, { overflow: 'hidden' }]}>
+        <View style={[styles.cardRow, styles.bleed, styles.bleedContent, { overflow: 'hidden' }]}>
           {[0, 1, 2].map((i) => (
             <SkeletonBox
               key={i}
@@ -64,7 +64,8 @@ export function ExploreRailSection({
         nestedScrollEnabled
         directionalLockEnabled
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.cardRow}
+        style={styles.bleed}
+        contentContainerStyle={[styles.cardRow, styles.bleedContent]}
       >
         {people.map((person) => (
           <ExplorePortraitCard
@@ -94,6 +95,14 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
     title: {
       ...darkPoolSectionTitleStyle,
       color: tokens.colors.text.primary,
+    },
+    // The rail runs to both screen edges (the page has side padding) and its cards start at the padding —
+    // they used to be clipped a padding before the far edge
+    bleed: {
+      marginHorizontal: -tokens.layout.screenPadding,
+    },
+    bleedContent: {
+      paddingHorizontal: tokens.layout.screenPadding,
     },
     cardRow: {
       direction: UI_DIR,

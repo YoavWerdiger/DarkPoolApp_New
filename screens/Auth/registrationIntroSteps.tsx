@@ -88,7 +88,8 @@ const focusConfig: IntroQuestionConfig = {
     all_styles: 'infinite-outline',
   }).map((o) => ({ ...o, description: FOCUS_HORIZON[o.value] })),
   nextRoute: 'RegistrationPlatform',
-  displayMode: 'sliderGauge',
+  // Rows you tap — each style named with its horizon (the gauge only labelled its two ends)
+  displayMode: 'list',
   // Apple 5.1.1: לא חובה למסור מידע שלא נדרש לתפקוד האפליקציה — «דלג»
   optional: true,
 };
@@ -117,8 +118,8 @@ const portfolioConfig: IntroQuestionConfig = {
   subtitle: i18n.t('auto.screens__Auth__registrationIntroSteps.s20'),
   options: PORTFOLIO_SIZE_OPTIONS.map((o, i) => ({ ...o, level: i + 1 })),
   nextRoute: 'RegistrationTrack',
-  // An equity curve you scrub, not another slider
-  displayMode: 'curve',
+  // Four ranges you tap — clearer and faster than scrubbing a curve
+  displayMode: 'list',
   optional: true,
   allowDeselect: true,
 };

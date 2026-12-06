@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useRegistration } from '../../context/RegistrationContext';
 import CashAppScreen from '../../components/ui/CashAppScreen';
+import CashAppButton from '../../components/ui/CashAppButton';
+import { SUBSCRIPTION_PLANS } from '../../services/paymentService';
 import { APP_LAYOUT } from '../../components/ui/appLayout';
 import PlanPicker, { getSelectablePlans } from '../../components/subscription/PlanPicker';
 import { HapticFeedback } from '../../utils/hapticFeedback';
@@ -73,6 +75,19 @@ const RegistrationTrackScreen = ({ navigation }: { navigation: any }) => {
     });
   };
 
+  /** A clear free path (App Store: a paid plan can't be the only way through) */
+  const continueFree = () => {
+    void HapticFeedback.selection();
+    setData({
+      ...data,
+      trackId: data.trackId || '1',
+      trackName: SUBSCRIPTION_PLANS.free.name,
+      trackPrice: 0,
+      accountType: 'free',
+    });
+    navigation.navigate('RegistrationSummary');
+  };
+
   const buyInStore = async (planId: string, accountId: string) => {
     if (purchasing) return;
     setPurchasing(true);
@@ -109,7 +124,15 @@ const RegistrationTrackScreen = ({ navigation }: { navigation: any }) => {
           fallbackRoute: 'RegistrationPortfolio',
         });
       }}
-      footer={undefined}
+      footer={
+        <CashAppButton
+          title={i18n.t('auto.screens__Auth__RegistrationTrackScreen.free')}
+          variant="ghost"
+          size="lg"
+          onPress={continueFree}
+          disabled={purchasing}
+        />
+      }
     >
       {/* ה-ScrollView ברוחב המסך המלא (ריפוד בפנים) — כדי שקרוסלת המסלולים תגיע לקצוות ולא תיחתך */}
       <ScrollView

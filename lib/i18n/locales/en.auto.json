@@ -837,7 +837,8 @@
   },
   "screens__Auth__RegistrationTrackScreen": {
     "s1": "Choose a plan",
-    "s2": "Choose the plan that fits you — you can upgrade anytime"
+    "s2": "Choose the plan that fits you — you can upgrade anytime",
+    "free": "Continue for free"
   },
   "screens__Auth__LoginScreen": {
     "s1": "Error",

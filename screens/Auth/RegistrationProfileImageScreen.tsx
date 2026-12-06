@@ -128,14 +128,27 @@ const RegistrationProfileImageScreen = ({ navigation }: { navigation: any }) => 
       progressVariant="dots"
       showBack
       onBack={handleBack}
+      // Same rule as every optional step: the main button continues (active once there's a photo),
+      // «skip» is the text link under it
       footer={
-        <CashAppButton
-          title={image ? i18n.t('auto.screens__Auth__RegistrationProfileImageScreen.s6') : i18n.t('auto.screens__Auth__RegistrationProfileImageScreen.s7')}
-          variant="primary"
-          size="lg"
-          onPress={image ? continueWithImage : skipImage}
-          disabled={loading}
-        />
+        <View>
+          <CashAppButton
+            title={i18n.t('auto.screens__Auth__RegistrationProfileImageScreen.s6')}
+            variant="primary"
+            size="lg"
+            onPress={continueWithImage}
+            disabled={loading || !image}
+          />
+          {image ? null : (
+            <CashAppButton
+              title={i18n.t('auto.screens__Auth__RegistrationProfileImageScreen.s7')}
+              variant="ghost"
+              size="lg"
+              onPress={skipImage}
+              disabled={loading}
+            />
+          )}
+        </View>
       }
     >
       <View style={styles.body}>

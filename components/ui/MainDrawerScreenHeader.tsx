@@ -118,6 +118,33 @@ export function MainDrawerScreenHeader({
       )
     ) : null;
 
+  // Tab-bar mode on a main page: no menu button any more → one row — the big title on the right and the
+  // page's buttons on the left (no empty row above the title)
+  if (USE_TAB_BAR && !showBack && showPageTitle) {
+    const hasActions = rightAccessory != null || titleAccessory != null;
+    return (
+      <View style={style}>
+        <View style={[styles.pageTitleWrap, styles.compactWrap]} accessibilityRole="header" accessibilityLabel={title}>
+          <View style={styles.pageTitleRow}>
+            {hasActions ? (
+              <View style={styles.compactActions}>
+                {rightAccessory}
+                {titleAccessory}
+              </View>
+            ) : null}
+            <Text style={[styles.pageTitle, styles.pageTitleFlex, { color: tokens.colors.text.primary }]} numberOfLines={1}>
+              {title}
+            </Text>
+          </View>
+          {subtitleNode('right')}
+        </View>
+        {section != null ? (
+          <View style={[styles.sectionPicker, sectionContainerStyle]}>{section}</View>
+        ) : null}
+      </View>
+    );
+  }
+
   return (
     <View style={style}>
       <View style={[styles.appHeader, row]}>
@@ -261,6 +288,14 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>, inRtlTree: boo
     },
     pageTitleFlex: {
       flex: 1,
+    },
+    compactWrap: {
+      paddingTop: 8,
+    },
+    compactActions: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: APP_LAYOUT.stackGapSmall,
     },
     pageTitleAccessory: {
       alignItems: 'center',

@@ -88,8 +88,7 @@ const focusConfig: IntroQuestionConfig = {
     all_styles: 'infinite-outline',
   }).map((o) => ({ ...o, description: FOCUS_HORIZON[o.value] })),
   nextRoute: 'RegistrationPlatform',
-  // Rows you tap — each style named with its horizon (the gauge only labelled its two ends)
-  displayMode: 'list',
+  displayMode: 'sliderGauge',
   // Apple 5.1.1: לא חובה למסור מידע שלא נדרש לתפקוד האפליקציה — «דלג»
   optional: true,
 };

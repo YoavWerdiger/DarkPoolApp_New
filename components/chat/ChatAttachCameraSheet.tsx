@@ -1,4 +1,5 @@
 import { ROOT_DIR } from '../../lib/i18n/direction';
+import { GlassBackdrop, glassBg } from '../ui/GlassBackdrop';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 /**
@@ -417,7 +418,7 @@ export function ChatAttachCameraSheet({ visible, onClose, onCapture, onCommit, i
             style={styles.circleBtn}
             accessibilityRole="button"
             accessibilityLabel={i18n.t('auto.components__chat__ChatAttachCameraSheet.s4')}
-          >
+          ><GlassBackdrop clear />
             <Ionicons name="close" size={26} color={M.text} />
           </Pressable>
           <Pressable
@@ -428,7 +429,7 @@ export function ChatAttachCameraSheet({ visible, onClose, onCapture, onCommit, i
             style={styles.circleBtn}
             accessibilityRole="button"
             accessibilityLabel={flashOn ? i18n.t('auto.components__chat__ChatAttachCameraSheet.s5') : i18n.t('auto.components__chat__ChatAttachCameraSheet.s6')}
-          >
+          ><GlassBackdrop clear />
             <Ionicons name={flashOn ? 'flash' : 'flash-off'} size={22} color={M.text} />
           </Pressable>
         </View>
@@ -441,7 +442,7 @@ export function ChatAttachCameraSheet({ visible, onClose, onCapture, onCommit, i
                 style={styles.circleBtn}
                 accessibilityRole="button"
                 accessibilityLabel={i18n.t('auto.components__chat__ChatAttachCameraSheet.s7')}
-              >
+              ><GlassBackdrop clear />
                 <Ionicons name="images" size={22} color={M.text} />
               </Pressable>
             </View>
@@ -476,7 +477,7 @@ export function ChatAttachCameraSheet({ visible, onClose, onCapture, onCommit, i
                 style={styles.circleBtn}
                 accessibilityRole="button"
                 accessibilityLabel={i18n.t('auto.components__chat__ChatAttachCameraSheet.s11')}
-              >
+              ><GlassBackdrop clear />
                 <Ionicons name="camera-reverse-outline" size={26} color={M.text} />
               </Pressable>
             </View>
@@ -606,7 +607,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     // זכוכית בהירה — קריאה גם על הפסים השחורים וגם על התמונה
-    backgroundColor: whiteAlpha(0.16),
+    backgroundColor: glassBg(whiteAlpha(0.16)),
   },
   shutterOuter: {
     width: 84,

@@ -1,4 +1,5 @@
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
+import { GlassBackdrop, glassBg } from '../../components/ui/GlassBackdrop';
 import { UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
@@ -206,9 +207,10 @@ function PostCard({
                   borderRadius: 17,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: tokens.colors.background.primary,
+                  backgroundColor: glassBg(tokens.colors.background.primary),
                 }}
               >
+                <GlassBackdrop />
                 <Ionicons
                   name="trash-outline"
                   size={17}
@@ -403,10 +405,11 @@ function PostCard({
               borderRadius: tokens.borderRadius.full,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: tokens.colors.background.primary,
+              backgroundColor: glassBg(tokens.colors.background.primary),
             }}
             accessibilityLabel={i18n.t('auto.screens__Tweets__TweetsFeed.s9')}
           >
+            <GlassBackdrop />
             <Ionicons
               name="share-outline"
               size={18}

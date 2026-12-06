@@ -1,4 +1,5 @@
 import { ROOT_DIR } from '../../lib/i18n/direction';
+import { GlassBackdrop, glassBg } from '../ui/GlassBackdrop';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -200,7 +201,7 @@ function DeviceGalleryPanel({ visible, onClose, onPick }: Props) {
   return (
     <Animated.View style={[styles.root, { paddingTop: insets.top }, slide]}>
       <View style={styles.header}>
-        <Pressable onPress={onClose} style={styles.circleBtn} accessibilityRole="button" accessibilityLabel={i18n.t('auto.components__chat__InAppGalleryPanel.s1')}>
+        <Pressable onPress={onClose} style={styles.circleBtn} accessibilityRole="button" accessibilityLabel={i18n.t('auto.components__chat__InAppGalleryPanel.s1')}><GlassBackdrop clear />
           <Ionicons name="chevron-down" size={24} color={M.text} />
         </Pressable>
         <Text style={styles.title}>{i18n.t('auto.components__chat__InAppGalleryPanel.s2')}</Text>
@@ -288,7 +289,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: whiteAlpha(0.14),
+    backgroundColor: glassBg(whiteAlpha(0.14)),
   },
   circleSpacer: {
     width: 44,

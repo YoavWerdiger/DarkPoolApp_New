@@ -1,4 +1,5 @@
 import { ROOT_DIR, UI_DIR, dirIcon } from '../../../lib/i18n/direction';
+import { GlassBackdrop, glassBg } from '../../../components/ui/GlassBackdrop';
 import i18n from '../../../lib/i18n';
 import { TEXT_DIR } from '../../../lib/i18n/language';
 import { appLocale } from '../../../lib/i18n/locale';
@@ -191,7 +192,7 @@ export default function CalendarTab({ portfolioId, currency, refreshKey }: Props
           borderRadius: 17,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: tokens.colors.background.tertiary,
+          backgroundColor: glassBg(tokens.colors.background.tertiary),
           flexShrink: 0,
         },
         monthTitle: {
@@ -365,6 +366,7 @@ export default function CalendarTab({ portfolioId, currency, refreshKey }: Props
               }}
               accessibilityLabel={i18n.t('auto.screens__Portfolios__tabs__CalendarTab.s22')}
             >
+              <GlassBackdrop />
               <Ionicons
                 name={dirIcon('chevron-back')}
                 size={20}
@@ -382,6 +384,7 @@ export default function CalendarTab({ portfolioId, currency, refreshKey }: Props
               }}
               accessibilityLabel={i18n.t('auto.screens__Portfolios__tabs__CalendarTab.s23')}
             >
+              <GlassBackdrop />
               <Ionicons
                 name={dirIcon('chevron-forward')}
                 size={20}

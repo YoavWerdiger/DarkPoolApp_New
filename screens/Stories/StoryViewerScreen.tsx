@@ -1,5 +1,7 @@
 // expo-status-bar (לא StatusBar של RN): תואם מחזור החיים מבוסס scene של SDK 58 — ה-API הישן קרס בפרודקשן
 import { StatusBar } from 'expo-status-bar';
+import { LiquidGlassView } from '../../components/ui/liquidGlass';
+import { GlassFill } from '../../components/chat/addStory/storyEditorParts';
 import { StoryErrorBoundary } from '../../components/stories/StoryErrorFallback';
 import { ROOT_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
@@ -787,7 +789,8 @@ function StoryViewerScreenInner() {
 
         <View style={styles.header} pointerEvents="box-none">
           {/* ויזואלי בלבד — הלחיצה בשכבת הכפתורים מחוץ למחוות */}
-          <View style={styles.closeBtn}>
+          <View style={[styles.closeBtn, LiquidGlassView ? styles.closeBtnGlass : null]}>
+            <GlassFill />
             <X size={20} color={M.text} strokeWidth={2} />
           </View>
 
@@ -996,7 +999,8 @@ function StoryViewerScreenInner() {
             accessibilityLabel="אפשרויות: דיווח או חסימה"
           >
             {/* Same round chip as the close button — the two top controls read as one set */}
-            <View style={styles.closeBtn}>
+            <View style={[styles.closeBtn, LiquidGlassView ? styles.closeBtnGlass : null]}>
+            <GlassFill />
               <MoreHorizontal size={20} color={M.text} strokeWidth={2} />
             </View>
           </TouchableOpacity>
@@ -1165,6 +1169,8 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     marginRight: 8,
   },
+  // iOS Liquid Glass: the glass layer replaces the dark disc
+  closeBtnGlass: { backgroundColor: 'transparent', overflow: 'hidden' },
   closeBtn: {
     width: 40,
     height: 40,

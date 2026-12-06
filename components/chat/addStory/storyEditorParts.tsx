@@ -1,4 +1,5 @@
 import { BlurView } from 'expo-blur';
+import { LiquidGlassView } from '../../ui/liquidGlass';
 /** חלקי עורך הסטורי — הועברו מ-AddStoryFullScreen.tsx (פריט 52, פיצול קבצים ענקיים). */
 import i18n from '../../../lib/i18n';
 import { useState, useEffect, useRef } from 'react';
@@ -91,6 +92,16 @@ export const DRAW_STROKE_WIDTHS = [3, 6, 10, 16];
  * like the system camera's controls. Dark material — the controls sit on a photo, in either theme.
  */
 export function GlassFill() {
+  // iOS Liquid Glass (clear — over the photo / camera); elsewhere the dark blur as before
+  if (LiquidGlassView) {
+    return (
+      <LiquidGlassView
+        glassEffectStyle="clear"
+        style={[StyleSheet.absoluteFill, { borderRadius: 999 }]}
+        pointerEvents="none"
+      />
+    );
+  }
   return (
     <BlurView
       intensity={40}

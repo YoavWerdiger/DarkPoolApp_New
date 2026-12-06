@@ -43,34 +43,43 @@ export function LargeTitle({
 }: {
   title: string;
   actions?: React.ReactNode;
-  /** Shown instead of the title text (e.g. the DarkPool logo) — `title` stays the accessibility label */
+  /** Shown in the button row (e.g. the DarkPool logo); the title then gets its own large row under it */
   brand?: React.ReactNode;
 }) {
   const tokens = useDesignTokens();
+  const titleText = (
+    <Text
+      // The optical nudge is for sitting next to the 48pt buttons — not on its own row under the logo
+      style={[appPageTitleStyle, styles.largeText, brand ? styles.noNudge : null, { color: tokens.colors.text.primary }]}
+      numberOfLines={1}
+    >
+      {title}
+    </Text>
+  );
   return (
-    <View style={[styles.largeWrap, styles.largeRow]} accessibilityRole="header" accessibilityLabel={title}>
-      {actions ? <View style={styles.actions}>{actions}</View> : null}
-      {brand ? (
-        <View style={styles.brandSlot}>{brand}</View>
-      ) : (
-        <Text
-          style={[appPageTitleStyle, styles.largeText, { color: tokens.colors.text.primary }]}
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-      )}
+    <View accessibilityRole="header" accessibilityLabel={title}>
+      <View style={[styles.largeWrap, styles.largeRow]}>
+        {actions ? <View style={styles.actions}>{actions}</View> : null}
+        {brand ? <View style={styles.brandSlot}>{brand}</View> : titleText}
+      </View>
+      {brand ? <View style={styles.titleUnderBrand}>{titleText}</View> : null}
     </View>
   );
 }
+
+/** Height of the title row under the brand row (when `brand` is set) */
+export const TITLE_UNDER_BRAND_HEIGHT = 44;
 
 export function CollapsingTitleBar({
   title,
   scrollY,
   actions,
+  collapseAt = LARGE_TITLE_HEIGHT,
 }: {
   title: string;
   scrollY: Animated.Value;
+  /** Scroll offset where the large header is gone (default: one title row) */
+  collapseAt?: number;
   /** Buttons on the left side of the bar (search, +…) */
   actions?: React.ReactNode;
 }) {
@@ -79,28 +88,28 @@ export function CollapsingTitleBar({
   const insets = useSafeAreaInsets();
   // The large title starts right under the bar; it's gone once scrolled by its own height
   const surface = scrollY.interpolate({
-    inputRange: [LARGE_TITLE_HEIGHT - 16, LARGE_TITLE_HEIGHT + 4],
+    inputRange: [collapseAt - 16, collapseAt + 4],
     outputRange: [0, 1],
     extrapolate: 'clamp',
   });
   const smallTitle = scrollY.interpolate({
-    inputRange: [LARGE_TITLE_HEIGHT - 8, LARGE_TITLE_HEIGHT + 8],
+    inputRange: [collapseAt - 8, collapseAt + 8],
     outputRange: [0, 1],
     extrapolate: 'clamp',
   });
   // The buttons ride in the large-title row; the bar gets its own copy only once that row has scrolled away
   const [collapsed, setCollapsed] = useState(
-    () => ((scrollY as unknown as { __getValue?: () => number }).__getValue?.() ?? 0) > LARGE_TITLE_HEIGHT,
+    () => ((scrollY as unknown as { __getValue?: () => number }).__getValue?.() ?? 0) > collapseAt,
   );
   useEffect(() => {
     const id = scrollY.addListener(({ value }) => {
-      const next = value > LARGE_TITLE_HEIGHT;
+      const next = value > collapseAt;
       setCollapsed((prev) => (prev === next ? prev : next));
     });
     return () => scrollY.removeListener(id);
   }, [scrollY]);
   const lift = scrollY.interpolate({
-    inputRange: [0, LARGE_TITLE_HEIGHT + 8],
+    inputRange: [0, collapseAt + 8],
     outputRange: [0, -COLLAPSE_LIFT],
     extrapolate: 'clamp',
   });
@@ -194,6 +203,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: APP_LAYOUT.stackGapSmall,
+  },
+  noNudge: { transform: [] },
+  titleUnderBrand: {
+    direction: ROOT_DIR,
+    height: TITLE_UNDER_BRAND_HEIGHT,
+    justifyContent: 'center',
+    paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
   },
   brandSlot: {
     flex: 1,

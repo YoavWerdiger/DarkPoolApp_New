@@ -21,6 +21,7 @@ import type { NativeBottomTabIcon } from '@react-navigation/bottom-tabs/unstable
 import i18n from '../lib/i18n';
 import { IS_RTL_UI } from '../lib/i18n/direction';
 import { useDesignTokens } from '../components/ui/DesignTokens';
+import { HapticFeedback } from '../utils/hapticFeedback';
 import ChatStack from './ChatStack';
 import PortfoliosStack from './PortfoliosStack';
 import NewsScreen from '../screens/News';
@@ -152,6 +153,8 @@ export default function MainNativeTabs() {
     <Tabs.Navigator
       id={MAIN_TABS_NAVIGATOR_ID}
       initialRouteName="Chat"
+      // A light tick on every press in the bar — a tab and «עוד» alike (Android's bar does the same)
+      screenListeners={{ tabPress: () => void HapticFeedback.selection() }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: tokens.colors.text.primary,

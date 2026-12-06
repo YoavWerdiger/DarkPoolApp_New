@@ -1582,6 +1582,7 @@ export default function ChatGroupsListScreen() {
                     void HapticFeedback.selection();
                     setSearchSheetVisible(true);
                   }}
+                  glass
                   glassIntensity="subtle"
                   size={DRAWER_MENU_BUTTON_SIZE}
                   accessibilityLabel={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s47')}
@@ -1600,6 +1601,7 @@ export default function ChatGroupsListScreen() {
                     void HapticFeedback.selection();
                     setCreateGroupSheetVisible(true);
                   }}
+                  glass
                   glassIntensity="subtle"
                   size={DRAWER_MENU_BUTTON_SIZE}
                   accessibilityLabel={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s46')}

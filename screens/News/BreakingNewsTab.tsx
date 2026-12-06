@@ -256,8 +256,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
   const bodyNeedsScroll = (bodyNaturalH ?? estimatedBodyVisibleH) > NEWS_DETAIL_BODY_MAX_PX + 4;
 
   const shellContentH = useMemo(() => {
-    // בלי תמונה: שורת כפתור הסגירה (8 + 36) מעל הכותרת
-    const topPad = article?.image_url ? 16 : 8 + 8 + SHEET_CLOSE_SIZE;
+    const topPad = article?.image_url ? 16 : 8;
     const metaH = 32;
     const actionsH = 52;
     return topPad + titleH + metaH + bodyVisibleH + 20 + actionsH;
@@ -315,7 +314,8 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
           const h = e.nativeEvent.layout.height;
           if (h > 0) setTitleBlockH((prev) => (prev === h ? prev : h));
         }}
-        style={titleTextStyle}
+        // בלי תמונה כפתור הסגירה (14 + 36) יושב בפינה הימנית — הכותרת לא נכנסת מתחתיו
+        style={[titleTextStyle, !article.image_url && { paddingRight: Math.max(0, 14 + SHEET_CLOSE_SIZE + 8 - detailPad) }]}
       >
         {titleText}
       </Text>
@@ -564,7 +564,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
             <SheetCloseButton fallback={onClose} />
           </View>
         ) : (
-          <SheetCloseButton fallback={onClose} inline />
+          <SheetCloseButton fallback={onClose} />
         )}
 
         {articleBody}

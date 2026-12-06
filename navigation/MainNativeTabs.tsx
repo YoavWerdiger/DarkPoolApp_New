@@ -162,6 +162,9 @@ export default function MainNativeTabs() {
         // The bar stays full size while scrolling — the lists end above it, so a shrunken bar only left
         // an empty strip (content doesn't run under it)
         tabBarMinimizeBehavior: 'none',
+        // The pages lay out their own top / bottom spacing (title row, bar inset at the list's end). The
+        // automatic inset added the status bar again above the list → a doubled gap over the title row.
+        overrideScrollViewContentInsetAdjustmentBehavior: false,
         // Hebrew / Arabic: the bar itself runs right→left — the first tab on the right and the detached «עוד»
         // on the left (patched into the navigator, see patches/@react-navigation+bottom-tabs)
         ...({ tabBarLayoutDirection: IS_RTL_UI ? 'rtl' : 'ltr' } as object),

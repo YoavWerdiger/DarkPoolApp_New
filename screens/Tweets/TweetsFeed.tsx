@@ -342,10 +342,11 @@ function PostCard({
               borderRadius: tokens.borderRadius.button,
               backgroundColor: post.likedByMe
                 ? `${tokens.colors.text.danger}26`
-                : tokens.colors.background.primary,
+                : glassBg(tokens.colors.background.primary),
             }}
             accessibilityLabel={post.likedByMe ? i18n.t('auto.screens__Tweets__TweetsFeed.s6') : i18n.t('auto.screens__Tweets__TweetsFeed.s7')}
           >
+            {post.likedByMe ? null : <GlassBackdrop radius={tokens.borderRadius.button} />}
             <Ionicons
               name={post.likedByMe ? 'heart' : 'heart-outline'}
               size={18}
@@ -374,10 +375,11 @@ function PostCard({
               paddingHorizontal: 12,
               height: 36,
               borderRadius: tokens.borderRadius.button,
-              backgroundColor: tokens.colors.background.primary,
+              backgroundColor: glassBg(tokens.colors.background.primary),
             }}
             accessibilityLabel={i18n.t('auto.screens__Tweets__TweetsFeed.s8')}
           >
+            <GlassBackdrop radius={tokens.borderRadius.button} />
             <Ionicons
               name="chatbubble-outline"
               size={17}

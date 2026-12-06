@@ -1,4 +1,5 @@
 import { dirIcon } from '../../lib/i18n/direction';
+import { GlassBackdrop, glassBg } from '../../components/ui/GlassBackdrop';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -608,9 +609,10 @@ function PostRepliesSheetBody({
               variant="glass"
               glassIntensity="light"
               padding="none"
-              style={[styles.composerInputCard, { backgroundColor: tokens.colors.background.primary }]}
+              style={[styles.composerInputCard, { backgroundColor: glassBg(tokens.colors.background.primary) }]}
               contentContainerStyle={styles.composerInputCardInner}
             >
+              <GlassBackdrop radius={30} />
               <TextInput
                 value={body}
                 onChangeText={setBody}
@@ -633,13 +635,12 @@ function PostRepliesSheetBody({
             style={[
               styles.sendBtn,
               {
-                backgroundColor: canSubmit
-                  ? tokens.colors.primary.lightCta
-                  : tokens.colors.background.primary,
+                backgroundColor: glassBg(canSubmit ? tokens.colors.primary.lightCta : tokens.colors.background.primary),
               },
             ]}
             accessibilityLabel={i18n.t('auto.screens__Tweets__PostRepliesSheet.s11')}
           >
+            <GlassBackdrop tint={canSubmit ? String(tokens.colors.primary.lightCta) : undefined} />
             {busy ? (
               <ActivityIndicator size="small" color={tokens.colors.text.inverse} />
             ) : (

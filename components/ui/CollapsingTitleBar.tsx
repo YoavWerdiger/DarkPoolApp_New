@@ -36,17 +36,30 @@ export function useCollapsingBarTop(): number {
 }
 
 /** The large title row — title on the right, the page's buttons on the left, in one row (always aligned) */
-export function LargeTitle({ title, actions }: { title: string; actions?: React.ReactNode }) {
+export function LargeTitle({
+  title,
+  actions,
+  brand,
+}: {
+  title: string;
+  actions?: React.ReactNode;
+  /** Shown instead of the title text (e.g. the DarkPool logo) — `title` stays the accessibility label */
+  brand?: React.ReactNode;
+}) {
   const tokens = useDesignTokens();
   return (
-    <View style={[styles.largeWrap, styles.largeRow]} accessibilityRole="header">
+    <View style={[styles.largeWrap, styles.largeRow]} accessibilityRole="header" accessibilityLabel={title}>
       {actions ? <View style={styles.actions}>{actions}</View> : null}
-      <Text
-        style={[appPageTitleStyle, styles.largeText, { color: tokens.colors.text.primary }]}
-        numberOfLines={1}
-      >
-        {title}
-      </Text>
+      {brand ? (
+        <View style={styles.brandSlot}>{brand}</View>
+      ) : (
+        <Text
+          style={[appPageTitleStyle, styles.largeText, { color: tokens.colors.text.primary }]}
+          numberOfLines={1}
+        >
+          {title}
+        </Text>
+      )}
     </View>
   );
 }
@@ -182,6 +195,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: APP_LAYOUT.stackGapSmall,
+  },
+  brandSlot: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
   },
   largeText: {
     flex: 1,

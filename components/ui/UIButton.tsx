@@ -4,6 +4,7 @@ import { ActivityIndicator } from './AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from './DesignTokens';
 import { HapticFeedback } from '../../utils/hapticFeedback';
+import { LiquidGlassView } from './liquidGlass';
 import { APP_CTA_LABEL_FONT } from './appFont';
 
 import { PURE_WHITE } from './designTokensStatic';
@@ -268,7 +269,18 @@ const UIButton: React.FC<UIButtonProps> = ({
       onPress={disabled || loading ? undefined : handlePress}
       disabled={disabled || loading}
     >
-      <View style={faceStyle}>{renderContent()}</View>
+      {LiquidGlassView && variant === 'secondary' ? (
+        // iOS Liquid Glass, stage 4: secondary buttons are glass (the primary CTA stays solid)
+        <LiquidGlassView
+          glassEffectStyle="regular"
+          isInteractive
+          style={[faceStyle, { backgroundColor: 'transparent' }]}
+        >
+          {renderContent()}
+        </LiquidGlassView>
+      ) : (
+        <View style={faceStyle}>{renderContent()}</View>
+      )}
     </Pressable>
   );
 };

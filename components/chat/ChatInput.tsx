@@ -2801,7 +2801,16 @@ function ChatInputImpl({
             </>
           }
           trailing={
-            <View style={styles.sendBtnOuter}>
+            <View style={[styles.sendBtnOuter, LiquidGlassView ? { backgroundColor: 'transparent' } : null]}>
+              {/* iOS Liquid Glass: send / mic as brand-tinted glass (Apple's prominent glass button) */}
+              {LiquidGlassView ? (
+                <LiquidGlassView
+                  pointerEvents="none"
+                  glassEffectStyle="regular"
+                  tintColor={DesignTokens.colors.primary.main}
+                  style={[StyleSheet.absoluteFill, { borderRadius: 23 }]}
+                />
+              ) : null}
               {hasText ? (
                 <Pressable
                   unstable_pressDelay={0}

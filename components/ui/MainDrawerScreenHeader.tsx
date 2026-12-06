@@ -131,6 +131,10 @@ export function MainDrawerScreenHeader({
             >
               <Ionicons name={dirIcon('chevron-forward')} size={24} color={tokens.colors.text.primary} />
             </DayNavBlurButton>
+          ) : USE_TAB_BAR ? (
+            // With the tab bar the menu opens from «עוד» in the bar — no menu button here; the slot keeps the
+            // title row at the same height on every screen
+            <View style={styles.headerActionSpacer} />
           ) : (
           /* כפתור התפריט בירוק המותג (primary.main; lightCta הוא לבן/שחור) עם אייקון לבן */
           <DayNavBlurButton

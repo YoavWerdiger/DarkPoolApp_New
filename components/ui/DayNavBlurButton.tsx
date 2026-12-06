@@ -90,9 +90,15 @@ export function DayNavBlurButton({
     ...restUser,
   };
 
-  // iOS Liquid Glass, stage 1: every round button is glass — except one given an explicit colour
-  // (a solid CTA-coloured button stays solid)
-  if (!useGlass && !(LiquidGlassView && !hasSolidOverride)) {
+  // iOS Liquid Glass: every round button is glass (chevrons, search, close, share, check…) — a neutral
+  // background (canvas / card / chrome grey) is just the old surface. Only an explicit brand colour
+  // (CTA, green, red) keeps the button solid.
+  const brandColors = [tokens.colors.primary.lightCta, tokens.colors.primary.main, tokens.colors.danger?.main].map(
+    (c) => String(c).toLowerCase(),
+  );
+  const keepSolid = hasSolidOverride && brandColors.includes(String(userBg).toLowerCase());
+  const liquid = !!LiquidGlassView && !keepSolid;
+  if (!useGlass && !liquid) {
     const face: ViewStyle = {
       ...dim,
       backgroundColor: faceColor,
@@ -134,7 +140,7 @@ export function DayNavBlurButton({
   }
 
   // iOS 26: Apple's Liquid Glass — the same material as the tab bar (interactive: it reacts to the touch)
-  if (LiquidGlassView) {
+  if (liquid && LiquidGlassView) {
     return (
       <Pressable
         onPress={

@@ -22,6 +22,7 @@ import { useGenericKeyboardHandler } from 'react-native-keyboard-controller';
 
 import { chatGroupDisplayName } from '../../assets/chatGroups/groupChatIcons';
 import { ChatScreenShell } from '../../components/chat/ChatScreenShell';
+import { GlassBackdrop, glassBg, HAS_LIQUID_GLASS } from '../../components/ui/GlassBackdrop';
 import UICard from '../../components/ui/UICard';
 import { CHROME_UICARD, chromeSurfaceCardStyle, chromeSurfaceFill } from '../../components/ui/chromeControl';
 import { DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
@@ -1884,7 +1885,8 @@ export default function ChatGroupScreen() {
         onPress={opts.onPress}
         size={CHAT_GROUP_HEADER_HEIGHT}
         glass={false}
-        style={{ backgroundColor: chromeSurfaceFill(DesignTokens) }}
+        // iOS Liquid Glass: transparent → the button draws the glass material (elsewhere the pill's fill)
+        style={{ backgroundColor: glassBg(chromeSurfaceFill(DesignTokens)) }}
         accessibilityLabel={opts.label}
       >
         <View style={opts.flip ? styles.headerBackIconFlip : undefined}>
@@ -1930,6 +1932,13 @@ export default function ChatGroupScreen() {
             flip: true,
           })}
         </View>
+      {HAS_LIQUID_GLASS ? (
+        // iOS Liquid Glass: the group-name pill is glass, like the buttons beside it
+        <View style={styles.headerGlassOuter}>
+          <GlassBackdrop radius={28} />
+          <View style={[styles.headerBarInner, typingLabel ? styles.headerBarInnerTyping : null]}>{center}</View>
+        </View>
+      ) : (
       <UICard
         {...CHROME_UICARD}
         style={[styles.headerGlassOuter, chromeSurfaceCardStyle(DesignTokens)]}
@@ -1940,6 +1949,7 @@ export default function ChatGroupScreen() {
       >
         {center}
       </UICard>
+      )}
         <View style={styles.headerSideMarginEnd}>
           {headerSideButton({
             icon: 'search',

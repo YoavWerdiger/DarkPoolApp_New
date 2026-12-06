@@ -90,7 +90,9 @@ export function DayNavBlurButton({
     ...restUser,
   };
 
-  if (!useGlass) {
+  // iOS Liquid Glass, stage 1: every round button is glass — except one given an explicit colour
+  // (a solid CTA-coloured button stays solid)
+  if (!useGlass && !(LiquidGlassView && !hasSolidOverride)) {
     const face: ViewStyle = {
       ...dim,
       backgroundColor: faceColor,

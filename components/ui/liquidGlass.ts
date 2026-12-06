@@ -14,8 +14,14 @@ type GlassProps = ViewProps & {
   tintColor?: string;
 };
 
+/**
+ * Master switch for the iOS Liquid Glass UI (rolled out component by component — see the plan in the
+ * glass rollout). false → every component falls back to its regular look, Android is never affected.
+ */
+export const LIQUID_GLASS_ENABLED = true;
+
 function load(): React.ComponentType<GlassProps> | null {
-  if (Platform.OS !== 'ios') return null;
+  if (Platform.OS !== 'ios' || !LIQUID_GLASS_ENABLED) return null;
   try {
     if (!requireOptionalNativeModule('ExpoGlassEffect')) return null;
     // eslint-disable-next-line @typescript-eslint/no-var-requires

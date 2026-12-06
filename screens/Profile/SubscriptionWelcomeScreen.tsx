@@ -1,13 +1,10 @@
 import i18n from '../../lib/i18n';
 import React, { useCallback, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, Easing, BackHandler } from 'react-native';
+import { StyleSheet, Animated, Easing, BackHandler } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
-import UICard from '../../components/ui/UICard';
-import { appFlowSubtitleStyle, appFlowTitleCompactStyle } from '../../components/ui/appType';
-import { UI_CARD_RADIUS } from '../../components/ui/appLayout';
+import { EmptyState } from '../../components/ui/EmptyState';
 import OnboardingLayout from '../../components/onboarding/OnboardingLayout';
 import OnboardingButton from '../../components/onboarding/OnboardingButton';
 import { SUBSCRIPTION_PLANS } from '../../services/paymentService';
@@ -50,7 +47,7 @@ export default function SubscriptionWelcomeScreen({
   const planId = route.params?.planId;
   const planName = resolvePlanName(planId, route.params?.planName);
 
-  const badgeScale = useRef(new Animated.Value(0.82)).current;
+  const badgeScale = useRef(new Animated.Value(0.94)).current;
   const contentOpacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -111,86 +108,23 @@ export default function SubscriptionWelcomeScreen({
         <OnboardingButton title={i18n.t('auto.screens__Profile__SubscriptionWelcomeScreen.s2')} onPress={goToApp} />
       }
     >
-      <View style={styles.centered}>
-        <Animated.View
-          style={[
-            styles.halo,
-            {
-              backgroundColor: tokens.colors.background.tertiary,
-              transform: [{ scale: badgeScale }],
-            },
-          ]}
-        >
-          <View style={[styles.ring, { backgroundColor: tokens.colors.background.navChrome }]}>
-            <UICard
-              variant="soft"
-              padding="none"
-              style={[styles.badge, { backgroundColor: tokens.colors.background.cardSolid }]}
-              contentContainerStyle={styles.badgeContent}
-            >
-              <Ionicons
-                name="checkmark"
-                size={52}
-                color={tokens.colors.primary.main}
-              />
-            </UICard>
-          </View>
-        </Animated.View>
-
-        <Animated.View style={{ opacity: contentOpacity }}>
-          <Text style={[styles.title, { color: tokens.colors.text.primary }]}>{i18n.t('auto.screens__Profile__SubscriptionWelcomeScreen.s3', { v0: planName })}</Text>
-          <Text style={[styles.subtitle, { color: tokens.colors.text.secondary }]}>{i18n.t('auto.screens__Profile__SubscriptionWelcomeScreen.s4')}</Text>
-        </Animated.View>
-      </View>
+      {/* אותו מבנה כמו מצבי הריק באפליקציה (EmptyState): עיגול 96 עם אייקון, כותרת והסבר ממורכזים */}
+      <Animated.View style={[styles.centered, { opacity: contentOpacity, transform: [{ scale: badgeScale }] }]}>
+        <EmptyState
+          icon="checkmark"
+          iconColor={tokens.colors.primary.main}
+          title={i18n.t('auto.screens__Profile__SubscriptionWelcomeScreen.s3')}
+          subtitle={i18n.t('auto.screens__Profile__SubscriptionWelcomeScreen.s4', { v0: planName })}
+        />
+      </Animated.View>
     </OnboardingLayout>
   );
 }
-
-const BADGE_SIZE = 96;
-const RING_SIZE = 124;
-const HALO_SIZE = 156;
 
 const styles = StyleSheet.create({
   centered: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  halo: {
-    width: HALO_SIZE,
-    height: HALO_SIZE,
-    borderRadius: HALO_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 28,
-  },
-  ring: {
-    width: RING_SIZE,
-    height: RING_SIZE,
-    borderRadius: RING_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badge: {
-    width: BADGE_SIZE,
-    height: BADGE_SIZE,
-    borderRadius: UI_CARD_RADIUS,
-  },
-  badgeContent: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    ...appFlowTitleCompactStyle,
-    textAlign: 'center',
-    marginBottom: 12,
-    paddingHorizontal: 16,
-  },
-  subtitle: {
-    ...appFlowSubtitleStyle,
-    textAlign: 'center',
-    paddingHorizontal: 20,
   },
 });

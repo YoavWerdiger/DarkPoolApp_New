@@ -1346,9 +1346,9 @@
   },
   "screens__Profile__SubscriptionWelcomeScreen": {
     "s1": "Premium",
-    "s2": "Get started",
-    "s3": "{{v0}} plan is active",
-    "s4": "All the plan’s content, groups and alerts are open now"
+    "s2": "Continue",
+    "s3": "Subscription activated",
+    "s4": "The {{v0}} plan is active on your account. All of the plan’s content and services are now available."
   },
   "screens__Profile__InvoiceDocumentPreviewScreen": {
     "s1": "Receipt / invoice",

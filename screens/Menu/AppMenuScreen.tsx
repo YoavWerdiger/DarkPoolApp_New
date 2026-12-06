@@ -4,7 +4,7 @@
  * control center — fast to scan). A native form sheet sized to its content, on the app canvas.
  */
 import React, { useCallback, useMemo } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useNavigation } from '@react-navigation/native';
@@ -39,6 +39,8 @@ const TOOLS: Tool[] = [
 ];
 
 const TILE_CIRCLE = 60;
+/** Gap between sheet sections, also above / below the content */
+const SHEET_GAP = 24;
 
 export default function AppMenuScreen() {
   const navigation = useNavigation();
@@ -65,7 +67,14 @@ export default function AppMenuScreen() {
   );
 
   return (
-    <View style={[styles.root, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+    <View
+      style={[
+        styles.root,
+        // iOS: the form sheet already keeps its content above the home indicator → only the section gap.
+        // Android: the sheet runs to the screen edge → the gesture-bar inset + the same gap.
+        { paddingBottom: Platform.OS === 'ios' ? SHEET_GAP : insets.bottom + SHEET_GAP },
+      ]}
+    >
       <TouchableOpacity
         onPress={() => go('Profile', { screen: 'ProfileMain' })}
         style={styles.profileCard}
@@ -128,8 +137,8 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       // The app canvas (not the see-through system sheet)
       backgroundColor: tokens.colors.background.primary,
       paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
-      paddingTop: 28,
-      gap: 24,
+      paddingTop: SHEET_GAP,
+      gap: SHEET_GAP,
     },
     profileCard: {
       flexDirection: 'row',

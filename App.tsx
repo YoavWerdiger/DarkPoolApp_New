@@ -474,8 +474,8 @@ function AppContent() {
                       sheetAllowedDetents: 'fitToContents',
                       sheetGrabberVisible: true,
                       sheetCornerRadius: 28,
-                      // iOS 26: the sheet's own glass shows through
-                      contentStyle: { backgroundColor: 'transparent' },
+                      // iOS 26: the sheet's own glass shows through; Android has no glass → the app canvas
+                      contentStyle: Platform.OS === 'ios' ? { backgroundColor: 'transparent' } : undefined,
                       headerShown: false,
                     }}
                   />

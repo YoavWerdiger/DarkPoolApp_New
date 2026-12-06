@@ -4,7 +4,7 @@
  * app font, and the selected tab sitting on a soft capsule with a filled icon.
  */
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
@@ -39,7 +39,7 @@ export function AndroidTabBar({
     >
       <View style={styles.row}>
       {/* «עוד» — a separate round button on the left, like the detached glass tab on iOS */}
-      <Pressable
+      <TouchableOpacity
         onPress={() => {
           void HapticFeedback.selection();
           onMore();
@@ -47,10 +47,10 @@ export function AndroidTabBar({
         style={[styles.more, { backgroundColor: tokens.colors.background.cardSolid }]}
         accessibilityRole="button"
         accessibilityLabel={moreLabel}
-        android_ripple={{ color: tokens.colors.background.tertiary, borderless: true, radius: ANDROID_TAB_BAR_HEIGHT / 2 }}
+        activeOpacity={0.7}
       >
         <Ionicons name="grid-outline" size={24} color={tokens.colors.text.primary} />
-      </Pressable>
+      </TouchableOpacity>
       <View style={[styles.pill, { backgroundColor: tokens.colors.background.cardSolid }]}>
         {state.routes.map((route, index) => {
           const isFocused = state.index === index;
@@ -60,7 +60,7 @@ export function AndroidTabBar({
           const icon = (isFocused ? outline.replace(/-outline$/, '') : outline) as AndroidTabIcon;
           const color = isFocused ? tokens.colors.text.primary : tokens.colors.text.secondary;
           return (
-            <Pressable
+            <TouchableOpacity
               key={route.key}
               onPress={() => {
                 const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -73,17 +73,22 @@ export function AndroidTabBar({
               accessibilityRole="tab"
               accessibilityState={{ selected: isFocused }}
               accessibilityLabel={label}
-              android_ripple={{ color: tokens.colors.background.tertiary, borderless: true, radius: 36 }}
+              activeOpacity={0.7}
             >
-              <View
-                style={[styles.itemInner, isFocused && { backgroundColor: tokens.colors.background.tertiary }]}
-              >
+              {/* Selected tab: a soft rounded capsule behind icon + label */}
+              {isFocused ? (
+                <View
+                  pointerEvents="none"
+                  style={[styles.highlight, { backgroundColor: tokens.colors.background.tertiary }]}
+                />
+              ) : null}
+              <View style={styles.itemInner}>
                 <Ionicons name={icon} size={24} color={color} />
                 <Text style={[styles.label, { color }]} numberOfLines={1}>
                   {label}
                 </Text>
               </View>
-            </Pressable>
+            </TouchableOpacity>
           );
         })}
       </View>
@@ -122,7 +127,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: ANDROID_TAB_BAR_HEIGHT,
     borderRadius: ANDROID_TAB_BAR_HEIGHT / 2,
-    paddingHorizontal: 4,
+    paddingHorizontal: 6,
     alignItems: 'center',
     elevation: 6,
     shadowColor: '#000',
@@ -136,13 +141,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  highlight: {
+    position: 'absolute',
+    top: 6,
+    bottom: 6,
+    left: 2,
+    right: 2,
+    borderRadius: (ANDROID_TAB_BAR_HEIGHT - 12) / 2,
+  },
   itemInner: {
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'stretch',
-    marginHorizontal: 2,
-    height: ANDROID_TAB_BAR_HEIGHT - 10,
-    borderRadius: (ANDROID_TAB_BAR_HEIGHT - 10) / 2,
     gap: 2,
   },
   label: {

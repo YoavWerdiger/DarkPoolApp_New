@@ -4,7 +4,7 @@
  * control center — fast to scan). A native form sheet sized to its content, on the system glass (no own background).
  */
 import React, { useCallback, useMemo } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useNavigation } from '@react-navigation/native';
@@ -125,6 +125,8 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
   return StyleSheet.create({
     root: {
       direction: UI_DIR,
+      // iOS: on the sheet's glass; Android has no glass → the app canvas
+      backgroundColor: Platform.OS === 'ios' ? 'transparent' : tokens.colors.background.primary,
       paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
       paddingTop: 28,
       gap: 24,

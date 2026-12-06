@@ -118,8 +118,8 @@ const portfolioConfig: IntroQuestionConfig = {
   subtitle: i18n.t('auto.screens__Auth__registrationIntroSteps.s20'),
   options: PORTFOLIO_SIZE_OPTIONS.map((o, i) => ({ ...o, level: i + 1 })),
   nextRoute: 'RegistrationTrack',
-  // Four ranges you tap — clearer and faster than scrubbing a curve
-  displayMode: 'list',
+  // An equity curve you scrub, not another slider
+  displayMode: 'curve',
   optional: true,
   allowDeselect: true,
 };

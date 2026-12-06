@@ -73,7 +73,9 @@ export function DayDividerPill({
 
   // מושן: מעבר צבע לבחירה (מילוי + טקסט) ולחיצה שמתכווצת קלות — בכל הצ'יפים באפליקציה
   const reduceMotion = useReducedMotion();
-  const selectedFill = tokens.colors.primary.lightCta;
+  const ctaFill = tokens.colors.primary.lightCta;
+  // iOS Liquid Glass: the selected chip is glass tinted in the CTA colour (drawn by the glass layer)
+  const selectedFill = LiquidGlassView ? 'rgba(0,0,0,0)' : ctaFill;
   const textColor = tokens.colors.text.primary;
   const textSelectedColor = tokens.colors.text.inverse;
   const sel = useSharedValue(selected ? 1 : 0);
@@ -121,10 +123,11 @@ export function DayDividerPill({
         staticFace,
       ]}
     >
-      {LiquidGlassView && !selected ? (
+      {LiquidGlassView ? (
         <LiquidGlassView
           pointerEvents="none"
           glassEffectStyle="regular"
+          tintColor={selected ? ctaFill : undefined}
           style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
         />
       ) : null}
@@ -191,17 +194,28 @@ export function DayDividerSlidingLayer<K extends string>({
   return (
     <SlidingIndicatorLayer
       indicator={indicator}
-      renderFace={(content) => (
-        <View
-          style={{
-            flex: 1,
-            borderRadius: tokens.borderRadius.lg,
-            backgroundColor: tokens.colors.primary.lightCta,
-          }}
-        >
-          {content}
-        </View>
-      )}
+      renderFace={(content) =>
+        LiquidGlassView ? (
+          // iOS: the sliding selection is CTA-tinted glass, like a selected chip
+          <LiquidGlassView
+            glassEffectStyle="regular"
+            tintColor={tokens.colors.primary.lightCta}
+            style={{ flex: 1, borderRadius: tokens.borderRadius.lg }}
+          >
+            {content}
+          </LiquidGlassView>
+        ) : (
+          <View
+            style={{
+              flex: 1,
+              borderRadius: tokens.borderRadius.lg,
+              backgroundColor: tokens.colors.primary.lightCta,
+            }}
+          >
+            {content}
+          </View>
+        )
+      }
       renderLabel={(key) => (
         <Text numberOfLines={1} style={[styles.text, styles.textSelected]}>
           {labelOf(key)}

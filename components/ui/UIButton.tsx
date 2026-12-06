@@ -269,11 +269,13 @@ const UIButton: React.FC<UIButtonProps> = ({
       onPress={disabled || loading ? undefined : handlePress}
       disabled={disabled || loading}
     >
-      {LiquidGlassView && variant === 'secondary' ? (
-        // iOS Liquid Glass, stage 4: secondary buttons are glass (the primary CTA stays solid)
+      {LiquidGlassView && (variant === 'secondary' || variant === 'primary' || variant === 'danger') ? (
+        // iOS Liquid Glass: secondary = plain glass; primary / danger = glass tinted in their colour
+        // (Apple's prominent glass button) — the label keeps its colour
         <LiquidGlassView
           glassEffectStyle="regular"
           isInteractive
+          tintColor={variant === 'secondary' ? undefined : (variantStyles.container.backgroundColor as string | undefined)}
           style={[faceStyle, { backgroundColor: 'transparent' }]}
         >
           {renderContent()}

@@ -97,7 +97,9 @@ export function DayNavBlurButton({
     (c) => String(c).toLowerCase(),
   );
   const keepSolid = hasSolidOverride && brandColors.includes(String(userBg).toLowerCase());
-  const liquid = !!LiquidGlassView && !keepSolid;
+  // A brand-coloured button becomes tinted glass in its colour (Apple's prominent glass), not plain glass
+  const liquid = !!LiquidGlassView;
+  const glassTint = keepSolid ? (userBg as string) : undefined;
   if (!useGlass && !liquid) {
     const face: ViewStyle = {
       ...dim,
@@ -159,6 +161,7 @@ export function DayNavBlurButton({
         <LiquidGlassView
           glassEffectStyle="regular"
           isInteractive
+          tintColor={glassTint}
           style={[dim, styles.innerContent, { borderRadius: r }]}
         >
           {children}

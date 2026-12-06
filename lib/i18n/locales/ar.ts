@@ -28,6 +28,7 @@ const ar: ArabicTranslation<Translation> = {
     clear: 'مسح',
   },
   drawer: {
+    more: 'المزيد',
     chat: 'المجتمع',
     courses: 'الأكاديمية',
     portfolios: 'سجلّ التداول',

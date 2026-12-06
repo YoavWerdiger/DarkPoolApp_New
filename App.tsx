@@ -460,6 +460,7 @@ function AppContent() {
                   <Stack.Screen name="NewsEarnings" component={NewsEarningsScreen} options={{ animation: 'default' }} />
                   <Stack.Screen name="NewsCalendar" component={NewsEconomicCalendarScreen} options={{ animation: 'default' }} />
                   <Stack.Screen name="Courses" component={LearningStack} options={{ animation: 'default' }} />
+                  <Stack.Screen name="Watchlist" component={WatchlistScreen} options={{ animation: 'default' }} />
                   <Stack.Screen name="Markets" component={WatchlistScreen} options={{ animation: 'default' }} />
                   <Stack.Screen name="MarketsHeatmap" component={MarketsHeatmapScreen} options={{ animation: 'default' }} />
                   <Stack.Screen name="NewsLiked" component={LikedArticlesScreen} options={{ animation: 'default' }} />

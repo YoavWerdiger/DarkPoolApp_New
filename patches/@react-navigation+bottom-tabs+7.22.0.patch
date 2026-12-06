@@ -1,0 +1,26 @@
+diff --git a/node_modules/@react-navigation/bottom-tabs/lib/module/unstable/NativeBottomTabView.native.js b/node_modules/@react-navigation/bottom-tabs/lib/module/unstable/NativeBottomTabView.native.js
+index 4024126..142cf28 100644
+--- a/node_modules/@react-navigation/bottom-tabs/lib/module/unstable/NativeBottomTabView.native.js
++++ b/node_modules/@react-navigation/bottom-tabs/lib/module/unstable/NativeBottomTabView.native.js
+@@ -208,6 +208,8 @@ export function NativeBottomTabView({
+       onTabSelectionRejected: onTabSelectionRejected,
+       onTabSelectionPrevented: onTabSelectionPrevented,
+       tabBarHidden: shouldHideTabBar,
++      // patched: layout direction of the native tab bar (RTL puts the detached tab on the left)
++      direction: currentOptions?.tabBarLayoutDirection,
+       colorScheme: dark ? 'dark' : 'light',
+       nativeContainerStyle: {
+         backgroundColor: colors.background
+diff --git a/node_modules/@react-navigation/bottom-tabs/src/unstable/NativeBottomTabView.native.tsx b/node_modules/@react-navigation/bottom-tabs/src/unstable/NativeBottomTabView.native.tsx
+index d037e8b..77c3ab6 100644
+--- a/node_modules/@react-navigation/bottom-tabs/src/unstable/NativeBottomTabView.native.tsx
++++ b/node_modules/@react-navigation/bottom-tabs/src/unstable/NativeBottomTabView.native.tsx
+@@ -346,6 +346,8 @@ export function NativeBottomTabView({ state, navigation, descriptors }: Props) {
+         onTabSelectionRejected={onTabSelectionRejected}
+         onTabSelectionPrevented={onTabSelectionPrevented}
+         tabBarHidden={shouldHideTabBar}
++        // patched: layout direction of the native tab bar (RTL puts the detached tab on the left)
++        direction={(currentOptions as { tabBarLayoutDirection?: 'ltr' | 'rtl' | 'inherit' } | undefined)?.tabBarLayoutDirection}
+         colorScheme={dark ? 'dark' : 'light'}
+         nativeContainerStyle={{ backgroundColor: colors.background }}
+         ios={{

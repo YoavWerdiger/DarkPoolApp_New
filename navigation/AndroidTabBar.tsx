@@ -21,7 +21,9 @@ export function AndroidTabBar({
   descriptors,
   navigation,
   icons,
-}: BottomTabBarProps & { icons: Record<string, AndroidTabIcon> }) {
+  onMore,
+  moreLabel,
+}: BottomTabBarProps & { icons: Record<string, AndroidTabIcon>; onMore: () => void; moreLabel: string }) {
   const tokens = useDesignTokens();
   const insets = useSafeAreaInsets();
   const focused = descriptors[state.routes[state.index].key];
@@ -35,6 +37,20 @@ export function AndroidTabBar({
         { paddingBottom: Math.max(insets.bottom, 8) + 4, backgroundColor: tokens.colors.background.primary },
       ]}
     >
+      <View style={styles.row}>
+      {/* «עוד» — a separate round button on the left, like the detached glass tab on iOS */}
+      <Pressable
+        onPress={() => {
+          void HapticFeedback.selection();
+          onMore();
+        }}
+        style={[styles.more, { backgroundColor: tokens.colors.background.cardSolid }]}
+        accessibilityRole="button"
+        accessibilityLabel={moreLabel}
+        android_ripple={{ color: tokens.colors.background.tertiary, borderless: true, radius: ANDROID_TAB_BAR_HEIGHT / 2 }}
+      >
+        <Ionicons name="grid-outline" size={24} color={tokens.colors.text.primary} />
+      </Pressable>
       <View style={[styles.pill, { backgroundColor: tokens.colors.background.cardSolid }]}>
         {state.routes.map((route, index) => {
           const isFocused = state.index === index;
@@ -71,6 +87,7 @@ export function AndroidTabBar({
           );
         })}
       </View>
+      </View>
     </View>
   );
 }
@@ -80,8 +97,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 4,
   },
-  pill: {
+  row: {
     // The navigator already lists the tabs in reading order; lay them out physically left→right
+    direction: 'ltr',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  more: {
+    width: ANDROID_TAB_BAR_HEIGHT,
+    height: ANDROID_TAB_BAR_HEIGHT,
+    borderRadius: ANDROID_TAB_BAR_HEIGHT / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  pill: {
+    flex: 1,
     direction: 'ltr',
     flexDirection: 'row',
     height: ANDROID_TAB_BAR_HEIGHT,

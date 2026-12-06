@@ -9,7 +9,7 @@
  * Tab route names stay the old drawer names so existing navigate('Main', { screen }) calls keep working.
  */
 import React from 'react';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { InMainTabContext, TabBarInsetContext } from './tabBarInset';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,7 +24,7 @@ import { useDesignTokens } from '../components/ui/DesignTokens';
 import ChatStack from './ChatStack';
 import PortfoliosStack from './PortfoliosStack';
 import NewsScreen from '../screens/News';
-import WatchlistScreen from '../screens/Watchlist/WatchlistScreen';
+import { dispatchOpenMainDrawer, type DrawerParentNavigation } from './mainDrawerNav';
 import DarkPoolStack from './DarkPoolStack';
 
 const Tabs = createNativeBottomTabNavigator();
@@ -35,7 +35,7 @@ const JsTabs = createBottomTabNavigator();
 export const MAIN_TABS_NAVIGATOR_ID = 'MainTabs' as const;
 
 type TabDef = {
-  name: 'Chat' | 'News' | 'Portfolios' | 'DarkPool' | 'Watchlist';
+  name: 'Chat' | 'News' | 'Portfolios' | 'DarkPool';
   title: string;
   /** iOS SF Symbol (+ filled variant when selected) */
   sf: string;
@@ -49,7 +49,6 @@ const TABS: TabDef[] = [
   { name: 'News', title: i18n.t('drawer.news'), sf: 'newspaper', sfSelected: 'newspaper.fill', ion: 'newspaper-outline' },
   { name: 'Portfolios', title: i18n.t('drawer.portfolios'), sf: 'book.closed', sfSelected: 'book.closed.fill', ion: 'book-outline' },
   { name: 'DarkPool', title: i18n.t('drawer.darkPool'), sf: 'eye', sfSelected: 'eye.fill', ion: 'eye-outline' },
-  { name: 'Watchlist', title: i18n.t('drawer.watchlist'), sf: 'binoculars', sfSelected: 'binoculars.fill', ion: 'list-outline' },
 ];
 
 /**
@@ -91,12 +90,26 @@ const RAW_COMPONENTS: Record<TabDef['name'], React.ComponentType<any>> = {
   News: NewsScreen,
   Portfolios: PortfoliosStack,
   DarkPool: DarkPoolStack,
-  Watchlist: WatchlistScreen,
 };
 
 const COMPONENTS = Object.fromEntries(
   Object.entries(RAW_COMPONENTS).map(([name, Screen]) => [name, withTabBarInset(Screen)]),
 ) as Record<TabDef['name'], React.ComponentType<any>>;
+
+/**
+ * «עוד» — a separate round glass button beside the 4 tabs (iOS 26 detaches the search-role tab), never selected:
+ * a press opens the menu with everything that isn't in the bar.
+ */
+const MORE_ROUTE = 'More';
+function MoreScreenPlaceholder() {
+  return <View />;
+}
+// iOS: tabBarSelectionEnabled=false keeps the current tab selected and still reports the press
+const moreListeners = ({ navigation }: { navigation: unknown }) => ({
+  tabPress: () => {
+    dispatchOpenMainDrawer(navigation as DrawerParentNavigation);
+  },
+});
 
 const ANDROID_ICONS = Object.fromEntries(TABS.map((t) => [t.name, t.ion])) as Record<string, keyof typeof Ionicons.glyphMap>;
 
@@ -105,8 +118,15 @@ function AndroidMainTabs() {
     <JsTabs.Navigator
       id={MAIN_TABS_NAVIGATOR_ID}
       initialRouteName="Chat"
-      backBehavior="firstRoute"
-      tabBar={(props) => <AndroidTabBar {...props} icons={ANDROID_ICONS} />}
+      backBehavior="initialRoute"
+      tabBar={(props) => (
+        <AndroidTabBar
+          {...props}
+          icons={ANDROID_ICONS}
+          moreLabel={i18n.t('drawer.more')}
+          onMore={() => dispatchOpenMainDrawer(props.navigation as unknown as DrawerParentNavigation)}
+        />
+      )}
       screenOptions={{ headerShown: false, lazy: true, freezeOnBlur: true }}
     >
       {(IS_RTL_UI ? [...TABS].reverse() : TABS).map((t) => (
@@ -138,10 +158,12 @@ export default function MainNativeTabs() {
         tabBarInactiveTintColor: tokens.colors.text.secondary,
         // iOS 26: the glass bar shrinks while scrolling down, like Apple's apps
         tabBarMinimizeBehavior: 'onScrollDown',
+        // Hebrew / Arabic: the bar itself runs right→left — the first tab on the right and the detached «עוד»
+        // on the left (patched into the navigator, see patches/@react-navigation+bottom-tabs)
+        ...({ tabBarLayoutDirection: IS_RTL_UI ? 'rtl' : 'ltr' } as object),
       }}
     >
-      {/* The native bar lays tabs out left→right; in Hebrew / Arabic the first tab belongs on the right */}
-      {(IS_RTL_UI ? [...TABS].reverse() : TABS).map((t) => (
+      {TABS.map((t) => (
         <Tabs.Screen
           key={t.name}
           name={t.name}
@@ -154,6 +176,17 @@ export default function MainNativeTabs() {
           })}
         />
       ))}
+      <Tabs.Screen
+        name={MORE_ROUTE}
+        component={MoreScreenPlaceholder}
+        listeners={moreListeners}
+        options={{
+          title: i18n.t('drawer.more'),
+          tabBarRole: 'search',
+          tabBarSelectionEnabled: false,
+          tabBarIcon: { type: 'sfSymbol', name: 'square.grid.2x2' } as NativeBottomTabIcon,
+        }}
+      />
     </Tabs.Navigator>
   );
 }

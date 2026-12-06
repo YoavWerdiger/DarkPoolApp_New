@@ -15,6 +15,7 @@ const he = {
     clear: 'נקה',
   },
   drawer: {
+    more: 'עוד',
     chat: 'הקהילה',
     courses: 'האקדמיה',
     portfolios: 'יומן מסחר',

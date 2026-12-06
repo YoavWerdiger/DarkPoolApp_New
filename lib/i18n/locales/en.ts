@@ -16,6 +16,7 @@ const en: DeepPartial<Translation> = {
     clear: 'Clear',
   },
   drawer: {
+    more: 'More',
     chat: 'Community',
     courses: 'Academy',
     portfolios: 'Trading Journal',

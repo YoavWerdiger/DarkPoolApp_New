@@ -56,7 +56,7 @@ import UserAvatarButton from '../../components/profile/UserAvatarButton';
 import UserNameButton from '../../components/profile/UserNameButton';
 import FollowUserButton from '../../components/profile/FollowUserButton';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { openContentActions } from '../../components/moderation/contentActions';
+import { openContentActionsOverModal } from '../../components/moderation/contentActions';
 import { useBlockedUsers } from '../../hooks/useBlockedUsers';
 import { ensureUgcTermsAccepted } from '../../components/moderation/ugcTermsGate';
 
@@ -477,7 +477,7 @@ function PostRepliesSheetBody({
                   {!isMine ? (
                     <TouchableOpacity
                       onPress={() =>
-                        void openContentActions({
+                        void openContentActionsOverModal({
                           targetType: 'post_reply',
                           targetId: item.id,
                           targetUserId: item.author.id,

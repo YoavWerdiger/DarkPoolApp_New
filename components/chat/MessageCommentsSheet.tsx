@@ -57,7 +57,7 @@ import { HapticFeedback } from '../../utils/hapticFeedback';
 import UserAvatarButton from '../../components/profile/UserAvatarButton';
 import UserNameButton from '../../components/profile/UserNameButton';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { openContentActions } from '../moderation/contentActions';
+import { openContentActionsOverModal } from '../moderation/contentActions';
 import { useBlockedUsers } from '../../hooks/useBlockedUsers';
 import { ensureUgcTermsAccepted } from '../moderation/ugcTermsGate';
 
@@ -438,7 +438,7 @@ function MessageCommentsSheetBody({
                   {!isMine ? (
                     <TouchableOpacity
                       onPress={() =>
-                        void openContentActions({
+                        void openContentActionsOverModal({
                           targetType: 'message_comment',
                           targetId: item.id,
                           targetUserId: item.author.id,

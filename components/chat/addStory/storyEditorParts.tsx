@@ -246,6 +246,8 @@ export function DraggableText({
   const deleteProgress = useSharedValue(0);
   const isDragging = useSharedValue(0);
   const wasHovering = useSharedValue(0);
+  // Where the finger is — the trash is judged by the finger, not by the overlay's centre
+  const fingerY = useSharedValue(0);
 
   const triggerHapticImpact = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(silent('AddStoryFullScreen'));
@@ -277,6 +279,8 @@ export function DraggableText({
   };
 
   const panGesture = Gesture.Pan()
+    // a tap never turns into a drag (and never pops the trash up)
+    .minDistance(8)
     .onStart(() => {
       'worklet';
       isDragging.value = 1;
@@ -289,7 +293,8 @@ export function DraggableText({
       translateX.value = savedTranslateX.value + e.translationX;
       translateY.value = savedTranslateY.value + e.translationY;
 
-      const absY = canvasTop + (canvasH / 2 - 60) + translateY.value;
+      fingerY.value = e.absoluteY;
+      const absY = e.absoluteY;
       // Ramp from 0 (safe) → 1 (fully over trash)
       const raw = (absY - DELETE_Y_ACTIVATE) / (DELETE_Y_TRIGGER - DELETE_Y_ACTIVATE);
       const clamped = Math.max(0, Math.min(1, raw));
@@ -308,7 +313,7 @@ export function DraggableText({
     .onEnd(() => {
       'worklet';
       isDragging.value = 0;
-      const absY = canvasTop + (canvasH / 2 - 60) + translateY.value;
+      const absY = fingerY.value;
       const willDelete = absY >= DELETE_Y_TRIGGER;
       if (willDelete) {
         // Shrink to nothing before removal
@@ -326,7 +331,8 @@ export function DraggableText({
         if (cx !== translateX.value) translateX.value = withSpring(cx, { damping: 18, stiffness: 180 });
         savedTranslateX.value = cx;
         savedTranslateY.value = cy;
-        runOnJS(notifyDragEnd)(canvasTop + (canvasH / 2 - 60) + cy);
+        // not over the trash (finger above the line) — keep it
+        runOnJS(notifyDragEnd)(Math.min(absY, DELETE_Y_TRIGGER - 1));
         return;
       }
       savedTranslateX.value = translateX.value;
@@ -342,17 +348,16 @@ export function DraggableText({
       savedScale.value = scale.value;
     });
 
-  const doubleTapGesture = Gesture.Tap()
-    .numberOfTaps(2)
+  // one tap opens the text editor (a double tap wasn't discoverable)
+  const opensEditor = item.type !== 'emoji';
+  const tapGesture = Gesture.Tap()
+    .maxDuration(260)
     .onEnd(() => {
-      runOnJS(onDoubleTap)(item.id);
+      // text only — an emoji sticker has nothing to edit
+      if (opensEditor) runOnJS(onDoubleTap)(item.id);
     });
 
-  const composed = Gesture.Simultaneous(
-    panGesture,
-    pinchGesture,
-    doubleTapGesture,
-  );
+  const composed = Gesture.Simultaneous(Gesture.Exclusive(panGesture, tapGesture), pinchGesture);
 
   const animStyle = useAnimatedStyle(() => {
     'worklet';

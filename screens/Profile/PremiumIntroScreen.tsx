@@ -2,9 +2,10 @@
  * Premium — story pages. Opens from a locked Premium group (and «Join Premium»).
  *
  * Full-screen slides that run like stories: progress bars on top, auto-advance, tap a side to move
- * (reading-forward side = next), hold to pause. Each slide shows a real app screen in a phone mockup that
- * rises in like a product reveal and slowly pushes in, with a guiding line under it; the last slide sums up
- * the plan. The starting price and the button stay at the bottom on every slide.
+ * (reading-forward side = next), hold to pause. Shot like a film: one phone stays on stage the whole time,
+ * the real app screens dissolve inside it while the «camera» drifts in 3D between shots, and a guiding
+ * line under it changes like a caption. On the last shot the phones gather into a slow carousel in the
+ * background with everything the plan includes in front. The price and the button stay at the bottom.
  * Follows the app theme. The CTA replaces this screen with SubscriptionPlans.
  */
 import i18n from '../../lib/i18n';
@@ -12,12 +13,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Animated, {
   Easing,
   FadeIn,
   FadeInDown,
-  Keyframe,
+  FadeOut,
+  withRepeat,
   cancelAnimation,
   runOnJS,
   useAnimatedStyle,
@@ -84,14 +85,16 @@ function usePremiumTheme() {
 const SLIDE_MS = 5200;
 const PHONE_RADIUS = 46;
 const PHONE_BEZEL = 7;
-const PHONE_REVEAL = new Keyframe({
-  0: { opacity: 0, transform: [{ perspective: 900 }, { translateY: 70 }, { rotateX: '22deg' }, { scale: 0.9 }] },
-  100: {
-    opacity: 1,
-    transform: [{ perspective: 900 }, { translateY: 0 }, { rotateX: '0deg' }, { scale: 1 }],
-    easing: Easing.bezier(0.23, 1, 0.32, 1),
-  },
-}).duration(760);
+/** Camera per shot — the phone drifts to this pose over the shot (continuous, like a dolly move) */
+const SHOTS: Array<{ rotY: number; rotZ: number; scale: number; x: number; y: number }> = [
+  { rotY: 10, rotZ: 0, scale: 0.97, x: 0, y: 0 },
+  { rotY: -12, rotZ: -1.5, scale: 1.02, x: 6, y: -4 },
+  { rotY: 11, rotZ: 1.5, scale: 1.04, x: -6, y: -6 },
+  { rotY: -7, rotZ: -1, scale: 1, x: 4, y: 0 },
+  { rotY: 6, rotZ: 1, scale: 1.05, x: -4, y: -4 },
+  { rotY: 0, rotZ: 0, scale: 0.6, x: 0, y: -30 },
+];
+const SHOT_IN = { rotY: 28, rotZ: 0, scale: 0.86, x: 0, y: 60 };
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 const TEXT_START: 'left' | 'right' = IS_RTL_UI ? 'right' : 'left';
 const ROW = IS_RTL_UI ? 'row-reverse' : 'row';
@@ -152,33 +155,6 @@ function Glass({ radius, children, style }: { radius: number; children?: React.R
   );
 }
 
-/** The bull & bear blurred into a soft green light, faded into the page with a vignette */
-function Glow({ size = 340 }: { size?: number }) {
-  const { P } = usePremiumTheme();
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', opacity: P.dark ? 1 : 0.5 }]}>
-        <Image
-          source={MARK}
-          style={{ width: size, height: size * (158 / 215) }}
-          contentFit="contain"
-          tintColor={P.green}
-          blurRadius={30}
-        />
-      </View>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
-        <Defs>
-          <RadialGradient id="pp-vignette" cx="50%" cy="50%" rx="50%" ry="50%">
-            <Stop offset="0.4" stopColor={P.stage} stopOpacity={0} />
-            <Stop offset="1" stopColor={P.stage} stopOpacity={1} />
-          </RadialGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#pp-vignette)" />
-      </Svg>
-    </View>
-  );
-}
-
 function CardHead({ icon, label, live }: { icon: keyof typeof Ionicons.glyphMap; label: string; live?: boolean }) {
   const { P, styles } = usePremiumTheme();
   return (
@@ -206,30 +182,123 @@ function Avatar({ letter, tone }: { letter: string; tone: 'green' | 'soft' }) {
   );
 }
 
-/**
- * A phone with a real app screen. Rises in like a product reveal (3D tilt settling flat), then pushes in
- * slowly for the rest of the slide — scale / transform only (an opacity-animated ancestor stops Liquid Glass).
- */
-function PhoneMockup({ source, height }: { source: number; height: number }) {
-  const { styles } = usePremiumTheme();
-  const reduceMotion = useReducedMotion();
-  const push = useSharedValue(0);
+const SCREEN_KEYS = SLIDES.filter((x) => SCREENS[x] != null);
+
+/** One screen inside the phone — dissolves in / out when its shot starts */
+function FilmScreen({ source, active }: { source: number; active: boolean }) {
+  const op = useSharedValue(active ? 1 : 0);
   useEffect(() => {
-    if (reduceMotion) return;
-    push.set(withTiming(1, { duration: SLIDE_MS + 600, easing: Easing.out(Easing.quad) }));
-    return () => cancelAnimation(push);
-  }, [reduceMotion]);
-  const pushStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + push.get() * 0.035 }] }));
+    op.set(withTiming(active ? 1 : 0, { duration: 650, easing: Easing.inOut(Easing.quad) }));
+  }, [active]);
+  const style = useAnimatedStyle(() => ({ opacity: op.get() }));
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, style]}>
+      <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={0} />
+    </Animated.View>
+  );
+}
+
+function PhoneFrame({ height, children }: { height: number; children: React.ReactNode }) {
+  const { styles } = usePremiumTheme();
   const screenH = height - PHONE_BEZEL * 2;
   const width = screenH / SCREEN_RATIO + PHONE_BEZEL * 2;
+  const radius = PHONE_RADIUS * (height / 500);
   return (
-    <Animated.View entering={PHONE_REVEAL} style={[styles.phoneShadow, { width, height, borderRadius: PHONE_RADIUS }]}>
-      <Animated.View style={[styles.phone, { width, height, borderRadius: PHONE_RADIUS }, pushStyle]}>
-        <View style={[styles.phoneScreen, { borderRadius: PHONE_RADIUS - PHONE_BEZEL }]}>
-          <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={0} />
-        </View>
+    <View style={[styles.phoneShadow, { width, height, borderRadius: radius }]}>
+      <View style={[styles.phone, { width, height, borderRadius: radius }]}>
+        <View style={[styles.phoneScreen, { borderRadius: radius - PHONE_BEZEL }]}>{children}</View>
         {/* light catching the frame */}
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.phoneEdge, { borderRadius: PHONE_RADIUS }]} />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.phoneEdge, { borderRadius: radius }]} />
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The film's phone — stays on stage; the camera drifts to each shot's pose and the screens dissolve inside.
+ * Transform / opacity on the phone only (no Liquid Glass inside it).
+ */
+function FilmPhone({ height, index }: { height: number; index: number }) {
+  const reduceMotion = useReducedMotion();
+  const rotY = useSharedValue(SHOT_IN.rotY);
+  const rotZ = useSharedValue(SHOT_IN.rotZ);
+  const sc = useSharedValue(SHOT_IN.scale);
+  const tx = useSharedValue(SHOT_IN.x);
+  const ty = useSharedValue(SHOT_IN.y);
+  const op = useSharedValue(0);
+  const first = useRef(true);
+
+  useEffect(() => {
+    const shot = SHOTS[index];
+    const last = index === SLIDES.length - 1;
+    // first shot lands quickly (the reveal), later shots drift over the whole shot like a slow dolly
+    const dur = reduceMotion ? 0 : first.current ? 1100 : SLIDE_MS;
+    const ease = first.current ? Easing.bezier(0.23, 1, 0.32, 1) : Easing.inOut(Easing.cubic);
+    first.current = false;
+    rotY.set(withTiming(shot.rotY, { duration: dur, easing: ease }));
+    rotZ.set(withTiming(shot.rotZ, { duration: dur, easing: ease }));
+    sc.set(withTiming(shot.scale, { duration: last ? 700 : dur, easing: ease }));
+    tx.set(withTiming(shot.x, { duration: dur, easing: ease }));
+    ty.set(withTiming(shot.y, { duration: last ? 700 : dur, easing: ease }));
+    op.set(withTiming(last ? 0 : 1, { duration: last ? 500 : 600 }));
+  }, [index]);
+
+  const camera = useAnimatedStyle(() => ({
+    opacity: op.get(),
+    transform: [
+      { perspective: 1000 },
+      { translateX: tx.get() },
+      { translateY: ty.get() },
+      { rotateY: `${rotY.get()}deg` },
+      { rotateZ: `${rotZ.get()}deg` },
+      { scale: sc.get() },
+    ],
+  }));
+
+  return (
+    <Animated.View style={camera}>
+      <PhoneFrame height={height}>
+        {SCREEN_KEYS.map((key) => (
+          <FilmScreen key={key} source={SCREENS[key]!} active={SLIDES[index] === key || (index === SLIDES.length - 1 && key === SCREEN_KEYS[SCREEN_KEYS.length - 1])} />
+        ))}
+      </PhoneFrame>
+    </Animated.View>
+  );
+}
+
+/** Last shot — all the screens gathered into a slow, endless carousel in the background */
+function FilmCarousel({ height, visible }: { height: number; visible: boolean }) {
+  const reduceMotion = useReducedMotion();
+  const op = useSharedValue(0);
+  const drift = useSharedValue(0);
+  const phoneH = height * 0.7;
+  const phoneW = (phoneH - PHONE_BEZEL * 2) / SCREEN_RATIO + PHONE_BEZEL * 2;
+  const gap = 14;
+  const loopW = SCREEN_KEYS.length * (phoneW + gap);
+
+  useEffect(() => {
+    op.set(withTiming(visible ? 1 : 0, { duration: visible ? 900 : 300 }));
+    if (visible && !reduceMotion) {
+      drift.set(0);
+      drift.set(withRepeat(withTiming(1, { duration: 16000, easing: Easing.linear }), -1));
+    } else {
+      cancelAnimation(drift);
+    }
+  }, [visible]);
+
+  const row = useAnimatedStyle(() => ({
+    opacity: op.get() * 0.85,
+    transform: [{ translateX: (IS_RTL_UI ? 1 : -1) * drift.get() * loopW }],
+  }));
+
+  return (
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { justifyContent: 'flex-start', paddingTop: 8, overflow: 'hidden' }]}>
+      <Animated.View style={[{ flexDirection: 'row', direction: 'ltr', gap }, IS_RTL_UI ? { alignSelf: 'flex-end' } : null, row]}>
+        {[...SCREEN_KEYS, ...SCREEN_KEYS, ...SCREEN_KEYS].map((key, i) => (
+          <PhoneFrame key={`${key}-${i}`} height={phoneH}>
+            <Image source={SCREENS[key]!} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={0} />
+          </PhoneFrame>
+        ))}
       </Animated.View>
     </Animated.View>
   );
@@ -395,22 +464,30 @@ export default function PremiumIntroScreen() {
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => goTo(index + (e.nativeEvent.actionName === 'increment' ? 1 : -1))}
       >
-        <Animated.View key={slide} entering={FadeIn.duration(260)} style={styles.slide} pointerEvents="none">
+        <View style={styles.slide} pointerEvents="none">
           <View style={styles.visualWrap} onLayout={(e) => setVisualH(e.nativeEvent.layout.height)}>
-            <Glow size={340} />
-            {SCREENS[slide] != null ? (
-              visualH > 0 ? <PhoneMockup source={SCREENS[slide]!} height={Math.min(visualH - 40, 520)} /> : null
-            ) : (
-              <Animated.View entering={FadeInDown.duration(420).easing(EASE_OUT)} style={styles.visualInner}>
-                <PerksCard />
-              </Animated.View>
-            )}
+            {visualH > 0 ? (
+              <>
+                <FilmCarousel height={visualH} visible={slide === 'all'} />
+                <FilmPhone height={Math.min(visualH - 40, 520)} index={index} />
+                {slide === 'all' ? (
+                  <Animated.View
+                    entering={FadeInDown.duration(560).delay(350).easing(EASE_OUT)}
+                    exiting={FadeOut.duration(200)}
+                    style={styles.perksOverlay}
+                  >
+                    <PerksCard />
+                  </Animated.View>
+                ) : null}
+              </>
+            ) : null}
           </View>
-          <Animated.View entering={FadeInDown.duration(420).delay(80).easing(EASE_OUT)} style={styles.textBlock}>
+          {/* Caption — changes with the shot */}
+          <Animated.View key={slide} entering={FadeInDown.duration(480).easing(EASE_OUT)} exiting={FadeOut.duration(180)} style={styles.textBlock}>
             <Text style={styles.title}>{k(text.title)}</Text>
             <Text style={styles.subtitle}>{k(text.sub)}</Text>
           </Animated.View>
-        </Animated.View>
+        </View>
       </Pressable>
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 12 }]}>
@@ -439,6 +516,7 @@ const makeStyles = (P: Palette) =>
     slide: { flex: 1, paddingHorizontal: 20 },
     visualWrap: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     visualInner: { alignSelf: 'stretch' },
+    perksOverlay: { position: 'absolute', left: 0, right: 0, bottom: 0 },
     phoneShadow: {
       shadowColor: '#000',
       shadowOpacity: P.dark ? 0.6 : 0.28,
@@ -518,7 +596,7 @@ const makeStyles = (P: Palette) =>
     bars: { flexDirection: ROW, alignItems: 'flex-end', gap: 6, height: 64 },
     bar: { flex: 1, borderRadius: 3 },
 
-    perkRow: { flexDirection: ROW, alignItems: 'center', gap: 12, height: 46 },
+    perkRow: { flexDirection: ROW, alignItems: 'center', gap: 12, height: 40 },
     perkCheck: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
     perkText: { flex: 1, color: P.ink, fontSize: 16, lineHeight: 21, textAlign: TEXT_START, writingDirection: TEXT_DIR },
 

@@ -252,19 +252,36 @@ function ArcPhone({
 }) {
   const style = useAnimatedStyle(() => {
     const n = SCREEN_KEYS.length;
+    const r = ring.get();
     const raw = i - pos.get();
-    const d = ring.get() ? ((((raw + n / 2) % n) + n) % n) - n / 2 : raw;
+    const d = r > 0 ? ((((raw + n / 2) % n) + n) % n) - n / 2 : raw;
     const ad = Math.abs(d);
-    // concave: the phones at the sides turn in toward the viewer, step back and fade — depth, not a flat strip
+    const z = zoom.get();
     const dirX = IS_RTL_UI ? -1 : 1;
+    // the film's arc: the phones at the sides turn in, step back and fade
+    const arcX = d * spacing * dirX * z;
+    const arcRot = -d * dirX * 32;
+    const arcScale = (1 - Math.min(ad, 3) * 0.13) * z;
+    const arcOp = ad > 3.2 ? 0 : 1 - Math.min(ad, 3) * 0.22;
+    // the closing ring: phones on the inside of a cylinder, each facing its centre — the sides come toward the
+    // viewer (a touch bigger) instead of stacking behind the middle one; spaced so neighbours never overlap
+    const step = 0.5; // rad between phones
+    const th = d * step;
+    const w = (spacing / 0.82) * z; // phone width at this zoom
+    const R = (w * 1.12) / step;
+    const ringX = Math.sin(th) * R * dirX;
+    const depth = R * (1 - Math.cos(th));
+    const ringScale = z * (1000 / Math.max(400, 1000 - depth));
+    const ringRot = -th * dirX * (180 / Math.PI) * 0.9;
+    const ringOp = Math.abs(th) > 1.45 ? 0 : 1 - Math.min(Math.abs(th) / 1.45, 1) * 0.55;
     return {
       zIndex: Math.round(100 - ad * 10),
-      opacity: ad > 3.2 ? 0 : 1 - Math.min(ad, 3) * 0.22,
+      opacity: arcOp + (ringOp - arcOp) * r,
       transform: [
         { perspective: 1100 },
-        { translateX: d * spacing * dirX * zoom.get() },
-        { rotateY: `${-d * dirX * 32}deg` },
-        { scale: (1 - Math.min(ad, 3) * 0.13) * zoom.get() },
+        { translateX: arcX + (ringX - arcX) * r },
+        { rotateY: `${arcRot + (ringRot - arcRot) * r}deg` },
+        { scale: arcScale + (ringScale - arcScale) * r },
       ],
     };
   });
@@ -300,7 +317,7 @@ function FilmArc({ height, index }: { height: number; index: number }) {
     const settle = Easing.bezier(0.23, 1, 0.32, 1);
     if (reduceMotion) {
       pos.set(Math.min(index, SCREEN_KEYS.length - 1));
-      zoom.set(last ? 0.82 : 1);
+      zoom.set(last ? 0.62 : 1);
       lift.set(0);
       op.set(1);
       return;
@@ -314,12 +331,12 @@ function FilmArc({ height, index }: { height: number; index: number }) {
     }
     if (last) {
       // pull back a little and keep turning — the headline under it is the whole message
-      zoom.set(withTiming(0.82, { duration: 700, easing: ease }));
-      lift.set(withTiming(0, { duration: 700, easing: ease }));
+      zoom.set(withTiming(0.62, { duration: 800, easing: ease }));
+      lift.set(withTiming(0, { duration: 800, easing: ease }));
       // the arc becomes an endless concave ring and runs on steadily — no more one-phone-at-a-time cuts
       const n = SCREEN_KEYS.length;
       const from = pos.get();
-      ring.set(1);
+      ring.set(withTiming(1, { duration: 800, easing: ease }));
       pos.set(
         withSequence(
           withTiming(from + 0.6, { duration: 600, easing: Easing.in(Easing.quad) }),
@@ -334,6 +351,7 @@ function FilmArc({ height, index }: { height: number; index: number }) {
       const at = pos.get() % n;
       pos.set(at);
       zoom.set(withTiming(1, { duration: 900, easing: ease }));
+      ring.set(withTiming(0.001, { duration: 900, easing: ease }));
       pos.set(
         withTiming(n, { duration: 900, easing: ease }, (done) => {
           if (done) {

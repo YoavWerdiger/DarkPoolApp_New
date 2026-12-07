@@ -18,6 +18,7 @@ import { NewsScreenShell } from './NewsScreenShell';
 import CreateNewsSheet, { type EditableNews } from './CreateNewsSheet';
 import { useIsAdmin } from '../../hooks/useIsAdmin';
 import { HapticFeedback } from '../../utils/hapticFeedback';
+import { GlassBackdrop, HAS_LIQUID_GLASS } from '../../components/ui/GlassBackdrop';
 
 type ErrorBoundaryProps = {
   children: ReactNode;
@@ -98,13 +99,15 @@ export default function NewsScreen({ route }: { route?: any }) {
    *  אותו רכיב + אותו גודל כמו כפתור התפריט, כדי שיהיה מראה זהה. */
   const adminCreateButton = isAdmin ? (
     <TouchableOpacity
-      style={styles.createBtn}
+      style={[styles.createBtn, HAS_LIQUID_GLASS ? { backgroundColor: 'transparent' } : null]}
       onPress={handleOpenCreateSheet}
       activeOpacity={0.88}
       accessibilityRole="button"
       accessibilityLabel={i18n.t('auto.screens__News__index.s3')}
     >
-      <Ionicons name="add" size={26} color={DesignTokens.colors.text.inverse} />
+      {/* iOS: green-tinted glass, like the other brand buttons */}
+      <GlassBackdrop radius={DRAWER_MENU_BUTTON_SIZE / 2} tint={`${String(DesignTokens.colors.primary.main)}99`} />
+      <Ionicons name="add" size={26} color={HAS_LIQUID_GLASS ? '#FFFFFF' : DesignTokens.colors.text.inverse} />
     </TouchableOpacity>
   ) : null;
 
@@ -154,6 +157,7 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
       backgroundColor: tokens.colors.primary.main,
       alignItems: 'center',
       justifyContent: 'center',
+      overflow: 'hidden',
     } as ViewStyle,
     loadingContainer: {
       flex: 1,

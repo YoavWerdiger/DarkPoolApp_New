@@ -84,6 +84,8 @@ function usePremiumTheme() {
 }
 
 const SLIDE_MS = 3200;
+/** Height of the plan card on the last shot (5 rows × 40 + padding) — the arc is fitted above it */
+const PERKS_CARD_H = 5 * 40 + 36;
 const PHONE_RADIUS = 46;
 const PHONE_BEZEL = 7;
 /** Where the camera pushes in on each screen (fraction of the screen, 0–1) — the interesting part */
@@ -277,7 +279,7 @@ function ArcPhone({
  * turning smoothly to the next phone (no image swaps, no flips — nothing blinks). On the last shot the
  * camera pulls back to show the whole arc, which keeps turning slowly behind the plan card.
  */
-function FilmArc({ height, index }: { height: number; index: number }) {
+function FilmArc({ height, index, stageH }: { height: number; index: number; stageH: number }) {
   const reduceMotion = useReducedMotion();
   const screenH = height - PHONE_BEZEL * 2;
   const width = screenH / SCREEN_RATIO + PHONE_BEZEL * 2;
@@ -294,8 +296,9 @@ function FilmArc({ height, index }: { height: number; index: number }) {
     const settle = Easing.bezier(0.23, 1, 0.32, 1);
     if (reduceMotion) {
       pos.set(Math.min(index, SCREEN_KEYS.length - 1));
-      zoom.set(last ? 0.62 : 1);
-      lift.set(last ? -40 : 0);
+      const arcSpace = Math.max(120, stageH - PERKS_CARD_H - 12);
+      zoom.set(last ? Math.min(0.62, arcSpace / height) : 1);
+      lift.set(last ? arcSpace / 2 - stageH / 2 : 0);
       op.set(1);
       return;
     }
@@ -307,9 +310,11 @@ function FilmArc({ height, index }: { height: number; index: number }) {
       return;
     }
     if (last) {
-      // pull back — the whole arc in view — and keep turning slowly
-      zoom.set(withTiming(0.62, { duration: 700, easing: ease }));
-      lift.set(withTiming(-height * 0.16, { duration: 700, easing: ease }));
+      // pull back so the whole arc fits in the space above the plan card (never behind it), and keep turning
+      const arcSpace = Math.max(120, stageH - PERKS_CARD_H - 12);
+      const z = Math.min(0.62, arcSpace / height);
+      zoom.set(withTiming(z, { duration: 700, easing: ease }));
+      lift.set(withTiming(arcSpace / 2 - stageH / 2, { duration: 700, easing: ease }));
       pos.set(withSequence(withTiming(SCREEN_KEYS.length - 1.5, { duration: 700, easing: ease }), withTiming(SCREEN_KEYS.length / 2 - 1, { duration: 3800, easing: Easing.inOut(Easing.sin) })));
       return;
     }
@@ -424,7 +429,7 @@ export default function PremiumIntroScreen() {
           <View style={styles.visualWrap} onLayout={(e) => setVisualH(e.nativeEvent.layout.height)}>
             {visualH > 0 ? (
               <>
-                <FilmArc height={Math.min(visualH - 40, 520)} index={index} />
+                <FilmArc height={Math.min(visualH - 40, 520)} index={index} stageH={visualH} />
                 {slide === 'all' ? (
                   <Animated.View
                     entering={FadeInDown.duration(560).delay(350).easing(EASE_OUT)}
@@ -504,7 +509,7 @@ const makeStyles = (P: Palette) =>
     introVisual: { height: 300, alignItems: 'center', justifyContent: 'center' },
     introMark: { width: 150, height: 150 * (158 / 215) },
 
-    visualCard: { padding: 18, gap: 12 },
+    visualCard: { paddingHorizontal: 18, paddingVertical: 18, gap: 0 },
     cardHead: { flexDirection: ROW, alignItems: 'center', gap: 6 },
     cardHeadText: { flexShrink: 1, color: P.ink2, fontSize: 13, lineHeight: 18, fontWeight: '600', writingDirection: TEXT_DIR },
     liveRow: {

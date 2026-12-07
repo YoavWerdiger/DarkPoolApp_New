@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import { LiquidGlassView as StoryGlassView } from '../ui/liquidGlass';
 import { ROOT_DIR, dirIcon } from '../../lib/i18n/direction';
 import { getStoredLanguage, isRtlLanguage } from '../../lib/i18n/language';
 import i18n from '../../lib/i18n';
@@ -93,6 +94,7 @@ import {
 } from './addStory/storyEditorParts';
 import { s } from './addStory/addStoryStyles';
 import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
+const HAS_STORY_GLASS = !!StoryGlassView;
 
 /** «שיתוף» then the arrow, in reading order (right→left in Hebrew), whatever the native layout direction */
 const TEXT_THEN_ICON: 'row' | 'row-reverse' =
@@ -1395,10 +1397,12 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
         <>
           <View style={[s.drawTopBar, s.chromeLayer, { paddingTop: insets.top + 12 }]}>
             <TouchableOpacity
-              style={s.drawDonePill}
+              style={[s.drawDonePill, { overflow: 'hidden' }, HAS_STORY_GLASS && { backgroundColor: 'transparent', borderWidth: 0 }]}
               onPress={() => setDrawMode(false)}
               activeOpacity={0.7}
             >
+              {/* Liquid Glass like the undo / clear buttons next to it */}
+              <GlassFill />
               <Text style={s.drawDoneText}>{i18n.t('auto.components__chat__AddStoryFullScreen.s1')}</Text>
             </TouchableOpacity>
 
@@ -1431,10 +1435,12 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                   onPress={() => setDrawStrokeWidth(w)}
                   style={[
                     s.strokeBtn,
+                    { overflow: 'hidden' },
                     drawStrokeWidth === w && s.strokeBtnActive,
                   ]}
                   activeOpacity={0.7}
                 >
+                  <GlassFill />
                   <View style={{
                     width: w * 1.3,
                     height: w * 1.3,

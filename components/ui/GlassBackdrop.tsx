@@ -49,13 +49,14 @@ function rgbOf(color: ColorValue): [number, number, number] | null {
   return rgb ? [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])] : null;
 }
 
-/** Light frost for dark neutral surfaces — the same read as the native tab bar on a dark canvas */
-const DARK_SURFACE_FROST = 'rgba(255,255,255,0.16)';
+/** Dark neutral surfaces are lifted this much toward white — still grey, just visible on a dark canvas */
+const DARK_SURFACE_LIFT = 0.22;
+const DARK_SURFACE_ALPHA = 0.7;
 
 /**
  * The tint a glass element gets from its original colour:
- *  - a dark neutral surface (grey / black chrome in the dark theme) → a light frost, so it reads against
- *    a dark canvas like the tab bar does (a dark tint on a dark page all but disappeared);
+ *  - a dark neutral surface (grey / black chrome in the dark theme) → its own grey lifted a little, so it
+ *    reads against a dark canvas (a dark tint disappeared; a white frost was too bright);
  *  - anything else (light surfaces, brand colours) → that colour, partly see-through.
  */
 export function glassTintFor(color: ColorValue): string {
@@ -66,7 +67,11 @@ export function glassTintFor(color: ColorValue): string {
     const min = Math.min(r, g, b);
     const neutral = max - min < 24;
     const luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    if (neutral && luma < 0.35) return DARK_SURFACE_FROST;
+    if (neutral && luma < 0.35) {
+      // the surface's own grey, lifted a little — a dark tint on a dark page disappeared, pure white was too bright
+      const lift = (v: number) => Math.round(v + (255 - v) * DARK_SURFACE_LIFT);
+      return `rgba(${lift(r)},${lift(g)},${lift(b)},${DARK_SURFACE_ALPHA})`;
+    }
   }
   return withAlpha(color, GLASS_TINT_ALPHA) as string;
 }

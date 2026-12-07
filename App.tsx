@@ -469,15 +469,15 @@ function AppContent() {
               {USE_TAB_BAR ? (
                 <>
                   {/* The tools that aren't tabs — opened from the menu; same route names as in the drawer */}
-                  <Stack.Screen name="Journal" component={JournalStack} options={{ animation: 'default' }} />
-                  <Stack.Screen name="Tweets" component={TweetsScreen} options={{ animation: 'default' }} />
-                  <Stack.Screen name="NewsEarnings" component={NewsEarningsScreen} options={{ animation: 'default' }} />
-                  <Stack.Screen name="NewsCalendar" component={NewsEconomicCalendarScreen} options={{ animation: 'default' }} />
-                  <Stack.Screen name="Courses" component={LearningStack} options={{ animation: 'default' }} />
-                  <Stack.Screen name="Watchlist" component={WatchlistScreen} options={{ animation: 'default' }} />
-                  <Stack.Screen name="Markets" component={WatchlistScreen} options={{ animation: 'default' }} />
-                  <Stack.Screen name="MarketsHeatmap" component={MarketsHeatmapScreen} options={{ animation: 'default' }} />
-                  <Stack.Screen name="NewsLiked" component={LikedArticlesScreen} options={{ animation: 'default' }} />
+                  <Stack.Screen name="Journal" component={JournalStack} options={{ animation: 'slide_from_right' }} />
+                  <Stack.Screen name="Tweets" component={TweetsScreen} options={{ animation: 'slide_from_right' }} />
+                  <Stack.Screen name="NewsEarnings" component={NewsEarningsScreen} options={{ animation: 'slide_from_right' }} />
+                  <Stack.Screen name="NewsCalendar" component={NewsEconomicCalendarScreen} options={{ animation: 'slide_from_right' }} />
+                  <Stack.Screen name="Courses" component={LearningStack} options={{ animation: 'slide_from_right' }} />
+                  <Stack.Screen name="Watchlist" component={WatchlistScreen} options={{ animation: 'slide_from_right' }} />
+                  <Stack.Screen name="Markets" component={WatchlistScreen} options={{ animation: 'slide_from_right' }} />
+                  <Stack.Screen name="MarketsHeatmap" component={MarketsHeatmapScreen} options={{ animation: 'slide_from_right' }} />
+                  <Stack.Screen name="NewsLiked" component={LikedArticlesScreen} options={{ animation: 'slide_from_right' }} />
                   {/* The menu — a sheet from the bottom */}
                   <Stack.Screen
                     name="AppMenu"

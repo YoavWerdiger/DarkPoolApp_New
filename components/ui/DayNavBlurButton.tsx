@@ -99,7 +99,12 @@ export function DayNavBlurButton({
   const keepSolid = hasSolidOverride && brandColors.includes(String(userBg).toLowerCase());
   // A brand-coloured button becomes tinted glass in its colour (Apple's prominent glass), not plain glass
   const liquid = !!LiquidGlassView;
-  const glassTint = keepSolid ? (userBg as string) : undefined;
+  // Translucent tint (≈60%) — reads as coloured glass, not a solid disc; the white icon stays legible
+  const glassTint = keepSolid
+    ? /^#[0-9a-f]{6}$/i.test(String(userBg))
+      ? `${String(userBg)}99`
+      : (userBg as string)
+    : undefined;
   if (!useGlass && !liquid) {
     const face: ViewStyle = {
       ...dim,

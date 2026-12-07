@@ -82,7 +82,7 @@ function usePremiumTheme() {
   return { P, styles };
 }
 
-const SLIDE_MS = 5200;
+const SLIDE_MS = 4200;
 const PHONE_RADIUS = 46;
 const PHONE_BEZEL = 7;
 /** Camera per shot — the phone drifts to this pose over the shot (continuous, like a dolly move) */
@@ -90,6 +90,10 @@ const SHOTS: Array<{ rotY: number; rotZ: number; scale: number; x: number; y: nu
   { rotY: 10, rotZ: 0, scale: 0.97, x: 0, y: 0 },
   { rotY: -12, rotZ: -1.5, scale: 1.02, x: 6, y: -4 },
   { rotY: 11, rotZ: 1.5, scale: 1.04, x: -6, y: -6 },
+  { rotY: -8, rotZ: -1, scale: 1.01, x: 4, y: -2 },
+  { rotY: 9, rotZ: 1, scale: 1.03, x: -5, y: -4 },
+  { rotY: -10, rotZ: -1.5, scale: 1, x: 5, y: 0 },
+  { rotY: 7, rotZ: 1, scale: 1.04, x: -4, y: -5 },
   { rotY: -7, rotZ: -1, scale: 1, x: 4, y: 0 },
   { rotY: 6, rotZ: 1, scale: 1.05, x: -4, y: -4 },
   { rotY: 0, rotZ: 0, scale: 0.6, x: 0, y: -30 },
@@ -111,12 +115,26 @@ const FROM_PER_MONTH = Math.round(
 const k = (key: string, opts?: Record<string, unknown>) =>
   i18n.t(`auto.screens__Profile__PremiumIntroScreen.${key}`, opts);
 
-type SlideKey = 'community' | 'feed' | 'profile' | 'academy' | 'news' | 'all';
-const SLIDES: SlideKey[] = ['community', 'feed', 'profile', 'academy', 'news', 'all'];
+type SlideKey =
+  | 'community'
+  | 'feed'
+  | 'profile'
+  | 'heatmap'
+  | 'watchlist'
+  | 'earnings'
+  | 'calendar'
+  | 'academy'
+  | 'news'
+  | 'all';
+const SLIDES: SlideKey[] = ['community', 'feed', 'profile', 'heatmap', 'watchlist', 'earnings', 'calendar', 'academy', 'news', 'all'];
 const SLIDE_TEXT: Record<SlideKey, { title: string; sub: string }> = {
   community: { title: 'title', sub: 'sub' },
   feed: { title: 'feedT', sub: 'feedS' },
   profile: { title: 'profT', sub: 'profS' },
+  heatmap: { title: 'heatT', sub: 'heatS' },
+  watchlist: { title: 'wlT', sub: 'wlS' },
+  earnings: { title: 'earnT', sub: 'earnS' },
+  calendar: { title: 'calT', sub: 'calS' },
   academy: { title: 'acaT', sub: 'acaS' },
   news: { title: 'newsT', sub: 'newsS' },
   all: { title: 'allT', sub: 'allS' },
@@ -126,6 +144,10 @@ const SCREENS: Partial<Record<SlideKey, number>> = {
   community: require('../../assets/premium/screen-community.jpg'),
   feed: require('../../assets/premium/screen-feed.jpg'),
   profile: require('../../assets/premium/screen-profile.jpg'),
+  heatmap: require('../../assets/premium/screen-heatmap.jpg'),
+  watchlist: require('../../assets/premium/screen-watchlist.jpg'),
+  earnings: require('../../assets/premium/screen-earnings.jpg'),
+  calendar: require('../../assets/premium/screen-calendar.jpg'),
   academy: require('../../assets/premium/screen-academy.jpg'),
   news: require('../../assets/premium/screen-news.jpg'),
 };

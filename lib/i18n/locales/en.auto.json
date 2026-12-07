@@ -5515,6 +5515,14 @@
     "profT": "The portfolios that move the market",
     "profS": "Politicians, CEOs and funds — every holding and every trade, with a live performance chart",
     "newsT": "News that moves markets",
-    "newsS": "Breaking news and market updates, as they happen"
+    "newsS": "Breaking news and market updates, as they happen",
+    "heatT": "The market heatmap",
+    "heatS": "The whole market at a glance — sectors, stocks and the Fear & Greed index",
+    "wlT": "A smart watchlist",
+    "wlS": "Your stocks in one place, with live prices and alerts on every move",
+    "earnT": "Earnings reports",
+    "earnS": "Who reports today, the estimate vs. the actual — with a reminder before the report",
+    "calT": "Economic calendar",
+    "calS": "The macro data that moves markets, with a countdown to every release"
   }
 }

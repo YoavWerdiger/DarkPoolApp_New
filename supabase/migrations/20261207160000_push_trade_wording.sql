@@ -89,14 +89,14 @@ BEGIN
   v_action_he := CASE WHEN v_txn = 'sell' THEN 'מכירת' ELSE 'רכישת' END;
   v_article := 'dpct:' || COALESCE(NEW.external_id, NEW.id::text);
   -- Followed: «פוליטיקאי שאתה עוקב אחריו ביצע רכישה» / «Nancy Pelosi רכש מניות NVDA בהיקף $1K–$15K»
-  v_title := 'פוליטיקאי שאתה עוקב אחריו ביצע ' || CASE WHEN v_txn = 'sell' THEN 'מכירה' ELSE 'רכישה' END;
+  v_title := '👁️ ' || 'פוליטיקאי שאתה עוקב אחריו ביצע ' || CASE WHEN v_txn = 'sell' THEN 'מכירה' ELSE 'רכישה' END;
   v_body :=
     public.push_notification_ltr(COALESCE(NULLIF(btrim(NEW.politician_name), ''), 'חבר קונגרס'))
     || CASE WHEN v_txn = 'sell' THEN ' מכר' ELSE ' רכש' END
     || ' מניות ' || public.push_notification_ltr(upper(COALESCE(NEW.ticker, '')))
     || COALESCE(' בהיקף ' || public.push_notification_ltr(public.push_congress_amount(NEW.amount_label)), '');
   -- Feed: «רכישה בקונגרס ב־NVDA» / «Nancy Pelosi רכש מניות בהיקף $1K–$15K»
-  v_feed_title := CASE WHEN v_txn = 'sell' THEN 'מכירה' ELSE 'רכישה' END || ' בקונגרס ב־'
+  v_feed_title := '👁️ ' || CASE WHEN v_txn = 'sell' THEN 'מכירה' ELSE 'רכישה' END || ' בקונגרס ב־'
     || public.push_notification_ltr(upper(COALESCE(NEW.ticker, '')));
   v_feed_body :=
     public.push_notification_ltr(COALESCE(NULLIF(btrim(NEW.politician_name), ''), 'חבר קונגרס'))
@@ -217,7 +217,7 @@ BEGIN
   v_person_key := upper(COALESCE(NEW.ticker, '')) || ':' || v_name;
   v_article := 'dpi:' || COALESCE(NEW.source, 'src') || ':' || COALESCE(NEW.external_id, NEW.id::text);
   -- Followed: «אינסיידר שאתה עוקב אחריו ביצע רכישה» / «Jensen Huang רכש מניות NVDA בהיקף $2.4M»
-  v_title := 'אינסיידר שאתה עוקב אחריו ביצע ' || CASE WHEN v_code = 'S' THEN 'מכירה' ELSE 'רכישה' END;
+  v_title := '👁️ ' || 'אינסיידר שאתה עוקב אחריו ביצע ' || CASE WHEN v_code = 'S' THEN 'מכירה' ELSE 'רכישה' END;
   v_body :=
     public.push_notification_ltr(v_name)
     || CASE WHEN v_code = 'S' THEN ' מכר' ELSE ' רכש' END
@@ -226,7 +226,7 @@ BEGIN
          THEN ' בהיקף ' || public.push_notification_ltr(public.push_usd_compact(NEW.value))
          ELSE '' END;
   -- Feed: «רכישת אינסיידר ב־NVDA» / «Jensen Huang (מנכ״ל) רכש מניות בהיקף $2.4M»
-  v_feed_title := CASE WHEN v_code = 'S' THEN 'מכירת' ELSE 'רכישת' END || ' אינסיידר ב־'
+  v_feed_title := '👁️ ' || CASE WHEN v_code = 'S' THEN 'מכירת' ELSE 'רכישת' END || ' אינסיידר ב־'
     || public.push_notification_ltr(upper(COALESCE(NEW.ticker, '')));
   v_feed_body :=
     public.push_notification_ltr(v_name)
@@ -311,8 +311,8 @@ AS $function$
 DECLARE
   v_title TEXT;
   v_body  TEXT;
-  v_feed_title TEXT;
-  v_feed_body  TEXT;
+  v_buy_ticker TEXT;
+  v_buy_value numeric;
   v_article TEXT;
   v_name TEXT;
   v_old_date DATE;
@@ -343,16 +343,41 @@ BEGIN
     'קרן'
   );
   v_article := 'dpf13f:' || NEW.cik || ':' || NEW.last_filing_date::text;
-  -- Followed: «קרן שאתה עוקב אחריה הגישה דיווח 13F» / «Berkshire Hathaway מחזיקה 42 מניות בשווי $312.4B»
-  v_title := 'קרן שאתה עוקב אחריה הגישה דיווח 13F';
-  v_body :=
-    public.push_notification_ltr(v_name)
-    || CASE WHEN COALESCE(NEW.holdings_count, 0) > 0
-         THEN ' מחזיקה ' || NEW.holdings_count::text || ' מניות'
-         ELSE ' עדכנה את התיק' END
-    || CASE WHEN COALESCE(NEW.last_value_usd, 0) > 0
-         THEN ' בשווי ' || public.push_notification_ltr(public.push_usd_compact(NEW.last_value_usd))
-         ELSE '' END;
+  -- Followed: «👁️ קרן שאתה עוקב אחריה ביצעה רכישה» / «בתיק של Warren Buffett: רכישת מניות LEN בהיקף $937.7M»
+  -- (the name is a manager or a company — the verb isn't tied to it, so no gender clash)
+  -- The biggest increase vs the previous quarter (holdings are written before last_filing_date moves)
+  SELECT cur.ticker, cur.value_usd - COALESCE(prev.value_usd, 0)
+    INTO v_buy_ticker, v_buy_value
+  FROM public.dark_pool_fund_holdings cur
+  LEFT JOIN public.dark_pool_fund_holdings prev
+    ON prev.fund_cik = cur.fund_cik
+   AND prev.ticker = cur.ticker
+   AND prev.filing_date = (
+     SELECT max(p2.filing_date) FROM public.dark_pool_fund_holdings p2
+     WHERE p2.fund_cik = cur.fund_cik AND p2.filing_date < NEW.last_filing_date
+   )
+  WHERE cur.fund_cik = NEW.cik
+    AND cur.filing_date = NEW.last_filing_date
+    AND COALESCE(cur.shares, 0) > COALESCE(prev.shares, 0)
+    AND NULLIF(btrim(COALESCE(cur.ticker, '')), '') IS NOT NULL
+  ORDER BY cur.value_usd - COALESCE(prev.value_usd, 0) DESC NULLS LAST
+  LIMIT 1;
+
+  IF v_buy_ticker IS NOT NULL THEN
+    v_title := '👁️ קרן שאתה עוקב אחריה ביצעה רכישה';
+    v_body :=
+      'בתיק של ' || public.push_notification_ltr(v_name)
+      || ': רכישת מניות ' || public.push_notification_ltr(upper(v_buy_ticker))
+      || CASE WHEN COALESCE(v_buy_value, 0) > 0
+           THEN ' בהיקף ' || public.push_notification_ltr(public.push_usd_compact(v_buy_value))
+           ELSE '' END;
+  ELSE
+    v_title := '👁️ קרן שאתה עוקב אחריה הגישה דיווח 13F';
+    v_body := 'בתיק של ' || public.push_notification_ltr(v_name) || ': דיווח רבעוני חדש'
+      || CASE WHEN COALESCE(NEW.last_value_usd, 0) > 0
+           THEN ' בשווי כולל של ' || public.push_notification_ltr(public.push_usd_compact(NEW.last_value_usd))
+           ELSE '' END;
+  END IF;
 
   INSERT INTO public.pending_notifications (
     user_id, title, body, data, notification_type, article_id

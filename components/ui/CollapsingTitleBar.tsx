@@ -51,7 +51,14 @@ export function LargeTitle({
     <View style={[styles.largeWrap, styles.largeRow]} accessibilityRole="header" accessibilityLabel={title}>
       {actions ? <View style={styles.actions}>{actions}</View> : null}
       {brand ? (
-        <View style={styles.brandSlot}>{brand}</View>
+        <>
+          {/* keeps the buttons where they sit with a title */}
+          <View style={{ flex: 1 }} />
+          {/* the logo is centred on the screen, not in the space the buttons leave */}
+          <View style={styles.brandSlot} pointerEvents="none">
+            {brand}
+          </View>
+        </>
       ) : (
         <Text
           style={[appPageTitleStyle, styles.largeText, { color: tokens.colors.text.primary }]}
@@ -196,9 +203,13 @@ const styles = StyleSheet.create({
     gap: APP_LAYOUT.stackGapSmall,
   },
   brandSlot: {
-    flex: 1,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    justifyContent: 'center',
     alignItems: 'center',
   },
   largeText: {

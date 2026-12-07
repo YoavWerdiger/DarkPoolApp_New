@@ -263,17 +263,14 @@ function ArcPhone({
     const arcRot = -d * dirX * 32;
     const arcScale = (1 - Math.min(ad, 3) * 0.13) * z;
     const arcOp = ad > 3.2 ? 0 : 1 - Math.min(ad, 3) * 0.22;
-    // the closing ring: phones on the inside of a cylinder, each facing its centre — the sides come toward the
-    // viewer (a touch bigger) instead of stacking behind the middle one; spaced so neighbours never overlap
-    const step = 0.5; // rad between phones
-    const th = d * step;
+    // the closing ring: an even conveyor — every neighbour the same distance apart — made concave by turning
+    // each phone in toward the middle and growing it by 1/cos of that turn, so its footprint (and the gaps) stay equal
     const w = (spacing / 0.82) * z; // phone width at this zoom
-    const R = (w * 1.12) / step;
-    const ringX = Math.sin(th) * R * dirX;
-    const depth = R * (1 - Math.cos(th));
-    const ringScale = z * (1000 / Math.max(400, 1000 - depth));
-    const ringRot = -th * dirX * (180 / Math.PI) * 0.9;
-    const ringOp = Math.abs(th) > 1.45 ? 0 : 1 - Math.min(Math.abs(th) / 1.45, 1) * 0.55;
+    const ringX = d * w * 1.14 * dirX;
+    const turn = Math.max(-46, Math.min(46, d * 20));
+    const ringRot = -turn * dirX;
+    const ringScale = z / Math.cos((turn * Math.PI) / 180);
+    const ringOp = ad > 2.8 ? 0 : 1 - Math.min(ad / 2.8, 1) * 0.5;
     return {
       zIndex: Math.round(100 - ad * 10),
       opacity: arcOp + (ringOp - arcOp) * r,

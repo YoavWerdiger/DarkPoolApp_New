@@ -1,4 +1,5 @@
 import { ROOT_DIR, dirIcon } from '../../lib/i18n/direction';
+import { GlassBackdrop, glassBg } from '../ui/GlassBackdrop';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React from 'react';
@@ -72,10 +73,11 @@ function IconButton({
       }}
       hitSlop={8}
       activeOpacity={0.7}
-      style={[styles.iconBtn, { backgroundColor: tokens.colors.background.cardSolid }]}
+      style={[styles.iconBtn, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
       accessibilityRole="button"
       accessibilityLabel={label}
     >
+      <GlassBackdrop radius={22} />
       <Ionicons name={name} size={size} color={tokens.colors.text.primary} />
     </TouchableOpacity>
   );
@@ -172,7 +174,8 @@ export function MediaViewerChrome({
       {/* שם השולח + שעה (או x/x באלבום) — בגלולה במרכז, בין הכפתורים */}
       {title || timeLabel || counter ? (
         <View style={[styles.titleCenterLayer, { top: paddingTop }]} pointerEvents="none">
-          <View style={[styles.titlePill, { backgroundColor: tokens.colors.background.cardSolid }]}>
+          <View style={[styles.titlePill, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}>
+            <GlassBackdrop radius={22} />
             {title ? (
               <Text style={[styles.title, { color: tokens.colors.text.primary }]} numberOfLines={1}>
                 {title}
@@ -200,10 +203,11 @@ export function MediaViewerChrome({
               void HapticFeedback.impactLight();
               onReply();
             }}
-            style={[styles.replyBtn, { backgroundColor: tokens.colors.background.cardSolid }]}
+            style={[styles.replyBtn, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
             accessibilityRole="button"
             accessibilityLabel={i18n.t('auto.components__chat__MediaViewerChrome.s4')}
           >
+            <GlassBackdrop radius={22} />
             <Ionicons name="chatbubble-outline" size={18} color={tokens.colors.text.primary} />
             <Text style={[styles.replyBtnText, { color: tokens.colors.text.primary }]}>{i18n.t('auto.components__chat__MediaViewerChrome.s4')}</Text>
           </Pressable>
@@ -258,6 +262,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   iconBtn: {
+    overflow: 'hidden',
     width: 44,
     height: 44,
     borderRadius: 22,
@@ -277,6 +282,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   titlePill: {
+    overflow: 'hidden',
     maxWidth: '56%',
     minHeight: 44,
     borderRadius: 22,
@@ -318,6 +324,7 @@ const styles = StyleSheet.create({
     ...TEXT_SHADOW,
   },
   replyBtn: {
+    overflow: 'hidden',
     flexDirection: 'row',
     direction: ROOT_DIR,
     alignSelf: 'flex-end',

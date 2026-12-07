@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { GlassBackdrop, glassBg } from '../ui/GlassBackdrop';
 // ============================================
 // Media Gallery Viewer — MediaViewer chrome + horizontal paging
 // ============================================
@@ -519,9 +520,10 @@ export default function MediaGalleryViewer({
           videoSlot={currentItem?.type === 'video' ? (
             <View style={styles.videoControlsRow}>
               <TouchableOpacity
-                style={[styles.videoPlayBtn, { backgroundColor: tokens.colors.background.cardSolid }]}
+                style={[styles.videoPlayBtn, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
                 onPress={togglePlayPause}
               >
+                <GlassBackdrop radius={22} />
                 <Ionicons name={isPlaying ? 'pause' : 'play'} size={22} color={tokens.colors.text.primary} />
               </TouchableOpacity>
               <Text style={styles.videoTimeText}>{formatTime(displayPosition)}</Text>
@@ -658,6 +660,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   videoPlayBtn: {
+    overflow: 'hidden',
     width: 44,
     height: 44,
     borderRadius: 22,

@@ -376,7 +376,15 @@
     "s31": "Got it",
     "s32": "Price",
     "s33": "Total",
-    "s7Of": "{{v0}} shares"
+    "s7Of": "{{v0}} shares",
+    "d1": "Dates",
+    "d2": "First buy",
+    "d3": "Last trade",
+    "d4": "Trades",
+    "d5": "Current price",
+    "d6": "Last filing",
+    "d7": "Held since",
+    "d8": "Position changes"
   },
   "App": {
     "s1": "Verify your identity to enter the app",

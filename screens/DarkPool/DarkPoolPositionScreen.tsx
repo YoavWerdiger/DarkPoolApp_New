@@ -1,4 +1,5 @@
 import { ROOT_DIR, UI_DIR, dirIcon } from '../../lib/i18n/direction';
+import { formatChartPointDate } from '../../utils/format/date';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { listCongressTradesForPersonTicker } from '../../services/darkpool/darkPoolDbCacheService';
@@ -170,6 +171,16 @@ function TradesPositionView() {
   const toneColor = (v: number | null) =>
     v == null ? tokens.colors.text.secondary : v >= 0 ? tokens.colors.primary.main : tokens.colors.text.danger;
 
+  // Dates on the receipt — from the trades the screen already loads (newest first)
+  const timeline = useMemo(() => {
+    const list = (tradesQuery.data ?? []).filter((t) => t.date);
+    if (!list.length) return null;
+    const sorted = [...list].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const firstBuy = sorted.find((t) => t.buy)?.date ?? null;
+    const last = sorted[sorted.length - 1]?.date ?? null;
+    return { firstBuy, last, count: list.length };
+  }, [tradesQuery.data]);
+
   return (
     <ScreenChrome rtl>
       <SafeAreaView style={[darkPoolTransparentFill, darkPoolRtlContent]} edges={['top']}>
@@ -247,6 +258,15 @@ function TradesPositionView() {
                 rows: [
                   { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s20'), value: returnText(todayUsd, todayPct), ltr: true, color: toneColor(todayPct) },
                   { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s21'), value: returnText(totalUsd, ret), ltr: true, color: toneColor(ret) },
+                ],
+              },
+              {
+                title: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.d1'),
+                rows: [
+                  { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.d2'), value: timeline?.firstBuy ? formatChartPointDate(timeline.firstBuy) : null, ltr: true },
+                  { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.d3'), value: timeline?.last ? formatChartPointDate(timeline.last) : null, ltr: true },
+                  { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.d4'), value: timeline ? String(timeline.count) : null, ltr: true },
+                  { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.d5'), value: price != null ? usd(price, 2) : null, ltr: true },
                 ],
               },
             ]}
@@ -438,6 +458,15 @@ function FilingPositionView() {
                       rows: [
                         { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s20'), value: returnText(todayUsd, todayPct), ltr: true, color: toneColor(todayUsd) },
                         { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s21'), value: returnText(totalUsd, totalPct), ltr: true, color: toneColor(totalUsd) },
+                      ],
+                    },
+                    {
+                      title: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.d1'),
+                      rows: [
+                        { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.d7'), value: detail.transactions[0]?.date ? formatChartPointDate(detail.transactions[0].date) : null, ltr: true },
+                        { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.d6'), value: detail.asOf ? formatChartPointDate(detail.asOf) : null, ltr: true },
+                        { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.d8'), value: detail.transactions.length ? String(detail.transactions.length) : null, ltr: true },
+                        { label: i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.d5'), value: price != null ? usd(price, 2) : null, ltr: true },
                       ],
                     },
                   ]

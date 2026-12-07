@@ -438,11 +438,20 @@ export default function PremiumIntroScreen() {
               </>
             ) : null}
           </View>
-          {/* Caption — changes with the shot */}
-          <Animated.View key={slide} entering={FadeInDown.duration(480).easing(EASE_OUT)} exiting={FadeOut.duration(180)} style={styles.textBlock}>
-            <Text style={styles.title}>{k(text.title)}</Text>
-            {k(text.sub) ? <Text style={styles.subtitle}>{k(text.sub)}</Text> : null}
-          </Animated.View>
+          {/* Caption — a fixed slot (2 title lines + 2 sub lines) so the arc never resizes when the copy changes;
+              the outgoing and incoming captions overlap inside it instead of stacking */}
+          <View style={styles.textSlot}>
+            <Animated.View key={slide} entering={FadeInDown.duration(480).easing(EASE_OUT)} exiting={FadeOut.duration(180)} style={styles.textBlock}>
+              <Text style={styles.title} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
+                {k(text.title)}
+              </Text>
+              {k(text.sub) ? (
+                <Text style={styles.subtitle} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
+                  {k(text.sub)}
+                </Text>
+              ) : null}
+            </Animated.View>
+          </View>
         </View>
       </View>
 
@@ -481,7 +490,9 @@ const makeStyles = (P: Palette) =>
     phone: { padding: PHONE_BEZEL, backgroundColor: '#0B0D0C', overflow: 'hidden' },
     phoneScreen: { flex: 1, overflow: 'hidden', backgroundColor: '#000' },
     phoneEdge: { borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.14)' },
-    textBlock: { alignItems: 'center', paddingBottom: 8 },
+    // 2 × title line (36) + gap (8) + 2 × sub line (23) + bottom room (8)
+    textSlot: { height: 36 * 2 + 8 + 23 * 2 + 8 },
+    textBlock: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'flex-start' },
     title: {
       color: P.ink,
       fontSize: 30,

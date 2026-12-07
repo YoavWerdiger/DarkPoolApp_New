@@ -1,23 +1,16 @@
 /**
- * היסטוריית מחירים מ-EODHD (ספק מורשה) בפורמט התשובה של Yahoo v8 chart —
- * כדי שקוד הפענוח הקיים (שנכתב ל-Yahoo) ימשיך לעבוד בלי שינוי (פריט 17).
+ * היסטוריית מחירים מ-Unusual Whales (`/api/stock/{ticker}/ohlc/{candle}`) בפורמט התשובה של Yahoo v8 chart —
+ * כדי שקוד הפענוח הקיים (שנכתב ל-Yahoo) ימשיך לעבוד בלי שינוי. EODHD בוטל (12.2026).
  *
  * fetchChartYahooShape(symbol, range, interval) → Response עם { chart: { result: [ { meta, timestamp, indicators } ] } }
  * fetchYahooCompatible(url) — מקבל URL בסגנון query1.finance.yahoo.com/v8/finance/chart/SYM?range=..&interval=..
  *
- * Secret: EODHD_API_KEY.
+ * Secret: UNUSUAL_WHALES_API_KEY.
  */
-const EODHD = 'https://eodhd.com/api';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { uwHeaders } from './unusualWhales.ts';
 
-/** AAPL → AAPL.US · ^GSPC → GSPC.INDX · BTC-USD → BTC-USD.CC · EURUSD=X → EURUSD.FOREX · TEVA.TA → TEVA.TA */
-export function toEodhdCode(symbol: string): string {
-  const s = symbol.trim().toUpperCase();
-  if (s.startsWith('^')) return `${s.slice(1)}.INDX`;
-  if (s.endsWith('=X')) return `${s.slice(0, -2)}.FOREX`;
-  if (/^[A-Z0-9]+-USD$/.test(s)) return `${s}.CC`;
-  if (/\.[A-Z]{1,4}$/.test(s) && !/\.(A|B)$/.test(s)) return s; // כבר עם בורסה (TEVA.TA)
-  return `${s.replace('.', '-')}.US`; // BRK.B → BRK-B.US
-}
+const UW = 'https://api.unusualwhales.com/api/stock';
 
 const DAY = 86_400_000;
 
@@ -34,46 +27,145 @@ const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 type Bar = { t: number; o: number | null; h: number | null; l: number | null; c: number | null; v: number | null };
 
-async function getJson(url: string, timeoutMs = 8000): Promise<any> {
+const num = (v: unknown): number | null => {
+  const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : null;
+};
+
+/** UW ticker — BRK.B → BRK.B (as listed); indices / FX / crypto aren't covered by UW */
+function toUwTicker(symbol: string): string | null {
+  const s = symbol.trim().toUpperCase();
+  if (s.startsWith('^') || s.endsWith('=X') || /-USD$/.test(s)) return null;
+  if (/\.[A-Z]{2,4}$/.test(s) && !/\.(A|B)$/.test(s)) return null; // foreign exchange suffix (TEVA.TA)
+  return s;
+}
+
+async function uwCandles(ticker: string, candle: string, limit: number, timeframe?: string, endDate?: string, timeoutMs = 9000): Promise<Bar[]> {
+  const key = (Deno.env.get('UNUSUAL_WHALES_API_KEY') ?? '').trim();
+  if (!key) throw new Error('UNUSUAL_WHALES_API_KEY missing');
+  const tf = (timeframe ? `&timeframe=${encodeURIComponent(timeframe)}` : '') + (endDate ? `&end_date=${endDate}` : '');
+  const url = `${UW}/${encodeURIComponent(ticker)}/ohlc/${candle}?limit=${Math.min(2500, Math.max(1, limit))}${tf}`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const r = await fetch(url, { signal: ctrl.signal });
-    if (!r.ok) throw new Error(`EODHD ${r.status}`);
-    return await r.json();
+    const r = await fetch(url, { headers: uwHeaders(key), signal: ctrl.signal });
+    if (!r.ok) throw new Error(`UW ${r.status}: ${(await r.text()).slice(0, 160)}`);
+    const json = await r.json();
+    const rows: any[] = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
+    const intraday = candle !== '1d';
+    const bars: Bar[] = [];
+    for (const row of rows) {
+      // Regular session only — UW also returns pre / post-market candles (daily too: a daily «close»
+      // from the pre-market row sat near the open)
+      if (row?.market_time && row.market_time !== 'r') continue;
+      const when = row?.start_time ?? row?.date ?? row?.timestamp ?? row?.time;
+      let t: number;
+      if (typeof when === 'number') t = when > 1e12 ? Math.floor(when / 1000) : when;
+      else if (typeof when === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(when)) t = Math.floor(Date.parse(`${when}T14:30:00Z`) / 1000);
+      else t = Math.floor(Date.parse(String(when)) / 1000);
+      if (!Number.isFinite(t)) continue;
+      // Daily candles: pin to 14:30 UTC (≈ the open) so the date stays right in Israel and ET
+      if (!intraday) t = Math.floor(Date.parse(`${new Date(t * 1000).toISOString().slice(0, 10)}T14:30:00Z`) / 1000);
+      const c = num(row?.close);
+      if (c == null || c <= 0) continue;
+      bars.push({ t, o: num(row?.open), h: num(row?.high), l: num(row?.low), c, v: num(row?.volume ?? row?.total_volume) });
+    }
+    bars.sort((x, y) => x.t - y.t);
+    // de-dup same timestamp (UW can repeat the live candle)
+    return bars.filter((b, k) => k === 0 || b.t !== bars[k - 1].t);
   } finally {
     clearTimeout(timer);
   }
 }
 
+// Daily closes are shared with the server materializer through market_daily_prices (date → close)
+const DAILY_CACHE_MS = 6 * 3_600_000;
+function db() {
+  const url = Deno.env.get('SUPABASE_URL');
+  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  return url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
+}
+
+async function dailyBars(ticker: string): Promise<Bar[]> {
+  const client = db();
+  if (client) {
+    const { data } = await client.from('market_daily_prices').select('series, fetched_at').eq('ticker', ticker).maybeSingle();
+    const fetched = Date.parse(String(data?.fetched_at ?? ''));
+    if (data?.series && Number.isFinite(fetched) && Date.now() - fetched < DAILY_CACHE_MS) {
+      const cached = Object.entries(data.series as Record<string, number>)
+        .map(([d, c]) => ({ t: Math.floor(Date.parse(`${d}T14:30:00Z`) / 1000), o: null, h: null, l: null, c: Number(c), v: null }))
+        .filter((b) => Number.isFinite(b.t) && Number.isFinite(b.c) && b.c > 0)
+        .sort((x, y) => x.t - y.t);
+      // the cache must reach back ~5 years (a 1-year row would cut every long chart short)
+      const coversFiveYears = cached.length > 1 && cached[0].t * 1000 < Date.now() - 4.8 * 365 * DAY;
+      if (coversFiveYears) return cached;
+    }
+  }
+  // UW returns pre / regular / post rows per day (≈3 per session) and caps a page at 2,500 rows —
+  // page back by end_date until ~5 years are covered
+  let bars = await uwCandles(ticker, '1d', 2500, '5Y');
+  const fiveYearsAgo = Date.now() - 5 * 365 * DAY;
+  for (let page = 0; page < 3 && bars.length && bars[0].t * 1000 > fiveYearsAgo; page++) {
+    const before = new Date((bars[0].t - 86_400) * 1000).toISOString().slice(0, 10);
+    const older = await uwCandles(ticker, '1d', 2500, '5Y', before).catch(() => [] as Bar[]);
+    const fresh = older.filter((b) => b.t < bars[0].t);
+    if (!fresh.length) break;
+    bars = [...fresh, ...bars];
+  }
+  if (client && bars.length > 1) {
+    const series: Record<string, number> = {};
+    for (const b of bars) series[new Date(b.t * 1000).toISOString().slice(0, 10)] = b.c as number;
+    await client
+      .from('market_daily_prices')
+      .upsert({ ticker, series, price_range: '5y', fetched_at: new Date().toISOString() }, { onConflict: 'ticker' });
+  }
+  return bars;
+}
+
 export async function fetchChartYahooShape(symbol: string, range = '1mo', interval = '1d'): Promise<Response> {
-  const key = (Deno.env.get('EODHD_API_KEY') ?? '').trim();
-  if (!key) return new Response(JSON.stringify({ error: 'EODHD_API_KEY missing' }), { status: 500 });
-  const code = toEodhdCode(symbol);
+  const ticker = toUwTicker(symbol);
+  if (!ticker) return new Response(JSON.stringify({ error: 'symbol not supported' }), { status: 404 });
   const now = Date.now();
   const intraday = /^(1m|2m|5m|15m|30m|60m|90m|1h)$/.test(interval);
   let bars: Bar[] = [];
   let chartPreviousClose: number | null = null;
+  let daily: Bar[] = [];
 
   try {
+    const start = rangeStart(range, now);
     if (intraday) {
-      const eInt = interval === '1m' || interval === '2m' ? '1m' : interval === '60m' || interval === '90m' || interval === '1h' ? '1h' : '5m';
-      const from = Math.floor((rangeStart(range, now) ?? now - 7 * DAY) / 1000);
-      const rows = await getJson(`${EODHD}/intraday/${encodeURIComponent(code)}?interval=${eInt}&from=${from}&to=${Math.floor(now / 1000)}&api_token=${key}&fmt=json`);
-      bars = (Array.isArray(rows) ? rows : []).map((r: any) => ({
-        t: Number(r.timestamp), o: r.open ?? null, h: r.high ?? null, l: r.low ?? null, c: r.close ?? null, v: r.volume ?? null,
-      }));
+      const candle = interval === '1m' || interval === '2m' ? '1m' : interval === '60m' || interval === '90m' || interval === '1h' ? '1h' : interval;
+      // regular session ≈ 390 1m / 78 5m / 26 15m / 13 30m / 7 1h candles a day — plus the extended hours UW returns
+      const perDay: Record<string, number> = { '1m': 960, '5m': 192, '15m': 64, '30m': 32, '1h': 16 };
+      const days = range === '1d' ? 1 : range === '5d' ? 5 : 23;
+      const [all, d] = await Promise.all([uwCandles(ticker, candle, (perDay[candle] ?? 192) * days), dailyBars(ticker).catch(() => [])]);
+      daily = d;
+      if (range === '1d' && all.length) {
+        // the last session only
+        const lastDay = new Date(all[all.length - 1].t * 1000).toISOString().slice(0, 10);
+        bars = all.filter((b) => new Date(b.t * 1000).toISOString().slice(0, 10) === lastDay);
+      } else {
+        const startSec = Math.floor((start ?? now - 7 * DAY) / 1000);
+        bars = all.filter((b) => b.t >= startSec);
+      }
+      const firstDay = bars.length ? new Date(bars[0].t * 1000).toISOString().slice(0, 10) : null;
+      const prior = firstDay ? daily.filter((b) => new Date(b.t * 1000).toISOString().slice(0, 10) < firstDay) : [];
+      chartPreviousClose = prior.length ? prior[prior.length - 1].c : null;
     } else {
-      const period = interval === '1wk' ? 'w' : interval === '1mo' ? 'm' : 'd';
-      const start = rangeStart(range, now);
-      // עוד שבוע אחורה — בשביל chartPreviousClose (הסגירה שלפני הטווח)
-      const fromParam = start != null ? `&from=${iso(start - 7 * DAY)}` : '';
-      const rows = await getJson(`${EODHD}/eod/${encodeURIComponent(code)}?period=${period}${fromParam}&to=${iso(now)}&api_token=${key}&fmt=json`);
-      const all: Bar[] = (Array.isArray(rows) ? rows : []).map((r: any) => ({
-        // 14:30 UTC ≈ פתיחת המסחר — התאריך נשאר נכון גם בשעון ישראל וגם ב-ET
-        t: Math.floor(Date.parse(`${r.date}T14:30:00Z`) / 1000),
-        o: r.open ?? null, h: r.high ?? null, l: r.low ?? null, c: r.close ?? null, v: r.volume ?? null,
-      }));
+      daily = await dailyBars(ticker);
+      let all = daily;
+      if (interval === '1wk' || interval === '1mo') {
+        // weekly / monthly: last close of each bucket
+        const key = (t: number) => {
+          const d = new Date(t * 1000);
+          if (interval === '1mo') return `${d.getUTCFullYear()}-${d.getUTCMonth()}`;
+          const monday = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7)));
+          return monday.toISOString().slice(0, 10);
+        };
+        const buckets = new Map<string, Bar>();
+        for (const b of all) buckets.set(key(b.t), b);
+        all = Array.from(buckets.values());
+      }
       if (start != null) {
         const startSec = Math.floor(start / 1000);
         const before = all.filter((b) => b.t < startSec);
@@ -87,30 +179,24 @@ export async function fetchChartYahooShape(symbol: string, range = '1mo', interv
     return new Response(JSON.stringify({ error: String(e) }), { status: 502 });
   }
 
-  // מחיר עדכני ליום (real-time מושהה של EODHD) — בשביל meta
-  let rt: any = null;
-  try {
-    rt = await getJson(`${EODHD}/real-time/${encodeURIComponent(code)}?api_token=${key}&fmt=json`, 5000);
-  } catch {
-    rt = null;
-  }
-  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v !== 'NA' && Number.isFinite(Number(v)) ? Number(v) : null);
   const last = bars[bars.length - 1];
+  const lastDaily = daily[daily.length - 1];
+  const prevDaily = daily[daily.length - 2];
   const meta = {
     currency: 'USD',
     symbol,
-    regularMarketPrice: num(rt?.close) ?? last?.c ?? null,
-    regularMarketTime: num(rt?.timestamp) ?? last?.t ?? null,
-    previousClose: num(rt?.previousClose),
+    regularMarketPrice: last?.c ?? lastDaily?.c ?? null,
+    regularMarketTime: last?.t ?? null,
+    previousClose: prevDaily?.c ?? null,
     chartPreviousClose: chartPreviousClose ?? bars[0]?.c ?? null,
-    regularMarketOpen: num(rt?.open),
-    regularMarketDayHigh: num(rt?.high),
-    regularMarketDayLow: num(rt?.low),
-    regularMarketVolume: num(rt?.volume),
+    regularMarketOpen: lastDaily?.o ?? null,
+    regularMarketDayHigh: lastDaily?.h ?? null,
+    regularMarketDayLow: lastDaily?.l ?? null,
+    regularMarketVolume: lastDaily?.v ?? null,
     fiftyTwoWeekHigh: null,
     fiftyTwoWeekLow: null,
     marketCap: null,
-    dataSource: 'eodhd',
+    dataSource: 'unusualwhales',
   };
   const body = {
     chart: {
@@ -130,7 +216,7 @@ export async function fetchChartYahooShape(symbol: string, range = '1mo', interv
   return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
 }
 
-/** מקבל URL בסגנון Yahoo chart ומחזיר תשובה בפורמט Yahoo מ-EODHD */
+/** מקבל URL בסגנון Yahoo chart ומחזיר תשובה בפורמט Yahoo מ-Unusual Whales */
 export function fetchYahooCompatible(url: string): Promise<Response> {
   const u = new URL(url);
   const symbol = decodeURIComponent(u.pathname.split('/').pop() ?? '');

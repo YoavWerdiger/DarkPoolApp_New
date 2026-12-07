@@ -235,6 +235,7 @@ function PhoneFrame({ height, children }: { height: number; children: React.Reac
 function ArcPhone({
   i,
   pos,
+  ring,
   zoom,
   height,
   spacing,
@@ -242,13 +243,17 @@ function ArcPhone({
 }: {
   i: number;
   pos: SharedValue<number>;
+  /** 1 = the phones form an endless ring (last shot) — positions wrap around instead of running out */
+  ring: SharedValue<number>;
   zoom: SharedValue<number>;
   height: number;
   spacing: number;
   source: number;
 }) {
   const style = useAnimatedStyle(() => {
-    const d = i - pos.get();
+    const n = SCREEN_KEYS.length;
+    const raw = i - pos.get();
+    const d = ring.get() ? ((((raw + n / 2) % n) + n) % n) - n / 2 : raw;
     const ad = Math.abs(d);
     // concave: the phones at the sides turn in toward the viewer, step back and fade — depth, not a flat strip
     const dirX = IS_RTL_UI ? -1 : 1;
@@ -283,6 +288,7 @@ function FilmArc({ height, index }: { height: number; index: number }) {
   const width = screenH / SCREEN_RATIO + PHONE_BEZEL * 2;
   const spacing = width * 0.82;
   const pos = useSharedValue(0);
+  const ring = useSharedValue(0);
   const zoom = useSharedValue(0.86);
   const lift = useSharedValue(30);
   const op = useSharedValue(0);
@@ -310,7 +316,32 @@ function FilmArc({ height, index }: { height: number; index: number }) {
       // pull back a little and keep turning — the headline under it is the whole message
       zoom.set(withTiming(0.82, { duration: 700, easing: ease }));
       lift.set(withTiming(0, { duration: 700, easing: ease }));
-      pos.set(withSequence(withTiming(SCREEN_KEYS.length - 1.5, { duration: 700, easing: ease }), withTiming(SCREEN_KEYS.length / 2 - 1, { duration: 3800, easing: Easing.inOut(Easing.sin) })));
+      // the arc becomes an endless concave ring and runs on steadily — no more one-phone-at-a-time cuts
+      const n = SCREEN_KEYS.length;
+      const from = pos.get();
+      ring.set(1);
+      pos.set(
+        withSequence(
+          withTiming(from + 0.6, { duration: 600, easing: Easing.in(Easing.quad) }),
+          withRepeat(withTiming(from + 0.6 + n, { duration: n * 900, easing: Easing.linear }), -1, false),
+        ),
+      );
+      return;
+    }
+    if (ring.get()) {
+      // leaving the ring: carry on forward to the first phone, then drop back to the plain arc
+      const n = SCREEN_KEYS.length;
+      const at = pos.get() % n;
+      pos.set(at);
+      zoom.set(withTiming(1, { duration: 900, easing: ease }));
+      pos.set(
+        withTiming(n, { duration: 900, easing: ease }, (done) => {
+          if (done) {
+            ring.set(0);
+            pos.set(0);
+          }
+        }),
+      );
       return;
     }
     // a cut = the arc turns to the next phone; looping back to the start turns the whole way round
@@ -325,7 +356,7 @@ function FilmArc({ height, index }: { height: number; index: number }) {
   return (
     <Animated.View style={[StyleSheet.absoluteFill, stage]} pointerEvents="none">
       {SCREEN_KEYS.map((key, i) => (
-        <ArcPhone key={key} i={i} pos={pos} zoom={zoom} height={height} spacing={spacing} source={SCREENS[key]!} />
+        <ArcPhone key={key} i={i} pos={pos} ring={ring} zoom={zoom} height={height} spacing={spacing} source={SCREENS[key]!} />
       ))}
     </Animated.View>
   );

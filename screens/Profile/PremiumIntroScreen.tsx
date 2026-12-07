@@ -91,6 +91,7 @@ const SHOTS: Array<{ rotY: number; rotZ: number; scale: number; x: number; y: nu
   { rotY: 11, rotZ: 1.5, scale: 1.04, x: -6, y: -6 },
   { rotY: -8, rotZ: -1, scale: 1.01, x: 4, y: -2 },
   { rotY: 9, rotZ: 1, scale: 1.03, x: -5, y: -4 },
+  { rotY: -9, rotZ: -1, scale: 1.02, x: 5, y: -3 },
   { rotY: -10, rotZ: -1.5, scale: 1, x: 5, y: 0 },
   { rotY: 7, rotZ: 1, scale: 1.04, x: -4, y: -5 },
   { rotY: -7, rotZ: -1, scale: 1, x: 4, y: 0 },
@@ -120,18 +121,20 @@ type SlideKey =
   | 'profile'
   | 'heatmap'
   | 'watchlist'
+  | 'tweets'
   | 'earnings'
   | 'calendar'
   | 'academy'
   | 'news'
   | 'all';
-const SLIDES: SlideKey[] = ['community', 'feed', 'profile', 'heatmap', 'watchlist', 'earnings', 'calendar', 'academy', 'news', 'all'];
+const SLIDES: SlideKey[] = ['community', 'feed', 'profile', 'heatmap', 'watchlist', 'tweets', 'earnings', 'calendar', 'academy', 'news', 'all'];
 const SLIDE_TEXT: Record<SlideKey, { title: string; sub: string }> = {
   community: { title: 'title', sub: 'sub' },
   feed: { title: 'feedT', sub: 'feedS' },
   profile: { title: 'profT', sub: 'profS' },
   heatmap: { title: 'heatT', sub: 'heatS' },
   watchlist: { title: 'wlT', sub: 'wlS' },
+  tweets: { title: 'twT', sub: 'twS' },
   earnings: { title: 'earnT', sub: 'earnS' },
   calendar: { title: 'calT', sub: 'calS' },
   academy: { title: 'acaT', sub: 'acaS' },
@@ -145,6 +148,7 @@ const SCREENS: Partial<Record<SlideKey, number>> = {
   profile: require('../../assets/premium/screen-profile.jpg'),
   heatmap: require('../../assets/premium/screen-heatmap.jpg'),
   watchlist: require('../../assets/premium/screen-watchlist.jpg'),
+  tweets: require('../../assets/premium/screen-tweets.jpg'),
   earnings: require('../../assets/premium/screen-earnings.jpg'),
   calendar: require('../../assets/premium/screen-calendar.jpg'),
   academy: require('../../assets/premium/screen-academy.jpg'),

@@ -5523,6 +5523,8 @@
     "earnT": "Earnings reports",
     "earnS": "Who reports today, the estimate vs. the actual — with a reminder before the report",
     "calT": "Economic calendar",
-    "calS": "The macro data that moves markets, with a countdown to every release"
+    "calS": "The macro data that moves markets, with a countdown to every release",
+    "twT": "Posts from the traders",
+    "twS": "Reviews, ideas and market updates from the community’s analysts and traders"
   }
 }

@@ -1,4 +1,5 @@
 import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
+import { formatChartPointDate } from '../../utils/format/date';
 import i18n from '../../lib/i18n';
 import { pickDailyOpenOnDate } from './utils/congressSinceTrade';
 import { getQuotes } from '../../services/portfolios/portfolioPriceFeed';
@@ -1746,7 +1747,7 @@ export function PersonPortfolioProfileScreen({
                     </>
                   ) : null}
                   <Text style={[styles.deltaFigure, { color: tokens.colors.text.secondary }]}>
-                    {toDataIsland(scrubPoint.date.split('-').reverse().join('.'))}
+                    {toDataIsland(formatChartPointDate(scrubPoint.date))}
                   </Text>
                 </View>
               ) : (showCongressValue ||

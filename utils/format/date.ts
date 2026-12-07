@@ -55,3 +55,19 @@ export function formatClock(seconds: number | null | undefined): string {
   const s = Math.floor(seconds % 60);
   return `${m}:${String(s).padStart(2, '0')}`;
 }
+
+/**
+ * Chart scrub label: «03.12.2026» for a daily point, «03.12.2026 15:32» (local time) for an intraday one.
+ * Intraday points carry a full ISO timestamp — reversing it on «-» gave «03T20:32:00.000Z.12.2026».
+ */
+export function formatChartPointDate(date: string): string {
+  if (!date) return '';
+  if (/T\d{2}:\d{2}/.test(date)) {
+    const d = new Date(date);
+    if (!Number.isNaN(d.getTime())) {
+      const pad = (n: number) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+  }
+  return date.slice(0, 10).split('-').reverse().join('.');
+}

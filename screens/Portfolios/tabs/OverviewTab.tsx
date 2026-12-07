@@ -1,4 +1,5 @@
 import { SegmentedTabs } from '../../../components/ui/SegmentedTabs';
+import { formatChartPointDate } from '../../../utils/format/date';
 import { getJournalSnapshot, saveJournalSnapshot } from '../../../services/portfolios/journalSnapshotCache';
 import { ROOT_DIR, UI_DIR } from '../../../lib/i18n/direction';
 import i18n from '../../../lib/i18n';
@@ -966,7 +967,7 @@ export default function OverviewTab({
               </>
             ) : null}
             <Text style={[styles.deltaFigure, { color: tokens.colors.text.secondary }]}>
-              {toDataIsland(scrubPoint.date.slice(0, 10).split('-').reverse().join('.'))}
+              {toDataIsland(formatChartPointDate(scrubPoint.date))}
             </Text>
           </View>
         ) : periodDelta ? (

@@ -1,4 +1,5 @@
 import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
+import { SoftUI } from '../ui/softUiPalette';
 import { rememberLocalMedia } from '../../lib/chatLocalMedia';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
@@ -2633,7 +2634,7 @@ function ChatInputImpl({
             <LiquidGlassView
               pointerEvents="none"
               glassEffectStyle="regular"
-              tintColor={`${DesignTokens.colors.primary.main}${isDarkMode ? '99' : 'E0'}`}
+              tintColor={`${SoftUI.brand}${isDarkMode ? '99' : 'E0'}`}
               style={[StyleSheet.absoluteFill, { borderRadius: 23 }]}
             />
           ) : null}
@@ -2816,7 +2817,7 @@ function ChatInputImpl({
                 <LiquidGlassView
                   pointerEvents="none"
                   glassEffectStyle="regular"
-                  tintColor={`${DesignTokens.colors.primary.main}${isDarkMode ? '99' : 'E0'}`}
+                  tintColor={`${SoftUI.brand}${isDarkMode ? '99' : 'E0'}`}
                   style={[StyleSheet.absoluteFill, { borderRadius: 23 }]}
                 />
               ) : null}

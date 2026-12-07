@@ -6,6 +6,7 @@
  * Disabled (nothing to send): plain glass / neutral disc with a muted icon.
  */
 import React from 'react';
+import { SoftUI } from './softUiPalette';
 import { useTheme } from '../../context/ThemeContext';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -36,7 +37,8 @@ export function SendButton({
   const tokens = useDesignTokens();
   const { isDarkMode } = useTheme();
   const active = !disabled;
-  const green = tokens.colors.primary.main as string;
+  // the same vivid brand green in both themes (the light theme's own green read as darker / duller)
+  const green = SoftUI.brand;
   const radius = size / 2;
   const iconColor = active ? PURE_WHITE : tokens.colors.text.tertiary;
   const fill = LiquidGlassView ? 'transparent' : active ? green : tokens.colors.background.tertiary;

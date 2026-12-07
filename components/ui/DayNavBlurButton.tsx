@@ -1,4 +1,6 @@
 import React from 'react';
+import { SoftUI } from './softUiPalette';
+import { useTheme } from '../../context/ThemeContext';
 import { glassTintFor } from './GlassBackdrop';
 import { View, Pressable, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { NavGlassSurface } from './NavGlassSurface';
@@ -69,6 +71,7 @@ export function DayNavBlurButton({
   accessibilityLabel,
 }: Props) {
   const tokens = useDesignTokens();
+  const { isDarkMode } = useTheme();
   const inSheet = useSheetSurface();
   const r = size / 2;
   const flatUser = StyleSheet.flatten(style) as ViewStyle | undefined;
@@ -105,9 +108,12 @@ export function DayNavBlurButton({
   const liquid = !!LiquidGlassView;
   // Translucent tint (≈60%) — reads as coloured glass, not a solid disc; the white icon stays legible
   // Neutral buttons: glass tinted in their own surface colour (card / chrome), not colourless
+  // Brand green: the same vivid green in both themes, denser on a light canvas (60% read as pale mint there)
+  const isBrandGreen = keepSolid && String(userBg).toLowerCase() === String(tokens.colors.primary.main).toLowerCase();
+  const tintBase = isBrandGreen ? SoftUI.brand : String(userBg);
   const glassTint = keepSolid
-    ? /^#[0-9a-f]{6}$/i.test(String(userBg))
-      ? `${String(userBg)}99`
+    ? /^#[0-9a-f]{6}$/i.test(tintBase)
+      ? `${tintBase}${isBrandGreen && !isDarkMode ? 'E0' : '99'}`
       : (userBg as string)
     : glassTintFor(faceColor);
   if (!useGlass && !liquid) {

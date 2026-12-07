@@ -1,4 +1,6 @@
 import i18n from '../../lib/i18n';
+import { useTheme } from '../../context/ThemeContext';
+import { SoftUI } from '../../components/ui/softUiPalette';
 import React, { useState, ErrorInfo, ReactNode, useEffect, useCallback } from 'react';
 import {
   View,
@@ -61,6 +63,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, { hasError: bool
  */
 export default function NewsScreen({ route }: { route?: any }) {
   const DesignTokens = useDesignTokens();
+  const { isDarkMode } = useTheme();
   const navigation = useNavigation();
   const styles = React.useMemo(() => createStyles(DesignTokens), [DesignTokens]);
   const [createSheetVisible, setCreateSheetVisible] = useState(false);
@@ -106,7 +109,7 @@ export default function NewsScreen({ route }: { route?: any }) {
       accessibilityLabel={i18n.t('auto.screens__News__index.s3')}
     >
       {/* iOS: green-tinted glass, like the other brand buttons */}
-      <GlassBackdrop radius={DRAWER_MENU_BUTTON_SIZE / 2} tint={`${String(DesignTokens.colors.primary.main)}99`} />
+      <GlassBackdrop radius={DRAWER_MENU_BUTTON_SIZE / 2} tint={`${SoftUI.brand}${isDarkMode ? '99' : 'E0'}`} />
       <Ionicons name="add" size={26} color={HAS_LIQUID_GLASS ? '#FFFFFF' : DesignTokens.colors.text.inverse} />
     </TouchableOpacity>
   ) : null;

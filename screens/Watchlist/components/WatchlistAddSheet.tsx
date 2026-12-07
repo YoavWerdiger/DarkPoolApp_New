@@ -1,4 +1,5 @@
 import i18n from '../../../lib/i18n';
+import { GlassBackdrop, glassBg } from '../../../components/ui/GlassBackdrop';
 import { AppSearchField } from '../../../components/ui/AppSearchField';
 import { ROOT_DIR, UI_DIR, dirIcon } from '../../../lib/i18n/direction';
 /**
@@ -269,7 +270,8 @@ export function WatchlistAddSheet({ visible, onClose, existingSymbols, onAdd, ti
                     <Ionicons name="checkmark" size={20} color={tokens.colors.success.main} />
                   </View>
                 ) : (
-                  <View style={[styles.addBtn, { backgroundColor: tokens.colors.background.tertiary }]}>
+                  <View style={[styles.addBtn, { backgroundColor: glassBg(tokens.colors.background.tertiary), overflow: 'hidden' }]}>
+                    <GlassBackdrop radius={17} />
                     {busy ? (
                       <ActivityIndicator size="small" color={tokens.colors.text.primary} />
                     ) : (

@@ -1,4 +1,5 @@
 import { TEXT_DIR } from '../../lib/i18n/language';
+import { PASSWORD_KEYBOARD, sanitizePassword } from '../../utils/passwordInput';
 import { IS_RTL_UI } from '../../lib/i18n/direction';
 import React, { useState } from 'react';
 import { View, Text, TextInput, TextInputProps, StyleSheet } from 'react-native';
@@ -93,6 +94,12 @@ const OnboardingInput: React.FC<OnboardingInputProps> = ({
           multiline={multiline}
           {...autofillDefaults(textInputProps.keyboardType, isPassword)}
           {...textInputProps}
+          {...(isPassword
+            ? {
+                keyboardType: PASSWORD_KEYBOARD,
+                onChangeText: (t: string) => textInputProps.onChangeText?.(sanitizePassword(t)),
+              }
+            : null)}
           secureTextEntry={isPassword ? !passwordVisible : secureTextEntry}
           onFocus={(e) => {
             setFocused(true);

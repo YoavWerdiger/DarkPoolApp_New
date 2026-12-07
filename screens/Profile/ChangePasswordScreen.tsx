@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { PASSWORD_KEYBOARD, sanitizePassword } from '../../utils/passwordInput';
 import { legacyAlert } from '../../utils/appDialog';
 import { isPasswordValid, passwordErrorMessage } from '../../utils/passwordPolicy';
 import React, { useMemo, useState } from 'react';
@@ -86,7 +87,8 @@ function PasswordField({
         <PasswordVisibilityToggle visible={visible} onToggle={onToggleVisible} />
         <TextInput
           value={value}
-          onChangeText={onChangeText}
+          onChangeText={(t) => onChangeText(sanitizePassword(t))}
+          keyboardType={PASSWORD_KEYBOARD}
           secureTextEntry={!visible}
           autoCapitalize="none"
           autoCorrect={false}

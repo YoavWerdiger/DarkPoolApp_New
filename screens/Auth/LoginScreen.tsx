@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { PASSWORD_KEYBOARD, sanitizePassword } from '../../utils/passwordInput';
 import { TEXT_DIR, getStoredLanguage, isRtlLanguage } from '../../lib/i18n/language';
 
 import { legacyAlert } from '../../utils/appDialog';
@@ -102,9 +103,9 @@ const Field: React.FC<FieldProps> = ({
           placeholder={placeholder}
           placeholderTextColor={formFieldPlaceholderColor(tokens)}
           value={value}
-          onChangeText={onChangeText}
+          onChangeText={isPassword ? (t) => onChangeText(sanitizePassword(t)) : onChangeText}
           secureTextEntry={isPassword ? !passwordVisible : secureTextEntry}
-          keyboardType={keyboardType}
+          keyboardType={isPassword ? PASSWORD_KEYBOARD : keyboardType}
           textContentType={isPassword ? 'password' : keyboardType === 'email-address' ? 'username' : undefined}
           autoComplete={isPassword ? 'current-password' : keyboardType === 'email-address' ? 'email' : undefined}
           returnKeyType={isPassword ? 'go' : 'next'}

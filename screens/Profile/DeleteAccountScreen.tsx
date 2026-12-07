@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { PASSWORD_KEYBOARD, sanitizePassword } from '../../utils/passwordInput';
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, ScrollView, TextInput, View, Linking, Pressable, Animated, Easing, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -161,7 +162,8 @@ export default function DeleteAccountScreen({ navigation }: any) {
                 <PasswordVisibilityToggle visible={showPassword} onToggle={() => setShowPassword((v) => !v)} />
                 <TextInput
                   value={password}
-                  onChangeText={setPassword}
+                  onChangeText={(t) => setPassword(sanitizePassword(t))}
+                  keyboardType={PASSWORD_KEYBOARD}
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
                   onFocus={() => setFocused(true)}

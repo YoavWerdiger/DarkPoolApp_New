@@ -1,4 +1,5 @@
 import { AppSearchField } from '../../components/ui/AppSearchField';
+import { useNewsCollapse } from './NewsScreenShell';
 import { GlassBackdrop, glassBg } from '../../components/ui/GlassBackdrop';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { ROOT_DIR } from '../../lib/i18n/direction';
@@ -1430,6 +1431,7 @@ export default function BreakingNewsTab({
   const screenPad = APP_LAYOUT.screenPaddingHorizontal;
 
   /** חיפוש מימין, לב משמאל — כיוון LTR לשורה בלבד כדי שלא ייעלם הלב ב־RTL */
+  const collapseCtx = useNewsCollapse();
   const renderSearchHeader = useCallback(() => {
     const searchActive = searchQuery.trim().length > 0;
     const openLiked = () => (navigation as { navigate: (n: string) => void }).navigate('NewsLiked');
@@ -1545,10 +1547,28 @@ export default function BreakingNewsTab({
 
   return (
     <View style={{ flex: 1 }}>
-      {/* חיפוש + כפתור כתבות שאהבתי — קבועים, מחוץ לרשימה */}
-      {renderSearchHeader()}
+      {/* חיפוש + כפתור כתבות שאהבתי — קבועים, מחוץ לרשימה; בכותרת מתקפלת הם נגללים עם הכותרת */}
+      {collapseCtx ? null : renderSearchHeader()}
       <View style={{ flex: 1 }}>
-        <FlashList onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
+        <FlashList
+          onScroll={
+            collapseCtx
+              ? (e) => {
+                  collapseCtx.onScroll(e);
+                  refreshRing.onScroll(e);
+                }
+              : refreshRing.onScroll
+          }
+          ListHeaderComponent={
+            collapseCtx ? (
+              <View>
+                {collapseCtx.header}
+                {renderSearchHeader()}
+              </View>
+            ) : undefined
+          }
+          onLayout={refreshRing.onLayout}
+          scrollEventThrottle={16}
           data={filteredArticles}
           keyExtractor={(item) => item.id}
           renderItem={renderArticle}

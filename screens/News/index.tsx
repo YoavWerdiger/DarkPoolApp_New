@@ -116,7 +116,7 @@ export default function NewsScreen({ route }: { route?: any }) {
 
   return (
     <>
-      <NewsScreenShell title={i18n.t('auto.screens__News__index.s4')} headerRight={adminCreateButton}>
+      <NewsScreenShell title={i18n.t('auto.screens__News__index.s4')} headerRight={adminCreateButton} collapsing>
         {/* בלי השהיה וספינר — הרשימה מהקאש מיד, או השלד של כרטיסי החדשות */}
         <ErrorBoundary errorStyles={styles.errorBoundary}>
           <BreakingNewsTab

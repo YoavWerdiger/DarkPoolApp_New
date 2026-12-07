@@ -1,4 +1,5 @@
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
+import { useCollapsingPage } from '../../components/ui/CollapsingTitleBar';
 import { getJournalSnapshot, loadJournalSnapshot, saveJournalSnapshot } from '../../services/portfolios/journalSnapshotCache';
 import { UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
@@ -373,6 +374,30 @@ export default function PortfolioDetailScreen({ embedded }: { embedded?: Portfol
   ) : undefined;
 
   const PURE_WHITE_ADD = '#FFFFFF';
+  const headerActions = (
+    <View style={styles.headerActions}>
+      {moreAction}
+      {canAddTransaction ? (
+        <DayNavBlurButton
+          onPress={() => {
+            void HapticFeedback.selection();
+            handleAddTransaction();
+          }}
+          size={DRAWER_MENU_BUTTON_SIZE}
+          style={{ backgroundColor: tokens.colors.primary.main }}
+          accessibilityLabel={i18n.t('auto.screens__Portfolios__PortfolioDetailScreen.s8')}
+        >
+          <Ionicons name="add" size={26} color={PURE_WHITE_ADD} />
+        </DayNavBlurButton>
+      ) : null}
+    </View>
+  );
+  // Collapsing large title (community pattern) for the journal tab
+  const collapse = useCollapsingPage(i18n.t('auto.screens__Portfolios__PortfolioDetailScreen.s4'), {
+    actions: headerActions,
+    listener: refreshRing.onScroll,
+  });
+
   const embeddedHeader = embedded ? (
     <MainDrawerScreenHeader
       title={i18n.t('auto.screens__Portfolios__PortfolioDetailScreen.s4')}
@@ -434,8 +459,8 @@ export default function PortfolioDetailScreen({ embedded }: { embedded?: Portfol
   return (
     <View style={styles.root}>
       <ChatSessionBackdrop />
-      <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-        {embeddedHeader ?? (
+      <SafeAreaView style={{ flex: 1 }} edges={embedded ? [] : ['top']}>
+        {embedded ? null : (
           <PortfolioScreenHeader
             title={portfolio?.name ?? ''}
             subtitle={portfolio && !isOwner ? i18n.t('auto.screens__Portfolios__PortfolioDetailScreen.s6') : undefined}
@@ -444,7 +469,7 @@ export default function PortfolioDetailScreen({ embedded }: { embedded?: Portfol
           />
         )}
 
-        <ScrollView onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
+        <ScrollView onScroll={embedded ? collapse.onScroll : refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
           // התוכן נחתך מעל ה-safe area התחתון ולא נגלל מתחתיו
           style={{ flex: 1, marginBottom: insets.bottom }}
           refreshControl={
@@ -456,6 +481,20 @@ export default function PortfolioDetailScreen({ embedded }: { embedded?: Portfol
           }
           showsVerticalScrollIndicator={false}
         >
+          {embedded ? (
+            <>
+              {collapse.header}
+              <View style={[styles.journalSectionRow, { paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal, marginBottom: APP_LAYOUT.stackGapSmall }]}>
+                <PortfolioSwitcher
+                  portfolios={embedded.portfolios}
+                  selectedId={embedded.portfolioId}
+                  onSelect={embedded.onSelect}
+                  onCreate={embedded.onCreate}
+                  compact
+                />
+              </View>
+            </>
+          ) : null}
           {/* סרגל הטאבים האחיד — רקע מחליק כמו בדף המסלול */}
           <SegmentedTabs
             options={PORTFOLIO_DETAIL_TABS}
@@ -529,6 +568,7 @@ export default function PortfolioDetailScreen({ embedded }: { embedded?: Portfol
         </ScrollView>
 <RefreshRing ring={refreshRing} />
       </SafeAreaView>
+      {embedded ? collapse.bar : null}
 
       {canAddTransaction && !embedded ? (
         <View style={styles.fabWrap} pointerEvents="box-none">

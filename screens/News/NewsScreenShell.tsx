@@ -1,4 +1,4 @@
-import React, { ReactNode, useCallback } from 'react';
+import React, { ReactNode, createContext, useCallback, useContext } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -9,6 +9,12 @@ import { dispatchOpenMainDrawer, type DrawerParentNavigation } from '../../navig
 import { triggerDrawerMenuHaptic } from '../../utils/hapticFeedback';
 import { useMainTabsHeight } from '../../hooks/useMainTabsHeight';
 import { useTabBarScrollInset } from '../../navigation/tabBarInset';
+import { useCollapsingPage } from '../../components/ui/CollapsingTitleBar';
+
+/** The page's collapsing large title — the list inside puts `header` first and feeds `onScroll` */
+type CollapseCtx = { header: ReactNode; onScroll: (e: any) => void } | null;
+const NewsCollapseContext = createContext<CollapseCtx>(null);
+export const useNewsCollapse = () => useContext(NewsCollapseContext);
 
 type Props = {
   title: string;
@@ -17,12 +23,14 @@ type Props = {
   headerRight?: ReactNode;
   /** מסך משני (למשל כתבות שמורות) — כפתור חזרה וכותרת כמו בשאר המסכים המשניים, במקום כפתור התפריט */
   onBack?: () => void;
+  /** Large title that scrolls away + a bar that fills in (community pattern). The list must use useNewsCollapse */
+  collapsing?: boolean;
 };
 
 /**
  * מעטפת אחידה למסכי חדשות / יומן / דיווחים — מרווח תחתון אחד (בלי כפל עם תוכן פנימי).
  */
-export function NewsScreenShell({ title, children, headerRight, onBack }: Props) {
+export function NewsScreenShell({ title, children, headerRight, onBack, collapsing = false }: Props) {
   const navigation = useNavigation();
   const mainTabsHeight = useMainTabsHeight();
   const iosUnderBar = useTabBarScrollInset() > 0;
@@ -35,6 +43,23 @@ export function NewsScreenShell({ title, children, headerRight, onBack }: Props)
       /* noop */
     }
   }, [navigation]);
+
+  const collapse = useCollapsingPage(title, { actions: headerRight });
+
+  if (collapsing && !onBack) {
+    return (
+      <ScreenChrome>
+        <NewsCollapseContext.Provider value={{ header: collapse.header, onScroll: collapse.onScroll }}>
+          <RNSafeAreaView style={{ flex: 1 }} edges={[]}>
+            <View style={{ flex: 1, minHeight: 0, marginBottom: iosUnderBar ? 0 : Math.max(0, mainTabsHeight - 12) }}>
+              {children}
+            </View>
+          </RNSafeAreaView>
+          {collapse.bar}
+        </NewsCollapseContext.Provider>
+      </ScreenChrome>
+    );
+  }
 
   return (
     <ScreenChrome>

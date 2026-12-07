@@ -698,11 +698,13 @@ function MediaPreviewBody({
             styles.container,
             {
               backgroundColor: 'transparent',
-              opacity: modalOpacityAnim,
+              // No opacity here — an opacity-animated ancestor stops iOS Liquid Glass (the input, chip,
+              // close and send buttons rendered fully transparent). Only the photo and backdrop fade in.
               transform: [{ scale: modalScaleAnim }],
             },
           ]}
         >
+          <RNAnimatedView style={[StyleSheet.absoluteFill, { opacity: modalOpacityAnim }]} pointerEvents="none">
           <MediaBlurBackdrop
             uri={
               currentMedia.type === 'image'
@@ -713,11 +715,15 @@ function MediaPreviewBody({
             }
           />
 
+          </RNAnimatedView>
+
+          <RNAnimatedView style={[StyleSheet.absoluteFill, { opacity: modalOpacityAnim }]} pointerEvents="box-none">
           <View style={styles.mediaStage} pointerEvents="box-none">
             {renderNeighbor(localFiles[currentIndex - 1], prevPagerStyle)}
             {renderNeighbor(localFiles[currentIndex + 1], nextPagerStyle)}
             {renderMediaContent()}
           </View>
+          </RNAnimatedView>
 
           <MediaKeyboardDim />
 

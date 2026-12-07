@@ -46,7 +46,8 @@ export function SendButton({
       activeOpacity={0.82}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={[{ width: size, height: size, borderRadius: radius }, style]}
+      // flexShrink 0 — in a row with a long chip / input it was squeezed into a narrow pill
+      style={[{ width: size, height: size, borderRadius: radius, flexShrink: 0 }, style]}
     >
       <View style={[styles.face, { borderRadius: radius, backgroundColor: fill }]}>
         {LiquidGlassView ? (
@@ -68,5 +69,6 @@ export function SendButton({
 }
 
 const styles = StyleSheet.create({
-  face: { flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  // alignSelf stretch — a caller style with alignItems:'center' shrank the glass to the icon's width
+  face: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
 });

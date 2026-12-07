@@ -19,7 +19,6 @@ import { APP_TYPE, appSectionTitleStyle } from '../ui/appType';
 import { APP_LAYOUT } from '../ui/appLayout';
 import UIButton from '../ui/UIButton';
 
-import { ON_PREMIUM_GOLD, PREMIUM_GOLD } from '../ui/designTokensStatic';
 const AVATAR = 88;
 /** גובה התוכן הקבוע (טבעת + שם + חברים + כפתור) — הערכה מדויקת כדי שהשיט ייפתח ישר לגובה הנכון בלי «קפיצה» */
 const CONTENT_EST_PX = 8 + AVATAR + 16 + 30 + 24 + 28 + 150 + 56;
@@ -149,7 +148,7 @@ export default function JoinGroupBottomSheet({
       width: 28,
       height: 28,
       borderRadius: 14,
-      backgroundColor: PREMIUM_GOLD,
+      backgroundColor: DesignTokens.colors.text.primary,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 3,
@@ -160,18 +159,26 @@ export default function JoinGroupBottomSheet({
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      marginTop: 6,
+      marginTop: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 5,
+      borderRadius: 999,
+      backgroundColor: DesignTokens.colors.background.tertiary,
     },
     premiumTagText: {
-      fontSize: 14,
-      lineHeight: 20,
+      fontSize: 13,
+      lineHeight: 18,
       fontWeight: '600',
-      color: PREMIUM_GOLD,
+      color: DesignTokens.colors.text.primary,
     },
     // Rows straight on the sheet with hairline dividers — same list language as the story viewers sheet
+    // One grouped card with dividers — the app's list language
     premiumPerks: {
       alignSelf: 'stretch',
       marginTop: APP_LAYOUT.componentGap + 8,
+      paddingHorizontal: 16,
+      borderRadius: 20,
+      backgroundColor: DesignTokens.colors.background.cardSolid,
     },
     premiumPerkRow: {
       flexDirection: 'row',
@@ -179,9 +186,13 @@ export default function JoinGroupBottomSheet({
       gap: 12,
       paddingVertical: 12,
     },
+    // One grouped card with dividers — the app's list language
     perks: {
       alignSelf: 'stretch',
       marginTop: APP_LAYOUT.componentGap + 8,
+      paddingHorizontal: 16,
+      borderRadius: 20,
+      backgroundColor: DesignTokens.colors.background.cardSolid,
     },
     perkRow: {
       flexDirection: 'row',
@@ -217,14 +228,16 @@ export default function JoinGroupBottomSheet({
       marginTop: 2,
     },
     perkIcon: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
+      width: 36,
+      height: 36,
+      borderRadius: 18,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: DesignTokens.colors.background.cardSolid,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: DesignTokens.colors.border.divider,
+      backgroundColor: DesignTokens.colors.background.tertiary,
+    },
+    // Premium benefits: a green check on a soft green disc (the brand colour, not gold)
+    perkIconCheck: {
+      backgroundColor: `${DesignTokens.colors.primary.main}1F`,
     },
     meta: {
       ...APP_TYPE.caption,
@@ -266,7 +279,7 @@ export default function JoinGroupBottomSheet({
       {premiumLocked ? (
         <View style={styles.premiumTag}>
           <Text style={styles.premiumTagText}>{i18n.t('auto.components__chat__JoinGroupBottomSheet.p1')}</Text>
-          <Ionicons name="lock-closed" size={12} color={PREMIUM_GOLD} />
+          <Ionicons name="lock-closed" size={12} color={DesignTokens.colors.text.primary} />
         </View>
       ) : null}
 
@@ -301,8 +314,8 @@ export default function JoinGroupBottomSheet({
           <View style={styles.premiumPerks}>
             {(['p3', 'p4', 'p5'] as const).map((k, i, arr) => (
               <View key={k} style={[styles.premiumPerkRow, i < arr.length - 1 && styles.perkDivider]}>
-                <View style={styles.perkIcon}>
-                  <Ionicons name="checkmark" size={18} color={PREMIUM_GOLD} />
+                <View style={[styles.perkIcon, styles.perkIconCheck]}>
+                  <Ionicons name="checkmark" size={18} color={DesignTokens.colors.primary.main} />
                 </View>
                 <Text style={styles.perkText}>{i18n.t(`auto.components__chat__JoinGroupBottomSheet.${k}`)}</Text>
               </View>
@@ -314,8 +327,6 @@ export default function JoinGroupBottomSheet({
               variant="primary"
               size="lg"
               fullWidth
-              style={{ backgroundColor: PREMIUM_GOLD }}
-              textStyle={{ color: ON_PREMIUM_GOLD }}
               onPress={() => onUpgrade?.()}
             />
             <Text style={styles.footnote}>{i18n.t('auto.components__chat__JoinGroupBottomSheet.p6')}</Text>

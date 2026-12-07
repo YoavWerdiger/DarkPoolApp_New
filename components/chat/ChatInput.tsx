@@ -2802,11 +2802,12 @@ function ChatInputImpl({
           }
           trailing={
             <View style={[styles.sendBtnOuter, LiquidGlassView ? { backgroundColor: 'transparent' } : null]}>
-              {/* iOS Liquid Glass: send / mic on clear glass like the other chat buttons — the arrow is green */}
+              {/* iOS Liquid Glass: send / mic as green-tinted glass (translucent tint — glass, not a solid disc) */}
               {LiquidGlassView ? (
                 <LiquidGlassView
                   pointerEvents="none"
                   glassEffectStyle="regular"
+                  tintColor={`${DesignTokens.colors.primary.main}99`}
                   style={[StyleSheet.absoluteFill, { borderRadius: 23 }]}
                 />
               ) : null}
@@ -2831,7 +2832,7 @@ function ChatInputImpl({
                   accessibilityLabel={i18n.t('auto.components__chat__ChatInput.s33')}
                 >
                   <Animated.View style={{ transform: [{ scale: sendBtnScale }] }}>
-                    <Ionicons name="arrow-up" size={24} color={LiquidGlassView ? DesignTokens.colors.primary.main : PURE_WHITE} />
+                    <Ionicons name="arrow-up" size={24} color={PURE_WHITE} />
                   </Animated.View>
                 </Pressable>
               ) : isExpoAvAvailable ? (
@@ -2854,7 +2855,7 @@ function ChatInputImpl({
                     accessibilityLabel={i18n.t('auto.components__chat__ChatInput.s34')}
                     accessibilityState={{ disabled: disabled || isUploading }}
                   >
-                    <Ionicons name="mic" size={24} color={LiquidGlassView ? DesignTokens.colors.text.primary : DesignTokens.colors.text.inverse} />
+                    <Ionicons name="mic" size={24} color={LiquidGlassView ? PURE_WHITE : DesignTokens.colors.text.inverse} />
                   </View>
                 </GestureDetector>
               ) : (

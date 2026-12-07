@@ -88,7 +88,7 @@ export const SEC_13F_FUNDS: Record<string, Sec13fMeta> = {
   '2012383': company('BlackRock, Inc.', 'BlackRock', 'BLK'),
   // ברקשייר הוא תיק ההשקעות של וורן באפט — קרן (משקיעים), לא «חברה ציבורית»
   '1067983': {
-    manager: 'Warren Buffett',
+    manager: 'Berkshire Hathaway',
     name: 'Berkshire Hathaway Inc',
     entity_type: 'fund',
   },

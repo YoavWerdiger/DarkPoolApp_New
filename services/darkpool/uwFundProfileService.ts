@@ -1,4 +1,5 @@
 import { PROFILE_QUERY_STALE_MS } from '../../lib/profileQueryCache';
+import { fundDisplayName, localPortraitForInvestor } from '../../screens/DarkPool/utils/knownInvestorPortraits';
 import { supabase } from '../../lib/supabase';
 
 export interface FundHolding {
@@ -60,8 +61,15 @@ export async function fetchFundProfile(cik: string, force = false): Promise<Fund
   if (data && 'error' in data && data.error) throw new Error(data.error);
   if (!data || !('name' in data)) throw new Error('uw-fund-profile: empty');
 
-  cache.set(id, { at: Date.now(), data });
-  return data;
+  // funds shown under their own name / tile (e.g. Berkshire) — independent of what the server still stores
+  const local = localPortraitForInvestor({ personId: id, name: data.name });
+  const profile: FundProfile = {
+    ...data,
+    name: fundDisplayName(id, data.name),
+    image_url: local ?? data.image_url,
+  };
+  cache.set(id, { at: Date.now(), data: profile });
+  return profile;
 }
 
 export interface FundFilingHistoryRow {

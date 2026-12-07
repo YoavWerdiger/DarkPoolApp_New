@@ -58,13 +58,11 @@ const KNOWN_BY_ID: Record<string, string> = {
   D000032: `${CONGRESS_PHOTO}/D000032.jpg`,
   M001190: `${CONGRESS_PHOTO}/M001190.jpg`,
   '888dc73f-f1eb-485a-a241-80657aaaaff9': `${WIKI}/5/56/Donald_Trump_official_portrait.jpg`,
-  '1067983': `${WIKI}/5/51/Warren_Buffett_KU_Visit.jpg`,
   '1697748': `${WIKI}/4/44/Cathie_Wood_ARK_Invest_Photo.jpg`,
   '1336528': `${WIKI}/d/d8/Bill_Ackman_%2826410186110%29_%28cropped%29.jpg`,
 };
 
 const KNOWN_BY_NAME: Record<string, string> = {
-  'warren buffett': KNOWN_BY_ID['1067983'],
   'cathie wood': KNOWN_BY_ID['1697748'],
   'bill ackman': KNOWN_BY_ID['1336528'],
   'nancy pelosi': KNOWN_BY_ID.P000197,

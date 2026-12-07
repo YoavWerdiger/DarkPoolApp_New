@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { fundDisplayName } from '../../screens/DarkPool/utils/knownInvestorPortraits';
 /**
  * מדפי גילוי ממקורות אמת — COUNT עסקאות, 13F last_value_usd, featured.created_at.
  * בלי שווי תיק מטווחי STOCK Act ובלי תשואת ALL משוחזרת.
@@ -152,7 +153,7 @@ async function listReportedFundBooks(limit: number): Promise<ExplorePerson[]> {
       const value = Number(row.last_value_usd);
       const metric = formatReported13fValueHe(value);
       if (!cik || !metric) return null;
-      const name = manager || fundName || cik;
+      const name = fundDisplayName(cik, manager || fundName || cik);
       return {
         id: cik,
         name,
@@ -210,7 +211,7 @@ async function listCompanyBooks(limit: number): Promise<ExplorePerson[]> {
     const cik = String(row.cik ?? '').trim();
     const ticker = row.ticker ? String(row.ticker).trim().toUpperCase() : '';
     // חברה: השם הרשמי כפי שמוגדר (Amazon.com, Inc. / NVIDIA Corp) — לא הכינוי הקצר
-    const name = String((ticker ? row.name : row.manager_name) || row.manager_name || row.name || '').trim();
+    const name = fundDisplayName(cik, String((ticker ? row.name : row.manager_name) || row.manager_name || row.name || '').trim());
     const value = Number(row.last_value_usd);
     const metric = formatReported13fValueHe(value);
     if (!cik || !name || !metric) continue;

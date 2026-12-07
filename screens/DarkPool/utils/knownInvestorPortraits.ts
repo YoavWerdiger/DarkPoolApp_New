@@ -11,13 +11,25 @@ const CONGRESS = 'https://unitedstates.github.io/images/congress/225x275';
 
 const PORTRAIT_MODULES = {
   ackman: require('../../../assets/portraits/bill-ackman.jpg'),
-  buffett: require('../../../assets/portraits/warren-buffett.jpg'),
+  // Warren Buffett passed away — Berkshire is shown as the fund itself (official wordmark tile)
+  berkshire: require('../../../assets/portraits/berkshire-hathaway.jpg'),
+  qiu: require('../../../assets/portraits/qiu-wenbin.jpg'),
   pelosi: require('../../../assets/portraits/nancy-pelosi.jpg'),
   musk: require('../../../assets/portraits/elon-musk.jpg'),
   huang: require('../../../assets/portraits/jensen-huang.jpg'),
 } as const;
 
 type LocalPortraitKey = keyof typeof PORTRAIT_MODULES;
+
+/** Funds shown under the fund's own name (not a person's) — overrides manager_name from the DB */
+export const FUND_DISPLAY_NAME_BY_CIK: Record<string, string> = {
+  '1067983': 'Berkshire Hathaway',
+};
+
+export function fundDisplayName(cik: string | null | undefined, fallback: string): string {
+  const id = cik?.trim();
+  return (id && FUND_DISPLAY_NAME_BY_CIK[id]) || fallback;
+}
 
 const resolvedLocalUris = new Map<LocalPortraitKey, string | null>();
 
@@ -31,7 +43,9 @@ function localUri(key: LocalPortraitKey): string | null {
 /** דיוקנאות מקומיים — גוברים על DB / Wikimedia / congress בכל המסכים. */
 const LOCAL_PORTRAIT_BY_ID: Record<string, LocalPortraitKey> = {
   '1336528': 'ackman',
-  '1067983': 'buffett',
+  '1067983': 'berkshire',
+  'BZUN:Qiu Wenbin': 'qiu',
+  'BZUN:Wenbin Qiu': 'qiu',
   P000197: 'pelosi',
   'TSLA:Elon Musk': 'musk',
   'NVDA:Jensen Huang': 'huang',
@@ -42,9 +56,17 @@ const LOCAL_PORTRAIT_BY_NAME: Record<string, LocalPortraitKey> = {
   'william ackman': 'ackman',
   'william a. ackman': 'ackman',
   'ackman william': 'ackman',
-  'warren buffett': 'buffett',
-  'warren e. buffett': 'buffett',
-  'buffett warren e': 'buffett',
+  'warren buffett': 'berkshire',
+  'warren e. buffett': 'berkshire',
+  'buffett warren e': 'berkshire',
+  'berkshire hathaway': 'berkshire',
+  'berkshire hathaway inc': 'berkshire',
+  'berkshire hathaway inc.': 'berkshire',
+  // Baozun founder & CEO (Vincent Wenbin Qiu) — official photo from Baozun
+  'qiu wenbin': 'qiu',
+  'wenbin qiu': 'qiu',
+  'vincent qiu': 'qiu',
+  'vincent wenbin qiu': 'qiu',
   'nancy pelosi': 'pelosi',
   'elon musk': 'musk',
   'musk elon': 'musk',
@@ -85,13 +107,11 @@ export const KNOWN_INVESTOR_PORTRAIT_BY_ID: Record<string, string> = {
   D000032: `${CONGRESS}/D000032.jpg`,
   M001190: `${CONGRESS}/M001190.jpg`,
   '888dc73f-f1eb-485a-a241-80657aaaaff9': `${WIKI}/5/56/Donald_Trump_official_portrait.jpg`,
-  '1067983': `${WIKI}/5/51/Warren_Buffett_KU_Visit.jpg`,
   '1697748': `${WIKI}/4/44/Cathie_Wood_ARK_Invest_Photo.jpg`,
   '1336528': `${WIKI}/d/d8/Bill_Ackman_%2826410186110%29_%28cropped%29.jpg`,
 };
 
 export const KNOWN_INVESTOR_PORTRAIT_BY_NAME: Record<string, string> = {
-  'warren buffett': KNOWN_INVESTOR_PORTRAIT_BY_ID['1067983'],
   'cathie wood': KNOWN_INVESTOR_PORTRAIT_BY_ID['1697748'],
   'bill ackman': KNOWN_INVESTOR_PORTRAIT_BY_ID['1336528'],
   'nancy pelosi': KNOWN_INVESTOR_PORTRAIT_BY_ID.P000197,

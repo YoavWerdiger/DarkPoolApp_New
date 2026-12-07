@@ -227,7 +227,7 @@ export const CURATED_FUND_QUIVER_OWNERS: Record<string, CuratedFundQuiverOwner> 
       'Berkshire Hathaway',
     ],
     name: 'Berkshire Hathaway Inc',
-    manager: 'Warren Buffett',
+    manager: 'Berkshire Hathaway',
   },
   '1697748': {
     owner: 'ARK Investment Management LLC',

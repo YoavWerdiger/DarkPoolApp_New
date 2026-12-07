@@ -6,7 +6,7 @@ import i18n from '../../lib/i18n';
 import { supabase } from '../../lib/supabase';
 import type { ExplorePerson, UwExplorePayload } from './uwExploreService';
 import { fetchPersonPortraitsByIds } from './personPortraitService';
-import { knownPortraitForInvestor } from '../../screens/DarkPool/utils/knownInvestorPortraits';
+import { knownPortraitForInvestor, localPortraitForInvestor } from '../../screens/DarkPool/utils/knownInvestorPortraits';
 
 const CONGRESS_PHOTO = 'https://unitedstates.github.io/images/congress/225x275';
 
@@ -173,7 +173,9 @@ export async function fetchExploreFromDbDirect(): Promise<UwExplorePayload> {
         id,
         name,
         subtitle: String(f.subtitle ?? ''),
+        // a local portrait (e.g. Berkshire's tile) wins over whatever the DB still stores
         image_url:
+          localPortraitForInvestor({ personId: id, name }) ||
           (f.image_url ? String(f.image_url) : null) ||
           knownPortraitForInvestor({ personId: id, name }),
         kind: f.kind as 'politician' | 'insider',

@@ -34,8 +34,8 @@ const cors = {
 const KNOWN_FUNDS: Record<string, { name: string; manager: string; image?: string }> = {
   '1067983': {
     name: 'Berkshire Hathaway Inc',
-    manager: 'Warren Buffett',
-    image: 'https://upload.wikimedia.org/wikipedia/commons/5/51/Warren_Buffett_KU_Visit.jpg',
+    // Warren Buffett passed away — the fund is shown under its own name
+    manager: 'Berkshire Hathaway',
   },
   '1697748': {
     name: 'ARK Investment Management LLC',

@@ -153,9 +153,9 @@ export const CURATED_EXPLORE_PROFILES: ExplorePerson[] = [
   // ── מנהלי קרנות — 13F (snapshot; רענון via sync-fund-13f / sec-api) ──
   {
     id: '1067983',
-    name: 'Warren Buffett',
-    subtitle: 'Berkshire Hathaway',
-    image_url: `${WIKI}/5/51/Warren_Buffett_KU_Visit.jpg`,
+    name: 'Berkshire Hathaway',
+    subtitle: '13F',
+    image_url: null,
     kind: 'fund_manager',
     activity_score: 100,
   },

@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { NewsScreenShell } from '../News/NewsScreenShell';
 import TweetsFeed, { type TweetsFeedHandle } from './TweetsFeed';
 import CreateCommunityPostSheet from './CreateCommunityPostSheet';
-import { DRAWER_MENU_BUTTON_SIZE } from '../../components/ui/DayNavBlurButton';
+import { DRAWER_MENU_BUTTON_SIZE, DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import type { CommunityPost } from '../../types/tweets.types';
@@ -75,15 +75,15 @@ export default function TweetsScreen() {
   );
 
   const createButton = (
-    <TouchableOpacity
-      style={styles.createBtn}
+    // the shared round button: green brand → green-tinted Liquid Glass, like the + in the journal / news
+    <DayNavBlurButton
       onPress={openCreate}
-      activeOpacity={0.88}
-      accessibilityRole="button"
+      size={DRAWER_MENU_BUTTON_SIZE}
+      style={{ backgroundColor: DesignTokens.colors.primary.main }}
       accessibilityLabel={i18n.t('auto.screens__Tweets__TweetsScreen.s1')}
     >
-      <Ionicons name="add" size={26} color={DesignTokens.colors.text.inverse} />
-    </TouchableOpacity>
+      <Ionicons name="add" size={26} color="#FFFFFF" />
+    </DayNavBlurButton>
   );
 
   return (

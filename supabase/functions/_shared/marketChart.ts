@@ -134,7 +134,10 @@ export async function fetchChartYahooShape(symbol: string, range = '1mo', interv
   try {
     const start = rangeStart(range, now);
     if (intraday) {
-      const candle = interval === '1m' || interval === '2m' ? '1m' : interval === '60m' || interval === '90m' || interval === '1h' ? '1h' : interval;
+      let candle = interval === '1m' || interval === '2m' ? '1m' : interval === '60m' || interval === '90m' || interval === '1h' ? '1h' : interval;
+      // A page holds 2,500 candles incl. extended hours: 1m covers only ~2.5 days — a week would fall back to
+      // one point a day for its first days. 5m covers the whole week (~390 regular-session points).
+      if (candle === '1m' && range !== '1d') candle = '5m';
       // regular session ≈ 390 1m / 78 5m / 26 15m / 13 30m / 7 1h candles a day — plus the extended hours UW returns
       const perDay: Record<string, number> = { '1m': 960, '5m': 192, '15m': 64, '30m': 32, '1h': 16 };
       const days = range === '1d' ? 1 : range === '5d' ? 5 : 23;

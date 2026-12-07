@@ -1,6 +1,6 @@
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
-import { IS_RTL_UI, UI_DIR } from '../../lib/i18n/direction';
+import { IS_RTL_UI, ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
 import { appLocale } from '../../lib/i18n/locale';
 import React, { useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Platform, Dimensions } from 'react-native';
@@ -37,6 +37,9 @@ interface GroupInfo {
 
 /** יישור טקסט לפי שפת הממשק (עברית / ערבית לימין, אנגלית לשמאל) */
 const START_ALIGN = IS_RTL_UI ? 'right' : 'left';
+// Inside the UI_DIR (rtl) container RN flips left/right — the text gets the root direction so
+// START_ALIGN lands on the reading edge (right in Hebrew / Arabic)
+const START_TEXT = { direction: ROOT_DIR, textAlign: START_ALIGN } as const;
 
 interface JoinGroupBottomSheetProps {
   visible: boolean;
@@ -209,7 +212,7 @@ export default function JoinGroupBottomSheet({
       fontSize: APP_TYPE.cardBody.fontSize,
       lineHeight: APP_TYPE.cardBody.lineHeight,
       color: DesignTokens.colors.text.primary,
-      textAlign: START_ALIGN,
+      ...START_TEXT,
       writingDirection: TEXT_DIR,
     },
     perkTitle: {
@@ -217,13 +220,13 @@ export default function JoinGroupBottomSheet({
       lineHeight: APP_TYPE.cardBody.lineHeight,
       fontWeight: '600',
       color: DesignTokens.colors.text.primary,
-      textAlign: START_ALIGN,
+      ...START_TEXT,
       writingDirection: TEXT_DIR,
     },
     perkSub: {
       ...APP_TYPE.caption,
       color: DesignTokens.colors.text.secondary,
-      textAlign: START_ALIGN,
+      ...START_TEXT,
       writingDirection: TEXT_DIR,
       marginTop: 2,
     },

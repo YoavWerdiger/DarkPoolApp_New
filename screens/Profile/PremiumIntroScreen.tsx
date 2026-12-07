@@ -12,7 +12,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   Easing,
   FadeIn,
@@ -87,21 +86,6 @@ function usePremiumTheme() {
 const SLIDE_MS = 4200;
 const PHONE_RADIUS = 46;
 const PHONE_BEZEL = 7;
-/** Camera per shot — the phone drifts to this pose over the shot (continuous, like a dolly move) */
-const SHOTS: Array<{ rotY: number; rotZ: number; scale: number; x: number; y: number }> = [
-  { rotY: 10, rotZ: 0, scale: 0.97, x: 0, y: 0 },
-  { rotY: -12, rotZ: -1.5, scale: 1.02, x: 6, y: -4 },
-  { rotY: 11, rotZ: 1.5, scale: 1.04, x: -6, y: -6 },
-  { rotY: -8, rotZ: -1, scale: 1.01, x: 4, y: -2 },
-  { rotY: 9, rotZ: 1, scale: 1.03, x: -5, y: -4 },
-  { rotY: -9, rotZ: -1, scale: 1.02, x: 5, y: -3 },
-  { rotY: -10, rotZ: -1.5, scale: 1, x: 5, y: 0 },
-  { rotY: 7, rotZ: 1, scale: 1.04, x: -4, y: -5 },
-  { rotY: -7, rotZ: -1, scale: 1, x: 4, y: 0 },
-  { rotY: 6, rotZ: 1, scale: 1.05, x: -4, y: -4 },
-  { rotY: 0, rotZ: 0, scale: 0.6, x: 0, y: -30 },
-];
-const SHOT_IN = { rotY: 28, rotZ: 0, scale: 0.86, x: 0, y: 60 };
 /** Where the camera pushes in on each screen (fraction of the screen, 0–1) — the interesting part */
 const FOCUS: Partial<Record<SlideKey, { fx: number; fy: number }>> = {
   community: { fx: 0.5, fy: 0.5 },
@@ -115,10 +99,12 @@ const FOCUS: Partial<Record<SlideKey, { fx: number; fy: number }>> = {
   academy: { fx: 0.5, fy: 0.45 },
   news: { fx: 0.5, fy: 0.4 },
 };
-/** How far the slow push-in goes by the end of a shot */
-const PUSH_IN = 0.16;
-/** The turn between shots — the camera swings past the phone and the new screen lands mid-turn */
-const TURN_MS = 820;
+/** How far the push-in goes by the end of a shot — it only points at the detail */
+const PUSH_IN = 0.08;
+/** The cut: a horizontal flip; the screen swaps while the phone is edge-on */
+const FLIP_HALF_MS = 340;
+const FLIP_EASE_IN = Easing.bezier(0.55, 0, 0.75, 0.2);
+const FLIP_EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 const TEXT_START: 'left' | 'right' = IS_RTL_UI ? 'right' : 'left';
 const ROW = IS_RTL_UI ? 'row-reverse' : 'row';
@@ -233,7 +219,7 @@ const SCREEN_KEYS = SLIDES.filter((x) => SCREENS[x] != null);
 function FilmScreen({ source, active }: { source: number; active: boolean }) {
   const op = useSharedValue(active ? 1 : 0);
   useEffect(() => {
-    op.set(withTiming(active ? 1 : 0, { duration: 650, easing: Easing.inOut(Easing.quad) }));
+    op.set(withTiming(active ? 1 : 0, { duration: 90 }));
   }, [active]);
   const style = useAnimatedStyle(() => ({ opacity: op.get() }));
   return (
@@ -265,114 +251,98 @@ function PhoneFrame({ height, children }: { height: number; children: React.Reac
  */
 function FilmPhone({ height, index }: { height: number; index: number }) {
   const reduceMotion = useReducedMotion();
-  const rotY = useSharedValue(SHOT_IN.rotY);
-  const rotZ = useSharedValue(SHOT_IN.rotZ);
-  const sc = useSharedValue(SHOT_IN.scale);
-  const tx = useSharedValue(SHOT_IN.x);
-  const ty = useSharedValue(SHOT_IN.y);
+  const rotY = useSharedValue(90);
+  const sc = useSharedValue(0.94);
+  const tx = useSharedValue(0);
+  const ty = useSharedValue(24);
   const op = useSharedValue(0);
-  const glint = useSharedValue(-1);
   const first = useRef(true);
+  // The screen on the phone — swapped when the phone is edge-on, so the change is never seen
+  const [shown, setShown] = useState(index);
   const screenH = height - PHONE_BEZEL * 2;
   const width = screenH / SCREEN_RATIO + PHONE_BEZEL * 2;
+  // flip toward the reading direction
+  const dir = IS_RTL_UI ? -1 : 1;
 
   useEffect(() => {
-    const shot = SHOTS[index];
     const slide = SLIDES[index];
     const last = index === SLIDES.length - 1;
     const focus = FOCUS[slide] ?? { fx: 0.5, fy: 0.5 };
     const isFirst = first.current;
     first.current = false;
-    const settle = Easing.bezier(0.23, 1, 0.32, 1);
-    const dolly = Easing.inOut(Easing.cubic);
 
     if (reduceMotion) {
-      rotY.set(shot.rotY);
-      rotZ.set(shot.rotZ);
-      sc.set(shot.scale);
-      tx.set(shot.x);
-      ty.set(shot.y);
+      setShown(index);
+      rotY.set(0);
+      sc.set(1);
+      tx.set(0);
+      ty.set(0);
       op.set(last ? 0 : 1);
       return;
     }
 
     if (last) {
-      // the phone steps back and dissolves into the carousel
-      sc.set(withTiming(shot.scale, { duration: 700, easing: settle }));
-      ty.set(withTiming(shot.y, { duration: 700, easing: settle }));
-      tx.set(withTiming(0, { duration: 700, easing: settle }));
-      rotY.set(withTiming(0, { duration: 700, easing: settle }));
-      rotZ.set(withTiming(0, { duration: 700, easing: settle }));
-      op.set(withTiming(0, { duration: 500 }));
+      // turns away edge-on and leaves — the carousel takes the stage
+      rotY.set(withTiming(90 * dir, { duration: FLIP_HALF_MS + 80, easing: FLIP_EASE_IN }));
+      op.set(withDelay(FLIP_HALF_MS - 60, withTiming(0, { duration: 160 })));
       return;
     }
 
-    // Push-in target: scale up and slide so the focus point drifts toward the centre
-    const endScale = shot.scale * (1 + PUSH_IN);
+    const pushMs = SLIDE_MS - FLIP_HALF_MS * 2;
     const fxOff = (0.5 - focus.fx) * width * PUSH_IN;
     const fyOff = (0.5 - focus.fy) * height * PUSH_IN;
-    const pushMs = SLIDE_MS - (isFirst ? 1100 : TURN_MS);
 
-    op.set(withTiming(1, { duration: 500 }));
     if (isFirst) {
-      // the reveal: rises in and turns flat, then starts the slow push-in
-      rotY.set(withTiming(shot.rotY, { duration: 1100, easing: settle }));
-      rotZ.set(withTiming(shot.rotZ, { duration: 1100, easing: settle }));
-      sc.set(withSequence(withTiming(shot.scale, { duration: 1100, easing: settle }), withTiming(endScale, { duration: pushMs, easing: dolly })));
-      tx.set(withSequence(withTiming(shot.x, { duration: 1100, easing: settle }), withTiming(shot.x + fxOff, { duration: pushMs, easing: dolly })));
-      ty.set(withSequence(withTiming(shot.y, { duration: 1100, easing: settle }), withTiming(shot.y + fyOff, { duration: pushMs, easing: dolly })));
-    } else {
-      // the cut: swing past the phone (it turns away, steps back), the new screen lands mid-turn, then push in
-      const swing = shot.rotY >= 0 ? -34 : 34;
-      rotY.set(withSequence(withTiming(swing, { duration: TURN_MS * 0.45, easing: Easing.in(Easing.quad) }), withTiming(shot.rotY, { duration: TURN_MS * 0.55, easing: settle })));
-      rotZ.set(withTiming(shot.rotZ, { duration: TURN_MS, easing: settle }));
-      sc.set(withSequence(withTiming(shot.scale * 0.9, { duration: TURN_MS * 0.45, easing: Easing.out(Easing.quad) }), withTiming(shot.scale, { duration: TURN_MS * 0.55, easing: settle }), withTiming(endScale, { duration: pushMs, easing: dolly })));
-      tx.set(withSequence(withTiming(shot.x, { duration: TURN_MS, easing: settle }), withTiming(shot.x + fxOff, { duration: pushMs, easing: dolly })));
-      ty.set(withSequence(withTiming(shot.y, { duration: TURN_MS, easing: settle }), withTiming(shot.y + fyOff, { duration: pushMs, easing: dolly })));
+      // the reveal: turns in from edge-on and rises into place
+      setShown(index);
+      op.set(withTiming(1, { duration: 200 }));
+      rotY.set(withTiming(0, { duration: FLIP_HALF_MS * 2, easing: FLIP_EASE_OUT }));
+      ty.set(withSequence(withTiming(0, { duration: FLIP_HALF_MS * 2, easing: FLIP_EASE_OUT }), withTiming(fyOff, { duration: pushMs, easing: Easing.inOut(Easing.cubic) })));
+      tx.set(withDelay(FLIP_HALF_MS * 2, withTiming(fxOff, { duration: pushMs, easing: Easing.inOut(Easing.cubic) })));
+      sc.set(withSequence(withTiming(1, { duration: FLIP_HALF_MS * 2, easing: FLIP_EASE_OUT }), withTiming(1 + PUSH_IN, { duration: pushMs, easing: Easing.inOut(Easing.cubic) })));
+      return;
     }
-    // a light sweep across the glass as the shot lands
-    glint.set(-1);
-    glint.set(withDelay(isFirst ? 700 : TURN_MS * 0.5, withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) })));
+
+    op.set(withTiming(1, { duration: 120 }));
+    // the cut: one horizontal flip — away to edge-on, swap, back from the other edge
+    rotY.set(
+      withSequence(
+        withTiming(90 * dir, { duration: FLIP_HALF_MS, easing: FLIP_EASE_IN }),
+        withTiming(-90 * dir, { duration: 0 }),
+        withTiming(0, { duration: FLIP_HALF_MS, easing: FLIP_EASE_OUT }),
+      ),
+    );
+    const swap = setTimeout(() => setShown(index), FLIP_HALF_MS);
+    // the camera resets with the flip, then pushes in on the detail
+    sc.set(withSequence(withTiming(1, { duration: FLIP_HALF_MS * 2, easing: FLIP_EASE_OUT }), withTiming(1 + PUSH_IN, { duration: pushMs, easing: Easing.inOut(Easing.cubic) })));
+    tx.set(withSequence(withTiming(0, { duration: FLIP_HALF_MS * 2, easing: FLIP_EASE_OUT }), withTiming(fxOff, { duration: pushMs, easing: Easing.inOut(Easing.cubic) })));
+    ty.set(withSequence(withTiming(0, { duration: FLIP_HALF_MS * 2, easing: FLIP_EASE_OUT }), withTiming(fyOff, { duration: pushMs, easing: Easing.inOut(Easing.cubic) })));
+    return () => clearTimeout(swap);
   }, [index]);
 
   const camera = useAnimatedStyle(() => ({
     opacity: op.get(),
     transform: [
-      { perspective: 1000 },
+      { perspective: 1200 },
       { translateX: tx.get() },
       { translateY: ty.get() },
       { rotateY: `${rotY.get()}deg` },
-      { rotateZ: `${rotZ.get()}deg` },
       { scale: sc.get() },
     ],
   }));
-  const glintStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: glint.get() * width * 1.4 }, { rotate: '18deg' }],
-  }));
 
+  const shownKey = SLIDES[shown];
   return (
     <Animated.View style={camera}>
       <PhoneFrame height={height}>
         {SCREEN_KEYS.map((key) => (
-          <FilmScreen key={key} source={SCREENS[key]!} active={SLIDES[index] === key || (index === SLIDES.length - 1 && key === SCREEN_KEYS[SCREEN_KEYS.length - 1])} />
+          <FilmScreen key={key} source={SCREENS[key]!} active={shownKey === key} />
         ))}
-        {/* specular sweep — light catching the glass */}
-        <Animated.View pointerEvents="none" style={[styles2.glint, { height: height * 1.4, top: -height * 0.2 }, glintStyle]}>
-          <LinearGradient
-            colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.18)', 'rgba(255,255,255,0)']}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            style={StyleSheet.absoluteFill}
-          />
-        </Animated.View>
       </PhoneFrame>
     </Animated.View>
   );
 }
 
-const styles2 = StyleSheet.create({
-  glint: { position: 'absolute', left: '35%', width: '30%' },
-});
 
 /** Last shot — all the screens gathered into a slow, endless carousel in the background */
 function FilmCarousel({ height, visible }: { height: number; visible: boolean }) {

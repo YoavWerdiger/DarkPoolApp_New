@@ -1,0 +1,367 @@
+-- Push wording for trades (feed + followed people) and 13F: one clear sentence, no «·» separators,
+-- compact amounts ($2.4M), Hebrew roles, clean congress ranges ($1K–$15K instead of «1001.0»).
+
+CREATE OR REPLACE FUNCTION public.push_usd_compact(v numeric)
+RETURNS text LANGUAGE sql IMMUTABLE SET search_path = public AS $$
+  SELECT CASE
+    WHEN v IS NULL OR v <= 0 THEN NULL
+    WHEN v >= 1e9 THEN '$' || trim(to_char(round(v / 1e9, 1), 'FM999990.0')) || 'B'
+    WHEN v >= 1e6 THEN '$' || trim(to_char(round(v / 1e6, 1), 'FM999990.0')) || 'M'
+    WHEN v >= 1e4 THEN '$' || trim(to_char(round(v / 1e3), 'FM999990')) || 'K'
+    ELSE '$' || trim(to_char(round(v), 'FM999,999'))
+  END;
+$$;
+
+-- STOCK Act ranges come as «1001.0» (lower bound) or «$1,001 - $15,000» → «$1K–$15K»
+CREATE OR REPLACE FUNCTION public.push_congress_amount(label text)
+RETURNS text LANGUAGE plpgsql IMMUTABLE SET search_path = public AS $$
+DECLARE
+  lo numeric;
+BEGIN
+  IF label IS NULL OR btrim(label) = '' THEN RETURN NULL; END IF;
+  lo := NULLIF(regexp_replace(split_part(label, '-', 1), '[^0-9.]', '', 'g'), '')::numeric;
+  IF lo IS NULL THEN RETURN NULL; END IF;
+  RETURN CASE
+    WHEN lo < 15001 THEN '$1K–$15K'
+    WHEN lo < 50001 THEN '$15K–$50K'
+    WHEN lo < 100001 THEN '$50K–$100K'
+    WHEN lo < 250001 THEN '$100K–$250K'
+    WHEN lo < 500001 THEN '$250K–$500K'
+    WHEN lo < 1000001 THEN '$500K–$1M'
+    WHEN lo < 5000001 THEN '$1M–$5M'
+    WHEN lo < 25000001 THEN '$5M–$25M'
+    WHEN lo < 50000001 THEN '$25M–$50M'
+    ELSE 'מעל $50M'
+  END;
+EXCEPTION WHEN others THEN
+  RETURN NULL;
+END;
+$$;
+
+-- The most senior role in the filing, in Hebrew; unknown / «See Remarks» → NULL (left out)
+CREATE OR REPLACE FUNCTION public.push_insider_role_he(role text)
+RETURNS text LANGUAGE sql IMMUTABLE SET search_path = public AS $$
+  SELECT CASE
+    WHEN role IS NULL OR btrim(role) = '' THEN NULL
+    WHEN role ~* '(\mCEO\M|chief executive)' THEN 'מנכ״ל'
+    WHEN role ~* '(\mCFO\M|chief financial)' THEN 'סמנכ״ל כספים'
+    WHEN role ~* '(\mCOO\M|chief operating)' THEN 'סמנכ״ל תפעול'
+    WHEN role ~* '(\mCTO\M|chief technology)' THEN 'סמנכ״ל טכנולוגיות'
+    WHEN role ~* 'chair' THEN 'יו״ר'
+    WHEN role ~* 'president' THEN 'נשיא'
+    WHEN role ~* 'chief accounting' THEN 'חשב'
+    WHEN role ~* '(\mCLO\M|general counsel|chief legal)' THEN 'יועץ משפטי'
+    WHEN role ~* '(\mVP\M|vice president)' THEN 'סמנכ״ל'
+    WHEN role ~* 'director' THEN 'דירקטור'
+    WHEN role ~* '10%' THEN 'בעל מניות עיקרי'
+    ELSE NULL
+  END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.notify_followed_congress_trade()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_txn   TEXT;
+  v_title TEXT;
+  v_body  TEXT;
+  v_article TEXT;
+  v_action_he TEXT;
+  v_rows integer;
+  v_sent integer := 0;
+BEGIN
+  v_txn := lower(COALESCE(NEW.transaction_type, ''));
+  IF v_txn NOT IN ('buy', 'sell') THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.filed_at IS NULL OR NEW.filed_at < NOW() - INTERVAL '14 days' THEN
+    RETURN NEW;
+  END IF;
+
+  v_action_he := CASE WHEN v_txn = 'sell' THEN 'מכירת' ELSE 'רכישת' END;
+  v_article := 'dpct:' || COALESCE(NEW.external_id, NEW.id::text);
+  -- «רכישת מניות ב־NVDA» / «דיווח של Nancy Pelosi מהקונגרס על רכישה בהיקף $1K–$15K» — one sentence, no separators
+  v_title := v_action_he || ' מניות ב־' || public.push_notification_ltr(upper(COALESCE(NEW.ticker, '')));
+  v_body :=
+    'דיווח של ' || public.push_notification_ltr(COALESCE(NULLIF(btrim(NEW.politician_name), ''), 'חבר קונגרס'))
+    || ' מהקונגרס על ' || CASE WHEN v_txn = 'sell' THEN 'מכירה' ELSE 'רכישה' END
+    || COALESCE(' בהיקף ' || public.push_notification_ltr(public.push_congress_amount(NEW.amount_label)), '');
+
+  INSERT INTO public.pending_notifications (
+    user_id, title, body, data, notification_type, article_id
+  )
+  SELECT DISTINCT ON (f.user_id)
+    f.user_id,
+    v_title,
+    v_body,
+    jsonb_build_object(
+      'type', 'dark_pool_person_trade',
+      'person_id', f.person_id,
+      'person_kind', 'politician',
+      'person_name', COALESCE(NULLIF(btrim(f.name), ''), NEW.politician_name),
+      'ticker', NEW.ticker,
+      'transaction_type', v_txn,
+      'trade_id', NEW.id::text
+    ),
+    'dark_pool_person_trade',
+    v_article
+  FROM public.dark_pool_followed_investors f
+  INNER JOIN public.device_tokens dt ON dt.user_id = f.user_id AND dt.is_active = true
+  LEFT JOIN public.user_notification_settings uns ON uns.user_id = f.user_id
+  WHERE f.kind = 'politician'
+    AND COALESCE(uns.notifications_enabled, true)
+    AND (
+      f.person_id = NEW.politician_id
+      OR (
+        NULLIF(btrim(COALESCE(NEW.politician_name, '')), '') IS NOT NULL
+        AND lower(btrim(f.name)) = lower(btrim(NEW.politician_name))
+      )
+      OR EXISTS (
+        SELECT 1
+        FROM public.dark_pool_congress_trades alias
+        WHERE alias.politician_id = f.person_id
+          AND NULLIF(btrim(COALESCE(NEW.politician_name, '')), '') IS NOT NULL
+          AND lower(btrim(alias.politician_name)) = lower(btrim(NEW.politician_name))
+        LIMIT 1
+      )
+    )
+    AND NOT EXISTS (
+      SELECT 1
+      FROM public.pending_notifications pn
+      WHERE pn.user_id = f.user_id
+        AND pn.notification_type = 'dark_pool_person_trade'
+        AND pn.article_id = v_article
+    )
+  ORDER BY f.user_id, f.created_at DESC;
+
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  v_sent := v_sent + COALESCE(v_rows, 0);
+
+  IF NULLIF(btrim(COALESCE(NEW.politician_id, '')), '') IS NOT NULL THEN
+    v_sent := v_sent + public.enqueue_insider_feed_trade(
+      v_article,
+      v_title,
+      v_body,
+      jsonb_build_object(
+        'type', 'dark_pool_feed_trade',
+        'person_id', NEW.politician_id,
+        'person_kind', 'politician',
+        'person_name', NEW.politician_name,
+        'ticker', NEW.ticker,
+        'transaction_type', v_txn,
+        'trade_id', NEW.id::text
+      )
+    );
+  END IF;
+
+  IF v_sent > 0 THEN
+    PERFORM public.invoke_process_pending_notifications_best_effort();
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.notify_followed_insider_buy()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_code TEXT;
+  v_txn  TEXT;
+  v_title TEXT;
+  v_body  TEXT;
+  v_article TEXT;
+  v_name TEXT;
+  v_person_key TEXT;
+  v_action_he TEXT;
+  v_rows integer;
+  v_sent integer := 0;
+BEGIN
+  v_code := upper(COALESCE(NEW.transaction_type, ''));
+  IF v_code NOT IN ('P', 'S') THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.filed_at IS NULL OR NEW.filed_at < NOW() - INTERVAL '14 days' THEN
+    RETURN NEW;
+  END IF;
+
+  v_name := btrim(COALESCE(NEW.insider_name, ''));
+  IF v_name = '' THEN
+    RETURN NEW;
+  END IF;
+
+  v_txn := CASE WHEN v_code = 'S' THEN 'sell' ELSE 'buy' END;
+  v_action_he := CASE WHEN v_code = 'S' THEN 'מכירת' ELSE 'רכישת' END;
+  v_person_key := upper(COALESCE(NEW.ticker, '')) || ':' || v_name;
+  v_article := 'dpi:' || COALESCE(NEW.source, 'src') || ':' || COALESCE(NEW.external_id, NEW.id::text);
+  -- «רכישת מניות ב־NVDA» / «דיווח של Jensen Huang (מנכ״ל) על רכישה בהיקף $2.4M»
+  v_title := v_action_he || ' מניות ב־' || public.push_notification_ltr(upper(COALESCE(NEW.ticker, '')));
+  v_body :=
+    'דיווח של ' || public.push_notification_ltr(v_name)
+    || COALESCE(' (' || public.push_insider_role_he(NEW.insider_role) || ')', '')
+    || ' על ' || CASE WHEN v_code = 'S' THEN 'מכירה' ELSE 'רכישה' END
+    || CASE WHEN COALESCE(NEW.value, 0) > 0
+         THEN ' בהיקף ' || public.push_notification_ltr(public.push_usd_compact(NEW.value))
+         ELSE '' END;
+
+  INSERT INTO public.pending_notifications (
+    user_id, title, body, data, notification_type, article_id
+  )
+  SELECT DISTINCT ON (f.user_id)
+    f.user_id,
+    v_title,
+    v_body,
+    jsonb_build_object(
+      'type', 'dark_pool_person_trade',
+      'person_id', f.person_id,
+      'person_kind', 'insider',
+      'person_name', COALESCE(NULLIF(btrim(f.name), ''), v_name),
+      'ticker', NEW.ticker,
+      'transaction_type', v_txn,
+      'trade_id', NEW.id::text
+    ),
+    'dark_pool_person_trade',
+    v_article
+  FROM public.dark_pool_followed_investors f
+  INNER JOIN public.device_tokens dt ON dt.user_id = f.user_id AND dt.is_active = true
+  LEFT JOIN public.user_notification_settings uns ON uns.user_id = f.user_id
+  WHERE f.kind = 'insider'
+    AND COALESCE(uns.notifications_enabled, true)
+    AND (
+      f.person_id = v_person_key
+      OR f.person_id = NEW.ticker || ':' || v_name
+      OR (
+        lower(btrim(f.name)) = lower(v_name)
+        AND (f.ticker IS NULL OR f.ticker = '' OR upper(f.ticker) = upper(NEW.ticker))
+      )
+    )
+    AND NOT EXISTS (
+      SELECT 1
+      FROM public.pending_notifications pn
+      WHERE pn.user_id = f.user_id
+        AND pn.notification_type = 'dark_pool_person_trade'
+        AND pn.article_id = v_article
+    )
+  ORDER BY f.user_id, f.created_at DESC;
+
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  v_sent := v_sent + COALESCE(v_rows, 0);
+
+  v_sent := v_sent + public.enqueue_insider_feed_trade(
+    v_article,
+    v_title,
+    v_body,
+    jsonb_build_object(
+      'type', 'dark_pool_feed_trade',
+      'person_id', v_person_key,
+      'person_kind', 'insider',
+      'person_name', v_name,
+      'ticker', NEW.ticker,
+      'transaction_type', v_txn,
+      'trade_id', NEW.id::text
+    )
+  );
+
+  IF v_sent > 0 THEN
+    PERFORM public.invoke_process_pending_notifications_best_effort();
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.notify_followed_fund_13f()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_title TEXT;
+  v_body  TEXT;
+  v_article TEXT;
+  v_name TEXT;
+  v_old_date DATE;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    v_old_date := OLD.last_filing_date;
+  ELSE
+    v_old_date := NULL;
+  END IF;
+
+  IF NEW.last_filing_date IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  -- רק כשמועד הדיווח מתקדם (לא רענון אחזקות לאותו filing)
+  IF v_old_date IS NOT NULL AND NEW.last_filing_date <= v_old_date THEN
+    RETURN NEW;
+  END IF;
+
+  -- מונע ספאם מסנכרון היסטורי ישן
+  IF NEW.last_filing_date < (CURRENT_DATE - INTERVAL '60 days') THEN
+    RETURN NEW;
+  END IF;
+
+  v_name := COALESCE(
+    NULLIF(btrim(NEW.manager_name), ''),
+    NULLIF(btrim(NEW.name), ''),
+    'קרן'
+  );
+  v_article := 'dpf13f:' || NEW.cik || ':' || NEW.last_filing_date::text;
+  -- «דיווח 13F חדש של Berkshire Hathaway» / «42 אחזקות בשווי כולל של $312.4B»
+  v_title := 'דיווח 13F חדש של ' || public.push_notification_ltr(v_name);
+  v_body :=
+    CASE WHEN COALESCE(NEW.holdings_count, 0) > 0 THEN NEW.holdings_count::text || ' אחזקות' ELSE 'תיק מעודכן' END
+    || CASE WHEN COALESCE(NEW.last_value_usd, 0) > 0
+         THEN ' בשווי כולל של ' || public.push_notification_ltr(public.push_usd_compact(NEW.last_value_usd))
+         ELSE '' END;
+
+  INSERT INTO public.pending_notifications (
+    user_id, title, body, data, notification_type, article_id
+  )
+  SELECT DISTINCT ON (f.user_id)
+    f.user_id,
+    v_title,
+    v_body,
+    jsonb_build_object(
+      'type', 'dark_pool_fund_13f',
+      'person_id', f.person_id,
+      'person_kind', 'fund_manager',
+      'person_name', COALESCE(NULLIF(btrim(f.name), ''), v_name),
+      'cik', NEW.cik,
+      'filing_date', NEW.last_filing_date::text,
+      'transaction_type', '13f'
+    ),
+    'dark_pool_fund_13f',
+    v_article
+  FROM public.dark_pool_followed_investors f
+  INNER JOIN public.device_tokens dt ON dt.user_id = f.user_id AND dt.is_active = true
+  LEFT JOIN public.user_notification_settings uns ON uns.user_id = f.user_id
+  WHERE f.kind = 'fund_manager'
+    AND f.person_id = NEW.cik
+    AND COALESCE(uns.notifications_enabled, true)
+    AND NOT EXISTS (
+      SELECT 1
+      FROM public.pending_notifications pn
+      WHERE pn.user_id = f.user_id
+        AND pn.notification_type IN ('dark_pool_fund_13f', 'dark_pool_person_trade')
+        AND pn.article_id = v_article
+    )
+  ORDER BY f.user_id, f.created_at DESC;
+
+  IF FOUND THEN
+    PERFORM public.invoke_process_pending_notifications_best_effort();
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;

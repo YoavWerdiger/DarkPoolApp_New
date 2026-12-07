@@ -5502,6 +5502,13 @@
     "jWin": "Winning trades",
     "jTrades": "Trades",
     "allT": "Everything in one plan",
-    "allS": "Full access to everything DarkPool offers"
+    "allS": "Full access to everything DarkPool offers",
+    "roleCeo": "CEO",
+    "roleCfo": "CFO",
+    "roleCoo": "COO",
+    "roleChair": "Chair",
+    "rolePres": "President",
+    "roleDir": "Director",
+    "roleOwner": "10% owner"
   }
 }

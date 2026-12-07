@@ -35,6 +35,9 @@ import { useStorePrices } from '../../hooks/useStorePrices';
 import { appLocale } from '../../lib/i18n/locale';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { useTheme } from '../../context/ThemeContext';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '../../services/supabase';
+import { formatDisclosedAmountRangeCompact } from '../DarkPool/utils/congressTradeDisplay';
 
 const MARK = require('../../assets/branding/darkpool-mark-bullbear.png');
 
@@ -185,8 +188,68 @@ function Avatar({ letter, tone }: { letter: string; tone: 'green' | 'soft' }) {
   );
 }
 
+type LiveTrade = { tk: string; who: string; amt: string; buy: boolean };
+
+/** Short role in the UI language — the filing's own title is long and English */
+function roleShort(role: string | null | undefined): string | null {
+  const r = role ?? '';
+  if (/\bCEO\b|chief executive/i.test(r)) return k('roleCeo');
+  if (/\bCFO\b|chief financial/i.test(r)) return k('roleCfo');
+  if (/\bCOO\b|chief operating/i.test(r)) return k('roleCoo');
+  if (/chair/i.test(r)) return k('roleChair');
+  if (/president/i.test(r)) return k('rolePres');
+  if (/director/i.test(r)) return k('roleDir');
+  if (/10%/.test(r)) return k('roleOwner');
+  return null;
+}
+
+const usdShort = (v: number) =>
+  v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `$${Math.round(v / 1e3)}K` : `$${Math.round(v)}`;
+
+/**
+ * Real trades for the insiders slide: the biggest insider buy and sale of the last two weeks and the latest
+ * congressional trade. Falls back to the sample rows when the query is empty / fails.
+ */
+async function fetchLiveTrades(): Promise<LiveTrade[]> {
+  const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
+  const pick = async (code: 'P' | 'S') => {
+    const { data } = await supabase
+      .from('dark_pool_insider_buys')
+      .select('ticker, insider_name, insider_role, value')
+      .eq('transaction_type', code)
+      .gte('filed_at', since)
+      .gt('value', 0)
+      .order('value', { ascending: false })
+      .limit(1);
+    const r = data?.[0] as { ticker: string; insider_name: string; insider_role: string | null; value: number } | undefined;
+    if (!r?.ticker) return null;
+    const role = roleShort(r.insider_role);
+    // RLM: keeps the RTL base when the line starts with a Latin name (comma after the name)
+    const who = `${IS_RTL_UI ? '\u200f' : ''}${r.insider_name}${role ? `, ${role}` : ''}`;
+    return { tk: String(r.ticker).toUpperCase(), who, amt: usdShort(Number(r.value)), buy: code === 'P' };
+  };
+  const congress = async () => {
+    const { data } = await supabase
+      .from('dark_pool_congress_trades')
+      .select('ticker, politician_name, amount_label, transaction_type')
+      .not('ticker', 'is', null)
+      .order('filed_at', { ascending: false })
+      .limit(1);
+    const r = data?.[0] as { ticker: string; politician_name: string; amount_label: string | null; transaction_type: string | null } | undefined;
+    if (!r?.ticker) return null;
+    return {
+      tk: String(r.ticker).toUpperCase(),
+      who: `${IS_RTL_UI ? '\u200f' : ''}${r.politician_name}`,
+      amt: formatDisclosedAmountRangeCompact(r.amount_label) ?? '—',
+      buy: !/sell|sale/i.test(r.transaction_type ?? ''),
+    };
+  };
+  const rows = await Promise.all([pick('P'), congress(), pick('S')]);
+  return rows.filter((r): r is LiveTrade => !!r);
+}
+
 /** The large visual of each slide — what the system looks like in the app */
-function SlideVisual({ which }: { which: SlideKey }) {
+function SlideVisual({ which, live }: { which: SlideKey; live?: LiveTrade[] }) {
   const { P, styles } = usePremiumTheme();
 
   if (which === 'intro') {
@@ -224,17 +287,19 @@ function SlideVisual({ which }: { which: SlideKey }) {
   }
 
   if (which === 'insiders') {
-    const rows = [
+    const sample = [
       { tk: 'NVDA', who: k('r1w'), amt: '$2.4M', buy: true },
       { tk: 'AAPL', who: k('r2w'), amt: '$15K–$50K', buy: true },
       { tk: 'META', who: k('r3w'), amt: '$1.1M', buy: false },
     ];
+    // Real recent trades when they loaded (all three), otherwise the sample
+    const rows = live && live.length === 3 ? live : sample;
     return (
       <Glass radius={28} style={styles.visualCard}>
         <CardHead icon="eye-outline" label={k('insLabel')} />
         {rows.map((r, i) => (
           <View
-            key={r.tk}
+            key={`${r.tk}-${i}`}
             style={[styles.tradeRow, i < rows.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: P.hair }]}
           >
             <View style={[styles.tickerDot, { backgroundColor: P.soft }]}>
@@ -365,6 +430,7 @@ export default function PremiumIntroScreen() {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
 
+  const liveTrades = useQuery({ queryKey: ['premium', 'live-trades'], queryFn: fetchLiveTrades, staleTime: 10 * 60_000 });
   const [index, setIndex] = useState(0);
   const [stageW, setStageW] = useState(0);
   const progress = useSharedValue(0);
@@ -488,7 +554,7 @@ export default function PremiumIntroScreen() {
           <View style={styles.visualWrap}>
             {slide !== 'intro' ? <Glow size={300} /> : null}
             <Animated.View entering={FadeInDown.duration(420).easing(EASE_OUT)} style={styles.visualInner}>
-              <SlideVisual which={slide} />
+              <SlideVisual which={slide} live={liveTrades.data} />
             </Animated.View>
           </View>
           <Animated.View entering={FadeInDown.duration(420).delay(80).easing(EASE_OUT)} style={styles.textBlock}>

@@ -104,6 +104,7 @@ function TradesPositionView() {
   const heroStyles = useMemo(() => createTradeHeroCardStyles(tokens), [tokens]);
   const ticker = (params.ticker ?? '').toUpperCase();
   const isCongress = params.source === 'congress';
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const tradesQuery = useQuery({
     queryKey: ['darkpool', 'position-trades', params.source, params.personId ?? params.insiderName, ticker],
@@ -189,7 +190,17 @@ function TradesPositionView() {
             <Ionicons name={dirIcon('chevron-forward')} size={22} color={tokens.colors.text.primary} />
           </DayNavBlurButton>
           <Text style={styles.topBarTitle} numberOfLines={1} accessibilityRole="header">{i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s9')}</Text>
-          <View style={{ width: HEADER_BACK_BTN_SIZE }} />
+          <DayNavBlurButton
+            onPress={() => {
+              void HapticFeedback.selection();
+              setHelpOpen(true);
+            }}
+            glassIntensity="subtle"
+            size={HEADER_BACK_BTN_SIZE}
+            accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s25')}
+          >
+            <Ionicons name="help-circle-outline" size={18} color={tokens.colors.text.secondary} />
+          </DayNavBlurButton>
         </View>
         <ScrollView style={darkPoolTransparentFill} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={[styles.card, tradeHeroGlassFrameStyle(tokens)]}>
@@ -298,6 +309,13 @@ function TradesPositionView() {
           ) : null}
         </ScrollView>
       </SafeAreaView>
+      <HelpSheet
+        visible={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        title={HONESTY_TITLE}
+        body={isCongress ? i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.h1') : i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.h2')}
+        gotItLabel={i18n.t('auto.screens__DarkPool__DarkPoolPositionScreen.s31')}
+      />
     </ScreenChrome>
   );
 }

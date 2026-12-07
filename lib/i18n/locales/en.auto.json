@@ -348,7 +348,7 @@
     "s3": "Decrease",
     "s4": "Full exit",
     "s5": "How is the holding calculated?",
-    "s6": "Data comes from the 13F reports the fund files with the SEC at the end of each quarter: how many shares it holds and their value. The reports don't list trades — a “trade” here is the change in share count between two reports, at the quarter-end price. The average price uses quarter-end prices at each change. Today's value and return use the stock's live price and the share count in the latest report.",
+    "s6": "Source: 13F reports that investment managers file with the U.S. Securities and Exchange Commission (SEC) within 45 days of each quarter's end. A report lists the number of shares held and their value at quarter end.\n\nTrades: the reports don't list buys and sells. Each change in share count between two reports is shown as a trade at that quarter's closing price — not at the actual date and price of execution.\n\nAverage price: a weighted average of quarter-end prices across every increase in the position. It is an estimate, not the actual purchase price.\n\nValue and return: shares in the latest report times the stock's current price. The position may have changed since that report.\n\nNot included: the report covers only U.S.-listed securities. Cash, bonds, private companies and other markets don't appear.\n\nThis information is provided for informational purposes only and is not investment advice or a recommendation to buy or sell securities.",
     "s7": "{{v0}} shares",
     "s8": "Back",
     "s9": "Holding details",
@@ -384,7 +384,9 @@
     "d5": "Current price",
     "d6": "Last filing",
     "d7": "Held since",
-    "d8": "Position changes"
+    "d8": "Position changes",
+    "h1": "Source: disclosures that members of Congress file under the STOCK Act, within 45 days of a trade.\n\nAmounts: each disclosure gives a dollar range (e.g. $1,001–$15,000), not an exact amount or share count. The holding's value, share count and portfolio weight are therefore estimates.\n\nCurrent holding: based on the latest holdings disclosure, times the stock's current price. Shares sold after that disclosure may still appear.\n\nReturn: «Since the trade» is the stock's price change from the reported trade date to today — not the actual profit or loss.\n\nThis information is provided for informational purposes only and is not investment advice or a recommendation to buy or sell securities.",
+    "h2": "Source: Form 4 filings that company insiders — officers, directors and holders of more than 10% — submit to the SEC within two business days of each trade.\n\nQuantity and price: the share count and price per share come from the filing itself; the trade value is their product.\n\nCurrent holding: shares reported after the latest trade, times the stock's current price. Indirect holdings, options and unreported shares aren't included.\n\nReturn: the average price in the filings against the current price. It doesn't account for taxes, fees or unreported trades.\n\nThis information is provided for informational purposes only and is not investment advice or a recommendation to buy or sell securities."
   },
   "App": {
     "s1": "Verify your identity to enter the app",
@@ -3071,7 +3073,7 @@
   },
   "screens__DarkPool__utils__stockActEstimateCopy": {
     "s1": "Why these amounts are estimates",
-    "s2": "Members of Congress report trades under the STOCK Act. Each filing has a wide dollar range (e.g. $1,001–$15,000) and a trade date — not an exact amount or share count.\n\nWe show the range as reported. Current holdings come from Quiver by BioGuide ID, when available. We don't invent share counts or reconstruct portfolios from the reported ranges.\n\n«Since the trade» is the ticker's price change from the open on the trade day vs. the live quote (or Quiver's PriceChange when available) — not the position's profit or loss.",
+    "s2": "Members of Congress report trades under the STOCK Act. Each filing has a wide dollar range (e.g. $1,001–$15,000) and a trade date — not an exact amount or share count.\n\nWe show the range as reported. Current holdings follow the latest holdings disclosure, when available. We don't invent share counts or reconstruct portfolios from the reported ranges.\n\n«Since the trade» is the ticker's price change from the open on the trade day vs. the live quote — not the position's profit or loss.",
     "s3": "Got it",
     "s4": "Why are these estimates?"
   },

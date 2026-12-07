@@ -1,4 +1,5 @@
 import i18n from '../lib/i18n';
+import { getStoredLanguage } from '../lib/i18n/language';
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
@@ -329,6 +330,14 @@ export class NotificationService {
         logger.error('Notification', 'Error claiming device push token', claimError);
         return false;
       }
+
+      // Pushes are written in the app's language (he / en / ar) — the server reads it from the device row.
+      // Best effort: an older server without the RPC just keeps Hebrew.
+      void supabase
+        .rpc('set_device_push_language', { p_language: getStoredLanguage() })
+        .then(({ error }) => {
+          if (error) logger.warn('Notification', 'set_device_push_language failed', error.message);
+        });
 
       return claimed === true;
     } catch (error) {

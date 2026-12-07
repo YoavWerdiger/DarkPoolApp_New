@@ -1,8 +1,7 @@
 /**
  * Premium — story pages. Opens from a locked Premium group (and «Join Premium»).
  *
- * Full-screen slides that run like stories: progress bars on top, auto-advance, tap a side to move
- * (reading-forward side = next), hold to pause. Shot like a film: one phone stays on stage the whole time,
+ * Plays like a short product video (no story controls) and loops. Shot like a film: one phone stays on stage the whole time,
  * the real app screens dissolve inside it while the «camera» drifts in 3D between shots, and a guiding
  * line under it changes like a caption. On the last shot the phones gather into a slow carousel in the
  * background with everything the plan includes in front. The price and the button stay at the bottom.
@@ -348,18 +347,6 @@ function PerksCard() {
   );
 }
 
-function ProgressBar({ index, current, progress }: { index: number; current: number; progress: SharedValue<number> }) {
-  const { P, styles } = usePremiumTheme();
-  const fill = useAnimatedStyle(() => ({
-    width: `${(index < current ? 1 : index > current ? 0 : progress.get()) * 100}%`,
-  }));
-  return (
-    <View style={[styles.progressTrack, { backgroundColor: P.hair }]}>
-      <Animated.View style={[styles.progressFill, { backgroundColor: P.ink }, IS_RTL_UI ? { right: 0 } : { left: 0 }, fill]} />
-    </View>
-  );
-}
-
 export default function PremiumIntroScreen() {
   const { P, styles } = usePremiumTheme();
   const navigation = useNavigation<any>();
@@ -367,53 +354,18 @@ export default function PremiumIntroScreen() {
   const reduceMotion = useReducedMotion();
 
   const [index, setIndex] = useState(0);
-  const [stageW, setStageW] = useState(0);
   const [visualH, setVisualH] = useState(0);
-  const progress = useSharedValue(0);
-  const paused = useRef(false);
 
-  const goTo = useCallback((next: number) => {
-    const clamped = Math.max(0, Math.min(SLIDES.length - 1, next));
-    setIndex((cur) => {
-      if (clamped !== cur) void HapticFeedback.select();
-      return clamped;
-    });
-  }, []);
-
-  // Run the current slide's bar from `from`; at the end move on (the last slide stays)
-  const run = useCallback(
-    (from: number) => {
-      cancelAnimation(progress);
-      progress.set(from);
-      if (reduceMotion) return;
-      const at = index;
-      progress.set(
-        withTiming(1, { duration: SLIDE_MS * (1 - from), easing: Easing.linear }, (finished) => {
-          if (finished && at < SLIDES.length - 1) runOnJS(goTo)(at + 1);
-        }),
-      );
-    },
-    [goTo, index, progress, reduceMotion],
-  );
-
+  // Plays like a video: every shot runs on its own and the film loops after the last one
   useEffect(() => {
-    run(0);
-    return () => cancelAnimation(progress);
+    const last = index === SLIDES.length - 1;
+    const t = setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), last ? 7000 : SLIDE_MS);
+    return () => clearTimeout(t);
   }, [index]);
 
   useEffect(() => {
     void HapticFeedback.navigate();
   }, []);
-
-  const pause = () => {
-    paused.current = true;
-    cancelAnimation(progress);
-  };
-  const resume = () => {
-    if (!paused.current) return;
-    paused.current = false;
-    run(progress.get());
-  };
 
   // «From X a month» in the store's currency when the store answered — same figures as the plans page
   const storePrices = useStorePrices();
@@ -446,23 +398,11 @@ export default function PremiumIntroScreen() {
 
   const slide = SLIDES[index];
   const text = SLIDE_TEXT[slide];
-  // The reading-forward side moves on (left in Hebrew / Arabic, right in English)
-  const tapSide = (x: number) => {
-    if (paused.current) return;
-    const forward = IS_RTL_UI ? x < stageW / 2 : x > stageW / 2;
-    goTo(index + (forward ? 1 : -1));
-  };
-
   return (
     <View style={styles.root}>
       <StatusBar barStyle={P.dark ? 'light-content' : 'dark-content'} />
 
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
-        <View style={styles.progressRow}>
-          {SLIDES.map((_, i) => (
-            <ProgressBar key={i} index={i} current={index} progress={progress} />
-          ))}
-        </View>
         <View style={styles.topRow}>
           <Text style={styles.brandText}>DarkPool Premium</Text>
           <Pressable onPress={close} hitSlop={8} accessibilityRole="button" accessibilityLabel={k('close')}>
@@ -473,19 +413,8 @@ export default function PremiumIntroScreen() {
         </View>
       </View>
 
-      {/* Stage — tap a side to move, hold to pause */}
-      <Pressable
-        style={styles.stage}
-        onLayout={(e) => setStageW(e.nativeEvent.layout.width)}
-        onPress={(e) => tapSide(e.nativeEvent.locationX)}
-        onLongPress={pause}
-        onPressOut={resume}
-        delayLongPress={220}
-        accessibilityRole="adjustable"
-        accessibilityLabel={k(text.title)}
-        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        onAccessibilityAction={(e) => goTo(index + (e.nativeEvent.actionName === 'increment' ? 1 : -1))}
-      >
+      {/* Stage — the film plays on its own */}
+      <View style={styles.stage} accessible accessibilityLabel={`${k(text.title)}. ${k(text.sub)}`}>
         <View style={styles.slide} pointerEvents="none">
           <View style={styles.visualWrap} onLayout={(e) => setVisualH(e.nativeEvent.layout.height)}>
             {visualH > 0 ? (
@@ -510,7 +439,7 @@ export default function PremiumIntroScreen() {
             <Text style={styles.subtitle}>{k(text.sub)}</Text>
           </Animated.View>
         </View>
-      </Pressable>
+      </View>
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 12 }]}>
         <Text style={styles.priceLine}>{k('from', { v0: fromLabel })}</Text>
@@ -530,7 +459,7 @@ const makeStyles = (P: Palette) =>
     progressRow: { flexDirection: ROW, gap: 4 },
     progressTrack: { flex: 1, height: 3, borderRadius: 2, overflow: 'hidden' },
     progressFill: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2 },
-    topRow: { flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
+    topRow: { flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
     brandText: { color: P.ink, fontSize: 15, lineHeight: 20, fontWeight: '700' },
     closeInner: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 

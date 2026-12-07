@@ -248,7 +248,6 @@ function PersonProfileHeroInner({
         <DayNavBlurButton
           size={HERO_ICON_SIZE}
           glassIntensity="subtle"
-          overMedia={!hidePhoto}
           onPress={onBack}
           accessibilityLabel={i18n.t('auto.screens__DarkPool__components__PersonProfileHero.s1')}
         >
@@ -263,7 +262,6 @@ function PersonProfileHeroInner({
           <DayNavBlurButton
             size={HERO_ICON_SIZE}
             glassIntensity="subtle"
-            overMedia={!hidePhoto}
             onPress={onBell}
             accessibilityLabel={bellA11yLabel}
             disabled={followBusy}
@@ -283,7 +281,6 @@ function PersonProfileHeroInner({
             <DayNavBlurButton
               size={HERO_ICON_SIZE}
               glassIntensity="subtle"
-              overMedia={!hidePhoto}
               onPress={onShare}
               accessibilityLabel={shareA11yLabel}
             >

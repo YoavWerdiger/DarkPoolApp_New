@@ -27,6 +27,9 @@ const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 type Bar = { t: number; o: number | null; h: number | null; l: number | null; c: number | null; v: number | null };
 
+/** UW quota / rate headers from the last call — passed through so usage can be read from any response */
+let lastUwQuota: Record<string, string> = {};
+
 const num = (v: unknown): number | null => {
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
   return Number.isFinite(n) ? n : null;
@@ -49,6 +52,11 @@ async function uwCandles(ticker: string, candle: string, limit: number, timefram
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const r = await fetch(url, { headers: uwHeaders(key), signal: ctrl.signal });
+    const quota: Record<string, string> = {};
+    r.headers.forEach((v, k) => {
+      if (/^x-(uw|ratelimit|rate-limit|request)/i.test(k) || /limit|remaining|req-count/i.test(k)) quota[k] = v;
+    });
+    if (Object.keys(quota).length) lastUwQuota = quota;
     if (!r.ok) throw new Error(`UW ${r.status}: ${(await r.text()).slice(0, 160)}`);
     const json = await r.json();
     const rows: any[] = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
@@ -216,7 +224,9 @@ export async function fetchChartYahooShape(symbol: string, range = '1mo', interv
       error: null,
     },
   };
-  return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const quotaHeaders: Record<string, string> = {};
+  for (const [k, v] of Object.entries(lastUwQuota)) quotaHeaders[`x-dp-${k}`] = v;
+  return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json', ...quotaHeaders } });
 }
 
 /** מקבל URL בסגנון Yahoo chart ומחזיר תשובה בפורמט Yahoo מ-Unusual Whales */

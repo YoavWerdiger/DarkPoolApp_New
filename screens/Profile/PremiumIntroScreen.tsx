@@ -215,20 +215,6 @@ function Avatar({ letter, tone }: { letter: string; tone: 'green' | 'soft' }) {
 
 const SCREEN_KEYS = SLIDES.filter((x) => SCREENS[x] != null);
 
-/** One screen inside the phone — dissolves in / out when its shot starts */
-function FilmScreen({ source, active }: { source: number; active: boolean }) {
-  const op = useSharedValue(active ? 1 : 0);
-  useEffect(() => {
-    op.set(withTiming(active ? 1 : 0, { duration: 90 }));
-  }, [active]);
-  const style = useAnimatedStyle(() => ({ opacity: op.get() }));
-  return (
-    <Animated.View style={[StyleSheet.absoluteFill, style]}>
-      <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={0} />
-    </Animated.View>
-  );
-}
-
 function PhoneFrame({ height, children }: { height: number; children: React.ReactNode }) {
   const { styles } = usePremiumTheme();
   const screenH = height - PHONE_BEZEL * 2;
@@ -245,139 +231,102 @@ function PhoneFrame({ height, children }: { height: number; children: React.Reac
   );
 }
 
-/**
- * The film's phone — stays on stage; the camera drifts to each shot's pose and the screens dissolve inside.
- * Transform / opacity on the phone only (no Liquid Glass inside it).
- */
-function FilmPhone({ height, index }: { height: number; index: number }) {
-  const reduceMotion = useReducedMotion();
-  const rotY = useSharedValue(90);
-  const sc = useSharedValue(0.94);
-  const tx = useSharedValue(0);
-  const ty = useSharedValue(24);
-  const op = useSharedValue(0);
-  const first = useRef(true);
-  // The screen on the phone — swapped when the phone is edge-on, so the change is never seen
-  const [shown, setShown] = useState(index);
-  const screenH = height - PHONE_BEZEL * 2;
-  const width = screenH / SCREEN_RATIO + PHONE_BEZEL * 2;
-  // flip toward the reading direction
-  const dir = IS_RTL_UI ? -1 : 1;
-
-  useEffect(() => {
-    const slide = SLIDES[index];
-    const last = index === SLIDES.length - 1;
-    const focus = FOCUS[slide] ?? { fx: 0.5, fy: 0.5 };
-    const isFirst = first.current;
-    first.current = false;
-
-    if (reduceMotion) {
-      setShown(index);
-      rotY.set(0);
-      sc.set(1);
-      tx.set(0);
-      ty.set(0);
-      op.set(last ? 0 : 1);
-      return;
-    }
-
-    if (last) {
-      // turns away edge-on and leaves — the carousel takes the stage
-      rotY.set(withTiming(90 * dir, { duration: FLIP_HALF_MS + 80, easing: FLIP_EASE_IN }));
-      op.set(withDelay(FLIP_HALF_MS - 60, withTiming(0, { duration: 160 })));
-      return;
-    }
-
-    const pushMs = SLIDE_MS - FLIP_HALF_MS * 2;
-    const fxOff = (0.5 - focus.fx) * width * PUSH_IN;
-    const fyOff = (0.5 - focus.fy) * height * PUSH_IN;
-
-    if (isFirst) {
-      // the reveal: turns in from edge-on and rises into place
-      setShown(index);
-      op.set(withTiming(1, { duration: 200 }));
-      rotY.set(withTiming(0, { duration: FLIP_HALF_MS * 2, easing: FLIP_EASE_OUT }));
-      ty.set(withSequence(withTiming(0, { duration: FLIP_HALF_MS * 2, easing: FLIP_EASE_OUT }), withTiming(fyOff, { duration: pushMs, easing: Easing.inOut(Easing.cubic) })));
-      tx.set(withDelay(FLIP_HALF_MS * 2, withTiming(fxOff, { duration: pushMs, easing: Easing.inOut(Easing.cubic) })));
-      sc.set(withSequence(withTiming(1, { duration: FLIP_HALF_MS * 2, easing: FLIP_EASE_OUT }), withTiming(1 + PUSH_IN, { duration: pushMs, easing: Easing.inOut(Easing.cubic) })));
-      return;
-    }
-
-    op.set(withTiming(1, { duration: 120 }));
-    // the cut: one horizontal flip — away to edge-on, swap, back from the other edge
-    rotY.set(
-      withSequence(
-        withTiming(90 * dir, { duration: FLIP_HALF_MS, easing: FLIP_EASE_IN }),
-        withTiming(-90 * dir, { duration: 0 }),
-        withTiming(0, { duration: FLIP_HALF_MS, easing: FLIP_EASE_OUT }),
-      ),
-    );
-    const swap = setTimeout(() => setShown(index), FLIP_HALF_MS);
-    // the camera resets with the flip, then pushes in on the detail
-    sc.set(withSequence(withTiming(1, { duration: FLIP_HALF_MS * 2, easing: FLIP_EASE_OUT }), withTiming(1 + PUSH_IN, { duration: pushMs, easing: Easing.inOut(Easing.cubic) })));
-    tx.set(withSequence(withTiming(0, { duration: FLIP_HALF_MS * 2, easing: FLIP_EASE_OUT }), withTiming(fxOff, { duration: pushMs, easing: Easing.inOut(Easing.cubic) })));
-    ty.set(withSequence(withTiming(0, { duration: FLIP_HALF_MS * 2, easing: FLIP_EASE_OUT }), withTiming(fyOff, { duration: pushMs, easing: Easing.inOut(Easing.cubic) })));
-    return () => clearTimeout(swap);
-  }, [index]);
-
-  const camera = useAnimatedStyle(() => ({
-    opacity: op.get(),
-    transform: [
-      { perspective: 1200 },
-      { translateX: tx.get() },
-      { translateY: ty.get() },
-      { rotateY: `${rotY.get()}deg` },
-      { scale: sc.get() },
-    ],
-  }));
-
-  const shownKey = SLIDES[shown];
+/** One phone on the arc — placed by its distance from the arc's centre (`pos`) */
+function ArcPhone({
+  i,
+  pos,
+  zoom,
+  height,
+  spacing,
+  source,
+}: {
+  i: number;
+  pos: SharedValue<number>;
+  zoom: SharedValue<number>;
+  height: number;
+  spacing: number;
+  source: number;
+}) {
+  const style = useAnimatedStyle(() => {
+    const d = i - pos.get();
+    const ad = Math.abs(d);
+    // concave: the phones at the sides turn in toward the viewer, step back and fade — depth, not a flat strip
+    const dirX = IS_RTL_UI ? -1 : 1;
+    return {
+      zIndex: Math.round(100 - ad * 10),
+      opacity: ad > 3.2 ? 0 : 1 - Math.min(ad, 3) * 0.22,
+      transform: [
+        { perspective: 1100 },
+        { translateX: d * spacing * dirX * zoom.get() },
+        { rotateY: `${-d * dirX * 32}deg` },
+        { scale: (1 - Math.min(ad, 3) * 0.13) * zoom.get() },
+      ],
+    };
+  });
   return (
-    <Animated.View style={camera}>
+    <Animated.View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }, style]} pointerEvents="none">
       <PhoneFrame height={height}>
-        {SCREEN_KEYS.map((key) => (
-          <FilmScreen key={key} source={SCREENS[key]!} active={shownKey === key} />
-        ))}
+        <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={0} />
       </PhoneFrame>
     </Animated.View>
   );
 }
 
-
-/** Last shot — all the screens gathered into a slow, endless carousel in the background */
-function FilmCarousel({ height, visible }: { height: number; visible: boolean }) {
+/**
+ * The film's stage: every screen stands on a concave arc. The current one is in front; a cut is the arc
+ * turning smoothly to the next phone (no image swaps, no flips — nothing blinks). On the last shot the
+ * camera pulls back to show the whole arc, which keeps turning slowly behind the plan card.
+ */
+function FilmArc({ height, index }: { height: number; index: number }) {
   const reduceMotion = useReducedMotion();
+  const screenH = height - PHONE_BEZEL * 2;
+  const width = screenH / SCREEN_RATIO + PHONE_BEZEL * 2;
+  const spacing = width * 0.82;
+  const pos = useSharedValue(0);
+  const zoom = useSharedValue(0.86);
+  const lift = useSharedValue(30);
   const op = useSharedValue(0);
-  const drift = useSharedValue(0);
-  const phoneH = height * 0.7;
-  const phoneW = (phoneH - PHONE_BEZEL * 2) / SCREEN_RATIO + PHONE_BEZEL * 2;
-  const gap = 14;
-  const loopW = SCREEN_KEYS.length * (phoneW + gap);
+  const first = useRef(true);
 
   useEffect(() => {
-    op.set(withTiming(visible ? 1 : 0, { duration: visible ? 900 : 300 }));
-    if (visible && !reduceMotion) {
-      drift.set(0);
-      drift.set(withRepeat(withTiming(1, { duration: 16000, easing: Easing.linear }), -1));
-    } else {
-      cancelAnimation(drift);
+    const last = index === SLIDES.length - 1;
+    const ease = Easing.bezier(0.65, 0, 0.35, 1);
+    const settle = Easing.bezier(0.23, 1, 0.32, 1);
+    if (reduceMotion) {
+      pos.set(Math.min(index, SCREEN_KEYS.length - 1));
+      zoom.set(last ? 0.62 : 1);
+      lift.set(last ? -40 : 0);
+      op.set(1);
+      return;
     }
-  }, [visible]);
+    if (first.current) {
+      first.current = false;
+      op.set(withTiming(1, { duration: 500 }));
+      zoom.set(withTiming(1, { duration: 1000, easing: settle }));
+      lift.set(withTiming(0, { duration: 1000, easing: settle }));
+      return;
+    }
+    if (last) {
+      // pull back — the whole arc in view — and keep turning slowly
+      zoom.set(withTiming(0.62, { duration: 1100, easing: ease }));
+      lift.set(withTiming(-height * 0.16, { duration: 1100, easing: ease }));
+      pos.set(withSequence(withTiming(SCREEN_KEYS.length - 1.5, { duration: 1100, easing: ease }), withTiming(SCREEN_KEYS.length / 2 - 1, { duration: 6000, easing: Easing.inOut(Easing.sin) })));
+      return;
+    }
+    // a cut = the arc turns to the next phone; looping back to the start turns the whole way round
+    const backToStart = index === 0;
+    zoom.set(withTiming(1, { duration: 900, easing: ease }));
+    lift.set(withTiming(0, { duration: 900, easing: ease }));
+    pos.set(withTiming(index, { duration: backToStart ? 1400 : 900, easing: ease }));
+  }, [index]);
 
-  const row = useAnimatedStyle(() => ({
-    opacity: op.get() * 0.85,
-    transform: [{ translateX: (IS_RTL_UI ? 1 : -1) * drift.get() * loopW }],
-  }));
+  const stage = useAnimatedStyle(() => ({ opacity: op.get(), transform: [{ translateY: lift.get() }] }));
 
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { justifyContent: 'flex-start', paddingTop: 8, overflow: 'hidden' }]}>
-      <Animated.View style={[{ flexDirection: 'row', direction: 'ltr', gap }, IS_RTL_UI ? { alignSelf: 'flex-end' } : null, row]}>
-        {[...SCREEN_KEYS, ...SCREEN_KEYS, ...SCREEN_KEYS].map((key, i) => (
-          <PhoneFrame key={`${key}-${i}`} height={phoneH}>
-            <Image source={SCREENS[key]!} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={0} />
-          </PhoneFrame>
-        ))}
-      </Animated.View>
+    <Animated.View style={[StyleSheet.absoluteFill, stage]} pointerEvents="none">
+      {SCREEN_KEYS.map((key, i) => (
+        <ArcPhone key={key} i={i} pos={pos} zoom={zoom} height={height} spacing={spacing} source={SCREENS[key]!} />
+      ))}
     </Animated.View>
   );
 }
@@ -475,8 +424,7 @@ export default function PremiumIntroScreen() {
           <View style={styles.visualWrap} onLayout={(e) => setVisualH(e.nativeEvent.layout.height)}>
             {visualH > 0 ? (
               <>
-                <FilmCarousel height={visualH} visible={slide === 'all'} />
-                <FilmPhone height={Math.min(visualH - 40, 520)} index={index} />
+                <FilmArc height={Math.min(visualH - 40, 520)} index={index} />
                 {slide === 'all' ? (
                   <Animated.View
                     entering={FadeInDown.duration(560).delay(350).easing(EASE_OUT)}

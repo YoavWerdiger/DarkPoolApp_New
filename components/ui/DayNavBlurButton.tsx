@@ -43,6 +43,8 @@ type Props = {
   size?: number;
   /** עדין יותר בשורת תאריך / תפריט (פחות משקל ויזואלי) — רק כש-`glass` */
   glassIntensity?: NavGlassIntensity;
+  /** Over a photo / video: clear Liquid Glass with no surface tint (a grey tint reads as a dark disc there) */
+  overMedia?: boolean;
   /**
    * זכוכית ניווט. ברירת מחדל כבוי: מילוי `cardSolid` בשתי הערכות.
    * נשאר דלוק לניווט בתוך כרטיס ולתפריט המגירה בכהה.
@@ -62,6 +64,7 @@ export function DayNavBlurButton({
   style,
   size = DAY_NAV_BUTTON_SIZE,
   glassIntensity = 'light',
+  overMedia = false,
   glass = false,
   accessibilityLabel,
 }: Props) {
@@ -166,9 +169,9 @@ export function DayNavBlurButton({
         style={disabled ? styles.disabled : undefined}
       >
         <LiquidGlassView
-          glassEffectStyle="regular"
+          glassEffectStyle={overMedia && !keepSolid ? 'clear' : 'regular'}
           isInteractive
-          tintColor={glassTint}
+          tintColor={overMedia && !keepSolid ? undefined : glassTint}
           style={[dim, styles.innerContent, { borderRadius: r }]}
         >
           {children}

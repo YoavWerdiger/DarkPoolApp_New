@@ -22,7 +22,7 @@ import { useGenericKeyboardHandler } from 'react-native-keyboard-controller';
 
 import { chatGroupDisplayName } from '../../assets/chatGroups/groupChatIcons';
 import { ChatScreenShell } from '../../components/chat/ChatScreenShell';
-import { GlassBackdrop, glassBg, HAS_LIQUID_GLASS } from '../../components/ui/GlassBackdrop';
+import { GlassBackdrop, glassBg, glassTintFor, HAS_LIQUID_GLASS } from '../../components/ui/GlassBackdrop';
 import UICard from '../../components/ui/UICard';
 import { CHROME_UICARD, chromeSurfaceCardStyle, chromeSurfaceFill } from '../../components/ui/chromeControl';
 import { DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
@@ -1934,8 +1934,9 @@ export default function ChatGroupScreen() {
         </View>
       {HAS_LIQUID_GLASS ? (
         // iOS Liquid Glass: the group-name pill is glass, like the buttons beside it
-        <View style={styles.headerGlassOuter}>
-          <GlassBackdrop radius={28} />
+        <View style={[styles.headerGlassOuter, { overflow: 'hidden' }]}>
+          {/* same tint as the round buttons beside it (they tint from this fill) — not a plain, darker pane */}
+          <GlassBackdrop radius={28} tint={glassTintFor(glassBg(chromeSurfaceFill(DesignTokens)))} />
           <View style={[styles.headerBarInner, typingLabel ? styles.headerBarInnerTyping : null]}>{center}</View>
         </View>
       ) : (

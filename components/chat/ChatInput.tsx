@@ -2633,7 +2633,7 @@ function ChatInputImpl({
             <LiquidGlassView
               pointerEvents="none"
               glassEffectStyle="regular"
-              tintColor={`${DesignTokens.colors.primary.main}99`}
+              tintColor={`${DesignTokens.colors.primary.main}${isDarkMode ? '99' : 'E0'}`}
               style={[StyleSheet.absoluteFill, { borderRadius: 23 }]}
             />
           ) : null}
@@ -2816,7 +2816,7 @@ function ChatInputImpl({
                 <LiquidGlassView
                   pointerEvents="none"
                   glassEffectStyle="regular"
-                  tintColor={`${DesignTokens.colors.primary.main}99`}
+                  tintColor={`${DesignTokens.colors.primary.main}${isDarkMode ? '99' : 'E0'}`}
                   style={[StyleSheet.absoluteFill, { borderRadius: 23 }]}
                 />
               ) : null}

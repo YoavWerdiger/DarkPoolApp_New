@@ -6,6 +6,7 @@
  * Disabled (nothing to send): plain glass / neutral disc with a muted icon.
  */
 import React from 'react';
+import { useTheme } from '../../context/ThemeContext';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from './DesignTokens';
@@ -33,6 +34,7 @@ export function SendButton({
   style?: StyleProp<ViewStyle>;
 }) {
   const tokens = useDesignTokens();
+  const { isDarkMode } = useTheme();
   const active = !disabled;
   const green = tokens.colors.primary.main as string;
   const radius = size / 2;
@@ -54,7 +56,8 @@ export function SendButton({
           <LiquidGlassView
             pointerEvents="none"
             glassEffectStyle="regular"
-            tintColor={active ? `${green}99` : undefined}
+            // denser tint on a light canvas — 60% green washed out to pale mint there
+            tintColor={active ? `${green}${isDarkMode ? '99' : 'E0'}` : undefined}
             style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
           />
         ) : null}

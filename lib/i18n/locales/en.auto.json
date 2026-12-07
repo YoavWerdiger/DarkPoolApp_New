@@ -5462,6 +5462,9 @@
     "b3": "Every course in the Academy",
     "b4": "Trading journal and insiders",
     "b5": "Premium member badge",
-    "from": "From {{v0}} a month"
+    "from": "From {{v0}} a month",
+    "newsLabel": "News",
+    "newsTitle": "The Fed holds rates — markets react",
+    "newsWhen": "5 min ago"
   }
 }

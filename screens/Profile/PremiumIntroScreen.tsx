@@ -11,13 +11,17 @@ import React, { useEffect } from 'react';
 import { Dimensions, Pressable, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Animated, {
   Easing,
   FadeIn,
   FadeInDown,
   Keyframe,
   cancelAnimation,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
+  interpolate,
+  Extrapolation,
   useReducedMotion,
   useSharedValue,
   withDelay,
@@ -50,8 +54,10 @@ const RED = '#FF5A5F';
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 const CARD_GAP = 12;
-const CARD_H = 136;
-const HERO_H = CARD_H * 2 + CARD_GAP;
+const CARD_H = 172;
+const HERO_H = CARD_H + 40;
+/** Auto-advance pace of the carousel */
+const AUTO_MS = 2800;
 
 /** Cheapest monthly equivalent across the paid plans (yearly ₪1,620 → ₪135 a month) */
 const FROM_PER_MONTH = Math.round(
@@ -66,14 +72,13 @@ const ROW = IS_RTL_UI ? 'row-reverse' : 'row';
 
 const k = (key: string) => i18n.t(`auto.screens__Profile__PremiumIntroScreen.${key}`);
 
-// The hero: a 2×2 grid, reading order starts on the reading side — no overlap (glass on glass turns milky)
-type CardKey = 'room' | 'insider' | 'academy' | 'journal';
-const GRID: Array<{ key: CardKey; col: 0 | 1; row: 0 | 1 }> = [
-  { key: 'room', col: 0, row: 0 },
-  { key: 'insider', col: 1, row: 0 },
-  { key: 'academy', col: 0, row: 1 },
-  { key: 'journal', col: 1, row: 1 },
-];
+// The hero: a carousel of the systems, one card at a time in the centre, neighbours peeking (scaled down)
+type CardKey = 'room' | 'insider' | 'academy' | 'journal' | 'news';
+const SYSTEMS: CardKey[] = ['room', 'insider', 'academy', 'journal', 'news'];
+/** Repeated so the carousel can run «forever» in one direction; it starts in the middle */
+const LOOPS = 40;
+const LOOP_ITEMS = Array.from({ length: SYSTEMS.length * LOOPS }, (_, i) => SYSTEMS[i % SYSTEMS.length]);
+const START_INDEX = SYSTEMS.length * Math.floor(LOOPS / 2);
 
 const deal = (i: number) =>
   new Keyframe({
@@ -175,6 +180,19 @@ function CardBody({ which }: { which: CardKey }) {
       </>
     );
   }
+  if (which === 'news') {
+    return (
+      <>
+        <CardHeader icon="newspaper-outline" label={k('newsLabel')} live />
+        <Text style={styles.courseTitle} numberOfLines={3}>
+          {k('newsTitle')}
+        </Text>
+        <Text style={styles.caption} numberOfLines={1}>
+          {k('newsWhen')}
+        </Text>
+      </>
+    );
+  }
   const bars = [0.35, 0.55, -0.25, 0.7, 0.45, -0.15, 0.9];
   return (
     <>
@@ -195,18 +213,29 @@ function CardBody({ which }: { which: CardKey }) {
   );
 }
 
-function GridCard({ index, width }: { index: number; width: number }) {
-  const c = GRID[index];
-  // col 0 = the reading-start side (right in Hebrew)
-  const startSide = IS_RTL_UI ? 'right' : 'left';
-  const offset = c.col === 0 ? 0 : width + CARD_GAP;
+function CarouselCard({
+  index,
+  which,
+  width,
+  step,
+  scrollX,
+}: {
+  index: number;
+  which: CardKey;
+  width: number;
+  step: number;
+  scrollX: SharedValue<number>;
+}) {
+  // Scale only — an opacity-animated ancestor stops iOS Liquid Glass
+  const style = useAnimatedStyle(() => {
+    const pos = scrollX.get() / step;
+    const scale = interpolate(pos, [index - 1, index, index + 1], [0.86, 1, 0.86], Extrapolation.CLAMP);
+    return { transform: [{ scale }] };
+  });
   return (
-    <Animated.View
-      entering={deal(index)}
-      style={[styles.cardSlot, { top: c.row * (CARD_H + CARD_GAP), width, height: CARD_H, [startSide]: offset }]}
-    >
-      <Glass radius={22} style={styles.card}>
-        <CardBody which={c.key} />
+    <Animated.View style={[{ width, height: CARD_H, marginHorizontal: CARD_GAP / 2 }, style]}>
+      <Glass radius={26} style={styles.card}>
+        <CardBody which={which} />
       </Glass>
     </Animated.View>
   );
@@ -217,8 +246,28 @@ export default function PremiumIntroScreen() {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const width = Dimensions.get('window').width;
-  const gridW = width - 40;
-  const cardW = (gridW - CARD_GAP) / 2;
+  const cardW = Math.round(width * 0.68);
+  const step = cardW + CARD_GAP;
+  const sidePad = (width - step) / 2;
+
+  const listRef = React.useRef<Animated.FlatList<CardKey>>(null);
+  const scrollX = useSharedValue(START_INDEX * step);
+  const indexRef = React.useRef(START_INDEX);
+  const dragging = React.useRef(false);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollX.set(e.contentOffset.x);
+  });
+
+  // Auto-advance; a drag pauses it until the finger lifts
+  useEffect(() => {
+    if (reduceMotion) return;
+    const id = setInterval(() => {
+      if (dragging.current) return;
+      indexRef.current = Math.min(indexRef.current + 1, LOOP_ITEMS.length - 1);
+      listRef.current?.scrollToOffset({ offset: indexRef.current * step, animated: true });
+    }, AUTO_MS);
+    return () => clearInterval(id);
+  }, [reduceMotion, step]);
 
   const breathe = useSharedValue(0);
 
@@ -282,15 +331,52 @@ export default function PremiumIntroScreen() {
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 64, paddingBottom: insets.bottom + 12 }]}
       >
         {/* Hero — the bull & bear behind, the product in glass over it */}
-        <View style={[styles.hero, { width: gridW }]}>
+        <View style={[styles.hero, { width }]}>
+          {/* The bull & bear, blurred into a soft green light the glass refracts */}
           <Animated.View entering={FadeIn.duration(900)} style={styles.markWrap} pointerEvents="none">
             <Animated.View style={markStyle}>
-              <Image source={MARK} style={styles.bigMark} contentFit="contain" tintColor={GREEN} />
+              {/* blurRadius on the image itself — a BlurView drew a hard-edged rectangle */}
+              <Image source={MARK} style={styles.bigMark} contentFit="contain" tintColor={GREEN} blurRadius={28} />
             </Animated.View>
+            {/* Vignette — the blurred light fades into the stage instead of ending at the image frame */}
+            <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+              <Defs>
+                <RadialGradient id="pi-vignette" cx="50%" cy="50%" rx="50%" ry="50%">
+                  <Stop offset="0.45" stopColor={STAGE} stopOpacity={0} />
+                  <Stop offset="1" stopColor={STAGE} stopOpacity={1} />
+                </RadialGradient>
+              </Defs>
+              <Rect x="0" y="0" width="100%" height="100%" fill="url(#pi-vignette)" />
+            </Svg>
           </Animated.View>
-          {GRID.map((_, i) => (
-            <GridCard key={i} index={i} width={cardW} />
-          ))}
+          <Animated.FlatList
+            ref={listRef}
+            data={LOOP_ITEMS}
+            horizontal
+            style={{ direction: 'ltr' }}
+            keyExtractor={(_, i) => String(i)}
+            renderItem={({ item, index }) => (
+              <CarouselCard index={index} which={item} width={cardW} step={step} scrollX={scrollX} />
+            )}
+            getItemLayout={(_, index) => ({ length: step, offset: step * index, index })}
+            initialScrollIndex={START_INDEX}
+            initialNumToRender={5}
+            windowSize={5}
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={step}
+            decelerationRate="fast"
+            contentContainerStyle={{ paddingHorizontal: sidePad, alignItems: 'center' }}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            onScrollBeginDrag={() => {
+              dragging.current = true;
+            }}
+            onMomentumScrollEnd={(e) => {
+              dragging.current = false;
+              indexRef.current = Math.round(e.nativeEvent.contentOffset.x / step);
+              void HapticFeedback.select();
+            }}
+          />
         </View>
 
         <Animated.View entering={rise(0)} style={styles.titleBlock}>
@@ -344,9 +430,9 @@ export default function PremiumIntroScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: STAGE },
   scroll: { flexGrow: 1, direction: ROOT_DIR },
-  hero: { height: HERO_H, alignSelf: 'center' },
-  markWrap: { position: 'absolute', top: 0, left: -20, right: -20, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  bigMark: { width: 320, height: 320 * (158 / 215) },
+  hero: { height: HERO_H, alignSelf: 'center', justifyContent: 'center' },
+  markWrap: { position: 'absolute', top: -30, left: 0, right: 0, bottom: -30, alignItems: 'center', justifyContent: 'center' },
+  bigMark: { width: 340, height: 340 * (158 / 215) },
   cardSlot: { position: 'absolute' },
   card: { flex: 1, padding: 14, gap: 8, justifyContent: 'space-between' },
   cardHead: { flexDirection: ROW, alignItems: 'center', gap: 6 },
@@ -402,7 +488,7 @@ const styles = StyleSheet.create({
   progressFill: { position: 'absolute', top: 0, bottom: 0, width: '34%', borderRadius: 3, backgroundColor: GREEN },
   bars: { flexDirection: ROW, alignItems: 'flex-end', gap: 5, height: 28 },
   bar: { flex: 1, borderRadius: 2 },
-  titleBlock: { alignItems: 'center', paddingHorizontal: 24, marginTop: 28 },
+  titleBlock: { alignItems: 'center', paddingHorizontal: 24, marginTop: 36 },
   perksWrap: { paddingHorizontal: 20, marginTop: 20 },
   perks: { paddingHorizontal: 16 },
   perkRow: { flexDirection: ROW, alignItems: 'center', gap: 12, height: 44 },

@@ -1630,7 +1630,7 @@ export default function ChatGroupsListScreen() {
       <LargeTitle
         title={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s45')}
         actions={barActions}
-        brand={<DarkPoolWordmark height={22} color={String(tokens.colors.primary.lightCta)} />}
+        brand={<DarkPoolWordmark height={26} color={String(tokens.colors.primary.lightCta)} />}
       />
           {/* שורת סטטוסים */}
           <View style={styles.statusRow}>

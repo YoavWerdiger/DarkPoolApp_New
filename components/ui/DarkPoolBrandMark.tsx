@@ -7,6 +7,8 @@ import { Image } from 'expo-image';
 
 const WORDMARK = require('../../assets/branding/darkpool-wordmark-green.png');
 const MARK = require('../../assets/branding/darkpool-mark-bullbear.png');
+/** The current wordmark (candle through the K), white on transparent — tinted at use */
+const WORDMARK_CANDLE = require('../../assets/branding/darkpool-wordmark-candle.png');
 /** The wordmark's own green — the mark is tinted to match so the logo reads as one colour */
 const WORDMARK_GREEN = '#00E654';
 
@@ -33,13 +35,13 @@ const styles = StyleSheet.create({
 
 /**
  * The wordmark alone, tinted (e.g. the CTA colour: black in light, white in dark) — the community header.
- * `height` is the wordmark's height.
+ * `height` is the image height (the candle wick runs a little above and below the letters).
  */
 export function DarkPoolWordmark({ height = 22, color }: { height?: number; color: string }) {
   return (
     <Image
-      source={WORDMARK}
-      style={{ height, width: height * (637 / 64) }}
+      source={WORDMARK_CANDLE}
+      style={{ height, width: height * (971 / 128) }}
       contentFit="contain"
       tintColor={color}
       accessibilityLabel="DarkPool"

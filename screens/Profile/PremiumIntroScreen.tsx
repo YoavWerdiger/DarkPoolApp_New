@@ -2,8 +2,9 @@
  * Premium — story pages. Opens from a locked Premium group (and «Join Premium»).
  *
  * Full-screen slides that run like stories: progress bars on top, auto-advance, tap a side to move
- * (reading-forward side = next), hold to pause. One system per slide with a large glass visual of what it
- * looks like in the app; the starting price and the button stay at the bottom on every slide.
+ * (reading-forward side = next), hold to pause. Each slide shows a real app screen in a phone mockup that
+ * rises in like a product reveal and slowly pushes in, with a guiding line under it; the last slide sums up
+ * the plan. The starting price and the button stay at the bottom on every slide.
  * Follows the app theme. The CTA replaces this screen with SubscriptionPlans.
  */
 import i18n from '../../lib/i18n';
@@ -16,6 +17,7 @@ import Animated, {
   Easing,
   FadeIn,
   FadeInDown,
+  Keyframe,
   cancelAnimation,
   runOnJS,
   useAnimatedStyle,
@@ -35,9 +37,6 @@ import { useStorePrices } from '../../hooks/useStorePrices';
 import { appLocale } from '../../lib/i18n/locale';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { useTheme } from '../../context/ThemeContext';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '../../services/supabase';
-import { formatDisclosedAmountRangeCompact } from '../DarkPool/utils/congressTradeDisplay';
 
 const MARK = require('../../assets/branding/darkpool-mark-bullbear.png');
 
@@ -83,6 +82,16 @@ function usePremiumTheme() {
 }
 
 const SLIDE_MS = 5200;
+const PHONE_RADIUS = 46;
+const PHONE_BEZEL = 7;
+const PHONE_REVEAL = new Keyframe({
+  0: { opacity: 0, transform: [{ perspective: 900 }, { translateY: 70 }, { rotateX: '22deg' }, { scale: 0.9 }] },
+  100: {
+    opacity: 1,
+    transform: [{ perspective: 900 }, { translateY: 0 }, { rotateX: '0deg' }, { scale: 1 }],
+    easing: Easing.bezier(0.23, 1, 0.32, 1),
+  },
+}).duration(760);
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 const TEXT_START: 'left' | 'right' = IS_RTL_UI ? 'right' : 'left';
 const ROW = IS_RTL_UI ? 'row-reverse' : 'row';
@@ -99,16 +108,25 @@ const FROM_PER_MONTH = Math.round(
 const k = (key: string, opts?: Record<string, unknown>) =>
   i18n.t(`auto.screens__Profile__PremiumIntroScreen.${key}`, opts);
 
-type SlideKey = 'intro' | 'room' | 'insiders' | 'academy' | 'journal' | 'all';
-const SLIDES: SlideKey[] = ['intro', 'room', 'insiders', 'academy', 'journal', 'all'];
+type SlideKey = 'community' | 'feed' | 'profile' | 'academy' | 'news' | 'all';
+const SLIDES: SlideKey[] = ['community', 'feed', 'profile', 'academy', 'news', 'all'];
 const SLIDE_TEXT: Record<SlideKey, { title: string; sub: string }> = {
-  intro: { title: 'title', sub: 'sub' },
-  room: { title: 'roomT', sub: 'roomS' },
-  insiders: { title: 'insT', sub: 'insS' },
+  community: { title: 'title', sub: 'sub' },
+  feed: { title: 'feedT', sub: 'feedS' },
+  profile: { title: 'profT', sub: 'profS' },
   academy: { title: 'acaT', sub: 'acaS' },
-  journal: { title: 'jrnT', sub: 'jrnS' },
+  news: { title: 'newsT', sub: 'newsS' },
   all: { title: 'allT', sub: 'allS' },
 };
+/** Real app screens (dark theme), shown inside the phone mockup */
+const SCREENS: Partial<Record<SlideKey, number>> = {
+  community: require('../../assets/premium/screen-community.jpg'),
+  feed: require('../../assets/premium/screen-feed.jpg'),
+  profile: require('../../assets/premium/screen-profile.jpg'),
+  academy: require('../../assets/premium/screen-academy.jpg'),
+  news: require('../../assets/premium/screen-news.jpg'),
+};
+const SCREEN_RATIO = 1368 / 630;
 
 function Glass({ radius, children, style }: { radius: number; children?: React.ReactNode; style?: object }) {
   const { P } = usePremiumTheme();
@@ -188,211 +206,38 @@ function Avatar({ letter, tone }: { letter: string; tone: 'green' | 'soft' }) {
   );
 }
 
-type LiveTrade = { tk: string; who: string; amt: string; buy: boolean };
-
-/** Short role in the UI language — the filing's own title is long and English */
-function roleShort(role: string | null | undefined): string | null {
-  const r = role ?? '';
-  if (/\bCEO\b|chief executive/i.test(r)) return k('roleCeo');
-  if (/\bCFO\b|chief financial/i.test(r)) return k('roleCfo');
-  if (/\bCOO\b|chief operating/i.test(r)) return k('roleCoo');
-  if (/chair/i.test(r)) return k('roleChair');
-  if (/president/i.test(r)) return k('rolePres');
-  if (/director/i.test(r)) return k('roleDir');
-  if (/10%/.test(r)) return k('roleOwner');
-  return null;
-}
-
-const usdShort = (v: number) =>
-  v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `$${Math.round(v / 1e3)}K` : `$${Math.round(v)}`;
-
 /**
- * Real trades for the insiders slide: the biggest insider buy and sale of the last two weeks and the latest
- * congressional trade. Falls back to the sample rows when the query is empty / fails.
+ * A phone with a real app screen. Rises in like a product reveal (3D tilt settling flat), then pushes in
+ * slowly for the rest of the slide — scale / transform only (an opacity-animated ancestor stops Liquid Glass).
  */
-async function fetchLiveTrades(): Promise<LiveTrade[]> {
-  const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
-  const pick = async (code: 'P' | 'S') => {
-    const { data } = await supabase
-      .from('dark_pool_insider_buys')
-      .select('ticker, insider_name, insider_role, value')
-      .eq('transaction_type', code)
-      .gte('filed_at', since)
-      .gt('value', 0)
-      .order('value', { ascending: false })
-      .limit(1);
-    const r = data?.[0] as { ticker: string; insider_name: string; insider_role: string | null; value: number } | undefined;
-    if (!r?.ticker) return null;
-    const role = roleShort(r.insider_role);
-    // RLM: keeps the RTL base when the line starts with a Latin name (comma after the name)
-    const who = `${IS_RTL_UI ? '\u200f' : ''}${r.insider_name}${role ? `, ${role}` : ''}`;
-    return { tk: String(r.ticker).toUpperCase(), who, amt: usdShort(Number(r.value)), buy: code === 'P' };
-  };
-  const congress = async () => {
-    const { data } = await supabase
-      .from('dark_pool_congress_trades')
-      .select('ticker, politician_name, amount_label, transaction_type')
-      .not('ticker', 'is', null)
-      .order('filed_at', { ascending: false })
-      .limit(1);
-    const r = data?.[0] as { ticker: string; politician_name: string; amount_label: string | null; transaction_type: string | null } | undefined;
-    if (!r?.ticker) return null;
-    return {
-      tk: String(r.ticker).toUpperCase(),
-      who: `${IS_RTL_UI ? '\u200f' : ''}${r.politician_name}`,
-      amt: formatDisclosedAmountRangeCompact(r.amount_label) ?? '—',
-      buy: !/sell|sale/i.test(r.transaction_type ?? ''),
-    };
-  };
-  const rows = await Promise.all([pick('P'), congress(), pick('S')]);
-  return rows.filter((r): r is LiveTrade => !!r);
+function PhoneMockup({ source, height }: { source: number; height: number }) {
+  const { styles } = usePremiumTheme();
+  const reduceMotion = useReducedMotion();
+  const push = useSharedValue(0);
+  useEffect(() => {
+    if (reduceMotion) return;
+    push.set(withTiming(1, { duration: SLIDE_MS + 600, easing: Easing.out(Easing.quad) }));
+    return () => cancelAnimation(push);
+  }, [reduceMotion]);
+  const pushStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + push.get() * 0.035 }] }));
+  const screenH = height - PHONE_BEZEL * 2;
+  const width = screenH / SCREEN_RATIO + PHONE_BEZEL * 2;
+  return (
+    <Animated.View entering={PHONE_REVEAL} style={[styles.phoneShadow, { width, height, borderRadius: PHONE_RADIUS }]}>
+      <Animated.View style={[styles.phone, { width, height, borderRadius: PHONE_RADIUS }, pushStyle]}>
+        <View style={[styles.phoneScreen, { borderRadius: PHONE_RADIUS - PHONE_BEZEL }]}>
+          <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={0} />
+        </View>
+        {/* light catching the frame */}
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.phoneEdge, { borderRadius: PHONE_RADIUS }]} />
+      </Animated.View>
+    </Animated.View>
+  );
 }
 
-/** The large visual of each slide — what the system looks like in the app */
-function SlideVisual({ which, live }: { which: SlideKey; live?: LiveTrade[] }) {
+/** The last slide — everything the plan includes */
+function PerksCard() {
   const { P, styles } = usePremiumTheme();
-
-  if (which === 'intro') {
-    return (
-      <View style={styles.introVisual}>
-        <Glow size={360} />
-        <Image source={MARK} style={styles.introMark} contentFit="contain" tintColor={P.green} />
-      </View>
-    );
-  }
-
-  if (which === 'room') {
-    const msgs = [
-      { n: k('m1n'), t: k('m1t'), time: '15:32', tone: 'soft' as const },
-      { n: k('m2n'), t: k('m2t'), time: '15:33', tone: 'green' as const },
-      { n: k('m3n'), t: k('m3t'), time: '15:35', tone: 'soft' as const },
-    ];
-    return (
-      <Glass radius={28} style={styles.visualCard}>
-        <CardHead icon="people-outline" label={k('roomLabel')} live />
-        {msgs.map((m, i) => (
-          <View key={i} style={styles.msgRow}>
-            <Avatar letter={m.n.slice(0, 1)} tone={m.tone} />
-            <View style={[styles.bubble, { backgroundColor: P.soft }]}>
-              <View style={styles.bubbleHead}>
-                <Text style={[styles.bubbleName, { color: m.tone === 'green' ? P.green : P.ink }]}>{m.n}</Text>
-                <Text style={styles.bubbleTime}>{m.time}</Text>
-              </View>
-              <Text style={styles.bubbleText}>{m.t}</Text>
-            </View>
-          </View>
-        ))}
-      </Glass>
-    );
-  }
-
-  if (which === 'insiders') {
-    const sample = [
-      { tk: 'NVDA', who: k('r1w'), amt: '$2.4M', buy: true },
-      { tk: 'AAPL', who: k('r2w'), amt: '$15K–$50K', buy: true },
-      { tk: 'META', who: k('r3w'), amt: '$1.1M', buy: false },
-    ];
-    // Real recent trades when they loaded (all three), otherwise the sample
-    const rows = live && live.length === 3 ? live : sample;
-    return (
-      <Glass radius={28} style={styles.visualCard}>
-        <CardHead icon="eye-outline" label={k('insLabel')} />
-        {rows.map((r, i) => (
-          <View
-            key={`${r.tk}-${i}`}
-            style={[styles.tradeRow, i < rows.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: P.hair }]}
-          >
-            <View style={[styles.tickerDot, { backgroundColor: P.soft }]}>
-              <Text style={styles.tickerDotText}>{r.tk.slice(0, 1)}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.tradeTicker}>{r.tk}</Text>
-              <Text style={styles.tradeWho} numberOfLines={1}>
-                {r.who}
-              </Text>
-            </View>
-            <View style={styles.tradeEnd}>
-              <Text style={[styles.tradeAmt, { color: r.buy ? P.green : P.red }]}>{r.amt}</Text>
-              <View style={[styles.sideChip, { backgroundColor: r.buy ? P.greenSoft : P.redSoft }]}>
-                <Text style={[styles.sideChipText, { color: r.buy ? P.green : P.red }]}>
-                  {r.buy ? k('insBuy') : k('insSell')}
-                </Text>
-              </View>
-            </View>
-          </View>
-        ))}
-      </Glass>
-    );
-  }
-
-  if (which === 'academy') {
-    const lessons = [
-      { t: k('l1'), state: 'done' },
-      { t: k('l2'), state: 'done' },
-      { t: k('l3'), state: 'now' },
-      { t: k('l4'), state: 'next' },
-    ] as const;
-    return (
-      <Glass radius={28} style={styles.visualCard}>
-        <CardHead icon="school-outline" label={k('acaLabel')} />
-        <Text style={styles.courseTitle}>{k('acaCourse')}</Text>
-        <View style={[styles.track, { backgroundColor: P.soft }]}>
-          <View style={[styles.trackFill, { backgroundColor: P.green }, IS_RTL_UI ? { right: 0 } : { left: 0 }]} />
-        </View>
-        {lessons.map((l, i) => (
-          <View key={i} style={styles.lessonRow}>
-            <View
-              style={[
-                styles.lessonDot,
-                l.state === 'done' && { backgroundColor: P.green, borderColor: P.green },
-                l.state === 'now' && { borderColor: P.green },
-                l.state === 'next' && { borderColor: P.hair },
-              ]}
-            >
-              {l.state === 'done' ? <Ionicons name="checkmark" size={12} color={P.ctaText} /> : null}
-              {l.state === 'now' ? <View style={[styles.lessonNow, { backgroundColor: P.green }]} /> : null}
-            </View>
-            <Text style={[styles.lessonText, l.state === 'next' && { color: P.ink3 }]} numberOfLines={1}>
-              {l.t}
-            </Text>
-          </View>
-        ))}
-      </Glass>
-    );
-  }
-
-  if (which === 'journal') {
-    const bars = [0.35, 0.6, -0.3, 0.75, 0.45, -0.2, 0.9, 0.5, -0.15, 0.65, 0.8, 0.4];
-    return (
-      <Glass radius={28} style={styles.visualCard}>
-        <CardHead icon="book-outline" label={k('jrnLabel')} />
-        <View style={styles.statsRow}>
-          <View style={styles.stat}>
-            <Text style={[styles.statValue, { color: P.green }]}>+8.2%</Text>
-            <Text style={styles.statLabel}>{k('jRet')}</Text>
-          </View>
-          <View style={styles.stat}>
-            <Text style={styles.statValue}>64%</Text>
-            <Text style={styles.statLabel}>{k('jWin')}</Text>
-          </View>
-          <View style={styles.stat}>
-            <Text style={styles.statValue}>28</Text>
-            <Text style={styles.statLabel}>{k('jTrades')}</Text>
-          </View>
-        </View>
-        <View style={styles.bars}>
-          {bars.map((b, i) => (
-            <View
-              key={i}
-              style={[styles.bar, { height: 6 + Math.abs(b) * 56, backgroundColor: b >= 0 ? P.green : P.red, opacity: b >= 0 ? 0.9 : 0.75 }]}
-            />
-          ))}
-        </View>
-      </Glass>
-    );
-  }
-
-  // all — everything Premium includes
   return (
     <Glass radius={28} style={styles.visualCard}>
       {(['b1', 'b2', 'b3', 'b4', 'b5'] as const).map((key, i, arr) => (
@@ -430,9 +275,9 @@ export default function PremiumIntroScreen() {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
 
-  const liveTrades = useQuery({ queryKey: ['premium', 'live-trades'], queryFn: fetchLiveTrades, staleTime: 10 * 60_000 });
   const [index, setIndex] = useState(0);
   const [stageW, setStageW] = useState(0);
+  const [visualH, setVisualH] = useState(0);
   const progress = useSharedValue(0);
   const paused = useRef(false);
 
@@ -551,11 +396,15 @@ export default function PremiumIntroScreen() {
         onAccessibilityAction={(e) => goTo(index + (e.nativeEvent.actionName === 'increment' ? 1 : -1))}
       >
         <Animated.View key={slide} entering={FadeIn.duration(260)} style={styles.slide} pointerEvents="none">
-          <View style={styles.visualWrap}>
-            {slide !== 'intro' ? <Glow size={300} /> : null}
-            <Animated.View entering={FadeInDown.duration(420).easing(EASE_OUT)} style={styles.visualInner}>
-              <SlideVisual which={slide} live={liveTrades.data} />
-            </Animated.View>
+          <View style={styles.visualWrap} onLayout={(e) => setVisualH(e.nativeEvent.layout.height)}>
+            <Glow size={340} />
+            {SCREENS[slide] != null ? (
+              visualH > 0 ? <PhoneMockup source={SCREENS[slide]!} height={Math.min(visualH - 40, 520)} /> : null
+            ) : (
+              <Animated.View entering={FadeInDown.duration(420).easing(EASE_OUT)} style={styles.visualInner}>
+                <PerksCard />
+              </Animated.View>
+            )}
           </View>
           <Animated.View entering={FadeInDown.duration(420).delay(80).easing(EASE_OUT)} style={styles.textBlock}>
             <Text style={styles.title}>{k(text.title)}</Text>
@@ -588,8 +437,17 @@ const makeStyles = (P: Palette) =>
 
     stage: { flex: 1 },
     slide: { flex: 1, paddingHorizontal: 20 },
-    visualWrap: { flex: 1, justifyContent: 'center' },
+    visualWrap: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     visualInner: { alignSelf: 'stretch' },
+    phoneShadow: {
+      shadowColor: '#000',
+      shadowOpacity: P.dark ? 0.6 : 0.28,
+      shadowRadius: 30,
+      shadowOffset: { width: 0, height: 22 },
+    },
+    phone: { padding: PHONE_BEZEL, backgroundColor: '#0B0D0C', overflow: 'hidden' },
+    phoneScreen: { flex: 1, overflow: 'hidden', backgroundColor: '#000' },
+    phoneEdge: { borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.14)' },
     textBlock: { alignItems: 'center', paddingBottom: 8 },
     title: {
       color: P.ink,

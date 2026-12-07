@@ -5509,6 +5509,12 @@
     "roleChair": "Chair",
     "rolePres": "President",
     "roleDir": "Director",
-    "roleOwner": "10% owner"
+    "roleOwner": "10% owner",
+    "feedT": "Every trade, the moment it is filed",
+    "feedS": "Buys and sells by insiders and members of Congress — in real time, with alerts on the people you follow",
+    "profT": "The portfolios that move the market",
+    "profS": "Politicians, CEOs and funds — every holding and every trade, with a live performance chart",
+    "newsT": "News that moves markets",
+    "newsS": "Breaking news and market updates, as they happen"
   }
 }

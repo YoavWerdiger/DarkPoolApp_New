@@ -1,4 +1,5 @@
 import { ROOT_DIR } from '../../lib/i18n/direction';
+import { GlassBackdrop, glassBg } from '../ui/GlassBackdrop';
 import { SendButton } from '../ui/SendButton';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
@@ -726,10 +727,11 @@ function MediaPreviewBody({
                 void HapticFeedback.impactLight();
                 onClose();
               }}
-              style={[styles.iconBtn, styles.themeBtn, { backgroundColor: tokens.colors.background.cardSolid }]}
+              style={[styles.iconBtn, styles.themeBtn, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
               accessibilityRole="button"
               accessibilityLabel={i18n.t('auto.components__chat__MediaPreviewModal.s3')}
             >
+              <GlassBackdrop radius={22} />
               <X size={22} color={tokens.colors.text.primary} strokeWidth={2} />
             </Pressable>
             {localFiles.length > 1 ? (
@@ -748,11 +750,12 @@ function MediaPreviewBody({
             {currentMedia.type === 'video' ? (
               <View style={styles.videoControlsRow}>
                 <TouchableOpacity
-                  style={[styles.videoPlayBtn, styles.themeBtn, { backgroundColor: tokens.colors.background.cardSolid }]}
+                  style={[styles.videoPlayBtn, styles.themeBtn, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
                   onPress={toggleVideoPlayPause}
                   accessibilityRole="button"
                   accessibilityLabel={videoPlaying ? i18n.t('auto.components__chat__MediaPreviewModal.s4') : i18n.t('auto.components__chat__MediaPreviewModal.s5')}
                 >
+                  <GlassBackdrop radius={22} />
                   <Ionicons name={videoPlaying ? 'pause' : 'play'} size={22} color={tokens.colors.text.primary} />
                 </TouchableOpacity>
                 <Text style={[styles.videoTimeText, { color: iconColor }]}>
@@ -876,10 +879,11 @@ function MediaPreviewBody({
                     void HapticFeedback.selection();
                     setTargetsSheetOpen(true);
                   }}
-                  style={[styles.targetChip, { backgroundColor: tokens.colors.background.cardSolid }]}
+                  style={[styles.targetChip, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
                   accessibilityRole="button"
                   accessibilityLabel={i18n.t('auto.components__chat__MediaPreviewModal.s8')}
                 >
+                  <GlassBackdrop />
                   <Text style={[styles.targetChipText, { color: tokens.colors.text.primary }]} numberOfLines={1}>
                     {extraGroupIds.length > 0
                       ? `${targetGroupName} +${extraGroupIds.length}`
@@ -967,6 +971,7 @@ const styles = StyleSheet.create({
   },
   themeBtn: {
     borderRadius: 22,
+    overflow: 'hidden',
   },
   counterText: {
     ...CHAT_TYPE.groupLabel,
@@ -1032,6 +1037,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 999,
+    overflow: 'hidden',
   },
   targetChipText: {
     fontSize: 15,

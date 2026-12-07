@@ -209,10 +209,12 @@ export default function DarkPoolSearchScreen() {
       StyleSheet.create({
         scroll: {
           direction: UI_DIR,
+          paddingTop: APP_LAYOUT.stackGapSmall,
           paddingBottom: bottomPad,
           paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
         },
-        searchField: { marginBottom: APP_LAYOUT.sectionGap },
+        // The search belongs to the list under it — closer to «Hot with insiders» than to the tabs above
+        searchField: { marginBottom: APP_LAYOUT.componentGap + 8 },
         section: {
           marginBottom: APP_LAYOUT.sectionGap,
         },

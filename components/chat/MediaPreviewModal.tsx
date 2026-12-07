@@ -1,4 +1,5 @@
 import { ROOT_DIR } from '../../lib/i18n/direction';
+import { SendButton } from '../ui/SendButton';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { legacyAlert } from '../../utils/appDialog';
@@ -885,14 +886,12 @@ function MediaPreviewBody({
                       : targetGroupName}
                   </Text>
                 </Pressable>
-                <Pressable
+                <SendButton
                   onPress={handleSend}
-                  style={[styles.sendBtn, { backgroundColor: tokens.colors.primary.main }]}
-                  accessibilityRole="button"
+                  iconSize={24}
+                  style={styles.sendBtn}
                   accessibilityLabel={i18n.t('auto.components__chat__MediaPreviewModal.s7')}
-                >
-                  <Ionicons name="arrow-up" size={24} color={M.text} />
-                </Pressable>
+                />
               </View>
             ) : null}
           </Animated.View>

@@ -1,0 +1,72 @@
+/**
+ * The one send button — every input that sends (chat, replies, comments, media caption, new post).
+ *
+ * iOS: green-tinted Liquid Glass (translucent tint, so it reads as glass), white icon.
+ * Android / no glass: a solid brand-green disc, white icon.
+ * Disabled (nothing to send): plain glass / neutral disc with a muted icon.
+ */
+import React from 'react';
+import { ActivityIndicator, StyleSheet, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useDesignTokens } from './DesignTokens';
+import { LiquidGlassView } from './liquidGlass';
+
+const PURE_WHITE = '#FFFFFF';
+
+export function SendButton({
+  onPress,
+  disabled = false,
+  busy = false,
+  size = 46,
+  icon = 'arrow-up',
+  iconSize,
+  accessibilityLabel,
+  style,
+}: {
+  onPress: () => void;
+  disabled?: boolean;
+  busy?: boolean;
+  size?: number;
+  icon?: keyof typeof Ionicons.glyphMap;
+  iconSize?: number;
+  accessibilityLabel?: string;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const tokens = useDesignTokens();
+  const active = !disabled;
+  const green = tokens.colors.primary.main as string;
+  const radius = size / 2;
+  const iconColor = active ? PURE_WHITE : tokens.colors.text.tertiary;
+  const fill = LiquidGlassView ? 'transparent' : active ? green : tokens.colors.background.tertiary;
+
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={disabled || busy}
+      activeOpacity={0.82}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={[{ width: size, height: size, borderRadius: radius }, style]}
+    >
+      <View style={[styles.face, { borderRadius: radius, backgroundColor: fill }]}>
+        {LiquidGlassView ? (
+          <LiquidGlassView
+            pointerEvents="none"
+            glassEffectStyle="regular"
+            tintColor={active ? `${green}99` : undefined}
+            style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
+          />
+        ) : null}
+        {busy ? (
+          <ActivityIndicator size="small" color={PURE_WHITE} />
+        ) : (
+          <Ionicons name={icon} size={iconSize ?? Math.round(size * 0.48)} color={iconColor} />
+        )}
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  face: { flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+});

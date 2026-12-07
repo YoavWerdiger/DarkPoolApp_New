@@ -1,4 +1,5 @@
 import { dirIcon } from '../../lib/i18n/direction';
+import { SendButton } from '../ui/SendButton';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -586,31 +587,17 @@ function MessageCommentsSheetBody({
               />
             </UICard>
           </View>
-          <TouchableOpacity
+          <SendButton
             onPress={() => {
               void submit();
             }}
             disabled={!canSubmit}
-            style={[
-              styles.sendBtn,
-              {
-                backgroundColor: canSubmit
-                  ? tokens.colors.primary.lightCta
-                  : tokens.colors.background.primary,
-              },
-            ]}
+            busy={busy}
+            size={44}
+            iconSize={20}
+            style={styles.sendBtn}
             accessibilityLabel={i18n.t('auto.components__chat__MessageCommentsSheet.s11')}
-          >
-            {busy ? (
-              <ActivityIndicator size="small" color={tokens.colors.text.inverse} />
-            ) : (
-              <Ionicons
-                name="arrow-up"
-                size={20}
-                color={canSubmit ? PURE_WHITE : tokens.colors.text.tertiary}
-              />
-            )}
-          </TouchableOpacity>
+          />
         </View>
       </ChatComposerDock>
       <InlineAppDialog

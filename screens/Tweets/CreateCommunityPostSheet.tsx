@@ -1,4 +1,5 @@
 import { UI_DIR, dirIcon } from '../../lib/i18n/direction';
+import { SendButton } from '../../components/ui/SendButton';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -322,32 +323,17 @@ function CreateCommunityPostSheetBody({
           </View>
 
           <View style={styles.headerSide}>
-            <TouchableOpacity
+            <SendButton
               onPress={() => {
                 void HapticFeedback.medium();
                 void submit();
               }}
               disabled={!canSubmit}
-              activeOpacity={0.85}
-              style={[styles.headerPublishBtn, !canSubmit && styles.headerPublishBtnDisabled]}
-              accessibilityRole="button"
+              busy={busy}
+              size={DAY_NAV_BUTTON_SIZE}
+              iconSize={22}
               accessibilityLabel={i18n.t('auto.screens__Tweets__CreateCommunityPostSheet.s4')}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              {busy ? (
-                <ActivityIndicator size="small" color={tokens.colors.text.inverse} />
-              ) : (
-                <Ionicons
-                  name="arrow-up"
-                  size={22}
-                  color={
-                    canSubmit
-                      ? tokens.colors.text.inverse
-                      : tokens.colors.text.tertiary
-                  }
-                />
-              )}
-            </TouchableOpacity>
+            />
           </View>
         </View>
 

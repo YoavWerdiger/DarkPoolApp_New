@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { SendButton } from '../ui/SendButton';
 import React, { useMemo } from 'react';
 import {
   View,
@@ -160,16 +161,13 @@ export default function ChatComposerBar({
       ) : (
         // סגנון סטטי (לא פונקציה) — css-interop מפיל לפעמים style כפונקציה ב-Pressable,
         // ואז הכפתור נשאר בלי רקע וגודל (רק אייקון דחוס)
-        <TouchableOpacity
-          onPress={onSend}
+        <SendButton
+          onPress={() => onSend?.()}
           disabled={sendDisabled}
-          activeOpacity={0.82}
+          iconSize={24}
           style={styles.sendButton}
-          accessibilityRole="button"
           accessibilityLabel={i18n.t('auto.components__chat__ChatComposerBar.s1')}
-        >
-          <Ionicons name="arrow-up" size={24} color={PURE_WHITE} />
-        </TouchableOpacity>
+        />
       )}
     </View>
     </ScrollView>
@@ -233,7 +231,6 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
       width: 46,
       height: 46,
       borderRadius: 23,
-      backgroundColor: tokens.colors.primary.main,
       justifyContent: 'center',
       alignItems: 'center',
       flexShrink: 0,

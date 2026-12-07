@@ -1,4 +1,5 @@
 import { dirIcon } from '../../lib/i18n/direction';
+import { SendButton } from '../../components/ui/SendButton';
 import { GlassBackdrop, glassBg } from '../../components/ui/GlassBackdrop';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
@@ -627,30 +628,17 @@ function PostRepliesSheetBody({
               />
             </UICard>
           </View>
-          <TouchableOpacity
+          <SendButton
             onPress={() => {
               void submit();
             }}
             disabled={!canSubmit}
-            style={[
-              styles.sendBtn,
-              {
-                backgroundColor: glassBg(canSubmit ? tokens.colors.primary.lightCta : tokens.colors.background.primary),
-              },
-            ]}
+            busy={busy}
+            size={44}
+            iconSize={20}
+            style={styles.sendBtn}
             accessibilityLabel={i18n.t('auto.screens__Tweets__PostRepliesSheet.s11')}
-          >
-            <GlassBackdrop tint={canSubmit ? String(tokens.colors.primary.lightCta) : undefined} />
-            {busy ? (
-              <ActivityIndicator size="small" color={tokens.colors.text.inverse} />
-            ) : (
-              <Ionicons
-                name="arrow-up"
-                size={20}
-                color={canSubmit ? PURE_WHITE : tokens.colors.text.tertiary}
-              />
-            )}
-          </TouchableOpacity>
+          />
         </View>
       </ChatComposerDock>
       <InlineAppDialog

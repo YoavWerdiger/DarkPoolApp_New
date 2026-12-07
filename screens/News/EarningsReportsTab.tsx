@@ -185,21 +185,6 @@ const EarningsReportCard: React.FC<{
       : typeof report.revenue_estimate_avg === 'number'
         ? report.revenue_estimate_avg
         : null;
-  const epsReported = report.actual != null && report.actual !== 0;
-  const epsSurprise: number | null =
-    report.percent ??
-    (epsReported && epsEstimate != null && epsEstimate !== 0
-      ? ((report.actual! - epsEstimate) / Math.abs(epsEstimate)) * 100
-      : null);
-  // One verdict line under the company — beat / miss / in line on EPS, the headline number of a report
-  const verdict: { label: string; color: string; icon: keyof typeof Ionicons.glyphMap } | null =
-    !verdictCaptions && epsReported && epsSurprise != null && Number.isFinite(epsSurprise)
-      ? Math.abs(epsSurprise) < 1
-        ? { label: i18n.t('auto.screens__News__EarningsReportsTab.vIn'), color: String(DesignTokens.colors.text.secondary), icon: 'remove' }
-        : epsSurprise > 0
-          ? { label: i18n.t('auto.screens__News__EarningsReportsTab.vBeat', { v0: `\u2066${Math.abs(epsSurprise).toFixed(1)}%\u2069` }), color: String(DesignTokens.colors.primary.main), icon: 'trending-up' }
-          : { label: i18n.t('auto.screens__News__EarningsReportsTab.vMiss', { v0: `\u2066${Math.abs(epsSurprise).toFixed(1)}%\u2069` }), color: String(DesignTokens.colors.danger.main), icon: 'trending-down' }
-      : null;
   return (
     <Pressable
       onPress={() => onPress(report)}
@@ -298,25 +283,6 @@ const EarningsReportCard: React.FC<{
           })()}
         </View>
 
-        {verdict ? (
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              marginTop: APP_LAYOUT.cardTitleToBodyGap,
-              height: 28,
-              paddingHorizontal: 12,
-              borderRadius: 14,
-              overflow: 'hidden',
-              backgroundColor: glassBg(`${verdict.color}26`),
-            }}
-          >
-            <GlassBackdrop radius={14} tint={`${verdict.color}33`} />
-            <Ionicons name={verdict.icon} size={14} color={verdict.color} />
-            <Text style={{ ...APP_TYPE.caption, fontWeight: '700', color: verdict.color }}>{verdict.label}</Text>
-          </View>
-        ) : null}
 
         {/* בלוק ערכים - EPS מימין, Revenue משמאל, בשורה אחת */}
         {hasEpsBlock || hasRevenueBlock ? (
@@ -1407,7 +1373,7 @@ export default function EarningsReportsTab({
             <View style={fabStyles.wrap} pointerEvents="box-none">
               <UIButton
                 title={i18n.t('auto.screens__News__EarningsReportsTab.s23')}
-                variant="secondary"
+                variant="primary"
                 icon="today-outline"
                 iconPosition="right"
                 onPress={goToToday}

@@ -3391,9 +3391,6 @@
     "s22": "Refresh data",
     "s23": "Back to today",
     "s24": "Scroll to top",
-    "vBeat": "Beat estimates by {{v0}}",
-    "vMiss": "Missed estimates by {{v0}}",
-    "vIn": "In line with estimates",
     "vsEst": "Est. {{v0}}"
   },
   "screens__News__BreakingNewsTab": {

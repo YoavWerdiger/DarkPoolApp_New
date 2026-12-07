@@ -1077,7 +1077,7 @@ export default function EconomicCalendarTab({
         <View style={fabStyles.wrap} pointerEvents="box-none">
           <UIButton
             title={i18n.t('auto.screens__News__EconomicCalendarTab.s17')}
-            variant="secondary"
+            variant="primary"
             icon="today-outline"
             iconPosition="right"
             onPress={goToToday}

@@ -16,7 +16,7 @@ import { formatActiveSince } from '../../navigation/MainTabs';
 import { useAuth } from '../../context/AuthContext';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { APP_LAYOUT } from '../../components/ui/appLayout';
-import { GlassBackdrop, glassBg } from '../../components/ui/GlassBackdrop';
+import { GlassBackdrop, glassBg, glassTintFor } from '../../components/ui/GlassBackdrop';
 import { appPhysicalRightText } from '../../components/ui/appType';
 import { UserNameRow, badgeSizeForLineHeight } from '../../components/ui/badges/UserBadges';
 import { HapticFeedback } from '../../utils/hapticFeedback';
@@ -78,11 +78,13 @@ export default function AppMenuScreen() {
     >
       <TouchableOpacity
         onPress={() => go('Profile', { screen: 'ProfileMain' })}
-        style={styles.profileCard}
+        style={[styles.profileCard, { backgroundColor: glassBg(tokens.colors.background.cardSolid), overflow: 'hidden' }]}
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={i18n.t('drawer.menuProfile')}
       >
+        {/* glass in the card's own colour — same material as the tool tiles */}
+        <GlassBackdrop radius={20} tint={glassTintFor(tokens.colors.background.cardSolid)} />
         {user?.profile_picture ? (
           <Image source={{ uri: user.profile_picture }} style={styles.avatar} contentFit="cover" />
         ) : (
@@ -113,8 +115,8 @@ export default function AppMenuScreen() {
             accessibilityRole="button"
             accessibilityLabel={t.label}
           >
-            <View style={[styles.tileCircle, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}>
-              <GlassBackdrop />
+            <View style={[styles.tileCircle, { backgroundColor: glassBg(tokens.colors.background.cardSolid), overflow: 'hidden' }]}>
+              <GlassBackdrop tint={glassTintFor(tokens.colors.background.cardSolid)} />
               {t.feather ? (
                 <Feather name={t.icon as never} size={24} color={tokens.colors.text.primary} />
               ) : (

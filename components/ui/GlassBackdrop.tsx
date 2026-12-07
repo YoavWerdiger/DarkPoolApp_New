@@ -67,6 +67,8 @@ export function glassTintFor(color: ColorValue): string {
     const min = Math.min(r, g, b);
     const neutral = max - min < 24;
     const luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    // a light neutral (white card / light grey) on a light page: denser, or it disappears into the canvas
+    if (neutral && luma > 0.82) return withAlpha(color, 0.85) as string;
     if (neutral && luma < 0.35) {
       // the surface's own grey, lifted a little — a dark tint on a dark page disappeared, pure white was too bright
       const lift = (v: number) => Math.round(v + (255 - v) * DARK_SURFACE_LIFT);

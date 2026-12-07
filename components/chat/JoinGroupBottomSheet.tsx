@@ -162,7 +162,7 @@ export default function JoinGroupBottomSheet({
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      marginTop: 8,
+      marginTop: 4,
       paddingHorizontal: 12,
       paddingVertical: 5,
       borderRadius: 999,

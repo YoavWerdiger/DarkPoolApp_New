@@ -963,6 +963,11 @@ export default function ChatGroupsListScreen() {
     setSearchSheetVisible(false);
     if (!group.is_member) {
       void HapticFeedback.selection();
+      // Premium-locked: straight to the Premium page (no join sheet in between)
+      if (isPremiumLockedGroup(group)) {
+        (navigation as any).navigate('Profile', { screen: 'PremiumIntro' });
+        return;
+      }
       setJoinGroupSheet({ visible: true, group });
       return;
     }
@@ -971,12 +976,16 @@ export default function ChatGroupsListScreen() {
     void HapticFeedback.impactLight();
     prepareChatOpen(group);
     (navigation as any).navigate('ChatGroup', chatGroupOpenParams(group));
-  }, [prepareChatOpen, navigation]);
+  }, [prepareChatOpen, navigation, isPremiumLockedGroup]);
 
   const openJoinSheet = useCallback((group: GroupWithMembership) => {
     void HapticFeedback.selection();
+    if (isPremiumLockedGroup(group)) {
+      (navigation as any).navigate('Profile', { screen: 'PremiumIntro' });
+      return;
+    }
     setJoinGroupSheet({ visible: true, group });
-  }, []);
+  }, [isPremiumLockedGroup, navigation]);
 
   const closeSearchSheet = useCallback(() => {
     setSearchSheetVisible(false);

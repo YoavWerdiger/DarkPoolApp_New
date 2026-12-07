@@ -84,8 +84,6 @@ function usePremiumTheme() {
 }
 
 const SLIDE_MS = 3200;
-/** Height of the plan card on the last shot (5 rows × 40 + padding) — the arc is fitted above it */
-const PERKS_CARD_H = 5 * 40 + 36;
 const PHONE_RADIUS = 46;
 const PHONE_BEZEL = 7;
 /** Where the camera pushes in on each screen (fraction of the screen, 0–1) — the interesting part */
@@ -279,7 +277,7 @@ function ArcPhone({
  * turning smoothly to the next phone (no image swaps, no flips — nothing blinks). On the last shot the
  * camera pulls back to show the whole arc, which keeps turning slowly behind the plan card.
  */
-function FilmArc({ height, index, stageH }: { height: number; index: number; stageH: number }) {
+function FilmArc({ height, index }: { height: number; index: number }) {
   const reduceMotion = useReducedMotion();
   const screenH = height - PHONE_BEZEL * 2;
   const width = screenH / SCREEN_RATIO + PHONE_BEZEL * 2;
@@ -296,9 +294,8 @@ function FilmArc({ height, index, stageH }: { height: number; index: number; sta
     const settle = Easing.bezier(0.23, 1, 0.32, 1);
     if (reduceMotion) {
       pos.set(Math.min(index, SCREEN_KEYS.length - 1));
-      const arcSpace = Math.max(120, stageH - PERKS_CARD_H - 12);
-      zoom.set(last ? Math.min(0.62, arcSpace / height) : 1);
-      lift.set(last ? arcSpace / 2 - stageH / 2 : 0);
+      zoom.set(last ? 0.82 : 1);
+      lift.set(0);
       op.set(1);
       return;
     }
@@ -310,11 +307,9 @@ function FilmArc({ height, index, stageH }: { height: number; index: number; sta
       return;
     }
     if (last) {
-      // pull back so the whole arc fits in the space above the plan card (never behind it), and keep turning
-      const arcSpace = Math.max(120, stageH - PERKS_CARD_H - 12);
-      const z = Math.min(0.62, arcSpace / height);
-      zoom.set(withTiming(z, { duration: 700, easing: ease }));
-      lift.set(withTiming(arcSpace / 2 - stageH / 2, { duration: 700, easing: ease }));
+      // pull back a little and keep turning — the headline under it is the whole message
+      zoom.set(withTiming(0.82, { duration: 700, easing: ease }));
+      lift.set(withTiming(0, { duration: 700, easing: ease }));
       pos.set(withSequence(withTiming(SCREEN_KEYS.length - 1.5, { duration: 700, easing: ease }), withTiming(SCREEN_KEYS.length / 2 - 1, { duration: 3800, easing: Easing.inOut(Easing.sin) })));
       return;
     }
@@ -337,27 +332,6 @@ function FilmArc({ height, index, stageH }: { height: number; index: number; sta
 }
 
 /** The last slide — everything the plan includes */
-function PerksCard() {
-  const { P, styles } = usePremiumTheme();
-  return (
-    <Glass radius={28} style={styles.visualCard}>
-      {(['b1', 'b2', 'b3', 'b4', 'b5'] as const).map((key, i, arr) => (
-        <View
-          key={key}
-          style={[styles.perkRow, i < arr.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: P.hair }]}
-        >
-          <View style={[styles.perkCheck, { backgroundColor: P.greenSoft }]}>
-            <Ionicons name="checkmark" size={14} color={P.green} />
-          </View>
-          <Text style={styles.perkText} numberOfLines={1}>
-            {k(key)}
-          </Text>
-        </View>
-      ))}
-    </Glass>
-  );
-}
-
 export default function PremiumIntroScreen() {
   const { P, styles } = usePremiumTheme();
   const navigation = useNavigation<any>();
@@ -429,23 +403,14 @@ export default function PremiumIntroScreen() {
           <View style={styles.visualWrap} onLayout={(e) => setVisualH(e.nativeEvent.layout.height)}>
             {visualH > 0 ? (
               <>
-                <FilmArc height={Math.min(visualH - 40, 520)} index={index} stageH={visualH} />
-                {slide === 'all' ? (
-                  <Animated.View
-                    entering={FadeInDown.duration(560).delay(350).easing(EASE_OUT)}
-                    exiting={FadeOut.duration(200)}
-                    style={styles.perksOverlay}
-                  >
-                    <PerksCard />
-                  </Animated.View>
-                ) : null}
+                <FilmArc height={Math.min(visualH - 40, 520)} index={index} />
               </>
             ) : null}
           </View>
           {/* Caption — changes with the shot */}
           <Animated.View key={slide} entering={FadeInDown.duration(480).easing(EASE_OUT)} exiting={FadeOut.duration(180)} style={styles.textBlock}>
             <Text style={styles.title}>{k(text.title)}</Text>
-            <Text style={styles.subtitle}>{k(text.sub)}</Text>
+            {k(text.sub) ? <Text style={styles.subtitle}>{k(text.sub)}</Text> : null}
           </Animated.View>
         </View>
       </View>
@@ -475,7 +440,6 @@ const makeStyles = (P: Palette) =>
     slide: { flex: 1, paddingHorizontal: 20 },
     visualWrap: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     visualInner: { alignSelf: 'stretch' },
-    perksOverlay: { position: 'absolute', left: 0, right: 0, bottom: 0 },
     phoneShadow: {
       shadowColor: '#000',
       // a soft contact shadow — on a light page a big dark halo read as a grey box around the phone
@@ -509,7 +473,6 @@ const makeStyles = (P: Palette) =>
     introVisual: { height: 300, alignItems: 'center', justifyContent: 'center' },
     introMark: { width: 150, height: 150 * (158 / 215) },
 
-    visualCard: { paddingHorizontal: 18, paddingVertical: 18, gap: 0 },
     cardHead: { flexDirection: ROW, alignItems: 'center', gap: 6 },
     cardHeadText: { flexShrink: 1, color: P.ink2, fontSize: 13, lineHeight: 18, fontWeight: '600', writingDirection: TEXT_DIR },
     liveRow: {
@@ -556,9 +519,6 @@ const makeStyles = (P: Palette) =>
     bars: { flexDirection: ROW, alignItems: 'flex-end', gap: 6, height: 64 },
     bar: { flex: 1, borderRadius: 3 },
 
-    perkRow: { flexDirection: ROW, alignItems: 'center', gap: 12, height: 40 },
-    perkCheck: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-    perkText: { flex: 1, color: P.ink, fontSize: 16, lineHeight: 21, textAlign: TEXT_START, writingDirection: TEXT_DIR },
 
     bottom: { paddingHorizontal: 20, paddingTop: 12 },
     priceLine: {

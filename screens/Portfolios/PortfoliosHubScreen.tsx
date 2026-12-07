@@ -149,7 +149,7 @@ export default function PortfoliosHubScreen() {
             onMenuPress={openMainDrawer}
             inRtlTree
             sectionContainerStyle={JOURNAL_HEADER_SECTION_STYLE}
-            section={<PortfolioSwitcherSkeleton />}
+            section={<View style={{ direction: 'ltr', minHeight: 40, justifyContent: 'center', alignItems: 'flex-end' }}><PortfolioSwitcherSkeleton compact /></View>}
           />
           <JournalSkeleton />
         </SafeAreaView>

@@ -1,4 +1,6 @@
 import { ROOT_DIR, UI_DIR } from '../../../lib/i18n/direction';
+import { GlassBackdrop, glassBg } from '../../../components/ui/GlassBackdrop';
+import { chromeSurfaceFill } from '../../../components/ui/chromeControl';
 import i18n from '../../../lib/i18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -58,6 +60,8 @@ interface Props {
   onActivePress?: (id: string) => void;
   /** ממורכז עם שברון בעיגול — ברור שזה בורר (יומן המסחר, QA 9.1) */
   centered?: boolean;
+  /** A small glass pill (name + chevron) under the page title — not a second big heading */
+  compact?: boolean;
 }
 
 /**
@@ -65,8 +69,16 @@ interface Props {
  * אותה שפת תנועה כמו BottomSheet — רק בכיוון ההפוך. נסגר בלחיצה על הרקע או בבחירה.
  */
 /** שם התיק בזמן שרשימת התיקים נטענת — אותו עוגן ואותו גובה (screenTitle + שברון) */
-export function PortfolioSwitcherSkeleton({ centered = false }: { centered?: boolean } = {}) {
+export function PortfolioSwitcherSkeleton({ centered = false, compact = false }: { centered?: boolean; compact?: boolean } = {}) {
   const tokens = useDesignTokens();
+  if (compact) {
+    // same footprint as the compact pill — no jump when the list arrives
+    return (
+      <View style={[styles.anchorWrap, { alignItems: 'flex-end' }]} pointerEvents="none">
+        <SkeletonBox width={110} height={36} borderRadius={18} />
+      </View>
+    );
+  }
   return (
     <View style={[styles.anchorWrap, centered && styles.anchorWrapCentered]} pointerEvents="none">
       <View style={styles.anchor}>
@@ -88,6 +100,7 @@ export function PortfolioSwitcher({
   createLabel = i18n.t('auto.screens__Portfolios__components__PortfolioSwitcher.s2'),
   onActivePress,
   centered = false,
+  compact = false,
 }: Props) {
   const tokens = useDesignTokens();
   const insets = useSafeAreaInsets();
@@ -146,17 +159,23 @@ export function PortfolioSwitcher({
         <Pressable
           onPress={show}
           hitSlop={8}
-          style={styles.anchor}
+          style={[
+            styles.anchor,
+            compact && [styles.compactPill, { backgroundColor: glassBg(chromeSurfaceFill(tokens)) }],
+          ]}
           accessibilityRole="button"
           accessibilityLabel={i18n.t('auto.screens__Portfolios__components__PortfolioSwitcher.s3', { v0: selected?.name ?? '' })}
         >
+          {compact ? <GlassBackdrop radius={18} /> : null}
           <Text
-            style={[styles.anchorTitle, { color: tokens.colors.text.primary }]}
+            style={[compact ? styles.compactTitle : styles.anchorTitle, { color: tokens.colors.text.primary }]}
             numberOfLines={1}
           >
             {selected?.name ?? ''}
           </Text>
-          {centered ? (
+          {compact ? (
+            <Ionicons name="chevron-down" size={15} color={tokens.colors.text.secondary} />
+          ) : centered ? (
             <View style={[styles.chevronChip, { backgroundColor: tokens.colors.background.tertiary }]}>
               <Ionicons name="chevron-down" size={16} color={tokens.colors.text.primary} />
             </View>
@@ -270,6 +289,20 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  compactPill: {
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    overflow: 'hidden',
+    alignSelf: 'flex-end',
+  },
+  compactTitle: {
+    ...appPhysicalRightText,
+    fontSize: 15,
+    fontWeight: '600',
+    lineHeight: 20,
+    flexShrink: 1,
   },
   anchor: {
     flexDirection: 'row-reverse',

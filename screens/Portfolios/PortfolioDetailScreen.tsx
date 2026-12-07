@@ -287,6 +287,12 @@ export default function PortfolioDetailScreen({ embedded }: { embedded?: Portfol
           direction: 'ltr',
           minHeight: 40,
           justifyContent: 'center',
+          alignItems: 'flex-end',
+        },
+        headerActions: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: APP_LAYOUT.stackGapSmall,
         },
         journalSwitcherCenter: {
           alignItems: 'flex-end',
@@ -366,6 +372,7 @@ export default function PortfolioDetailScreen({ embedded }: { embedded?: Portfol
     </DayNavBlurButton>
   ) : undefined;
 
+  const PURE_WHITE_ADD = '#FFFFFF';
   const embeddedHeader = embedded ? (
     <MainDrawerScreenHeader
       title={i18n.t('auto.screens__Portfolios__PortfolioDetailScreen.s4')}
@@ -373,36 +380,37 @@ export default function PortfolioDetailScreen({ embedded }: { embedded?: Portfol
       inRtlTree
       sectionContainerStyle={JOURNAL_HEADER_SECTION_STYLE}
       section={
-        // שם התיק מוצמד לימין מתחת לכותרת (כמו קודם), «פוזיציה חדשה +» משמאל מתחת ל-⋯ — במקום הכפתור הצף
+        // Portfolio switcher as a small pill under the title; «new position» sits with ⋯ in the title row
         <View style={styles.journalSectionRow}>
-          <View style={[styles.journalSwitcherCenter, canAddTransaction && !loading && styles.journalSwitcherInset]}>
-            <PortfolioSwitcher
-              portfolios={embedded.portfolios}
-              selectedId={embedded.portfolioId}
-              onSelect={embedded.onSelect}
-              onCreate={embedded.onCreate}
-            />
-          </View>
-          {canAddTransaction && !loading ? (
-            <TouchableOpacity
-              style={styles.addPositionPill}
-              onPress={() => {
-                void HapticFeedback.selection();
-                handleAddTransaction();
-              }}
-              activeOpacity={0.85}
-              accessibilityRole="button"
-              accessibilityLabel={i18n.t('auto.screens__Portfolios__PortfolioDetailScreen.s8')}
-            >
-              <Ionicons name="add" size={18} color={tokens.colors.text.inverse} />
-              <Text style={styles.addPositionText} numberOfLines={1}>
-                {i18n.t('auto.screens__Portfolios__PortfolioDetailScreen.s8')}
-              </Text>
-            </TouchableOpacity>
-          ) : null}
+          <PortfolioSwitcher
+            portfolios={embedded.portfolios}
+            selectedId={embedded.portfolioId}
+            onSelect={embedded.onSelect}
+            onCreate={embedded.onCreate}
+            compact
+          />
         </View>
       }
-      rightAccessory={loading ? undefined : moreAction}
+      rightAccessory={
+        loading ? undefined : (
+          <View style={styles.headerActions}>
+            {moreAction}
+            {canAddTransaction ? (
+              <DayNavBlurButton
+                onPress={() => {
+                  void HapticFeedback.selection();
+                  handleAddTransaction();
+                }}
+                size={DRAWER_MENU_BUTTON_SIZE}
+                style={{ backgroundColor: tokens.colors.primary.main }}
+                accessibilityLabel={i18n.t('auto.screens__Portfolios__PortfolioDetailScreen.s8')}
+              >
+                <Ionicons name="add" size={26} color={PURE_WHITE_ADD} />
+              </DayNavBlurButton>
+            ) : null}
+          </View>
+        )
+      }
     />
   ) : null;
 

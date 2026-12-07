@@ -4,6 +4,7 @@
  * בעברית / ערבית הטאב הראשון מימין; באנגלית (ממשק מראה) משמאל.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { GLASS_TINT_ALPHA, withAlpha } from './GlassBackdrop';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useDesignTokens } from './DesignTokens';
@@ -65,7 +66,7 @@ export function SegmentedTabs<K extends string>({
     >
       {/* iOS Liquid Glass, stage 3: the track is glass; the sliding highlight stays a solid capsule */}
       {LiquidGlassView ? (
-        <LiquidGlassView pointerEvents="none" glassEffectStyle="regular" style={[StyleSheet.absoluteFill, { borderRadius: 999 }]} />
+        <LiquidGlassView pointerEvents="none" glassEffectStyle="regular" tintColor={withAlpha(tokens.colors.background.tertiary, GLASS_TINT_ALPHA) as string} style={[StyleSheet.absoluteFill, { borderRadius: 999 }]} />
       ) : null}
       {/* שכבה פיזית (ltr): ה-x של onLayout תמיד משמאל */}
       <View style={styles.highlightLayer} pointerEvents="none">

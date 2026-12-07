@@ -1,4 +1,5 @@
 import React from 'react';
+import { GLASS_TINT_ALPHA, withAlpha } from './GlassBackdrop';
 import { View, Pressable, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { NavGlassSurface } from './NavGlassSurface';
 import type { NavGlassIntensity } from './navGlass';
@@ -100,11 +101,12 @@ export function DayNavBlurButton({
   // A brand-coloured button becomes tinted glass in its colour (Apple's prominent glass), not plain glass
   const liquid = !!LiquidGlassView;
   // Translucent tint (≈60%) — reads as coloured glass, not a solid disc; the white icon stays legible
+  // Neutral buttons: glass tinted in their own surface colour (card / chrome), not colourless
   const glassTint = keepSolid
     ? /^#[0-9a-f]{6}$/i.test(String(userBg))
       ? `${String(userBg)}99`
       : (userBg as string)
-    : undefined;
+    : (withAlpha(faceColor, GLASS_TINT_ALPHA) as string);
   if (!useGlass && !liquid) {
     const face: ViewStyle = {
       ...dim,

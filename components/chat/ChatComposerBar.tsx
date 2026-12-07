@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { GLASS_TINT_ALPHA, withAlpha } from '../ui/GlassBackdrop';
 import { SendButton } from '../ui/SendButton';
 import React, { useMemo } from 'react';
 import {
@@ -15,7 +16,7 @@ import { APP_TYPE } from '../ui/appType';
 import { Ionicons } from '@expo/vector-icons';
 import { LiquidGlassView } from '../ui/liquidGlass';
 import UICard from '../ui/UICard';
-import { CHROME_UICARD, chromeSurfaceCardStyle } from '../ui/chromeControl';
+import { CHROME_UICARD, chromeSurfaceCardStyle, chromeSurfaceFill } from '../ui/chromeControl';
 import { useDesignTokens } from '../ui/DesignTokens';
 import type { TextInputInstance } from 'react-native';
 
@@ -101,6 +102,7 @@ export default function ChatComposerBar({
         <LiquidGlassView
           glassEffectStyle="regular"
           isInteractive
+          tintColor={withAlpha(chromeSurfaceFill(tokens), GLASS_TINT_ALPHA) as string}
           style={[styles.pillOuter, pillStyle, { backgroundColor: 'transparent' }]}
         >
           <View style={styles.pillContent}>

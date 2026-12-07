@@ -1,4 +1,5 @@
 import React from 'react';
+import { GLASS_TINT_ALPHA, withAlpha } from './GlassBackdrop';
 import { Pressable, Text, View, ViewStyle, TextStyle } from 'react-native';
 import { ActivityIndicator } from './AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
@@ -275,7 +276,11 @@ const UIButton: React.FC<UIButtonProps> = ({
         <LiquidGlassView
           glassEffectStyle="regular"
           isInteractive
-          tintColor={variant === 'secondary' ? undefined : (variantStyles.container.backgroundColor as string | undefined)}
+          tintColor={
+            variant === 'secondary'
+              ? (withAlpha(variantStyles.container.backgroundColor ?? 'transparent', GLASS_TINT_ALPHA) as string)
+              : (variantStyles.container.backgroundColor as string | undefined)
+          }
           style={[faceStyle, { backgroundColor: 'transparent' }]}
         >
           {renderContent()}

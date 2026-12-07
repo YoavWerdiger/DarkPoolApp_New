@@ -3,6 +3,7 @@
  * גלולה בגובה 46, רקע cardSolid, זכוכית מגדלת בקצה, X לניקוי לידה כשיש טקסט, והטקסט מיושר לימין.
  */
 import React, { forwardRef } from 'react';
+import { GLASS_TINT_ALPHA, withAlpha } from './GlassBackdrop';
 import {
   ActivityIndicator,
   Pressable,
@@ -43,10 +44,12 @@ export const AppSearchField = forwardRef<any, AppSearchFieldProps>(function AppS
 ) {
   const tokens = useDesignTokens();
   // iOS Liquid Glass, stage 2: the pill is glass (same material as the tab bar); elsewhere the card colour
-  const Shell = (LiquidGlassView ?? View) as React.ComponentType<React.ComponentProps<typeof View> & { glassEffectStyle?: 'regular'; isInteractive?: boolean }>;
+  const Shell = (LiquidGlassView ?? View) as React.ComponentType<React.ComponentProps<typeof View> & { glassEffectStyle?: 'regular'; isInteractive?: boolean; tintColor?: string }>;
   return (
     <Shell
-      {...(LiquidGlassView ? { glassEffectStyle: 'regular' as const, isInteractive: true } : {})}
+      {...(LiquidGlassView
+        ? { glassEffectStyle: 'regular' as const, isInteractive: true, tintColor: withAlpha(tokens.colors.background.cardSolid, GLASS_TINT_ALPHA) as string }
+        : {})}
       style={[
         styles.shell,
         {

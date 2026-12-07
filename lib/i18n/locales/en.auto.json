@@ -5440,5 +5440,22 @@
     "traded": "Traded",
     "filed": "Disclosed",
     "delay": "Time to disclosure: {{v0}}"
+  },
+  "screens__Profile__PremiumIntroScreen": {
+    "title": "DarkPool Premium",
+    "sub": "The trading rooms, the Academy and the traders' tools — open to you",
+    "cta": "Choose a plan",
+    "foot": "Cancel anytime",
+    "close": "Close",
+    "roomLabel": "Trading room",
+    "roomMsg": "Going long — stop under yesterday's low",
+    "insLabel": "Insiders",
+    "insBuy": "Buy",
+    "insWho": "CEO · 1h ago",
+    "acaLabel": "Academy",
+    "acaCourse": "Reading market structure",
+    "acaLesson": "Lesson 4 of 12",
+    "jrnLabel": "Trading journal",
+    "jrnMonth": "This month"
   }
 }

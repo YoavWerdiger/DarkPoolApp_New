@@ -14,6 +14,7 @@ import InvoiceDocumentPreviewScreen from '../screens/Profile/InvoiceDocumentPrev
 import DeleteAccountScreen from '../screens/Profile/DeleteAccountScreen';
 import CreditCardCheckoutScreen from '../screens/Payment/CreditCardCheckoutScreen';
 import SubscriptionWelcomeScreen from '../screens/Profile/SubscriptionWelcomeScreen';
+import PremiumIntroScreen from '../screens/Profile/PremiumIntroScreen';
 import { useTheme } from '../context/ThemeContext';
 import { ChatSessionBackdrop } from '../components/chat/ChatSessionBackdrop';
 import { chatStackScreenListeners, createChatStackScreenOptions } from './chatStackTransition';
@@ -69,6 +70,12 @@ export default function ProfileStack() {
       <Stack.Screen name="LegalWebView" component={LegalWebViewWithShell} />
       <Stack.Screen name="InvoiceDocumentPreview" component={InvoiceDocumentPreviewWithShell} />
       <Stack.Screen name="DeleteAccount" component={DeleteAccountWithShell} />
+      {/* The cinematic Premium beat before the plans — always dark, fades in */}
+      <Stack.Screen
+        name="PremiumIntro"
+        component={PremiumIntroScreen}
+        options={{ animation: 'fade', contentStyle: { backgroundColor: '#050706' } }}
+      />
       <Stack.Screen name="SubscriptionPlans" component={SubscriptionPlansWithShell} />
       <Stack.Screen name="CreditCardCheckout" component={CreditCardCheckoutWithShell} />
       {/* בלי ChatSessionBackdrop — OnboardingLayout מספק רקע משלו (כמו "הכל מוכן!") */}

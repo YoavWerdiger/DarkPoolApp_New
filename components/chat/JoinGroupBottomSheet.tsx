@@ -1,7 +1,6 @@
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { IS_RTL_UI, ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
-import { appLocale } from '../../lib/i18n/locale';
 import React, { useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Platform, Dimensions } from 'react-native';
 import { Image } from 'expo-image';
@@ -161,18 +160,15 @@ export default function JoinGroupBottomSheet({
     premiumTag: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 6,
-      marginTop: 4,
-      paddingHorizontal: 12,
-      paddingVertical: 5,
-      borderRadius: 999,
-      backgroundColor: DesignTokens.colors.background.tertiary,
+      gap: 5,
+      marginTop: 2,
     },
+    // A quiet line, not a pill — the sheet's rows and button already say it's Premium
     premiumTagText: {
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: '600',
-      color: DesignTokens.colors.text.primary,
+      fontWeight: '500',
+      color: DesignTokens.colors.text.secondary,
     },
     // Rows straight on the sheet with hairline dividers — same list language as the story viewers sheet
     // One grouped card with dividers — the app's list language
@@ -282,32 +278,10 @@ export default function JoinGroupBottomSheet({
       {premiumLocked ? (
         <View style={styles.premiumTag}>
           <Text style={styles.premiumTagText}>{i18n.t('auto.components__chat__JoinGroupBottomSheet.p1')}</Text>
-          <Ionicons name="lock-closed" size={12} color={DesignTokens.colors.text.primary} />
+          <Ionicons name="lock-closed" size={11} color={DesignTokens.colors.text.secondary} />
         </View>
       ) : null}
 
-
-      {/* Members · messages — one quiet line instead of chips */}
-      {(group.members_count ?? 0) > 0 || (group.messages_count ?? 0) > 0 ? (
-        <Text style={styles.meta}>
-          {[
-            (group.members_count ?? 0) > 0
-              ? group.members_count === 1
-                ? i18n.t('auto.components__chat__JoinGroupBottomSheet.j8')
-                : i18n.t('auto.components__chat__JoinGroupBottomSheet.j1', {
-                    v0: (group.members_count ?? 0).toLocaleString(appLocale()),
-                  })
-              : null,
-            (group.messages_count ?? 0) > 0
-              ? i18n.t('auto.components__chat__JoinGroupBottomSheet.j2', {
-                  v0: (group.messages_count ?? 0).toLocaleString(appLocale()),
-                })
-              : null,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </Text>
-      ) : null}
 
       {group.description ? <Text style={styles.description}>{group.description}</Text> : null}
 

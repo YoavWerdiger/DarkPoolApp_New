@@ -1902,7 +1902,7 @@ export default function ChatGroupsListScreen() {
         premiumLocked={!!joinGroupSheet.group && isPremiumLockedGroup(joinGroupSheet.group)}
         onUpgrade={() => {
           setJoinGroupSheet({ visible: false, group: null });
-          (navigation as any).navigate('Profile', { screen: 'SubscriptionPlans' });
+          (navigation as any).navigate('Profile', { screen: 'PremiumIntro' });
         }}
       />
 

@@ -2627,7 +2627,16 @@ function ChatInputImpl({
           )}
         </UICard>
 
-        <View style={styles.sendBtnOuter}>
+        <View style={[styles.sendBtnOuter, LiquidGlassView ? { backgroundColor: 'transparent' } : null]}>
+          {/* Same green-tinted glass as the send button outside recording */}
+          {LiquidGlassView ? (
+            <LiquidGlassView
+              pointerEvents="none"
+              glassEffectStyle="regular"
+              tintColor={`${DesignTokens.colors.primary.main}99`}
+              style={[StyleSheet.absoluteFill, { borderRadius: 23 }]}
+            />
+          ) : null}
           {isVoicePreview ? (
             <Pressable
               unstable_pressDelay={0}
@@ -2654,7 +2663,7 @@ function ChatInputImpl({
               accessibilityRole="button"
               accessibilityLabel={i18n.t('auto.components__chat__ChatInput.s26')}
             >
-              <Ionicons name="checkmark" size={28} color={DesignTokens.colors.text.inverse} />
+              <Ionicons name="checkmark" size={28} color={LiquidGlassView ? PURE_WHITE : DesignTokens.colors.text.inverse} />
             </Pressable>
           )}
         </View>

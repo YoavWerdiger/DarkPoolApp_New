@@ -5610,5 +5610,22 @@
     "traded": "בוצע",
     "filed": "נחשף",
     "delay": "זמן עד הדיווח: {{v0}}"
+  },
+  "screens__Profile__PremiumIntroScreen": {
+    "title": "DarkPool Premium",
+    "sub": "חדרי המסחר, האקדמיה וכלי הסוחרים — פתוחים לך",
+    "cta": "לבחירת מסלול",
+    "foot": "אפשר לבטל בכל עת",
+    "close": "סגירה",
+    "roomLabel": "חדר מסחר",
+    "roomMsg": "נכנסים ללונג — סטופ מתחת לשפל של אתמול",
+    "insLabel": "אינסיידרים",
+    "insBuy": "רכישה",
+    "insWho": "מנכ״ל · לפני שעה",
+    "acaLabel": "האקדמיה",
+    "acaCourse": "ניתוח מבנה שוק",
+    "acaLesson": "שיעור 4 מתוך 12",
+    "jrnLabel": "יומן מסחר",
+    "jrnMonth": "החודש"
   }
 }

@@ -3,10 +3,47 @@ import {
   writeDailyClosesToDisk,
 } from '../../../lib/dailyClosesDiskCache';
 import { getHistoricalPrices } from '../../../services/portfolios/portfolioPriceFeed';
+import { supabase } from '../../../services/supabase';
 import type { CongressBasketPricePoint } from './investorHoldings';
 
 export const MAX_BASKET_TICKERS = 40;
 const CHUNK = 4;
+/** Shared server cache (market_daily_prices) is trusted for a day — the server refreshes it every 6h */
+const DB_FRESH_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Daily closes for a whole basket in one query from the shared cache — no edge-function call per ticker.
+ * Returns only tickers whose row is fresh and covers the range; the rest are fetched as before.
+ */
+async function readDailyClosesFromDb(
+  symbols: string[],
+  range: '1y' | '5y'
+): Promise<Record<string, CongressBasketPricePoint[]>> {
+  const out: Record<string, CongressBasketPricePoint[]> = {};
+  if (!symbols.length) return out;
+  try {
+    const { data, error } = await supabase
+      .from('market_daily_prices')
+      .select('ticker, series, fetched_at')
+      .in('ticker', symbols);
+    if (error || !data) return out;
+    const needFrom = Date.now() - (range === '5y' ? 4.8 : 0.95) * 365 * 86_400_000;
+    for (const row of data as { ticker: string; series: Record<string, number> | null; fetched_at: string | null }[]) {
+      const fetched = Date.parse(String(row.fetched_at ?? ''));
+      if (!row.series || !Number.isFinite(fetched) || Date.now() - fetched > DB_FRESH_MS) continue;
+      const points = Object.entries(row.series)
+        .map(([date, close]) => ({ date: date.slice(0, 10), close: Number(close), open: null }))
+        .filter((p) => Number.isFinite(p.close) && p.close > 0)
+        .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+      if (points.length < 2 || Date.parse(points[0].date) > needFrom) continue;
+      const cut = range === '1y' ? new Date(Date.now() - 366 * 86_400_000).toISOString().slice(0, 10) : '';
+      out[String(row.ticker).toUpperCase()] = cut ? points.filter((p) => p.date >= cut) : points;
+    }
+  } catch {
+    /* fall back to market-chart */
+  }
+  return out;
+}
 
 /**
  * מחירי close יומיים — Yahoo `getHistoricalPrices` (chart v8).
@@ -39,8 +76,16 @@ export async function fetchDailyClosesForTickers(
     })
   );
 
-  for (let i = 0; i < needFetch.length; i += CHUNK) {
-    const chunk = needFetch.slice(i, i + CHUNK);
+  // One query for everything not on disk — only what the shared cache lacks goes to market-chart
+  const fromDb = await readDailyClosesFromDb(needFetch, range);
+  for (const [sym, points] of Object.entries(fromDb)) {
+    out[sym] = points;
+    void writeDailyClosesToDisk(sym, range, points);
+  }
+  const stillMissing = needFetch.filter((sym) => !fromDb[sym]);
+
+  for (let i = 0; i < stillMissing.length; i += CHUNK) {
+    const chunk = stillMissing.slice(i, i + CHUNK);
     await Promise.all(
       chunk.map(async (sym) => {
         const points = await getHistoricalPrices(sym, range, { interval: '1d' });

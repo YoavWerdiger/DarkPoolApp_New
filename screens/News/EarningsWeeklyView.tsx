@@ -1,4 +1,5 @@
 import { AppSearchField } from '../../components/ui/AppSearchField';
+import { GlassBackdrop, glassBg } from '../../components/ui/GlassBackdrop';
 import { UI_DIR, dirIcon } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
@@ -334,9 +335,10 @@ const SubSectionHeader: React.FC<{
       <View
         style={[
           weekStyles.subHeaderPill,
-          { backgroundColor: c.background },
+          { backgroundColor: glassBg(c.background), overflow: 'hidden' },
         ]}
       >
+        <GlassBackdrop radius={16} tint={`${c.background}CC`} />
         <Icon size={14} color={c.icon} strokeWidth={2.2} />
         <Text style={[weekStyles.subHeaderText, { color: c.text, fontWeight: '600' }]}>
           {label}

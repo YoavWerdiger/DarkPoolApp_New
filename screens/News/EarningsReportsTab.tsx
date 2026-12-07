@@ -1,4 +1,5 @@
 import { ROOT_DIR, UI_DIR, dirIcon } from '../../lib/i18n/direction';
+import { GlassBackdrop, glassBg } from '../../components/ui/GlassBackdrop';
 import i18n from '../../lib/i18n';
 import { appLocale } from '../../lib/i18n/locale';
 import { legacyAlert } from '../../utils/appDialog';
@@ -241,11 +242,14 @@ const EarningsReportCard: React.FC<{
               <View style={{ 
                 flexDirection: 'row', 
                 alignItems: 'center',
-                backgroundColor: DesignTokens.colors.background.primary,
+                backgroundColor: glassBg(DesignTokens.colors.background.primary),
                 paddingHorizontal: 10,
                 height: 24,
                 borderRadius: DesignTokens.borderRadius.full,
+                overflow: 'hidden',
               }}>
+                {/* iOS Liquid Glass in the badge's own surface colour */}
+                <GlassBackdrop radius={12} />
                 <IconComponent 
                   size={11} 
                   color={timeInfo.color || DesignTokens.colors.primary.main} 
@@ -480,9 +484,12 @@ const SectionDivider: React.FC<{
           height: 32,
           paddingHorizontal: 14,
           borderRadius: DesignTokens.borderRadius.full,
-          backgroundColor: c.background,
+          backgroundColor: glassBg(c.background),
+          overflow: 'hidden',
         }}
       >
+        {/* Glass tinted in the session colour (yellow / blue) — white text stays legible */}
+        <GlassBackdrop radius={16} tint={`${c.background}CC`} />
         {Icon ? <Icon size={14} color={c.icon} strokeWidth={2.2} /> : null}
         <Text style={{ ...APP_TYPE.groupLabel, fontWeight: '600', color: c.text, textAlign: 'center' }}>
           {label}

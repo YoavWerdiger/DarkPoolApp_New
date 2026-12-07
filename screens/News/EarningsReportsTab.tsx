@@ -169,6 +169,37 @@ const EarningsReportCard: React.FC<{
     report.revenue_estimate != null ||
     report.revenue_estimate_avg != null ||
     report.revenue_actual != null;
+
+  // The estimate each result is measured against — shown under the result instead of «(תוצאה)»
+  const epsEstimate: number | null =
+    typeof report.estimate === 'number'
+      ? report.estimate
+      : typeof report.eps_estimate === 'number'
+        ? report.eps_estimate
+        : typeof report.eps_estimate === 'string' && report.eps_estimate.trim() !== '' && Number.isFinite(parseFloat(report.eps_estimate))
+          ? parseFloat(report.eps_estimate)
+          : null;
+  const revenueEstimate: number | null =
+    typeof report.revenue_estimate === 'number'
+      ? report.revenue_estimate
+      : typeof report.revenue_estimate_avg === 'number'
+        ? report.revenue_estimate_avg
+        : null;
+  const epsReported = report.actual != null && report.actual !== 0;
+  const epsSurprise: number | null =
+    report.percent ??
+    (epsReported && epsEstimate != null && epsEstimate !== 0
+      ? ((report.actual! - epsEstimate) / Math.abs(epsEstimate)) * 100
+      : null);
+  // One verdict line under the company — beat / miss / in line on EPS, the headline number of a report
+  const verdict: { label: string; color: string; icon: keyof typeof Ionicons.glyphMap } | null =
+    !verdictCaptions && epsReported && epsSurprise != null && Number.isFinite(epsSurprise)
+      ? Math.abs(epsSurprise) < 1
+        ? { label: i18n.t('auto.screens__News__EarningsReportsTab.vIn'), color: String(DesignTokens.colors.text.secondary), icon: 'remove' }
+        : epsSurprise > 0
+          ? { label: i18n.t('auto.screens__News__EarningsReportsTab.vBeat', { v0: `\u2066${Math.abs(epsSurprise).toFixed(1)}%\u2069` }), color: String(DesignTokens.colors.primary.main), icon: 'trending-up' }
+          : { label: i18n.t('auto.screens__News__EarningsReportsTab.vMiss', { v0: `\u2066${Math.abs(epsSurprise).toFixed(1)}%\u2069` }), color: String(DesignTokens.colors.danger.main), icon: 'trending-down' }
+      : null;
   return (
     <Pressable
       onPress={() => onPress(report)}
@@ -267,6 +298,26 @@ const EarningsReportCard: React.FC<{
           })()}
         </View>
 
+        {verdict ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              marginTop: APP_LAYOUT.cardTitleToBodyGap,
+              height: 28,
+              paddingHorizontal: 12,
+              borderRadius: 14,
+              overflow: 'hidden',
+              backgroundColor: glassBg(`${verdict.color}26`),
+            }}
+          >
+            <GlassBackdrop radius={14} tint={`${verdict.color}33`} />
+            <Ionicons name={verdict.icon} size={14} color={verdict.color} />
+            <Text style={{ ...APP_TYPE.caption, fontWeight: '700', color: verdict.color }}>{verdict.label}</Text>
+          </View>
+        ) : null}
+
         {/* בלוק ערכים - EPS מימין, Revenue משמאל, בשורה אחת */}
         {hasEpsBlock || hasRevenueBlock ? (
           <View style={{ marginTop: APP_LAYOUT.cardTitleToBodyGap, width: '100%' }}>
@@ -315,7 +366,7 @@ const EarningsReportCard: React.FC<{
                               textAlign: 'center',
                             }}
                           >
-                            {verdictCaptions ? verdictLabel(surprisePercent) : i18n.t('auto.screens__News__EarningsReportsTab.s7')}
+                            {verdictCaptions ? verdictLabel(surprisePercent) : revenueEstimate != null ? i18n.t('auto.screens__News__EarningsReportsTab.vsEst', { v0: formatRevenue(revenueEstimate) }) : i18n.t('auto.screens__News__EarningsReportsTab.s7')}
                           </Text>
                         </View>
                       );
@@ -380,7 +431,7 @@ const EarningsReportCard: React.FC<{
                               textAlign: 'center',
                             }}
                           >
-                            {verdictCaptions ? verdictLabel(surprisePercent) : i18n.t('auto.screens__News__EarningsReportsTab.s7')}
+                            {verdictCaptions ? verdictLabel(surprisePercent) : epsEstimate != null ? i18n.t('auto.screens__News__EarningsReportsTab.vsEst', { v0: `$${epsEstimate.toFixed(2)}` }) : i18n.t('auto.screens__News__EarningsReportsTab.s7')}
                           </Text>
                         </View>
                       );
@@ -1356,7 +1407,7 @@ export default function EarningsReportsTab({
             <View style={fabStyles.wrap} pointerEvents="box-none">
               <UIButton
                 title={i18n.t('auto.screens__News__EarningsReportsTab.s23')}
-                variant="primary"
+                variant="secondary"
                 icon="today-outline"
                 iconPosition="right"
                 onPress={goToToday}

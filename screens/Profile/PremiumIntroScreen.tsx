@@ -83,7 +83,7 @@ function usePremiumTheme() {
   return { P, styles };
 }
 
-const SLIDE_MS = 4200;
+const SLIDE_MS = 3200;
 const PHONE_RADIUS = 46;
 const PHONE_BEZEL = 7;
 /** Where the camera pushes in on each screen (fraction of the screen, 0–1) — the interesting part */
@@ -301,23 +301,23 @@ function FilmArc({ height, index }: { height: number; index: number }) {
     }
     if (first.current) {
       first.current = false;
-      op.set(withTiming(1, { duration: 500 }));
-      zoom.set(withTiming(1, { duration: 1000, easing: settle }));
-      lift.set(withTiming(0, { duration: 1000, easing: settle }));
+      op.set(withTiming(1, { duration: 350 }));
+      zoom.set(withTiming(1, { duration: 650, easing: settle }));
+      lift.set(withTiming(0, { duration: 650, easing: settle }));
       return;
     }
     if (last) {
       // pull back — the whole arc in view — and keep turning slowly
-      zoom.set(withTiming(0.62, { duration: 1100, easing: ease }));
-      lift.set(withTiming(-height * 0.16, { duration: 1100, easing: ease }));
-      pos.set(withSequence(withTiming(SCREEN_KEYS.length - 1.5, { duration: 1100, easing: ease }), withTiming(SCREEN_KEYS.length / 2 - 1, { duration: 6000, easing: Easing.inOut(Easing.sin) })));
+      zoom.set(withTiming(0.62, { duration: 700, easing: ease }));
+      lift.set(withTiming(-height * 0.16, { duration: 700, easing: ease }));
+      pos.set(withSequence(withTiming(SCREEN_KEYS.length - 1.5, { duration: 700, easing: ease }), withTiming(SCREEN_KEYS.length / 2 - 1, { duration: 3800, easing: Easing.inOut(Easing.sin) })));
       return;
     }
     // a cut = the arc turns to the next phone; looping back to the start turns the whole way round
     const backToStart = index === 0;
-    zoom.set(withTiming(1, { duration: 900, easing: ease }));
-    lift.set(withTiming(0, { duration: 900, easing: ease }));
-    pos.set(withTiming(index, { duration: backToStart ? 1400 : 900, easing: ease }));
+    zoom.set(withTiming(1, { duration: 550, easing: ease }));
+    lift.set(withTiming(0, { duration: 550, easing: ease }));
+    pos.set(withTiming(index, { duration: backToStart ? 900 : 550, easing: ease }));
   }, [index]);
 
   const stage = useAnimatedStyle(() => ({ opacity: op.get(), transform: [{ translateY: lift.get() }] }));
@@ -365,7 +365,7 @@ export default function PremiumIntroScreen() {
   // Plays like a video: every shot runs on its own and the film loops after the last one
   useEffect(() => {
     const last = index === SLIDES.length - 1;
-    const t = setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), last ? 7000 : SLIDE_MS);
+    const t = setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), last ? 5000 : SLIDE_MS);
     return () => clearTimeout(t);
   }, [index]);
 

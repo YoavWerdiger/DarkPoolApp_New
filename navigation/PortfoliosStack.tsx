@@ -1,4 +1,5 @@
 import React from 'react';
+import { PUSH_ANIMATION } from './chatStackTransition';
 import { useDesignTokens } from '../components/ui/DesignTokens';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import PortfoliosHubScreen from '../screens/Portfolios/PortfoliosHubScreen';
@@ -46,12 +47,12 @@ export default function PortfoliosStack() {
       <Stack.Screen
         name="CreatePortfolio"
         component={CreatePortfolioScreen}
-        options={{ animation: 'slide_from_right' }}
+        options={{ animation: PUSH_ANIMATION }}
       />
       <Stack.Screen
         name="PortfolioDetail"
         component={PortfolioDetailScreen}
-        options={{ animation: 'slide_from_right' }}
+        options={{ animation: PUSH_ANIMATION }}
       />
       <Stack.Screen
         name="AddTransaction"
@@ -66,17 +67,17 @@ export default function PortfoliosStack() {
       <Stack.Screen
         name="ImportTransactions"
         component={ImportTransactionsScreen}
-        options={{ animation: 'slide_from_right' }}
+        options={{ animation: PUSH_ANIMATION }}
       />
       <Stack.Screen
         name="ConnectBroker"
         component={ConnectBrokerScreen}
-        options={{ animation: 'slide_from_right' }}
+        options={{ animation: PUSH_ANIMATION }}
       />
       <Stack.Screen
         name="SelectBrokerAccount"
         component={SelectBrokerAccountScreen}
-        options={{ animation: 'slide_from_right' }}
+        options={{ animation: PUSH_ANIMATION }}
       />
     </Stack.Navigator>
   );

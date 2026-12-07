@@ -15,8 +15,17 @@ import { SoftUI } from '../components/ui/softUiPalette';
  * iOS: ה-push המובנה (~350ms). Android: ios_from_right — אנימציה מובנית של react-native-screens
  * שמחקה את iOS (אותו כיוון וקצב), במקום slide_from_right שמזיז את שני המסכים ב-400ms ומרגיש איטי.
  */
-export const CHAT_STACK_ANIMATION = (Platform.OS === 'android' ? 'ios_from_right' : 'slide_from_right') as
+export const CHAT_STACK_ANIMATION = (Platform.OS === 'android' ? 'ios_from_right' : 'slide_from_left') as
   | 'ios_from_right'
+  | 'slide_from_left';
+
+/**
+ * The app runs with forceRTL, and iOS mirrors the stack push under RTL: «slide_from_right» came in from the
+ * left and left toward the left — against the back swipe. «slide_from_left» mirrored = in from the right,
+ * out to the right, with the swipe (same as the auth stack). Android keeps its own.
+ */
+export const PUSH_ANIMATION = (Platform.OS === 'ios' ? 'slide_from_left' : 'slide_from_right') as
+  | 'slide_from_left'
   | 'slide_from_right';
 
 /** משך המערכת בפועל — לא מועבר כ-animationDuration. */

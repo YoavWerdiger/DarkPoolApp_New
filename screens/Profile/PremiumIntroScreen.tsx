@@ -100,7 +100,7 @@ const FOCUS: Partial<Record<SlideKey, { fx: number; fy: number }>> = {
   news: { fx: 0.5, fy: 0.4 },
 };
 /** How far the push-in goes by the end of a shot — it only points at the detail */
-const PUSH_IN = 0.08;
+const PUSH_IN = 0; // the phone stays still between flips — the flip is the only move
 /** The cut: a horizontal flip; the screen swaps while the phone is edge-on */
 const FLIP_HALF_MS = 340;
 const FLIP_EASE_IN = Easing.bezier(0.55, 0, 0.75, 0.2);
@@ -461,7 +461,6 @@ export default function PremiumIntroScreen() {
 
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
         <View style={styles.topRow}>
-          <Text style={styles.brandText}>DarkPool Premium</Text>
           <Pressable onPress={close} hitSlop={8} accessibilityRole="button" accessibilityLabel={k('close')}>
             <Glass radius={20} style={styles.closeInner}>
               <Ionicons name="close" size={20} color={P.ink} />
@@ -516,8 +515,7 @@ const makeStyles = (P: Palette) =>
     progressRow: { flexDirection: ROW, gap: 4 },
     progressTrack: { flex: 1, height: 3, borderRadius: 2, overflow: 'hidden' },
     progressFill: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2 },
-    topRow: { flexDirection: ROW, alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
-    brandText: { color: P.ink, fontSize: 15, lineHeight: 20, fontWeight: '700' },
+    topRow: { flexDirection: ROW, alignItems: 'center', justifyContent: 'flex-end', marginTop: 4 },
     closeInner: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 
     stage: { flex: 1 },

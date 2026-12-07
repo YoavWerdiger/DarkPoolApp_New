@@ -1,9 +1,9 @@
 /**
  * Premium intro — the cinematic beat between «Join Premium» and the plans page.
  *
- * Always dark (a stage, whatever the theme). The hero is a collage of real product moments in Liquid Glass —
+ * Always dark (a stage, whatever the theme). The hero is a neat 2×2 of real product moments in Liquid Glass —
  * a live trading-room message, an insider buy, an Academy lesson, the trading journal — dealt in over the
- * big bull & bear mark, then drifting slowly. Title and button rise in after.
+ * big bull & bear mark. Then the title, what Premium includes, the starting price and the button.
  * The CTA replaces this screen with SubscriptionPlans, so back from the plans returns to where the user was.
  */
 import i18n from '../../lib/i18n';
@@ -32,6 +32,7 @@ import { LiquidGlassView } from '../../components/ui/liquidGlass';
 import { IS_RTL_UI, ROOT_DIR } from '../../lib/i18n/direction';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { HapticFeedback } from '../../utils/hapticFeedback';
+import { SUBSCRIPTION_PLANS } from '../../services/paymentService';
 
 const MARK = require('../../assets/branding/darkpool-mark-bullbear.png');
 
@@ -46,29 +47,39 @@ const RED = '#FF5A5F';
 
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
-const HERO_H = 380;
 const CARD_GAP = 12;
+const CARD_H = 136;
+const HERO_H = CARD_H * 2 + CARD_GAP;
+
+/** Cheapest monthly equivalent across the paid plans (yearly ₪1,620 → ₪135 a month) */
+const FROM_PER_MONTH = Math.round(
+  Math.min(
+    SUBSCRIPTION_PLANS.monthly.price,
+    SUBSCRIPTION_PLANS.quarterly.price / 3,
+    SUBSCRIPTION_PLANS.yearly.price / 12,
+  ),
+);
 const TEXT_START: 'left' | 'right' = IS_RTL_UI ? 'right' : 'left';
 const ROW = IS_RTL_UI ? 'row-reverse' : 'row';
 
 const k = (key: string) => i18n.t(`auto.screens__Profile__PremiumIntroScreen.${key}`);
 
-// The collage: four cards in two staggered columns — no overlap (glass on glass turns milky)
+// The hero: a 2×2 grid, reading order starts on the reading side — no overlap (glass on glass turns milky)
 type CardKey = 'room' | 'insider' | 'academy' | 'journal';
-const COLLAGE: Array<{ key: CardKey; side: 'left' | 'right'; top: number; rotate: number; amp: number }> = [
-  { key: 'room', side: 'right', top: 8, rotate: 2.5, amp: 5 },
-  { key: 'insider', side: 'left', top: 34, rotate: -3, amp: -6 },
-  { key: 'academy', side: 'right', top: 196, rotate: -2, amp: -5 },
-  { key: 'journal', side: 'left', top: 218, rotate: 3, amp: 6 },
+const GRID: Array<{ key: CardKey; col: 0 | 1; row: 0 | 1 }> = [
+  { key: 'room', col: 0, row: 0 },
+  { key: 'insider', col: 1, row: 0 },
+  { key: 'academy', col: 0, row: 1 },
+  { key: 'journal', col: 1, row: 1 },
 ];
 
-const deal = (i: number, rotate: number) =>
+const deal = (i: number) =>
   new Keyframe({
-    0: { opacity: 0, transform: [{ translateY: 46 }, { rotate: '0deg' }, { scale: 0.9 }] },
-    100: { opacity: 1, transform: [{ translateY: 0 }, { rotate: `${rotate}deg` }, { scale: 1 }], easing: EASE_OUT },
+    0: { opacity: 0, transform: [{ translateY: 28 }, { scale: 0.94 }] },
+    100: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }], easing: EASE_OUT },
   })
-    .duration(640)
-    .delay(260 + i * 130);
+    .duration(560)
+    .delay(220 + i * 110);
 
 function Glass({ radius, children, style }: { radius: number; children?: React.ReactNode; style?: object }) {
   return (
@@ -182,16 +193,19 @@ function CardBody({ which }: { which: CardKey }) {
   );
 }
 
-function CollageCard({ index, width, drift }: { index: number; width: number; drift: SharedValue<number> }) {
-  const c = COLLAGE[index];
-  const float = useAnimatedStyle(() => ({ transform: [{ translateY: c.amp * (drift.get() * 2 - 1) }] }));
+function GridCard({ index, width }: { index: number; width: number }) {
+  const c = GRID[index];
+  // col 0 = the reading-start side (right in Hebrew)
+  const startSide = IS_RTL_UI ? 'right' : 'left';
+  const offset = c.col === 0 ? 0 : width + CARD_GAP;
   return (
-    <Animated.View style={[styles.cardSlot, { top: c.top, width }, c.side === 'left' ? { left: 18 } : { right: 18 }, float]}>
-      <Animated.View entering={deal(index, c.rotate)}>
-        <Glass radius={22} style={styles.card}>
-          <CardBody which={c.key} />
-        </Glass>
-      </Animated.View>
+    <Animated.View
+      entering={deal(index)}
+      style={[styles.cardSlot, { top: c.row * (CARD_H + CARD_GAP), width, height: CARD_H, [startSide]: offset }]}
+    >
+      <Glass radius={22} style={styles.card}>
+        <CardBody which={c.key} />
+      </Glass>
     </Animated.View>
   );
 }
@@ -201,9 +215,9 @@ export default function PremiumIntroScreen() {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const width = Dimensions.get('window').width;
-  const cardW = (width - 36 - CARD_GAP) / 2;
+  const gridW = width - 40;
+  const cardW = (gridW - CARD_GAP) / 2;
 
-  const drift = useSharedValue(0.5);
   const breathe = useSharedValue(0);
 
   useEffect(() => {
@@ -217,12 +231,8 @@ export default function PremiumIntroScreen() {
         ),
         -1,
       );
-    drift.set(withDelay(1100, loop(2600)));
     breathe.set(withDelay(600, loop(3400)));
-    return () => {
-      cancelAnimation(drift);
-      cancelAnimation(breathe);
-    };
+    return () => cancelAnimation(breathe);
   }, [reduceMotion]);
 
   const markStyle = useAnimatedStyle(() => ({
@@ -239,7 +249,7 @@ export default function PremiumIntroScreen() {
     navigation.replace('SubscriptionPlans');
   };
 
-  const rise = (i: number) => FadeInDown.duration(520).delay(900 + i * 90).easing(EASE_OUT);
+  const rise = (i: number) => FadeInDown.duration(520).delay(700 + i * 90).easing(EASE_OUT);
 
   return (
     <View style={styles.root}>
@@ -247,17 +257,17 @@ export default function PremiumIntroScreen() {
       <ScrollView
         bounces={false}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 60, paddingBottom: insets.bottom + 16 }]}
+        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 64, paddingBottom: insets.bottom + 12 }]}
       >
         {/* Hero — the bull & bear behind, the product in glass over it */}
-        <View style={[styles.hero, { width }]}>
+        <View style={[styles.hero, { width: gridW }]}>
           <Animated.View entering={FadeIn.duration(900)} style={styles.markWrap} pointerEvents="none">
             <Animated.View style={markStyle}>
               <Image source={MARK} style={styles.bigMark} contentFit="contain" tintColor={GREEN} />
             </Animated.View>
           </Animated.View>
-          {COLLAGE.map((_, i) => (
-            <CollageCard key={i} index={i} width={cardW} drift={drift} />
+          {GRID.map((_, i) => (
+            <GridCard key={i} index={i} width={cardW} />
           ))}
         </View>
 
@@ -266,9 +276,26 @@ export default function PremiumIntroScreen() {
           <Text style={styles.subtitle}>{k('sub')}</Text>
         </Animated.View>
 
-        <View style={{ flex: 1, minHeight: 24 }} />
+        {/* What Premium includes — the same list as the plans page */}
+        <Animated.View entering={rise(1)} style={styles.perksWrap}>
+          <Glass radius={22} style={styles.perks}>
+            {(['b1', 'b2', 'b3', 'b4', 'b5'] as const).map((key, i, arr) => (
+              <View key={key} style={[styles.perkRow, i < arr.length - 1 && styles.perkDivider]}>
+                <View style={styles.perkCheck}>
+                  <Ionicons name="checkmark" size={14} color={GREEN} />
+                </View>
+                <Text style={styles.perkText} numberOfLines={1}>
+                  {k(key)}
+                </Text>
+              </View>
+            ))}
+          </Glass>
+        </Animated.View>
 
-        <Animated.View entering={rise(1)} style={styles.ctaBlock}>
+        <View style={{ flex: 1, minHeight: 20 }} />
+
+        <Animated.View entering={rise(2)} style={styles.ctaBlock}>
+          <Text style={styles.priceLine}>{i18n.t('auto.screens__Profile__PremiumIntroScreen.from', { v0: FROM_PER_MONTH })}</Text>
           <TouchableOpacity onPress={choosePlan} activeOpacity={0.85} accessibilityRole="button" style={styles.cta}>
             <Text style={styles.ctaText}>{k('cta')}</Text>
           </TouchableOpacity>
@@ -296,10 +323,10 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: STAGE },
   scroll: { flexGrow: 1, direction: ROOT_DIR },
   hero: { height: HERO_H, alignSelf: 'center' },
-  markWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  bigMark: { width: 300, height: 300 * (158 / 215) },
+  markWrap: { position: 'absolute', top: 0, left: -20, right: -20, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  bigMark: { width: 320, height: 320 * (158 / 215) },
   cardSlot: { position: 'absolute' },
-  card: { padding: 14, gap: 8 },
+  card: { flex: 1, padding: 14, gap: 8, justifyContent: 'space-between' },
   cardHead: { flexDirection: ROW, alignItems: 'center', gap: 6 },
   cardHeadText: {
     flexShrink: 1,
@@ -353,7 +380,21 @@ const styles = StyleSheet.create({
   progressFill: { position: 'absolute', top: 0, bottom: 0, width: '34%', borderRadius: 3, backgroundColor: GREEN },
   bars: { flexDirection: ROW, alignItems: 'flex-end', gap: 5, height: 28 },
   bar: { flex: 1, borderRadius: 2 },
-  titleBlock: { alignItems: 'center', paddingHorizontal: 24, marginTop: 8 },
+  titleBlock: { alignItems: 'center', paddingHorizontal: 24, marginTop: 28 },
+  perksWrap: { paddingHorizontal: 20, marginTop: 20 },
+  perks: { paddingHorizontal: 16 },
+  perkRow: { flexDirection: ROW, alignItems: 'center', gap: 12, height: 44 },
+  perkDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(244,247,245,0.10)' },
+  perkCheck: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: 'rgba(0,230,84,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  perkText: { flex: 1, color: INK, fontSize: 15, lineHeight: 20, textAlign: TEXT_START, writingDirection: TEXT_DIR },
+  priceLine: { color: INK_2, fontSize: 15, lineHeight: 20, fontWeight: '600', textAlign: 'center', marginBottom: 12, writingDirection: TEXT_DIR },
   title: {
     color: INK,
     fontSize: 34,

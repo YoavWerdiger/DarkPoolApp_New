@@ -5456,6 +5456,12 @@
     "acaCourse": "Reading market structure",
     "acaLesson": "Lesson 4 of 12",
     "jrnLabel": "Trading journal",
-    "jrnMonth": "This month"
+    "jrnMonth": "This month",
+    "b1": "Every trading room and community group",
+    "b2": "Live trading with the traders",
+    "b3": "Every course in the Academy",
+    "b4": "Trading journal and insiders",
+    "b5": "Premium member badge",
+    "from": "From ₪{{v0}} a month"
   }
 }

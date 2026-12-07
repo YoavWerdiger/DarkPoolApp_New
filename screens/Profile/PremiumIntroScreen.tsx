@@ -33,6 +33,8 @@ import { IS_RTL_UI, ROOT_DIR } from '../../lib/i18n/direction';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { SUBSCRIPTION_PLANS } from '../../services/paymentService';
+import { useStorePrices } from '../../hooks/useStorePrices';
+import { appLocale } from '../../lib/i18n/locale';
 
 const MARK = require('../../assets/branding/darkpool-mark-bullbear.png');
 
@@ -220,6 +222,26 @@ export default function PremiumIntroScreen() {
 
   const breathe = useSharedValue(0);
 
+  // «From X a month» in the store's currency when the store answered — same figures as the plans page
+  const storePrices = useStorePrices();
+  const fromLabel = (() => {
+    const legs = [
+      { p: storePrices.monthly, months: 1 },
+      { p: storePrices.quarterly, months: 3 },
+      { p: storePrices.yearly, months: 12 },
+    ].filter((l) => l.p?.price && l.p.currency);
+    const cur = legs[0]?.p?.currency;
+    if (cur && legs.every((l) => l.p!.currency === cur)) {
+      const perMonth = Math.min(...legs.map((l) => l.p!.price! / l.months));
+      try {
+        return new Intl.NumberFormat(appLocale(), { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(perMonth);
+      } catch {
+        /* fall through to ₪ */
+      }
+    }
+    return `₪${FROM_PER_MONTH}`;
+  })();
+
   useEffect(() => {
     void HapticFeedback.navigate();
     if (reduceMotion) return;
@@ -295,7 +317,7 @@ export default function PremiumIntroScreen() {
         <View style={{ flex: 1, minHeight: 20 }} />
 
         <Animated.View entering={rise(2)} style={styles.ctaBlock}>
-          <Text style={styles.priceLine}>{i18n.t('auto.screens__Profile__PremiumIntroScreen.from', { v0: FROM_PER_MONTH })}</Text>
+          <Text style={styles.priceLine}>{i18n.t('auto.screens__Profile__PremiumIntroScreen.from', { v0: fromLabel })}</Text>
           <TouchableOpacity onPress={choosePlan} activeOpacity={0.85} accessibilityRole="button" style={styles.cta}>
             <Text style={styles.ctaText}>{k('cta')}</Text>
           </TouchableOpacity>

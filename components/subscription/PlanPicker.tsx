@@ -12,6 +12,14 @@ import UIButton from '../ui/UIButton';
 import { SUBSCRIPTION_PLANS } from '../../services/paymentService';
 import { IAP_ENABLED } from '../../lib/iapProducts';
 import { useStorePrices } from '../../hooks/useStorePrices';
+
+function formatStoreMoney(n: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat(appLocale(), { style: 'currency', currency, maximumFractionDigits: n % 1 === 0 ? 0 : 2 }).format(n);
+  } catch {
+    return `${currency} ${n.toFixed(2)}`;
+  }
+}
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../ui/appLayout';
 import {
@@ -166,6 +174,9 @@ export default function PlanPicker({
   const tokens = useDesignTokens();
   const plans = useMemo(() => getSelectablePlans(mode), [mode]);
   const storePrices = useStorePrices();
+  // «0» in the store's currency when the store answered (otherwise ₪0)
+  const storeCurrency = Object.values(storePrices).find((p) => p.currency)?.currency ?? null;
+  const storeZero = storeCurrency && storeCurrency !== 'ILS' ? formatStoreMoney(0, storeCurrency) : '₪0';
   const freePlan = plans.find((p) => p.id === 'free') ?? null;
   // מסלולי פרימיום לפי תקופה — טאבים פנימיים בכרטיס אחד (כמו מחירון ChatGPT)
   const premiumPlans = useMemo(
@@ -305,19 +316,26 @@ export default function PlanPicker({
             </View>
 
             {showPrice ? (() => {
-              const monthlyPrice = (premiumPlans.find((pl) => pl.period === 'monthly')?.price ?? activePremium.price);
+              const monthlyPlan = premiumPlans.find((pl) => pl.period === 'monthly');
+              // One currency on the card: when the store prices both plans, every figure comes from the store
+              // (an Israeli account → ₪; elsewhere the store's currency) — never a $ price next to a ₪ strike-through
+              const storeActive = IAP_ENABLED ? storePrices[activePremium.id] : undefined;
+              const storeMonthly = IAP_ENABLED && monthlyPlan ? storePrices[monthlyPlan.id] : undefined;
+              const useStore = !!(storeActive?.price && storeActive.currency && storeMonthly?.price && storeMonthly.currency === storeActive.currency);
+              const money = (n: number) =>
+                useStore ? formatStoreMoney(n, storeActive!.currency!) : `₪${Math.round(n).toLocaleString(appLocale())}`;
+              const monthlyPrice = useStore ? storeMonthly!.price! : (monthlyPlan?.price ?? activePremium.price);
+              const billedNumber = useStore ? storeActive!.price! : activePremium.price;
               const full = fullPriceForPeriod(monthlyPrice, activePremium.period);
-              const offPct = multiMonth && full > activePremium.price ? Math.round((1 - activePremium.price / full) * 100) : 0;
+              const offPct = multiMonth && full > billedNumber ? Math.round((1 - billedNumber / full) * 100) : 0;
               // החיוב בפועל הוא המחיר הבולט (דרישת Apple 3.1.2); השווי החודשי בשורה הקטנה
-              const billed = IAP_ENABLED
-                ? storePrices[activePremium.id]?.displayPrice ?? `₪${activePremium.price.toLocaleString(appLocale())}`
-                : `₪${activePremium.price.toLocaleString(appLocale())}`;
+              const billed = storeActive?.displayPrice && IAP_ENABLED ? storeActive.displayPrice : money(activePremium.price);
               return (
                 <>
                   {offPct > 0 ? (
                     <View style={styles.strikeRow}>
                       <Text style={[styles.strikePrice, { color: tokens.colors.text.danger }]}>
-                        ₪{full.toLocaleString(appLocale())}
+                        {money(full)}
                       </Text>
                       <View style={[styles.savePill, { backgroundColor: `${tokens.colors.primary.main}22` }]}>
                         <Text style={[styles.saveText, { color: tokens.colors.primary.main }]}>{T('off', { v0: offPct })}</Text>
@@ -353,7 +371,7 @@ export default function PlanPicker({
         <Text style={[styles.planName, { color: tokens.colors.text.primary }]}>{freePlan.name}</Text>
       </View>
       <View style={styles.priceRow}>
-        <Text style={[styles.priceBig, { color: tokens.colors.text.primary }]}>₪0</Text>
+        <Text style={[styles.priceBig, { color: tokens.colors.text.primary }]}>{storeZero}</Text>
         <Text style={[styles.priceUnit, { color: tokens.colors.text.secondary }]}>{i18n.t('auto.components__subscription__PlanPicker.s28')}</Text>
       </View>
       {features(T('freeIncludes'), freePlan.highlights)}

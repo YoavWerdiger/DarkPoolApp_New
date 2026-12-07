@@ -33,7 +33,14 @@ export type IapPurchaseOutcome =
   | { kind: 'cancelled' }
   | { kind: 'error'; message: string };
 
-export type StorePrice = { sku: string; displayPrice: string; offerToken?: string | null };
+export type StorePrice = {
+  sku: string;
+  displayPrice: string;
+  offerToken?: string | null;
+  /** numeric price + ISO currency from the store — so related figures (strike-through, ₪0) use the same currency */
+  price?: number | null;
+  currency?: string | null;
+};
 
 const TAG = 'iapService';
 
@@ -198,6 +205,8 @@ export async function loadStorePrices(): Promise<Record<string, StorePrice>> {
         sku: p.id,
         displayPrice: offer?.displayPrice && Platform.OS === 'android' ? offer.displayPrice : p.displayPrice,
         offerToken: offer?.offerTokenAndroid ?? null,
+        price: typeof p.price === 'number' && Number.isFinite(p.price) ? p.price : null,
+        currency: typeof p.currency === 'string' && p.currency ? p.currency : null,
       };
       priceCache.set(p.id, price);
       const planId = planForSku(p.id);

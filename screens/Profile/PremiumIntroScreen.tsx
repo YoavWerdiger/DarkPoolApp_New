@@ -314,7 +314,7 @@ function FilmArc({ height, index }: { height: number; index: number }) {
     const settle = Easing.bezier(0.23, 1, 0.32, 1);
     if (reduceMotion) {
       pos.set(Math.min(index, SCREEN_KEYS.length - 1));
-      zoom.set(last ? 0.62 : 1);
+      zoom.set(last ? 0.88 : 1);
       lift.set(0);
       op.set(1);
       return;
@@ -328,7 +328,7 @@ function FilmArc({ height, index }: { height: number; index: number }) {
     }
     if (last) {
       // pull back a little and keep turning — the headline under it is the whole message
-      zoom.set(withTiming(0.62, { duration: 800, easing: ease }));
+      zoom.set(withTiming(0.88, { duration: 800, easing: ease }));
       lift.set(withTiming(0, { duration: 800, easing: ease }));
       // the arc becomes an endless concave ring and runs on steadily — no more one-phone-at-a-time cuts
       const n = SCREEN_KEYS.length;

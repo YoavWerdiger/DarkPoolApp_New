@@ -1,5 +1,5 @@
 import i18n from '../../lib/i18n';
-import { GLASS_TINT_ALPHA, withAlpha } from '../ui/GlassBackdrop';
+import { glassTintFor } from '../ui/GlassBackdrop';
 import { SendButton } from '../ui/SendButton';
 import React, { useMemo } from 'react';
 import {
@@ -102,7 +102,7 @@ export default function ChatComposerBar({
         <LiquidGlassView
           glassEffectStyle="regular"
           isInteractive
-          tintColor={withAlpha(chromeSurfaceFill(tokens), GLASS_TINT_ALPHA) as string}
+          tintColor={glassTintFor(chromeSurfaceFill(tokens))}
           style={[styles.pillOuter, pillStyle, { backgroundColor: 'transparent' }]}
         >
           <View style={styles.pillContent}>

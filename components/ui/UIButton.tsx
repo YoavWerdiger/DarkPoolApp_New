@@ -1,5 +1,5 @@
 import React from 'react';
-import { GLASS_TINT_ALPHA, withAlpha } from './GlassBackdrop';
+import { glassTintFor } from './GlassBackdrop';
 import { Pressable, Text, View, ViewStyle, TextStyle } from 'react-native';
 import { ActivityIndicator } from './AppSpinner';
 import { Ionicons } from '@expo/vector-icons';
@@ -278,7 +278,7 @@ const UIButton: React.FC<UIButtonProps> = ({
           isInteractive
           tintColor={
             variant === 'secondary'
-              ? (withAlpha(variantStyles.container.backgroundColor ?? 'transparent', GLASS_TINT_ALPHA) as string)
+              ? glassTintFor(variantStyles.container.backgroundColor ?? 'transparent')
               : (variantStyles.container.backgroundColor as string | undefined)
           }
           style={[faceStyle, { backgroundColor: 'transparent' }]}

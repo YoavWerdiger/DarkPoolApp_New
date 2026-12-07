@@ -35,13 +35,49 @@ export function withAlpha(color: ColorValue, alpha: number): ColorValue {
   return color;
 }
 
+/** Parse a hex / rgb() colour to [r, g, b] (0–255), or null */
+function rgbOf(color: ColorValue): [number, number, number] | null {
+  if (typeof color !== 'string') return null;
+  const c = color.trim();
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(c);
+  if (hex) {
+    let h = hex[1];
+    if (h.length === 3) h = h.split('').map((x) => x + x).join('');
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  const rgb = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i.exec(c);
+  return rgb ? [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])] : null;
+}
+
+/** Light frost for dark neutral surfaces — the same read as the native tab bar on a dark canvas */
+const DARK_SURFACE_FROST = 'rgba(255,255,255,0.16)';
+
+/**
+ * The tint a glass element gets from its original colour:
+ *  - a dark neutral surface (grey / black chrome in the dark theme) → a light frost, so it reads against
+ *    a dark canvas like the tab bar does (a dark tint on a dark page all but disappeared);
+ *  - anything else (light surfaces, brand colours) → that colour, partly see-through.
+ */
+export function glassTintFor(color: ColorValue): string {
+  const rgb = rgbOf(color);
+  if (rgb) {
+    const [r, g, b] = rgb;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const neutral = max - min < 24;
+    const luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    if (neutral && luma < 0.35) return DARK_SURFACE_FROST;
+  }
+  return withAlpha(color, GLASS_TINT_ALPHA) as string;
+}
+
 /**
  * The element's background under glass: its own colour, partly see-through, so the glass on top carries the
  * original colour (a card stays card-coloured, a button keeps its fill) — not a colourless pane.
  * Without the glass module: the colour as is.
  */
 export function glassBg(color: ColorValue): ColorValue {
-  return LiquidGlassView ? withAlpha(color, GLASS_TINT_ALPHA) : color;
+  return LiquidGlassView ? glassTintFor(color) : color;
 }
 
 export function GlassBackdrop({

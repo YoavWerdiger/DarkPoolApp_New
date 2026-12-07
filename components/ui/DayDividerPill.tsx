@@ -1,5 +1,5 @@
 import { TEXT_DIR } from '../../lib/i18n/language';
-import { GLASS_TINT_ALPHA, withAlpha } from './GlassBackdrop';
+import { glassTintFor } from './GlassBackdrop';
 import React, { useEffect, useMemo } from 'react';
 import Animated, {
   Easing,
@@ -129,7 +129,7 @@ export function DayDividerPill({
           pointerEvents="none"
           glassEffectStyle="regular"
           // the chip's own colours, as glass: CTA when selected, the chrome surface otherwise
-          tintColor={selected ? ctaFill : (withAlpha(chromeSurfaceFill(tokens), GLASS_TINT_ALPHA) as string)}
+          tintColor={selected ? ctaFill : glassTintFor(chromeSurfaceFill(tokens))}
           style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
         />
       ) : null}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { GLASS_TINT_ALPHA, withAlpha } from './GlassBackdrop';
+import { glassTintFor } from './GlassBackdrop';
 import { View, Pressable, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { NavGlassSurface } from './NavGlassSurface';
 import type { NavGlassIntensity } from './navGlass';
@@ -106,7 +106,7 @@ export function DayNavBlurButton({
     ? /^#[0-9a-f]{6}$/i.test(String(userBg))
       ? `${String(userBg)}99`
       : (userBg as string)
-    : (withAlpha(faceColor, GLASS_TINT_ALPHA) as string);
+    : glassTintFor(faceColor);
   if (!useGlass && !liquid) {
     const face: ViewStyle = {
       ...dim,

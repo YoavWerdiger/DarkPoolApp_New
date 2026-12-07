@@ -3,7 +3,7 @@
  * גלולה בגובה 46, רקע cardSolid, זכוכית מגדלת בקצה, X לניקוי לידה כשיש טקסט, והטקסט מיושר לימין.
  */
 import React, { forwardRef } from 'react';
-import { GLASS_TINT_ALPHA, withAlpha } from './GlassBackdrop';
+import { glassTintFor } from './GlassBackdrop';
 import {
   ActivityIndicator,
   Pressable,
@@ -48,7 +48,7 @@ export const AppSearchField = forwardRef<any, AppSearchFieldProps>(function AppS
   return (
     <Shell
       {...(LiquidGlassView
-        ? { glassEffectStyle: 'regular' as const, isInteractive: true, tintColor: withAlpha(tokens.colors.background.cardSolid, GLASS_TINT_ALPHA) as string }
+        ? { glassEffectStyle: 'regular' as const, isInteractive: true, tintColor: glassTintFor(tokens.colors.background.cardSolid) }
         : {})}
       style={[
         styles.shell,

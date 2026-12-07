@@ -1,5 +1,7 @@
--- Push wording for trades (feed + followed people) and 13F: one clear sentence, no «·» separators,
--- compact amounts ($2.4M), Hebrew roles, clean congress ranges ($1K–$15K instead of «1001.0»).
+-- Push wording, two kinds:
+--   Followed (from Explore): title = who you follow did what; body = «Jensen Huang רכש מניות NVDA בהיקף $2.4M»
+--   Feed: title = the trade on the stock; body = who, role and size
+-- No «·» separators, compact amounts ($2.4M), Hebrew roles, clean congress ranges ($1K–$15K, not «1001.0»).
 
 CREATE OR REPLACE FUNCTION public.push_usd_compact(v numeric)
 RETURNS text LANGUAGE sql IMMUTABLE SET search_path = public AS $$
@@ -68,6 +70,8 @@ DECLARE
   v_txn   TEXT;
   v_title TEXT;
   v_body  TEXT;
+  v_feed_title TEXT;
+  v_feed_body  TEXT;
   v_article TEXT;
   v_action_he TEXT;
   v_rows integer;
@@ -84,11 +88,19 @@ BEGIN
 
   v_action_he := CASE WHEN v_txn = 'sell' THEN 'מכירת' ELSE 'רכישת' END;
   v_article := 'dpct:' || COALESCE(NEW.external_id, NEW.id::text);
-  -- «רכישת מניות ב־NVDA» / «דיווח של Nancy Pelosi מהקונגרס על רכישה בהיקף $1K–$15K» — one sentence, no separators
-  v_title := v_action_he || ' מניות ב־' || public.push_notification_ltr(upper(COALESCE(NEW.ticker, '')));
+  -- Followed: «פוליטיקאי שאתה עוקב אחריו ביצע רכישה» / «Nancy Pelosi רכש מניות NVDA בהיקף $1K–$15K»
+  v_title := 'פוליטיקאי שאתה עוקב אחריו ביצע ' || CASE WHEN v_txn = 'sell' THEN 'מכירה' ELSE 'רכישה' END;
   v_body :=
-    'דיווח של ' || public.push_notification_ltr(COALESCE(NULLIF(btrim(NEW.politician_name), ''), 'חבר קונגרס'))
-    || ' מהקונגרס על ' || CASE WHEN v_txn = 'sell' THEN 'מכירה' ELSE 'רכישה' END
+    public.push_notification_ltr(COALESCE(NULLIF(btrim(NEW.politician_name), ''), 'חבר קונגרס'))
+    || CASE WHEN v_txn = 'sell' THEN ' מכר' ELSE ' רכש' END
+    || ' מניות ' || public.push_notification_ltr(upper(COALESCE(NEW.ticker, '')))
+    || COALESCE(' בהיקף ' || public.push_notification_ltr(public.push_congress_amount(NEW.amount_label)), '');
+  -- Feed: «רכישה בקונגרס ב־NVDA» / «Nancy Pelosi רכש מניות בהיקף $1K–$15K»
+  v_feed_title := CASE WHEN v_txn = 'sell' THEN 'מכירה' ELSE 'רכישה' END || ' בקונגרס ב־'
+    || public.push_notification_ltr(upper(COALESCE(NEW.ticker, '')));
+  v_feed_body :=
+    public.push_notification_ltr(COALESCE(NULLIF(btrim(NEW.politician_name), ''), 'חבר קונגרס'))
+    || CASE WHEN v_txn = 'sell' THEN ' מכר' ELSE ' רכש' END || ' מניות'
     || COALESCE(' בהיקף ' || public.push_notification_ltr(public.push_congress_amount(NEW.amount_label)), '');
 
   INSERT INTO public.pending_notifications (
@@ -144,8 +156,8 @@ BEGIN
   IF NULLIF(btrim(COALESCE(NEW.politician_id, '')), '') IS NOT NULL THEN
     v_sent := v_sent + public.enqueue_insider_feed_trade(
       v_article,
-      v_title,
-      v_body,
+      v_feed_title,
+      v_feed_body,
       jsonb_build_object(
         'type', 'dark_pool_feed_trade',
         'person_id', NEW.politician_id,
@@ -177,6 +189,8 @@ DECLARE
   v_txn  TEXT;
   v_title TEXT;
   v_body  TEXT;
+  v_feed_title TEXT;
+  v_feed_body  TEXT;
   v_article TEXT;
   v_name TEXT;
   v_person_key TEXT;
@@ -202,12 +216,22 @@ BEGIN
   v_action_he := CASE WHEN v_code = 'S' THEN 'מכירת' ELSE 'רכישת' END;
   v_person_key := upper(COALESCE(NEW.ticker, '')) || ':' || v_name;
   v_article := 'dpi:' || COALESCE(NEW.source, 'src') || ':' || COALESCE(NEW.external_id, NEW.id::text);
-  -- «רכישת מניות ב־NVDA» / «דיווח של Jensen Huang (מנכ״ל) על רכישה בהיקף $2.4M»
-  v_title := v_action_he || ' מניות ב־' || public.push_notification_ltr(upper(COALESCE(NEW.ticker, '')));
+  -- Followed: «אינסיידר שאתה עוקב אחריו ביצע רכישה» / «Jensen Huang רכש מניות NVDA בהיקף $2.4M»
+  v_title := 'אינסיידר שאתה עוקב אחריו ביצע ' || CASE WHEN v_code = 'S' THEN 'מכירה' ELSE 'רכישה' END;
   v_body :=
-    'דיווח של ' || public.push_notification_ltr(v_name)
+    public.push_notification_ltr(v_name)
+    || CASE WHEN v_code = 'S' THEN ' מכר' ELSE ' רכש' END
+    || ' מניות ' || public.push_notification_ltr(upper(COALESCE(NEW.ticker, '')))
+    || CASE WHEN COALESCE(NEW.value, 0) > 0
+         THEN ' בהיקף ' || public.push_notification_ltr(public.push_usd_compact(NEW.value))
+         ELSE '' END;
+  -- Feed: «רכישת אינסיידר ב־NVDA» / «Jensen Huang (מנכ״ל) רכש מניות בהיקף $2.4M»
+  v_feed_title := CASE WHEN v_code = 'S' THEN 'מכירת' ELSE 'רכישת' END || ' אינסיידר ב־'
+    || public.push_notification_ltr(upper(COALESCE(NEW.ticker, '')));
+  v_feed_body :=
+    public.push_notification_ltr(v_name)
     || COALESCE(' (' || public.push_insider_role_he(NEW.insider_role) || ')', '')
-    || ' על ' || CASE WHEN v_code = 'S' THEN 'מכירה' ELSE 'רכישה' END
+    || CASE WHEN v_code = 'S' THEN ' מכר' ELSE ' רכש' END || ' מניות'
     || CASE WHEN COALESCE(NEW.value, 0) > 0
          THEN ' בהיקף ' || public.push_notification_ltr(public.push_usd_compact(NEW.value))
          ELSE '' END;
@@ -257,8 +281,8 @@ BEGIN
 
   v_sent := v_sent + public.enqueue_insider_feed_trade(
     v_article,
-    v_title,
-    v_body,
+    v_feed_title,
+    v_feed_body,
     jsonb_build_object(
       'type', 'dark_pool_feed_trade',
       'person_id', v_person_key,
@@ -287,6 +311,8 @@ AS $function$
 DECLARE
   v_title TEXT;
   v_body  TEXT;
+  v_feed_title TEXT;
+  v_feed_body  TEXT;
   v_article TEXT;
   v_name TEXT;
   v_old_date DATE;
@@ -317,12 +343,15 @@ BEGIN
     'קרן'
   );
   v_article := 'dpf13f:' || NEW.cik || ':' || NEW.last_filing_date::text;
-  -- «דיווח 13F חדש של Berkshire Hathaway» / «42 אחזקות בשווי כולל של $312.4B»
-  v_title := 'דיווח 13F חדש של ' || public.push_notification_ltr(v_name);
+  -- Followed: «קרן שאתה עוקב אחריה הגישה דיווח 13F» / «Berkshire Hathaway מחזיקה 42 מניות בשווי $312.4B»
+  v_title := 'קרן שאתה עוקב אחריה הגישה דיווח 13F';
   v_body :=
-    CASE WHEN COALESCE(NEW.holdings_count, 0) > 0 THEN NEW.holdings_count::text || ' אחזקות' ELSE 'תיק מעודכן' END
+    public.push_notification_ltr(v_name)
+    || CASE WHEN COALESCE(NEW.holdings_count, 0) > 0
+         THEN ' מחזיקה ' || NEW.holdings_count::text || ' מניות'
+         ELSE ' עדכנה את התיק' END
     || CASE WHEN COALESCE(NEW.last_value_usd, 0) > 0
-         THEN ' בשווי כולל של ' || public.push_notification_ltr(public.push_usd_compact(NEW.last_value_usd))
+         THEN ' בשווי ' || public.push_notification_ltr(public.push_usd_compact(NEW.last_value_usd))
          ELSE '' END;
 
   INSERT INTO public.pending_notifications (

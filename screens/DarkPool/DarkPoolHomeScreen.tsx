@@ -1,4 +1,6 @@
 import { UI_DIR } from '../../lib/i18n/direction';
+import { APP_LAYOUT } from '../../components/ui/appLayout';
+import { useCollapsingPage } from '../../components/ui/CollapsingTitleBar';
 import i18n from '../../lib/i18n';
 import { runAfterInteractions } from '../../utils/runAfterInteractions';
 /**
@@ -315,33 +317,41 @@ export default function DarkPoolHomeScreen() {
     );
   }, [loading, styles]);
 
+  // Collapsing large title (community pattern)
+  const collapse = useCollapsingPage(i18n.t('auto.screens__DarkPool__DarkPoolHomeScreen.s3'), {
+    actions: (
+      <DayNavBlurButton
+                    onPress={goExplore}
+                    glassIntensity="subtle"
+                    size={DRAWER_MENU_BUTTON_SIZE}
+                    accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolHomeScreen.s4')}
+                  >
+                    <Ionicons name="search" size={22} color={tokens.colors.text.primary} />
+                  </DayNavBlurButton>
+    ),
+    listener: refreshRing.onScroll,
+  });
+  const listHeaderWithTitle = (
+    <View>
+      <View style={{ marginHorizontal: -APP_LAYOUT.screenPaddingHorizontal, marginTop: -6 }}>{collapse.header}</View>
+      <View style={{ marginHorizontal: -APP_LAYOUT.screenPaddingHorizontal, marginTop: APP_LAYOUT.stackGapSmall }}>
+        <DarkPoolSectionTabs />
+      </View>
+      {listHeader}
+    </View>
+  );
+
   return (
     <ScreenChrome rtl>
-      <SafeAreaView style={[styles.safe, darkPoolTransparentFill]} edges={['top']}>
-        <MainDrawerScreenHeader
-          inRtlTree
-          title={i18n.t('auto.screens__DarkPool__DarkPoolHomeScreen.s3')}
-          onMenuPress={openDrawer}
-          rightAccessory={
-            <DayNavBlurButton
-              onPress={goExplore}
-              glassIntensity="subtle"
-              size={DRAWER_MENU_BUTTON_SIZE}
-              accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolHomeScreen.s4')}
-            >
-              <Ionicons name="search" size={22} color={tokens.colors.text.primary} />
-            </DayNavBlurButton>
-          }
-        />
-        <DarkPoolSectionTabs />
+      <SafeAreaView style={[styles.safe, darkPoolTransparentFill]} edges={[]}>
 
         {/* תמיד אותה רשימה: הכותרת והצ'יפים אמיתיים מהרגע הראשון; בטעינה — כרטיסי שלד במקום הכרטיסים */}
-        <FlashList onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
+        <FlashList onScroll={collapse.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
           data={visibleRows}
           extraData={feedQuotes}
           keyExtractor={keyExtractor}
           renderItem={renderItem}
-          ListHeaderComponent={listHeader}
+          ListHeaderComponent={listHeaderWithTitle}
           ListFooterComponent={<InvestmentDisclaimer />}
           ListEmptyComponent={listEmpty}
           style={darkPoolTransparentFill}
@@ -357,6 +367,7 @@ export default function DarkPoolHomeScreen() {
         />
 <RefreshRing ring={refreshRing} />
       </SafeAreaView>
+      {collapse.bar}
     </ScreenChrome>
   );
 }

@@ -30,3 +30,19 @@ const styles = StyleSheet.create({
   // Physical order like the membership card: the wordmark, then the bull & bear at the right end
   row: { direction: 'ltr', flexDirection: 'row', alignItems: 'center', gap: 10 },
 });
+
+/**
+ * The wordmark alone, tinted (e.g. the CTA colour: black in light, white in dark) — the community header.
+ * `height` is the wordmark's height.
+ */
+export function DarkPoolWordmark({ height = 22, color }: { height?: number; color: string }) {
+  return (
+    <Image
+      source={WORDMARK}
+      style={{ height, width: height * (637 / 64) }}
+      contentFit="contain"
+      tintColor={color}
+      accessibilityLabel="DarkPool"
+    />
+  );
+}

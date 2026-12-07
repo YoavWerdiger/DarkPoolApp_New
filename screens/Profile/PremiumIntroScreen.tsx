@@ -468,14 +468,15 @@ const makeStyles = (P: Palette) =>
 
     stage: { flex: 1 },
     slide: { flex: 1, paddingHorizontal: 20 },
-    visualWrap: { flex: 1, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
+    visualWrap: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     visualInner: { alignSelf: 'stretch' },
     perksOverlay: { position: 'absolute', left: 0, right: 0, bottom: 0 },
     phoneShadow: {
       shadowColor: '#000',
-      shadowOpacity: P.dark ? 0.6 : 0.28,
-      shadowRadius: 30,
-      shadowOffset: { width: 0, height: 22 },
+      // a soft contact shadow — on a light page a big dark halo read as a grey box around the phone
+      shadowOpacity: P.dark ? 0.55 : 0.16,
+      shadowRadius: P.dark ? 30 : 22,
+      shadowOffset: { width: 0, height: P.dark ? 22 : 14 },
     },
     phone: { padding: PHONE_BEZEL, backgroundColor: '#0B0D0C', overflow: 'hidden' },
     phoneScreen: { flex: 1, overflow: 'hidden', backgroundColor: '#000' },

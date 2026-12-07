@@ -9,7 +9,7 @@
  * Usage: an RN `Animated.Value` fed by the list's onScroll (native driver), the bar absolutely on top, and
  * `topSpacer` + `<LargeTitle>` as the first items of the list header.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -209,3 +209,34 @@ const styles = StyleSheet.create({
     writingDirection: TEXT_DIR,
   },
 });
+
+/**
+ * The collapsing large title for any page (community pattern, shared): returns
+ *  - `header`: the spacer + large title row — put it first inside the scroll content;
+ *  - `bar`: the fixed top bar (small title + the actions once collapsed) — render it last, over the content;
+ *  - `onScroll`: feed it to the list's onScroll (plain ScrollView / FlatList / FlashList — JS-driven value).
+ * The page's SafeAreaView should not add the top inset (the spacer already does).
+ */
+export function useCollapsingPage(
+  title: string,
+  opts: { actions?: React.ReactNode; brand?: React.ReactNode; listener?: (e: any) => void } = {},
+) {
+  const top = useCollapsingBarTop();
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const { listener } = opts;
+  const onScroll = useCallback(
+    (e: any) => {
+      scrollY.setValue(e?.nativeEvent?.contentOffset?.y ?? 0);
+      listener?.(e);
+    },
+    [scrollY, listener],
+  );
+  const header = (
+    <View>
+      <View style={{ height: top }} />
+      <LargeTitle title={title} actions={opts.actions} brand={opts.brand} />
+    </View>
+  );
+  const bar = <CollapsingTitleBar title={title} scrollY={scrollY} actions={opts.actions} />;
+  return { header, bar, onScroll, scrollY };
+}

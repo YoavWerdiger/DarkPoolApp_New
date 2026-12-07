@@ -1,7 +1,7 @@
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
 import { AppSearchField } from '../../components/ui/AppSearchField';
 import { CollapsingTitleBar, LargeTitle, useCollapsingBarTop } from '../../components/ui/CollapsingTitleBar';
-import { DarkPoolBrandMark } from '../../components/ui/DarkPoolBrandMark';
+import { DarkPoolWordmark } from '../../components/ui/DarkPoolBrandMark';
 import i18n from '../../lib/i18n';
 import { appLocale } from '../../lib/i18n/locale';
 // ============================================
@@ -1630,7 +1630,7 @@ export default function ChatGroupsListScreen() {
       <LargeTitle
         title={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s45')}
         actions={barActions}
-        brand={<DarkPoolBrandMark height={36} />}
+        brand={<DarkPoolWordmark height={22} color={String(tokens.colors.primary.lightCta)} />}
       />
           {/* שורת סטטוסים */}
           <View style={styles.statusRow}>

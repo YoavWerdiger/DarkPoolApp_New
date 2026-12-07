@@ -1,4 +1,5 @@
 import { UI_DIR, dirIcon } from '../../lib/i18n/direction';
+import { useCollapsingPage } from '../../components/ui/CollapsingTitleBar';
 import { supabase } from '../../lib/supabase';
 import i18n from '../../lib/i18n';
 /**
@@ -526,30 +527,29 @@ export default function DarkPoolExploreScreen() {
     recentlyActiveQuery,
   ]);
 
+  // Collapsing large title (community pattern): the title scrolls away, the bar fills in on top
+  const collapse = useCollapsingPage(i18n.t('auto.screens__DarkPool__DarkPoolExploreScreen.s4'), {
+    actions: (
+      <DayNavBlurButton
+                    onPress={() => {
+                      void HapticFeedback.selection();
+                      setSearchOpen(true);
+                    }}
+                    glassIntensity="subtle"
+                    size={DRAWER_MENU_BUTTON_SIZE}
+                    accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolExploreScreen.s5')}
+                  >
+                    <Ionicons name="search" size={20} color={tokens.colors.text.primary} />
+                  </DayNavBlurButton>
+    ),
+    listener: refreshRing.onScroll,
+  });
+
   return (
     <ScreenChrome rtl>
-      <SafeAreaView style={[darkPoolTransparentFill, darkPoolRtlContent]} edges={['top']}>
-        <MainDrawerScreenHeader
-          inRtlTree
-          title={i18n.t('auto.screens__DarkPool__DarkPoolExploreScreen.s4')}
-          onMenuPress={openDrawer}
-          rightAccessory={
-            <DayNavBlurButton
-              onPress={() => {
-                void HapticFeedback.selection();
-                setSearchOpen(true);
-              }}
-              glassIntensity="subtle"
-              size={DRAWER_MENU_BUTTON_SIZE}
-              accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolExploreScreen.s5')}
-            >
-              <Ionicons name="search" size={20} color={tokens.colors.text.primary} />
-            </DayNavBlurButton>
-          }
-        />
-        <DarkPoolSectionTabs />
+      <SafeAreaView style={[darkPoolTransparentFill, darkPoolRtlContent]} edges={[]}>
 
-        <ScrollView onScroll={refreshRing.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
+        <ScrollView onScroll={collapse.onScroll} onLayout={refreshRing.onLayout} scrollEventThrottle={16}
           style={darkPoolTransparentFill}
           contentContainerStyle={styles.scroll}
           showsVerticalScrollIndicator={false}
@@ -561,6 +561,11 @@ export default function DarkPoolExploreScreen() {
             />
           }
         >
+          {/* cancel the scroll's own padding so the title lines up with the bar's buttons */}
+          <View style={{ marginHorizontal: -APP_LAYOUT.screenPaddingHorizontal, marginTop: -tokens.spacing.sm }}>{collapse.header}</View>
+          <View style={{ marginHorizontal: -APP_LAYOUT.screenPaddingHorizontal, marginTop: APP_LAYOUT.stackGapSmall }}>
+            <DarkPoolSectionTabs />
+          </View>
           {gridQuery.error ? (
             <UICard variant="outlined" padding="md" style={styles.errCard}>
               <Text style={styles.errorText}>
@@ -589,6 +594,7 @@ export default function DarkPoolExploreScreen() {
         </ScrollView>
 <RefreshRing ring={refreshRing} />
       </SafeAreaView>
+      {collapse.bar}
 
       {/* חיפוש לפי שם — שיט: שדה חיפוש (מקלדת נפתחת) ורשת תוצאות */}
       <BottomSheet

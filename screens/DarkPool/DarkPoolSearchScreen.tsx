@@ -1,4 +1,5 @@
 import { UI_DIR, dirIcon } from '../../lib/i18n/direction';
+import { useCollapsingPage } from '../../components/ui/CollapsingTitleBar';
 import i18n from '../../lib/i18n';
 /**
  * טיקרים — כניסה ישירה לדף מניה (מחזיקים · פיד) בלי לעבור דרך עסקה.
@@ -387,18 +388,25 @@ export default function DarkPoolSearchScreen() {
 
   const showResults = query.trim().length > 0;
 
+  // Collapsing large title (community pattern)
+  const collapse = useCollapsingPage(i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s1'));
+
   return (
     <ScreenChrome rtl>
-      <SafeAreaView style={[darkPoolTransparentFill, darkPoolRtlContent]} edges={['top']}>
-        <MainDrawerScreenHeader inRtlTree title={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s1')} onMenuPress={openDrawer} />
-        <DarkPoolSectionTabs />
+      <SafeAreaView style={[darkPoolTransparentFill, darkPoolRtlContent]} edges={[]}>
         <ScrollView
+          onScroll={collapse.onScroll}
+          scrollEventThrottle={16}
           style={darkPoolTransparentFill}
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
+          <View style={{ marginHorizontal: -APP_LAYOUT.screenPaddingHorizontal, marginTop: -APP_LAYOUT.stackGapSmall }}>{collapse.header}</View>
+          <View style={{ marginHorizontal: -APP_LAYOUT.screenPaddingHorizontal, marginTop: APP_LAYOUT.stackGapSmall, marginBottom: APP_LAYOUT.componentGap }}>
+            <DarkPoolSectionTabs />
+          </View>
           <AppSearchField
             style={styles.searchField}
             value={query}
@@ -520,6 +528,7 @@ export default function DarkPoolSearchScreen() {
           )}
         </ScrollView>
       </SafeAreaView>
+      {collapse.bar}
     </ScreenChrome>
   );
 }

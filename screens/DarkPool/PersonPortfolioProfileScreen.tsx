@@ -1,4 +1,5 @@
 import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
+import { GlassBackdrop, HAS_LIQUID_GLASS, glassBg } from '../../components/ui/GlassBackdrop';
 import { formatChartPointDate } from '../../utils/format/date';
 import i18n from '../../lib/i18n';
 import { pickDailyOpenOnDate } from './utils/congressSinceTrade';
@@ -37,7 +38,7 @@ import {
   formatSignedChangePct,
 } from '../../components/ui/ChangeDot';
 import UICard from '../../components/ui/UICard';
-import { chromeSurfaceCardStyle } from '../../components/ui/chromeControl';
+import { chromeSurfaceCardStyle, chromeSurfaceFill } from '../../components/ui/chromeControl';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { LineChartSkeleton, SkeletonLine } from '../../components/ui/SkeletonLoader';
@@ -1547,8 +1548,11 @@ export function PersonPortfolioProfileScreen({
               overflow: 'hidden',
             }),
             styles.followPillInner,
+            // iOS Liquid Glass in the pill's own chrome colour
+            HAS_LIQUID_GLASS && { backgroundColor: glassBg(chromeSurfaceFill(tokens)), borderWidth: 0 },
           ]}
         >
+          <GlassBackdrop radius={PROFILE_FOLLOW_PILL_RADIUS} />
           {followBusy ? (
             <ActivityIndicator size="small" color={tokens.colors.text.primary} />
           ) : (

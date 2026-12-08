@@ -3,7 +3,7 @@
  * גלולה בגובה 46, רקע cardSolid, זכוכית מגדלת בקצה, X לניקוי לידה כשיש טקסט, והטקסט מיושר לימין.
  */
 import React, { forwardRef } from 'react';
-import { glassTintFor, GLASS_NEUTRAL_DARK, useIsDarkCanvas } from './GlassBackdrop';
+import { glassTintFor } from './GlassBackdrop';
 import {
   ActivityIndicator,
   Pressable,
@@ -43,7 +43,6 @@ export const AppSearchField = forwardRef<any, AppSearchFieldProps>(function AppS
   ref,
 ) {
   const tokens = useDesignTokens();
-  const darkCanvas = useIsDarkCanvas();
   // iOS Liquid Glass, stage 2: the pill is glass (same material as the tab bar); elsewhere the card colour
   const Shell = (LiquidGlassView ?? View) as React.ComponentType<React.ComponentProps<typeof View> & { glassEffectStyle?: 'regular'; isInteractive?: boolean; tintColor?: string }>;
   return (
@@ -54,8 +53,7 @@ export const AppSearchField = forwardRef<any, AppSearchFieldProps>(function AppS
       style={[
         styles.shell,
         {
-          // dark: the grey field on a plain view under the glass
-          backgroundColor: LiquidGlassView ? (darkCanvas ? GLASS_NEUTRAL_DARK : 'transparent') : tokens.colors.background.cardSolid,
+          backgroundColor: LiquidGlassView ? 'transparent' : tokens.colors.background.cardSolid,
           borderRadius: tokens.borderRadius.search,
         },
         style,

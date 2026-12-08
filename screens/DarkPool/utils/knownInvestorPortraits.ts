@@ -16,6 +16,8 @@ const PORTRAIT_MODULES = {
   qiu: require('../../../assets/portraits/qiu-wenbin.jpg'),
   // Saudi sovereign fund — official seal on a cream tile
   pif: require('../../../assets/portraits/saudi-pif.jpg'),
+  // no free photo exists — an initials tile
+  druckenmiller: require('../../../assets/portraits/stanley-druckenmiller.jpg'),
   pelosi: require('../../../assets/portraits/nancy-pelosi.jpg'),
   musk: require('../../../assets/portraits/elon-musk.jpg'),
   huang: require('../../../assets/portraits/jensen-huang.jpg'),
@@ -48,6 +50,7 @@ const LOCAL_PORTRAIT_BY_ID: Record<string, LocalPortraitKey> = {
   '1336528': 'ackman',
   '1067983': 'berkshire',
   '1767640': 'pif',
+  '1536411': 'druckenmiller',
   'BZUN:Qiu Wenbin': 'qiu',
   'BZUN:Wenbin Qiu': 'qiu',
   P000197: 'pelosi',
@@ -68,6 +71,7 @@ const LOCAL_PORTRAIT_BY_NAME: Record<string, LocalPortraitKey> = {
   'berkshire hathaway inc.': 'berkshire',
   'public investment fund': 'pif',
   'saudi public investment fund': 'pif',
+  'stanley druckenmiller': 'druckenmiller',
   // Baozun founder & CEO (Vincent Wenbin Qiu) — official photo from Baozun
   'qiu wenbin': 'qiu',
   'wenbin qiu': 'qiu',

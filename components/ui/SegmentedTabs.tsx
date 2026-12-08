@@ -4,7 +4,7 @@
  * בעברית / ערבית הטאב הראשון מימין; באנגלית (ממשק מראה) משמאל.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { glassTintFor } from './GlassBackdrop';
+import { GLASS_NEUTRAL_DARK, glassTintFor, useIsDarkCanvas } from './GlassBackdrop';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useDesignTokens } from './DesignTokens';
@@ -33,6 +33,7 @@ export function SegmentedTabs<K extends string>({
   const tokens = useDesignTokens();
   // the original capsule colour (darker than the grey track in dark, white on light)
   const selectedFill = tokens.colors.background.cardSolid;
+  const darkCanvas = useIsDarkCanvas();
   const reduceMotion = useReducedMotion();
   const frames = useRef(new Map<string, { x: number; width: number }>());
   const [measured, setMeasured] = useState(false);
@@ -63,7 +64,8 @@ export function SegmentedTabs<K extends string>({
   return (
     <View style={style}>
     <View
-      style={[styles.track, { backgroundColor: LiquidGlassView ? 'transparent' : tokens.colors.background.tertiary }]}
+      // dark: the grey track on a plain view under the glass (a device renders the glass tint near-black on its own)
+      style={[styles.track, { backgroundColor: LiquidGlassView ? (darkCanvas ? GLASS_NEUTRAL_DARK : 'transparent') : tokens.colors.background.tertiary }]}
       accessibilityRole="tablist"
     >
       {/* iOS Liquid Glass, stage 3: the track is glass; the sliding highlight stays a solid capsule */}

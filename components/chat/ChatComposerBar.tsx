@@ -1,5 +1,5 @@
 import i18n from '../../lib/i18n';
-import { glassTintFor } from '../ui/GlassBackdrop';
+import { glassTintFor, GLASS_NEUTRAL_DARK, useIsDarkCanvas } from '../ui/GlassBackdrop';
 import { SendButton } from '../ui/SendButton';
 import React, { useMemo } from 'react';
 import {
@@ -81,6 +81,7 @@ export default function ChatComposerBar({
   pillStyle,
 }: ChatComposerBarProps) {
   const tokens = useDesignTokens();
+  const darkCanvas = useIsDarkCanvas();
   const styles = useMemo(() => createStyles(tokens), [tokens]);
 
   return (
@@ -96,7 +97,8 @@ export default function ChatComposerBar({
     >
     <View style={[styles.container, containerStyle]}>
       {/* בלי צל — משטח chrome שטוח כמו שאר הטופו */}
-      <View style={styles.pillShadow}>
+      {/* dark: the grey pill on this plain view under the glass (a device renders the glass tint near-black alone) */}
+      <View style={[styles.pillShadow, LiquidGlassView && darkCanvas ? { backgroundColor: GLASS_NEUTRAL_DARK } : null]}>
       {/* iOS Liquid Glass: the message pill is glass (same material as the tab bar); else the chrome card */}
       {LiquidGlassView ? (
         <LiquidGlassView

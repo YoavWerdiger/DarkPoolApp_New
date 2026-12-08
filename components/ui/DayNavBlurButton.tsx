@@ -172,7 +172,12 @@ export function DayNavBlurButton({
         disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
-        style={disabled ? styles.disabled : undefined}
+        style={[
+          disabled ? styles.disabled : undefined,
+          // dark neutral: the original grey on a plain view UNDER the glass — on a device the glass ignores a
+          // background on itself and darkens a dark tint to near-black
+          glassTint === GLASS_NEUTRAL_DARK ? { backgroundColor: GLASS_NEUTRAL_DARK, borderRadius: r } : null,
+        ]}
       >
         <LiquidGlassView
           // one glass everywhere — over a photo too (the theme's neutral / the green brand tint)
@@ -183,9 +188,6 @@ export function DayNavBlurButton({
             dim,
             styles.innerContent,
             { borderRadius: r },
-            // dark neutral: a solid base of the original grey under the glass (devices tint the glass lighter
-            // than the simulator — the contrast must not depend on the tint alone)
-            glassTint === GLASS_NEUTRAL_DARK ? { backgroundColor: GLASS_NEUTRAL_DARK } : null,
           ]}
         >
           {children}

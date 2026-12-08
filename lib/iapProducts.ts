@@ -8,8 +8,10 @@ import { Platform } from 'react-native';
  */
 // Subscriptions go through Apple / Google on mobile.
 export const IAP_ENABLED = Platform.OS === 'ios' || Platform.OS === 'android';
-// The whales course is sold in-app (Apple / Google) at ₪5990 — product com.darkpool.app.course.whales.
-export const COURSE_IAP_ENABLED = true;
+// The whales course will be sold in-app (Apple / Google) at ₪5990 — product com.darkpool.app.course.whales.
+// OFF until the product is live in App Store Connect / Google Play (the store answered «product not found» on
+// 2026-12-09) — meanwhile the button keeps opening the course page on the website. Flip to true once approved.
+export const COURSE_IAP_ENABLED = false;
 /** Mobile: the course purchase button opens the course page on the website (no in-app checkout). */
 export const COURSE_WEB_CHECKOUT = !COURSE_IAP_ENABLED && (Platform.OS === 'ios' || Platform.OS === 'android');
 export const COURSE_WEB_URL = 'https://www.darkpool.site/whalescourse';

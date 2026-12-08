@@ -22,7 +22,12 @@ import { DARK_POOL_TYPE } from '../darkPoolLayout';
 import { EXPLORE_PROFILE_CARD } from '../utils/exploreGrid';
 import { congressMemberLabel, isKnownCongressMember } from '../utils/congressGender';
 import StaticDesignTokens from '../../../components/ui/DesignTokens';
-import { blackAlpha, PURE_WHITE } from '../../../components/ui/designTokensStatic';
+import { blackAlpha, PREMIUM_GOLD, PURE_WHITE } from '../../../components/ui/designTokensStatic';
+import { I18nManager } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { getStoredLanguage, isRtlLanguage } from '../../../lib/i18n/language';
+import { fundDisplayName } from '../utils/knownInvestorPortraits';
+import { isFreeInsiderProfile, useInsidersLocked, useOpenPremiumPromo } from '../utils/insidersPremium';
 
 const HEBREW_LETTER = /[\u0590-\u05FF]/;
 
@@ -64,18 +69,27 @@ export const ExplorePortraitCard = memo(function ExplorePortraitCard({
 }: Props) {
   const tokens = useDesignTokens();
   const styles = useMemo(() => createStyles(tokens), [tokens]);
+  // free users: every profile but the free ones is Premium — gold badge, a tap opens the promo
+  const insidersLocked = useInsidersLocked();
+  const openPromo = useOpenPremiumPromo();
+  const locked = insidersLocked && !isFreeInsiderProfile(person.id);
   const { width: cardW, height: cardH } = EXPLORE_PROFILE_CARD;
-  const displayName =
+  const baseName =
     person.kind === 'insider'
       ? formatInsiderDisplayName(person.name)
       : person.name;
+  // funds shown under their own name (Berkshire) — whatever list the card came from
+  const displayName = fundDisplayName(person.id, baseName);
+  const renamed = displayName !== baseName;
   const nameIsLatin = displayName.trim().length > 0 && !HEBREW_LETTER.test(displayName);
   const isCompany = person.entity_type === 'company';
   // חבר/חברת קונגרס — תמיד אותה תווית (בלי «דיווח לפני…» / מפלגה), מגדר מהמאגר הרשמי
   const role =
     person.kind === 'politician' && isKnownCongressMember(person.id)
       ? congressMemberLabel(person.id)
-      : profileRole(person.subtitle, person.metric);
+      : renamed
+        ? null
+        : profileRole(person.subtitle, person.metric);
   const roleIsLatin = !!role && !HEBREW_LETTER.test(role);
 
   const content = (
@@ -127,6 +141,12 @@ export const ExplorePortraitCard = memo(function ExplorePortraitCard({
           ) : null}
         </LinearGradient>
       </InvestorPortrait>
+      {locked ? (
+        <View style={styles.premiumPill} pointerEvents="none">
+          <Text style={styles.premiumPillText}>{i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.prem2')}</Text>
+          <Ionicons name="lock-closed" size={11} color={PURE_WHITE} />
+        </View>
+      ) : null}
     </View>
   );
 
@@ -135,7 +155,8 @@ export const ExplorePortraitCard = memo(function ExplorePortraitCard({
     <Pressable
       onPress={() => {
         void HapticFeedback.selection();
-        onPress();
+        if (locked) openPromo();
+        else onPress();
       }}
       style={({ pressed }) => pressed && { opacity: 0.92 }}
     >
@@ -151,6 +172,24 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       position: 'absolute',
       top: 8,
       left: 8,
+    },
+    // same gold pill as a locked group in the chats — on the card's left
+    premiumPill: {
+      position: 'absolute',
+      top: 10,
+      end: 10,
+      flexDirection: isRtlLanguage(getStoredLanguage()) === I18nManager.isRTL ? 'row' : 'row-reverse',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: PREMIUM_GOLD,
+      borderRadius: 999,
+      paddingHorizontal: 9,
+      paddingVertical: 4,
+    },
+    premiumPillText: {
+      color: PURE_WHITE,
+      fontSize: 12,
+      fontWeight: '700',
     },
     card: {
       borderRadius: tokens.borderRadius.xl,

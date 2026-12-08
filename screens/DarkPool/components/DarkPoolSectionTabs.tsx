@@ -10,6 +10,7 @@ import i18n from '../../../lib/i18n';
 import { SegmentedTabs } from '../../../components/ui/SegmentedTabs';
 import { APP_LAYOUT } from '../../../components/ui/appLayout';
 import { USE_TAB_BAR } from '../../../navigation/navMode';
+import { useInsidersLocked, useOpenPremiumPromo } from '../utils/insidersPremium';
 
 type Section = 'DarkPoolExplore' | 'DarkPoolFeed' | 'DarkPoolSearch' | 'DarkPoolFollowing';
 
@@ -30,6 +31,8 @@ export function DarkPoolSectionTabs() {
   const navigation = useNavigation<any>();
   const current = (useNavigationState((s) => s?.routes[s.index]?.name) as Section | undefined) ?? 'DarkPoolExplore';
   const [shown, setShown] = useState<Section>(lastShown ?? current);
+  const locked = useInsidersLocked();
+  const openPromo = useOpenPremiumPromo();
   // A section already visited stays mounted — on return, remount the control on the previous section
   const [mountKey, setMountKey] = useState(0);
   useFocusEffect(
@@ -61,6 +64,11 @@ export function DarkPoolSectionTabs() {
         value={shown}
         onChange={(id) => {
           if (id === current) return;
+          // free users: only Explore — Feed and Tickers are Premium
+          if (locked && id !== 'DarkPoolExplore') {
+            openPromo();
+            return;
+          }
           lastShown = current;
           navigation.navigate(id);
         }}

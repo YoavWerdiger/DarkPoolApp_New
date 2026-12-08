@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { useInsidersLocked, useOpenPremiumPromo } from '../screens/DarkPool/utils/insidersPremium';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { DarkPoolBottomTabBar } from '../screens/DarkPool/components/DarkPoolBottomTabBar';
 import { useDarkPoolTabBarFrameHeight } from '../hooks/useDarkPoolTabBarHeight';
@@ -30,6 +31,16 @@ export default function DarkPoolTabs() {
   const containerInset = useTabBarContainerInset();
   // iOS: under the glass bar (the screens pad their content); Android: stop at the bar
   const tabBarFrame = USE_TAB_BAR ? (mainBarInset && containerInset ? containerInset + 1 : 0) : ownBarFrame;
+  const insidersLocked = useInsidersLocked();
+  const openPromo = useOpenPremiumPromo();
+  // free users: Feed / Tickers reached another way (link, restored state) → back to Explore + the promo
+  const premiumOnly = ({ navigation }: { navigation: any }) => ({
+    focus: () => {
+      if (!insidersLocked) return;
+      navigation.navigate('DarkPoolExplore');
+      openPromo();
+    },
+  });
   return (
     <Tab.Navigator
       initialRouteName="DarkPoolExplore"
@@ -52,8 +63,8 @@ export default function DarkPoolTabs() {
     >
       {/* «חקור» ראשון — הכי ימני בעברית (QA 11.8) */}
       <Tab.Screen name="DarkPoolExplore" component={DarkPoolExploreScreen} />
-      <Tab.Screen name="DarkPoolFeed" component={DarkPoolHomeScreen} />
-      <Tab.Screen name="DarkPoolSearch" component={DarkPoolSearchScreen} />
+      <Tab.Screen name="DarkPoolFeed" component={DarkPoolHomeScreen} listeners={premiumOnly} />
+      <Tab.Screen name="DarkPoolSearch" component={DarkPoolSearchScreen} listeners={premiumOnly} />
       {/* «מעקב» מוסתר כרגע */}
       {!USE_TAB_BAR ? <Tab.Screen name="DarkPoolFollowing" component={DarkPoolFollowingScreen} /> : null}
     </Tab.Navigator>

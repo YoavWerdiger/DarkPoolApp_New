@@ -1,6 +1,5 @@
 import i18n from '../../lib/i18n';
-import { useTheme } from '../../context/ThemeContext';
-import { SoftUI } from '../../components/ui/softUiPalette';
+import { DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
 import React, { useState, ErrorInfo, ReactNode, useEffect, useCallback } from 'react';
 import {
   View,
@@ -20,7 +19,6 @@ import { NewsScreenShell } from './NewsScreenShell';
 import CreateNewsSheet, { type EditableNews } from './CreateNewsSheet';
 import { useIsAdmin } from '../../hooks/useIsAdmin';
 import { HapticFeedback } from '../../utils/hapticFeedback';
-import { GlassBackdrop, HAS_LIQUID_GLASS } from '../../components/ui/GlassBackdrop';
 
 type ErrorBoundaryProps = {
   children: ReactNode;
@@ -63,7 +61,6 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, { hasError: bool
  */
 export default function NewsScreen({ route }: { route?: any }) {
   const DesignTokens = useDesignTokens();
-  const { isDarkMode } = useTheme();
   const navigation = useNavigation();
   const styles = React.useMemo(() => createStyles(DesignTokens), [DesignTokens]);
   const [createSheetVisible, setCreateSheetVisible] = useState(false);
@@ -101,17 +98,15 @@ export default function NewsScreen({ route }: { route?: any }) {
   /** כפתור "+" — בצד הנגדי לכפתור ההמבורגר; מוצג רק ל-admins.
    *  אותו רכיב + אותו גודל כמו כפתור התפריט, כדי שיהיה מראה זהה. */
   const adminCreateButton = isAdmin ? (
-    <TouchableOpacity
-      style={[styles.createBtn, HAS_LIQUID_GLASS ? { backgroundColor: 'transparent' } : null]}
+    // the shared round button — identical to the + in Tweets / the journal (green-tinted Liquid Glass)
+    <DayNavBlurButton
       onPress={handleOpenCreateSheet}
-      activeOpacity={0.88}
-      accessibilityRole="button"
+      size={DRAWER_MENU_BUTTON_SIZE}
+      style={{ backgroundColor: DesignTokens.colors.primary.main }}
       accessibilityLabel={i18n.t('auto.screens__News__index.s3')}
     >
-      {/* iOS: green-tinted glass, like the other brand buttons */}
-      <GlassBackdrop radius={DRAWER_MENU_BUTTON_SIZE / 2} tint={`${SoftUI.brand}${isDarkMode ? '99' : 'E0'}`} />
-      <Ionicons name="add" size={26} color={HAS_LIQUID_GLASS ? '#FFFFFF' : DesignTokens.colors.text.inverse} />
-    </TouchableOpacity>
+      <Ionicons name="add" size={26} color="#FFFFFF" />
+    </DayNavBlurButton>
   ) : null;
 
   return (
@@ -153,15 +148,6 @@ export default function NewsScreen({ route }: { route?: any }) {
 
 const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
   ({
-    createBtn: {
-      width: DRAWER_MENU_BUTTON_SIZE,
-      height: DRAWER_MENU_BUTTON_SIZE,
-      borderRadius: DRAWER_MENU_BUTTON_SIZE / 2,
-      backgroundColor: tokens.colors.primary.main,
-      alignItems: 'center',
-      justifyContent: 'center',
-      overflow: 'hidden',
-    } as ViewStyle,
     loadingContainer: {
       flex: 1,
       justifyContent: 'center',

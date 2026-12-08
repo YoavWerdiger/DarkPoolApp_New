@@ -1623,13 +1623,52 @@ export default function ChatGroupsListScreen() {
               ) : undefined}
     </>
   );
+  // Large title: the + sits under the search (vertical) — in the row it ran into the centred wordmark
+  const largeTitleActions = (
+    <View>
+        <View style={styles.headerEndActions}>
+                <DayNavBlurButton
+                  onPress={() => {
+                    void HapticFeedback.selection();
+                    setSearchSheetVisible(true);
+                  }}
+                  glass
+                  glassIntensity="subtle"
+                  size={DRAWER_MENU_BUTTON_SIZE}
+                  accessibilityLabel={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s47')}
+                >
+                  <Search
+                    size={20}
+                    strokeWidth={2}
+                    color={tokens.colors.text.primary}
+                  />
+                </DayNavBlurButton>
+              </View>
+      {isGlobalAdmin ? (
+        <View style={{ position: 'absolute', top: DRAWER_MENU_BUTTON_SIZE + 8, start: 0 }}>
+<DayNavBlurButton
+                  onPress={() => {
+                    void HapticFeedback.selection();
+                    setCreateGroupSheetVisible(true);
+                  }}
+                  glass
+                  glassIntensity="subtle"
+                  size={DRAWER_MENU_BUTTON_SIZE}
+                  accessibilityLabel={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s46')}
+                >
+                  <Ionicons name="add" size={24} color={tokens.colors.text.primary} />
+                </DayNavBlurButton>
+        </View>
+      ) : null}
+    </View>
+  );
   const listHeader = (
     <View>
       {/* The list sits 6 (listCard margin) + 4 (content padding) lower than the screen top */}
       <View style={{ height: collapsingBarTop - 10 }} />
       <LargeTitle
         title={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s45')}
-        actions={barActions}
+        actions={largeTitleActions}
         brand={<DarkPoolWordmark height={26} color={String(tokens.colors.primary.lightCta)} />}
       />
           {/* שורת סטטוסים */}

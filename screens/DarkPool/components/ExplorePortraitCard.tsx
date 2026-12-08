@@ -23,9 +23,7 @@ import { EXPLORE_PROFILE_CARD } from '../utils/exploreGrid';
 import { congressMemberLabel, isKnownCongressMember } from '../utils/congressGender';
 import StaticDesignTokens from '../../../components/ui/DesignTokens';
 import { blackAlpha, PREMIUM_GOLD, PURE_WHITE } from '../../../components/ui/designTokensStatic';
-import { I18nManager } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { getStoredLanguage, isRtlLanguage } from '../../../lib/i18n/language';
 import { fundDisplayName } from '../utils/knownInvestorPortraits';
 import { isFreeInsiderProfile, useInsidersLocked, useOpenPremiumPromo } from '../utils/insidersPremium';
 
@@ -142,9 +140,8 @@ export const ExplorePortraitCard = memo(function ExplorePortraitCard({
         </LinearGradient>
       </InvestorPortrait>
       {locked ? (
-        <View style={styles.premiumPill} pointerEvents="none">
-          <Text style={styles.premiumPillText}>{i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.prem2')}</Text>
-          <Ionicons name="lock-closed" size={11} color={PURE_WHITE} />
+        <View style={styles.premiumLock} pointerEvents="none" accessibilityLabel="Premium">
+          <Ionicons name="lock-closed" size={13} color={PURE_WHITE} />
         </View>
       ) : null}
     </View>
@@ -173,23 +170,17 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       top: 8,
       left: 8,
     },
-    // same gold pill as a locked group in the chats — on the card's left
-    premiumPill: {
+    // a gold lock (the chats' Premium gold) on the card's left
+    premiumLock: {
       position: 'absolute',
       top: 10,
       end: 10,
-      flexDirection: isRtlLanguage(getStoredLanguage()) === I18nManager.isRTL ? 'row' : 'row-reverse',
+      width: 28,
+      height: 28,
+      borderRadius: 14,
       alignItems: 'center',
-      gap: 4,
+      justifyContent: 'center',
       backgroundColor: PREMIUM_GOLD,
-      borderRadius: 999,
-      paddingHorizontal: 9,
-      paddingVertical: 4,
-    },
-    premiumPillText: {
-      color: PURE_WHITE,
-      fontSize: 12,
-      fontWeight: '700',
     },
     card: {
       borderRadius: tokens.borderRadius.xl,

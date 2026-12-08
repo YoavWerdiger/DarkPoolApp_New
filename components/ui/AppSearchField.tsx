@@ -81,7 +81,8 @@ export const AppSearchField = forwardRef<any, AppSearchFieldProps>(function AppS
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder ?? i18n.t('auto.components__chat__ChatBottomSheet.s2')}
-        placeholderTextColor={tokens.colors.text.tertiary}
+        // readable on the glass field in both themes (tertiary sank into it)
+        placeholderTextColor={tokens.colors.text.secondary}
         returnKeyType="search"
         autoCapitalize="none"
         autoCorrect={false}

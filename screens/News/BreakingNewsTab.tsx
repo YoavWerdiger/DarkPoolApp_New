@@ -425,7 +425,8 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
           <Text
             style={{
               ...appSheetButtonLabelStyle,
-              color: isLiked ? DesignTokens.colors.text.primary : DesignTokens.colors.text.secondary,
+              // labels on glass use the primary text colour — secondary sank into the glass
+              color: DesignTokens.colors.text.primary,
               ...newsDetailRtlText,
             }}
           >
@@ -445,7 +446,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
           <Ionicons
             name={isLiked ? 'heart' : 'heart-outline'}
             size={18}
-            color={isLiked ? LIKE_PINK_LIGHT : DesignTokens.colors.text.secondary}
+            color={isLiked ? LIKE_PINK_LIGHT : DesignTokens.colors.text.primary}
           />
         </TouchableOpacity>
 
@@ -470,14 +471,14 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
           <Text
             style={{
               ...appSheetButtonLabelStyle,
-              color: DesignTokens.colors.text.secondary,
+              color: DesignTokens.colors.text.primary,
               ...newsDetailRtlText,
             }}
           >{i18n.t('auto.screens__News__BreakingNewsTab.s5')}</Text>
           <Ionicons
             name="share-outline"
             size={18}
-            color={DesignTokens.colors.text.secondary}
+            color={DesignTokens.colors.text.primary}
           />
         </TouchableOpacity>
       </View>

@@ -618,7 +618,7 @@ function PostRepliesSheetBody({
                 value={body}
                 onChangeText={setBody}
                 placeholder={user ? i18n.t('auto.screens__Tweets__PostRepliesSheet.s9') : i18n.t('auto.screens__Tweets__PostRepliesSheet.s10')}
-                placeholderTextColor={tokens.colors.text.tertiary}
+                placeholderTextColor={tokens.colors.text.secondary}
                 multiline
                 maxLength={MAX_LEN}
                 editable={!!user && !busy}

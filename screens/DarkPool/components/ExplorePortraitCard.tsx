@@ -25,6 +25,7 @@ import StaticDesignTokens from '../../../components/ui/DesignTokens';
 import { blackAlpha, PREMIUM_GOLD, PURE_WHITE } from '../../../components/ui/designTokensStatic';
 import { Ionicons } from '@expo/vector-icons';
 import { fundDisplayName } from '../utils/knownInvestorPortraits';
+import { GlassBackdrop, HAS_LIQUID_GLASS, useGlassGold } from '../../../components/ui/GlassBackdrop';
 import { isFreeInsiderProfile, useInsidersLocked, useOpenPremiumPromo } from '../utils/insidersPremium';
 
 const HEBREW_LETTER = /[\u0590-\u05FF]/;
@@ -70,6 +71,7 @@ export const ExplorePortraitCard = memo(function ExplorePortraitCard({
   // free users: every profile but the free ones is Premium — gold badge, a tap opens the promo
   const insidersLocked = useInsidersLocked();
   const openPromo = useOpenPremiumPromo();
+  const goldGlass = useGlassGold();
   const locked = insidersLocked && !isFreeInsiderProfile(person.id);
   const { width: cardW, height: cardH } = EXPLORE_PROFILE_CARD;
   const baseName =
@@ -141,6 +143,7 @@ export const ExplorePortraitCard = memo(function ExplorePortraitCard({
       </InvestorPortrait>
       {locked ? (
         <View style={styles.premiumLock} pointerEvents="none" accessibilityLabel="Premium">
+          <GlassBackdrop tint={goldGlass} />
           <Ionicons name="lock-closed" size={13} color={PURE_WHITE} />
         </View>
       ) : null}
@@ -180,7 +183,8 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       borderRadius: 14,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: PREMIUM_GOLD,
+      overflow: 'hidden',
+      backgroundColor: HAS_LIQUID_GLASS ? 'transparent' : PREMIUM_GOLD,
     },
     card: {
       borderRadius: tokens.borderRadius.xl,

@@ -1,5 +1,6 @@
 /** סגנונות של ChatGroupsListScreen.tsx — הועברו מקובץ המסך (פריט 52, פיצול קבצים ענקיים). */
 import { UI_DIR } from '../../lib/i18n/direction';
+import { HAS_LIQUID_GLASS } from '../../components/ui/GlassBackdrop';
 import { TEXT_DIR, getStoredLanguage, isRtlLanguage } from '../../lib/i18n/language';
 import { Text, StyleSheet, I18nManager } from 'react-native';
 import { chromeSurfaceFill } from '../../components/ui/chromeControl';
@@ -406,7 +407,9 @@ export const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => Styl
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    backgroundColor: PREMIUM_GOLD,
+    // glass carries the gold where Liquid Glass exists (GlassBackdrop in the pill); solid gold elsewhere
+    backgroundColor: HAS_LIQUID_GLASS ? 'transparent' : PREMIUM_GOLD,
+    overflow: 'hidden',
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 6,

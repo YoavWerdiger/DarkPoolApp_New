@@ -8,11 +8,20 @@ import React from 'react';
 import { StyleSheet, type ColorValue } from 'react-native';
 import { LiquidGlassView } from './liquidGlass';
 import { useDesignTokens } from './useDesignTokens';
+import { PREMIUM_GOLD } from './designTokensStatic';
 
 /** The theme by its canvas (works wherever design tokens do) */
 export function useIsDarkCanvas(): boolean {
   const rgb = rgbOf(useDesignTokens().colors.background.primary as ColorValue);
   return rgb ? (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 < 0.5 : true;
+}
+
+/**
+ * Gold-tinted glass for Premium marks (the «Premium» pills, the lock badge) — the same recipe as the green brand
+ * glass: the colour at 60% on dark, 88% on light.
+ */
+export function useGlassGold(): string {
+  return `${PREMIUM_GOLD}${useIsDarkCanvas() ? '99' : 'E0'}`;
 }
 
 /** The theme's neutral glass tint */

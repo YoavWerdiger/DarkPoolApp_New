@@ -1,4 +1,5 @@
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
+import { GlassBackdrop, useGlassGold } from '../../components/ui/GlassBackdrop';
 import { AppSearchField } from '../../components/ui/AppSearchField';
 import { CollapsingTitleBar, LargeTitle, useCollapsingBarTop } from '../../components/ui/CollapsingTitleBar';
 import { DarkPoolWordmark } from '../../components/ui/DarkPoolBrandMark';
@@ -177,6 +178,7 @@ export default function ChatGroupsListScreen() {
   const refreshRing = useRefreshRing();
   const tokens = useDesignTokens();
   const tabBarInset = useTabBarInset();
+  const goldGlass = useGlassGold();
   const tabBarContainerInset = useTabBarContainerInset();
   const tabBarScrollInset = useTabBarScrollInset();
   const collapsingBarTop = useCollapsingBarTop();
@@ -1462,6 +1464,8 @@ export default function ChatGroupsListScreen() {
                 activeOpacity={0.75}
                 accessibilityRole="button"
               >
+                {/* gold-tinted glass, like the green actions */}
+                <GlassBackdrop tint={goldGlass} />
                 {/* The lock comes after the words, in reading order */}
                 <Text style={styles.premiumPillText}>{i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.prem2')}</Text>
                 <Ionicons name="lock-closed" size={11} color={PURE_WHITE} />

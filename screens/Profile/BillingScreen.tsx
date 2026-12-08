@@ -418,8 +418,9 @@ export default function BillingScreen({ navigation }: any) {
         {/* 1 — The membership card: the one rich object on the screen */}
         <MembershipCard
           premium={showSubscriptionCard}
-          tier={showSubscriptionCard ? i18n.t('auto.screens__Profile__BillingScreen.premium') : planValue}
-          line={showSubscriptionCard ? [planValue, priceLabel].filter(Boolean).join(' · ') : null}
+          // the plan itself is the headline («מסלול שנתי») — the card already says DarkPool / Premium in its look
+          tier={planValue}
+          line={showSubscriptionCard ? priceLabel || null : null}
           meta={heroLine}
           status={{
             label: showSubscriptionCard ? statusLabel : i18n.t('auto.screens__Profile__BillingScreen.free'),

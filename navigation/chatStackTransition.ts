@@ -15,18 +15,16 @@ import { SoftUI } from '../components/ui/softUiPalette';
  * iOS: ה-push המובנה (~350ms). Android: ios_from_right — אנימציה מובנית של react-native-screens
  * שמחקה את iOS (אותו כיוון וקצב), במקום slide_from_right שמזיז את שני המסכים ב-400ms ומרגיש איטי.
  */
-export const CHAT_STACK_ANIMATION = (Platform.OS === 'android' ? 'ios_from_right' : 'slide_from_left') as
+export const CHAT_STACK_ANIMATION = (Platform.OS === 'android' ? 'ios_from_right' : 'slide_from_right') as
   | 'ios_from_right'
-  | 'slide_from_left';
+  | 'slide_from_right';
 
 /**
- * Push / pop for every stack. On a device the native stack runs mirrored (RTL): a screen recording (2026-12-08)
- * showed slide_from_right entering from the LEFT and leaving to the LEFT. slide_from_left mirrored = in from the
- * right, out to the right — with the back swipe. (The simulator / Expo Go runs it unmirrored, so it can't show this.)
+ * Push / pop for every stack. On a device the native stack runs mirrored (RTL): slide_from_right enters from the
+ * LEFT (moving left→right) and leaves to the left — the direction the user chose (2026-12-08, after trying both).
+ * The simulator / Expo Go runs it unmirrored, so direction can only be judged on a device.
  */
-export const PUSH_ANIMATION = (Platform.OS === 'ios' ? 'slide_from_left' : 'slide_from_right') as
-  | 'slide_from_left'
-  | 'slide_from_right';
+export const PUSH_ANIMATION = 'slide_from_right' as const;
 
 /**
  * The back swipe runs the same animation (and direction) as the button — without it iOS uses its own RTL swipe,

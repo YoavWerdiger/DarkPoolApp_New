@@ -35,6 +35,28 @@ export const PUSH_OPTIONS = {
   animationMatchesGesture: true,
 } as const;
 
+/**
+ * Close in the same direction the page opened (the user's ask: open left→right AND close left→right — the page keeps
+ * travelling right, like a conveyor). A native stack always closes the way it opened, so once a page has finished
+ * opening its animation is switched to the opposite slide — the back button and the back swipe (which runs the same
+ * animation, see animationMatchesGesture) then carry it out to the right.
+ */
+const POP_ANIMATION = (Platform.OS === 'ios' ? 'slide_from_left' : 'slide_from_right') as 'slide_from_left' | 'slide_from_right';
+/** Pages with their own animation (fade / sheet) keep it */
+const KEEP_OWN_ANIMATION = new Set(['PremiumIntro', 'ShareToChat']);
+
+export function flipToCloseRight(navigation: { setOptions: (o: Record<string, unknown>) => void }, routeName?: string) {
+  if (Platform.OS !== 'ios' || (routeName && KEEP_OWN_ANIMATION.has(routeName))) return;
+  navigation.setOptions({ animation: POP_ANIMATION });
+}
+
+/** Per-screen listeners for screens that use PUSH_OPTIONS */
+export const pushPopListeners = ({ navigation, route }: { navigation: any; route: { name: string } }) => ({
+  transitionEnd: (e: { data?: { closing?: boolean } }) => {
+    if (!e.data?.closing) flipToCloseRight(navigation, route.name);
+  },
+});
+
 /** משך המערכת בפועל — לא מועבר כ-animationDuration. */
 export const CHAT_STACK_ANIMATION_MS = 350;
 
@@ -92,14 +114,16 @@ export function resetChatAuroraTransitionHold(): void {
   }
 }
 
-export const chatStackScreenListeners = {
+export const chatStackScreenListeners = ({ navigation, route }: { navigation: any; route: { name: string } }) => ({
   transitionStart: () => {
     pauseAuroraForChatTransition();
   },
-  transitionEnd: () => {
+  transitionEnd: (e: { data?: { closing?: boolean } }) => {
     resumeAuroraForChatTransition();
+    // the first screen of a stack never «opened» — only pushed ones flip to close rightwards
+    if (!e.data?.closing && navigation.canGoBack?.()) flipToCloseRight(navigation, route.name);
   },
-};
+});
 
 /** אקדמיה משתמשת באותו slide + הקפאת אורורה — בלי לשכפל את הלוגיקה. */
 export const createLearningStackScreenOptions = createChatStackScreenOptions;

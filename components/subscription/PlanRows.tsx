@@ -27,9 +27,20 @@ const T = (k: string, v?: Record<string, unknown>) => i18n.t(`auto.components__s
 const P = (k: string) => i18n.t(`auto.components__subscription__PlanPicker.${k}`);
 
 const PERIOD_NAME: Record<string, string> = { monthly: P('s14'), quarterly: P('s15'), yearly: P('s16') };
-const PERIOD_UNIT: Record<string, string> = { monthly: P('s18'), quarterly: P('s19'), yearly: P('s20') };
-
-export const PREMIUM_PERKS = [P('s9'), P('s10'), P('s11'), P('s12'), P('s13')];
+/** Feature comparison — free value: true / false / a short word (e.g. «limited») */
+const COMPARE: { label: string; free: boolean | string }[] = [
+  { label: P('s9'), free: false },
+  { label: P('s10'), free: false },
+  { label: P('s12'), free: false },
+  { label: T('journalFull'), free: T('limited') },
+  { label: P('s13'), free: false },
+  { label: P('s2'), free: true },
+  { label: P('s3'), free: true },
+  { label: P('s4'), free: true },
+  { label: P('s5'), free: true },
+  { label: P('s6'), free: true },
+  { label: P('s7'), free: true },
+];
 
 function money(n: number, currency: string | null): string {
   if (currency && currency !== 'ILS') {
@@ -77,7 +88,7 @@ export function usePricedPlans(): PricedPlan[] {
 }
 
 export function periodUnit(period: string): string {
-  return PERIOD_UNIT[period] ?? '';
+  return MONTHS[period] ? T(`unit_${period}`) : '';
 }
 
 export default function PlanRows({
@@ -138,30 +149,46 @@ export default function PlanRows({
                     <Text style={styles.badgeGold}>{T('save', { v0: p.savePct })}</Text>
                   ) : null}
                 </View>
-              </View>
-
-              <View style={styles.priceCol}>
-                <Text style={[styles.billed, { color: ink }]}>
-                  {p.billed}
-                  <Text style={[styles.unit, { color: ink2 }]}> {periodUnit(p.period)}</Text>
-                </Text>
                 {p.period !== 'monthly' ? (
                   <Text style={[styles.perMonth, { color: ink2 }]}>{T('perMonth', { v0: p.perMonth })}</Text>
                 ) : null}
+              </View>
+
+              <View style={styles.priceCol}>
+                <Text style={[styles.billed, { color: ink }]}>{p.billed}</Text>
+                <Text style={[styles.unit, { color: ink2 }]}>{periodUnit(p.period)}</Text>
+
               </View>
             </TouchableOpacity>
           );
         })}
       </View>
 
-      {/* What Premium adds — two short columns, not a second card */}
-      <View style={styles.perks}>
-        {PREMIUM_PERKS.map((perk) => (
-          <View key={perk} style={styles.perk}>
-            <Ionicons name="checkmark" size={15} color={PREMIUM_GOLD} />
-            <Text style={[styles.perkText, { color: ink2 }]} numberOfLines={1}>
-              {perk}
+      {/* What's included — Free vs Premium, one line per feature */}
+      <Text style={[styles.section, { color: ink }]}>{T('included')}</Text>
+      <View style={[styles.table, { backgroundColor: tokens.colors.background.cardSolid }]}>
+        <View style={[styles.tRow, styles.tHead]}>
+          <Text style={[styles.tLabel, { color: ink2 }]} />
+          <Text style={[styles.tCol, styles.tHeadText, { color: ink2 }]}>{T('free')}</Text>
+          <Text style={[styles.tCol, styles.tHeadText, { color: PREMIUM_GOLD }]}>Premium</Text>
+        </View>
+        {COMPARE.map((f, i) => (
+          <View key={f.label} style={[styles.tRow, { borderTopColor: hairline, borderTopWidth: StyleSheet.hairlineWidth }]}>
+            <Text style={[styles.tLabel, { color: ink }]} numberOfLines={1}>
+              {f.label}
             </Text>
+            <View style={styles.tCol}>
+              {f.free === true ? (
+                <Ionicons name="checkmark" size={18} color={ink2} />
+              ) : typeof f.free === 'string' ? (
+                <Text style={[styles.tWord, { color: ink2 }]}>{f.free}</Text>
+              ) : (
+                <Text style={[styles.tDash, { color: tokens.colors.text.tertiary }]}>—</Text>
+              )}
+            </View>
+            <View style={styles.tCol}>
+              <Ionicons name="checkmark" size={18} color={PREMIUM_GOLD} />
+            </View>
           </View>
         ))}
       </View>
@@ -211,17 +238,17 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     writingDirection: TEXT_DIR,
   },
-  priceCol: { alignItems: 'flex-start' },
+  priceCol: { alignItems: 'center', minWidth: 76 },
   billed: { fontSize: 18, lineHeight: 23, fontWeight: '700', fontVariant: ['tabular-nums'], writingDirection: 'ltr' },
-  unit: { fontSize: 13, fontWeight: '400' },
-  perMonth: { fontSize: 13, lineHeight: 18, marginTop: 2, fontVariant: ['tabular-nums'], writingDirection: TEXT_DIR },
-  perks: {
-    flexDirection: 'row-reverse',
-    flexWrap: 'wrap',
-    rowGap: 10,
-    marginTop: 20,
-    paddingHorizontal: 4,
-  },
-  perk: { width: '50%', flexDirection: 'row-reverse', alignItems: 'center', gap: 6 },
-  perkText: { ...APP_TYPE.cardBody, flexShrink: 1, writingDirection: TEXT_DIR },
+  unit: { fontSize: 12, lineHeight: 16, writingDirection: TEXT_DIR },
+  perMonth: { fontSize: 13, lineHeight: 18, marginTop: 2, fontVariant: ['tabular-nums'], textAlign: 'right', writingDirection: TEXT_DIR },
+  section: { fontSize: 17, lineHeight: 22, fontWeight: '700', textAlign: 'right', writingDirection: TEXT_DIR, marginTop: 28, marginBottom: 10 },
+  table: { borderRadius: UI_CARD_RADIUS, paddingHorizontal: 16, paddingVertical: 4 },
+  tRow: { flexDirection: 'row-reverse', alignItems: 'center', minHeight: 44 },
+  tHead: { minHeight: 36 },
+  tHeadText: { fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  tLabel: { flex: 1, ...APP_TYPE.cardBody, textAlign: 'right', writingDirection: TEXT_DIR },
+  tCol: { width: 72, alignItems: 'center', justifyContent: 'center' },
+  tWord: { fontSize: 12, fontWeight: '600', writingDirection: TEXT_DIR },
+  tDash: { fontSize: 15 },
 });

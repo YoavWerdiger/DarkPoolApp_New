@@ -130,10 +130,7 @@ export default function SubscriptionPlansScreen({ navigation }: any) {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.hero}>
-          <Text style={[styles.heroTitle, { color: tokens.colors.text.primary }]}>{R('title')}</Text>
-          <Text style={[styles.heroSub, { color: tokens.colors.text.secondary }]}>{R('sub')}</Text>
-        </View>
+        <Text style={[styles.section, { color: tokens.colors.text.primary }]}>{R('choose')}</Text>
         {checkoutReady ? null : (
           <Text style={[styles.banner, { color: tokens.colors.warning.main, backgroundColor: tokens.colors.background.tertiary }]}>
             {i18n.t('auto.screens__Profile__SubscriptionPlansScreen.s7')}
@@ -227,9 +224,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   footer: { marginTop: 28, gap: 12, alignItems: 'center' },
-  hero: { alignItems: 'center', marginBottom: 22, gap: 6 },
-  heroTitle: { fontSize: 26, lineHeight: 32, fontWeight: '800', textAlign: 'center', writingDirection: TEXT_DIR },
-  heroSub: { ...APP_TYPE.cardBody, textAlign: 'center', writingDirection: TEXT_DIR, maxWidth: 320 },
+  section: { fontSize: 17, lineHeight: 22, fontWeight: '700', textAlign: 'right', writingDirection: TEXT_DIR, marginBottom: 10 },
   banner: { ...APP_TYPE.footnote, fontWeight: '700', borderRadius: 12, overflow: 'hidden', paddingHorizontal: 14, paddingVertical: 10, marginBottom: 14, textAlign: 'center' },
   ctaBar: { paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal, paddingTop: 12, paddingBottom: 8, gap: 8, borderTopWidth: StyleSheet.hairlineWidth },
   chargeLine: { ...APP_TYPE.footnote, textAlign: 'center', writingDirection: TEXT_DIR, fontVariant: ['tabular-nums'] },

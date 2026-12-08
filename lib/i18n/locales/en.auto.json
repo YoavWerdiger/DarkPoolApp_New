@@ -5533,8 +5533,16 @@
     "perMonth": "{{v0}} / month",
     "join": "Join Premium",
     "current": "This is your current plan",
-    "charge": "{{v0}} {{v1}} · Auto-renews, cancel anytime",
+    "charge": "Billed {{v0}} {{v1}} · Auto-renews, cancel anytime",
     "title": "Every tool. One plan",
-    "sub": "Trading rooms, live sessions, the academy and insiders — all open to you"
+    "sub": "Trading rooms, live sessions, the academy and insiders — all open to you",
+    "unit_monthly": "/ month",
+    "unit_quarterly": "/ quarter",
+    "unit_yearly": "/ year",
+    "choose": "Choose a plan",
+    "included": "What's included",
+    "free": "Free",
+    "limited": "Limited",
+    "journalFull": "Trading journal"
   }
 }

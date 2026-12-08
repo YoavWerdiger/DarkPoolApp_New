@@ -14,6 +14,8 @@ const PORTRAIT_MODULES = {
   // Warren Buffett passed away — Berkshire is shown as the fund itself (official wordmark tile)
   berkshire: require('../../../assets/portraits/berkshire-hathaway.jpg'),
   qiu: require('../../../assets/portraits/qiu-wenbin.jpg'),
+  // Saudi sovereign fund — official seal on a cream tile
+  pif: require('../../../assets/portraits/saudi-pif.jpg'),
   pelosi: require('../../../assets/portraits/nancy-pelosi.jpg'),
   musk: require('../../../assets/portraits/elon-musk.jpg'),
   huang: require('../../../assets/portraits/jensen-huang.jpg'),
@@ -24,6 +26,7 @@ type LocalPortraitKey = keyof typeof PORTRAIT_MODULES;
 /** Funds shown under the fund's own name (not a person's) — overrides manager_name from the DB */
 export const FUND_DISPLAY_NAME_BY_CIK: Record<string, string> = {
   '1067983': 'Berkshire Hathaway',
+  '1767640': 'Saudi Public Investment Fund',
 };
 
 export function fundDisplayName(cik: string | null | undefined, fallback: string): string {
@@ -44,6 +47,7 @@ function localUri(key: LocalPortraitKey): string | null {
 const LOCAL_PORTRAIT_BY_ID: Record<string, LocalPortraitKey> = {
   '1336528': 'ackman',
   '1067983': 'berkshire',
+  '1767640': 'pif',
   'BZUN:Qiu Wenbin': 'qiu',
   'BZUN:Wenbin Qiu': 'qiu',
   P000197: 'pelosi',
@@ -62,6 +66,8 @@ const LOCAL_PORTRAIT_BY_NAME: Record<string, LocalPortraitKey> = {
   'berkshire hathaway': 'berkshire',
   'berkshire hathaway inc': 'berkshire',
   'berkshire hathaway inc.': 'berkshire',
+  'public investment fund': 'pif',
+  'saudi public investment fund': 'pif',
   // Baozun founder & CEO (Vincent Wenbin Qiu) — official photo from Baozun
   'qiu wenbin': 'qiu',
   'wenbin qiu': 'qiu',

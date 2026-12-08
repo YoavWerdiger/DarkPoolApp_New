@@ -43,6 +43,8 @@ export const SEC_13F_FUNDS: Record<string, Sec13fMeta> = {
     image: 'https://upload.wikimedia.org/wikipedia/commons/3/31/Chris_Hohn_GFSS_2023.jpg',
   },
   '1747057': { manager: 'Dan Sundheim', name: 'D1 Capital Partners' },
+  // Saudi Arabia's sovereign wealth fund — files 13F-HR quarterly (EDGAR CIK 1767640, checked 2026-12-08)
+  '1767640': { manager: 'Saudi Public Investment Fund', name: 'Public Investment Fund' },
 
   // ── חברות (לא פיננסיות) — 13F-HR ב-2 הרבעונים האחרונים, אומת מול EDGAR 2026-10-26 ──
   // חייב להישאר מסונכרן עם CURATED_MATERIALIZE_TARGETS ב-_shared/darkpoolPortfolioSnapshots.ts

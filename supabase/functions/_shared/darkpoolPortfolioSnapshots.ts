@@ -68,6 +68,7 @@ export const CURATED_MATERIALIZE_TARGETS: Array<{
   { id: '1135730', kind: 'fund_manager' },
   { id: '1747057', kind: 'fund_manager' },
   { id: '1647251', kind: 'fund_manager' },
+  { id: '1767640', kind: 'fund_manager' },
   { id: '1103804', kind: 'fund_manager' },
   // חברות ציבוריות שמגישות 13F — kind fund_manager (entity_type='company' ב-dark_pool_fund_managers);
   // מסונכרן עם SEC_13F_FUNDS ב-sync-fund-13f-sec

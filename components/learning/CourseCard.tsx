@@ -55,7 +55,7 @@ interface CourseCardProps {
   hasAccess?: boolean;
   /** מצב מורחב (אקדמיה אופקית): כל המלל בתוך הכרטיס + CTA רחב בתחתית — בלי שיט */
   expanded?: boolean;
-  /** טקסט ה-CTA (למשל «לרכישת הקורס · ₪4,990») */
+  /** טקסט ה-CTA (למשל «לרכישת הקורס · ₪5,990») */
   ctaLabel?: string;
 }
 

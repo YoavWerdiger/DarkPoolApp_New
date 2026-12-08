@@ -8,8 +8,8 @@ import { Platform } from 'react-native';
  */
 // Subscriptions go through Apple / Google on mobile.
 export const IAP_ENABLED = Platform.OS === 'ios' || Platform.OS === 'android';
-// The course is not sold through Apple / Google: Apple caps the ILS price below the course price and has no installments.
-export const COURSE_IAP_ENABLED = false;
+// The whales course is sold in-app (Apple / Google) at ₪5990 — product com.darkpool.app.course.whales.
+export const COURSE_IAP_ENABLED = true;
 /** Mobile: the course purchase button opens the course page on the website (no in-app checkout). */
 export const COURSE_WEB_CHECKOUT = !COURSE_IAP_ENABLED && (Platform.OS === 'ios' || Platform.OS === 'android');
 export const COURSE_WEB_URL = 'https://www.darkpool.site/whalescourse';

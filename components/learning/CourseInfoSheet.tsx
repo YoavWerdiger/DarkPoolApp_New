@@ -60,7 +60,7 @@ export type CourseInfoSheetProps = {
   onClose: () => void;
   /** כניסה לקורס (אותו ניווט כמו לחיצה על כרטיס של קורס רשום) */
   onOpenCourse: (course: CourseWithProgress) => void;
-  /** טקסט כפתור מותאם (למשל «לרכישת הקורס · ₪4,990» לקורס ברכישה בודדת) */
+  /** טקסט כפתור מותאם (למשל «לרכישת הקורס · ₪5,990» לקורס ברכישה בודדת) */
   ctaLabel?: string;
 };
 

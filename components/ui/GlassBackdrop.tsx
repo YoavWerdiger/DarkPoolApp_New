@@ -78,10 +78,11 @@ function rgbOf(color: ColorValue): [number, number, number] | null {
 /**
  * THE neutral glass — one per theme, used by every glass element that isn't the green brand action
  * (buttons, pills, tiles, bars, and over photos / video too). One shade, so the app has a single glass.
- *  - dark: the original solid chrome grey (#2F2F2F) at 88% — the contrast the hard colours had, with the glass rim
+ *  - dark: iOS's elevated dark grey (#3A3A3C) at 85% — the same recipe as light (its card white at 85%), so the
+ *    two themes are built alike: tint only, no solid layer under the glass
  *  - light: dense white — reads on the light canvas
  */
-export const GLASS_NEUTRAL_DARK = 'rgba(47,47,47,0.88)';
+export const GLASS_NEUTRAL_DARK = 'rgba(58,58,60,0.85)';
 export const GLASS_NEUTRAL_LIGHT = 'rgba(255,255,255,0.85)';
 
 /**

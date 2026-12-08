@@ -468,7 +468,7 @@
     "s22": "רק רגע…",
     "s23": "ברוך הבא, {{v0}}",
     "s24": "ברוך הבא",
-    "s25": "הכול מוכן. החשבון שלך הותאם אישית.",
+    "s25": "הכל מוכן. החשבון שלך הותאם אישית.",
     "s26": "מכינים את החשבון שלך"
   },
   "screens__Auth__RegistrationPaymentScreen": {
@@ -4270,7 +4270,7 @@
   "components__profile__ProfileSettingsUI": {
     "s1": "עריכת פרופיל",
     "s2": "לפי הבחירה שלי",
-    "s3": "הכול",
+    "s3": "הכל",
     "s4": "DarkPool · גרסה {{v0}}"
   },
   "components__profile__UserAvatarButton": {

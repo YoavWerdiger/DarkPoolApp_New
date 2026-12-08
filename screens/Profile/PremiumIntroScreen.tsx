@@ -8,6 +8,7 @@
  * Follows the app theme. The CTA replaces this screen with SubscriptionPlans.
  */
 import i18n from '../../lib/i18n';
+import { useGlassNeutral } from '../../components/ui/GlassBackdrop';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -164,12 +165,15 @@ const SCREEN_RATIO = 1368 / 630;
 
 function Glass({ radius, children, style }: { radius: number; children?: React.ReactNode; style?: object }) {
   const { P } = usePremiumTheme();
+  // the app's one neutral glass (same as every other button in this theme)
+  const tint = useGlassNeutral();
   return (
     <View style={[{ borderRadius: radius, overflow: 'hidden' }, style]}>
       {LiquidGlassView ? (
         <LiquidGlassView
           pointerEvents="none"
           glassEffectStyle="regular"
+          tintColor={tint}
           style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
         />
       ) : (

@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { GlassBackdrop, glassBg } from '../../components/ui/GlassBackdrop';
 import { useNavigation } from '@react-navigation/native';
 import { BreakingNewsCard, BreakingNewsCardSkeleton } from './BreakingNewsTab';
 import { queryClient } from '../../lib/queryClient';
@@ -137,7 +138,8 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                   borderRadius: 18,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: likePinkAlpha(0.15),
+                  backgroundColor: glassBg(DesignTokens.colors.background.primary),
+                  overflow: 'hidden',
                 }}
                 onPress={(e) => {
                   e?.stopPropagation?.();
@@ -146,6 +148,7 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                 activeOpacity={0.7}
                 accessibilityLabel={i18n.t('auto.screens__News__LikedArticlesScreen.s1')}
               >
+                <GlassBackdrop radius={18} />
                 <Ionicons name="heart" size={18} color={LIKE_PINK} />
               </TouchableOpacity>
             </View>
@@ -175,7 +178,8 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                   borderRadius: 18,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: likePinkAlpha(0.15),
+                  backgroundColor: glassBg(DesignTokens.colors.background.primary),
+                  overflow: 'hidden',
                 }}
                 onPress={(e) => {
                   e?.stopPropagation?.();
@@ -184,6 +188,7 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                 activeOpacity={0.7}
                 accessibilityLabel={i18n.t('auto.screens__News__LikedArticlesScreen.s1')}
               >
+                <GlassBackdrop radius={18} />
                 <Ionicons name="heart" size={18} color={LIKE_PINK} />
               </TouchableOpacity>
             </View>

@@ -1,6 +1,6 @@
 import { AppSearchField } from '../../components/ui/AppSearchField';
 import { useNewsCollapse } from './NewsScreenShell';
-import { GlassBackdrop, glassBg } from '../../components/ui/GlassBackdrop';
+import { GlassBackdrop, glassBg, HAS_LIQUID_GLASS } from '../../components/ui/GlassBackdrop';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { ROOT_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
@@ -409,7 +409,9 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
             paddingVertical: 12,
             paddingHorizontal: 16,
             borderRadius: 24,
-            backgroundColor: isLiked ? likePinkAlpha(0.22) : glassBg(DesignTokens.colors.background.primary),
+            // liked = the same neutral glass; only the heart turns pink
+            backgroundColor: glassBg(DesignTokens.colors.background.primary),
+            overflow: 'hidden',
             borderWidth: 0,
           }}
           onPress={() => {
@@ -421,7 +423,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
           }}
           activeOpacity={0.7}
         >
-          {isLiked ? null : <GlassBackdrop radius={24} />}
+          <GlassBackdrop radius={24} />
           <Text
             style={{
               ...appSheetButtonLabelStyle,
@@ -790,7 +792,8 @@ export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, on
                 borderRadius: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: isLiked ? likePinkAlpha(0.15) : glassBg(DesignTokens.colors.background.primary),
+                backgroundColor: glassBg(DesignTokens.colors.background.primary),
+                overflow: 'hidden',
               }}
               onPress={(e) => {
                 e?.stopPropagation?.();
@@ -798,11 +801,11 @@ export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, on
               }}
               activeOpacity={0.7}
             >
-              {isLiked ? null : <GlassBackdrop radius={16} />}
+              <GlassBackdrop radius={16} />
               <Ionicons
                 name={isLiked ? 'heart' : 'heart-outline'}
                 size={16}
-                color={isLiked ? LIKE_PINK : DesignTokens.colors.text.secondary}
+                color={isLiked ? LIKE_PINK : DesignTokens.colors.text.primary}
               />
             </TouchableOpacity>
             <TouchableOpacity

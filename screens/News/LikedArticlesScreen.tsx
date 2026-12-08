@@ -1,5 +1,5 @@
 import i18n from '../../lib/i18n';
-import { GlassBackdrop, glassBg } from '../../components/ui/GlassBackdrop';
+import { GlassBackdrop, HAS_LIQUID_GLASS, useGlassPink } from '../../components/ui/GlassBackdrop';
 import { useNavigation } from '@react-navigation/native';
 import { BreakingNewsCard, BreakingNewsCardSkeleton } from './BreakingNewsTab';
 import { queryClient } from '../../lib/queryClient';
@@ -37,6 +37,7 @@ interface LikedArticleCardProps {
 /** מבנה כמו BreakingNewsCard — blur, גרדיאנט על תמונה, מפריד */
 const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, onUnlike }) => {
   const DesignTokens = useDesignTokens();
+  const pinkGlass = useGlassPink();
   const hasImage = !!article.article_image_url && article.article_image_url.length > 0;
   const thumbnailHeight = 196;
   const cardRadius = UI_CARD_RADIUS;
@@ -138,7 +139,7 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                   borderRadius: 18,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: glassBg(DesignTokens.colors.background.primary),
+                  backgroundColor: HAS_LIQUID_GLASS ? 'transparent' : likePinkAlpha(0.15),
                   overflow: 'hidden',
                 }}
                 onPress={(e) => {
@@ -148,7 +149,7 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                 activeOpacity={0.7}
                 accessibilityLabel={i18n.t('auto.screens__News__LikedArticlesScreen.s1')}
               >
-                <GlassBackdrop radius={18} />
+                <GlassBackdrop radius={18} tint={pinkGlass} />
                 <Ionicons name="heart" size={18} color={LIKE_PINK} />
               </TouchableOpacity>
             </View>
@@ -178,7 +179,7 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                   borderRadius: 18,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: glassBg(DesignTokens.colors.background.primary),
+                  backgroundColor: HAS_LIQUID_GLASS ? 'transparent' : likePinkAlpha(0.15),
                   overflow: 'hidden',
                 }}
                 onPress={(e) => {
@@ -188,7 +189,7 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                 activeOpacity={0.7}
                 accessibilityLabel={i18n.t('auto.screens__News__LikedArticlesScreen.s1')}
               >
-                <GlassBackdrop radius={18} />
+                <GlassBackdrop radius={18} tint={pinkGlass} />
                 <Ionicons name="heart" size={18} color={LIKE_PINK} />
               </TouchableOpacity>
             </View>
@@ -202,6 +203,7 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
 /** כרטיס כתבה בטעינה — אותו UICard, תמונה בגובה 196, מפריד ושורת הלב התחתונה (הלב אמיתי) */
 const LikedArticleCardSkeleton: React.FC = () => {
   const DesignTokens = useDesignTokens();
+  const pinkGlass = useGlassPink();
   return (
     <View style={{ marginBottom: APP_LAYOUT.cardStackGap }} pointerEvents="none">
       <UICard variant="blur" padding="none" disableBlur style={{ borderRadius: UI_CARD_RADIUS, overflow: 'hidden' }}>
@@ -239,6 +241,7 @@ const LikedArticleCardSkeleton: React.FC = () => {
 export default function LikedArticlesScreen() {
   const refreshRing = useRefreshRing();
   const DesignTokens = useDesignTokens();
+  const pinkGlass = useGlassPink();
   const navigation = useNavigation();
   // מסך משני — חזרה אחורה (לא כפתור התפריט)
   const goBack = useCallback(() => {

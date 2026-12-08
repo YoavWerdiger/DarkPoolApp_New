@@ -1,6 +1,6 @@
 import { AppSearchField } from '../../components/ui/AppSearchField';
 import { useNewsCollapse } from './NewsScreenShell';
-import { GlassBackdrop, glassBg, HAS_LIQUID_GLASS } from '../../components/ui/GlassBackdrop';
+import { GlassBackdrop, glassBg, HAS_LIQUID_GLASS, useGlassPink } from '../../components/ui/GlassBackdrop';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { ROOT_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
@@ -179,6 +179,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
   onPrevious
 }) => {
   const DesignTokens = useDesignTokens();
+  const pinkGlass = useGlassPink();
   const detailPad = APP_LAYOUT.screenPaddingHorizontal;
   const insets = useSafeAreaInsets();
   const [likeCount, setLikeCount] = useState<number>(0);
@@ -409,8 +410,8 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
             paddingVertical: 12,
             paddingHorizontal: 16,
             borderRadius: 24,
-            // liked = the same neutral glass; only the heart turns pink
-            backgroundColor: glassBg(DesignTokens.colors.background.primary),
+            // liked = pink-tinted glass
+            backgroundColor: isLiked ? (HAS_LIQUID_GLASS ? 'transparent' : likePinkAlpha(0.22)) : glassBg(DesignTokens.colors.background.primary),
             overflow: 'hidden',
             borderWidth: 0,
           }}
@@ -423,7 +424,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
           }}
           activeOpacity={0.7}
         >
-          <GlassBackdrop radius={24} />
+          <GlassBackdrop radius={24} tint={isLiked ? pinkGlass : undefined} />
           <Text
             style={{
               ...appSheetButtonLabelStyle,
@@ -595,6 +596,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
  */
 export const BreakingNewsCardSkeleton: React.FC = () => {
   const DesignTokens = useDesignTokens();
+  const pinkGlass = useGlassPink();
   const THUMB_SIZE = 92;
   const circle = {
     width: 32,
@@ -659,6 +661,7 @@ export const BreakingNewsCardSkeleton: React.FC = () => {
 
 export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, onLike, onShare, isLiked, onLongPress }) => {
   const DesignTokens = useDesignTokens();
+  const pinkGlass = useGlassPink();
   const categoryColor = getNewsCategoryColor(article.category);
 
   const handleSharePress = () => {
@@ -792,7 +795,7 @@ export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, on
                 borderRadius: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: glassBg(DesignTokens.colors.background.primary),
+                backgroundColor: isLiked ? (HAS_LIQUID_GLASS ? 'transparent' : likePinkAlpha(0.15)) : glassBg(DesignTokens.colors.background.primary),
                 overflow: 'hidden',
               }}
               onPress={(e) => {
@@ -801,7 +804,7 @@ export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, on
               }}
               activeOpacity={0.7}
             >
-              <GlassBackdrop radius={16} />
+              <GlassBackdrop radius={16} tint={isLiked ? pinkGlass : undefined} />
               <Ionicons
                 name={isLiked ? 'heart' : 'heart-outline'}
                 size={16}
@@ -885,6 +888,7 @@ export default function BreakingNewsTab({
 } = {}) {
   const refreshRing = useRefreshRing();
   const DesignTokens = useDesignTokens();
+  const pinkGlass = useGlassPink();
   const listBottomInset = useMainTabsHeight(16);
   // זריעה אופטימית מה-cache (נטען מהדיסק בהפעלה קרה) — רינדור מיידי ללא ספינר
   const [articles, setArticles] = useState<NewsArticle[]>(

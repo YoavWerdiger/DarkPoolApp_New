@@ -7,6 +7,18 @@
 import React from 'react';
 import { StyleSheet, type ColorValue } from 'react-native';
 import { LiquidGlassView } from './liquidGlass';
+import { useDesignTokens } from './useDesignTokens';
+
+/** The theme by its canvas (works wherever design tokens do) */
+export function useIsDarkCanvas(): boolean {
+  const rgb = rgbOf(useDesignTokens().colors.background.primary as ColorValue);
+  return rgb ? (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 < 0.5 : true;
+}
+
+/** The theme's neutral glass tint */
+export function useGlassNeutral(): string {
+  return useIsDarkCanvas() ? GLASS_NEUTRAL_DARK : GLASS_NEUTRAL_LIGHT;
+}
 
 export const HAS_LIQUID_GLASS = !!LiquidGlassView;
 
@@ -49,9 +61,14 @@ function rgbOf(color: ColorValue): [number, number, number] | null {
   return rgb ? [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])] : null;
 }
 
-/** Dark neutral surfaces are lifted this much toward white — still grey, just visible on a dark canvas */
-const DARK_SURFACE_LIFT = 0.22;
-const DARK_SURFACE_ALPHA = 0.7;
+/**
+ * THE neutral glass — one per theme, used by every glass element that isn't the green brand action
+ * (buttons, pills, tiles, bars, and over photos / video too). One shade, so the app has a single glass.
+ *  - dark: a lifted grey (the «More» tiles) — visible on the dark canvas without glowing
+ *  - light: dense white — reads on the light canvas
+ */
+export const GLASS_NEUTRAL_DARK = 'rgba(93,93,93,0.7)';
+export const GLASS_NEUTRAL_LIGHT = 'rgba(255,255,255,0.85)';
 
 /**
  * The tint a glass element gets from its original colour:
@@ -63,16 +80,11 @@ export function glassTintFor(color: ColorValue): string {
   const rgb = rgbOf(color);
   if (rgb) {
     const [r, g, b] = rgb;
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    const neutral = max - min < 24;
-    const luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    // a light neutral (white card / light grey) on a light page: denser, or it disappears into the canvas
-    if (neutral && luma > 0.82) return withAlpha(color, 0.85) as string;
-    if (neutral && luma < 0.35) {
-      // the surface's own grey, lifted a little — a dark tint on a dark page disappeared, pure white was too bright
-      const lift = (v: number) => Math.round(v + (255 - v) * DARK_SURFACE_LIFT);
-      return `rgba(${lift(r)},${lift(g)},${lift(b)},${DARK_SURFACE_ALPHA})`;
+    const neutral = Math.max(r, g, b) - Math.min(r, g, b) < 24;
+    // any neutral surface → the theme's one neutral glass (light surfaces live in the light theme, dark in the dark)
+    if (neutral) {
+      const luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      return luma > 0.5 ? GLASS_NEUTRAL_LIGHT : GLASS_NEUTRAL_DARK;
     }
   }
   return withAlpha(color, GLASS_TINT_ALPHA) as string;
@@ -95,15 +107,17 @@ export function GlassBackdrop({
   radius?: number;
   /** Tinted glass (e.g. a selected / liked state) */
   tint?: string;
-  /** 'clear' glass — over photos / video */
+  /** @deprecated kept for callers — over media now uses the same neutral glass as everywhere else */
   clear?: boolean;
 }) {
+  const dark = useIsDarkCanvas();
   if (!LiquidGlassView) return null;
   return (
     <LiquidGlassView
       pointerEvents="none"
-      glassEffectStyle={clear ? 'clear' : 'regular'}
-      tintColor={tint}
+      glassEffectStyle="regular"
+      // no tint given = the theme's neutral glass (one glass for the whole app)
+      tintColor={tint ?? (dark ? GLASS_NEUTRAL_DARK : GLASS_NEUTRAL_LIGHT)}
       style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
     />
   );

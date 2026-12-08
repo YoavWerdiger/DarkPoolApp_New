@@ -1,4 +1,5 @@
 import { BlurView } from 'expo-blur';
+import { GLASS_NEUTRAL_DARK } from '../../ui/GlassBackdrop';
 import { LiquidGlassView } from '../../ui/liquidGlass';
 /** חלקי עורך הסטורי — הועברו מ-AddStoryFullScreen.tsx (פריט 52, פיצול קבצים ענקיים). */
 import i18n from '../../../lib/i18n';
@@ -96,7 +97,8 @@ export function GlassFill() {
   if (LiquidGlassView) {
     return (
       <LiquidGlassView
-        glassEffectStyle="clear"
+        glassEffectStyle="regular"
+        tintColor={GLASS_NEUTRAL_DARK}
         style={[StyleSheet.absoluteFill, { borderRadius: 999 }]}
         pointerEvents="none"
       />

@@ -618,11 +618,12 @@ export default function WatchlistScreen() {
                 void HapticFeedback.selection();
                 setAddSheetOpen(true);
               }}
-              glassIntensity="subtle"
               size={DRAWER_MENU_BUTTON_SIZE}
+              // the shared green + (same as Tweets / News / the journal)
+              style={{ backgroundColor: tokens.colors.primary.main }}
               accessibilityLabel={i18n.t('auto.screens__Watchlist__WatchlistScreen.s25')}
             >
-              <Ionicons name="add" size={24} color={tokens.colors.text.primary} />
+              <Ionicons name="add" size={26} color="#FFFFFF" />
             </DayNavBlurButton>
           }
         />

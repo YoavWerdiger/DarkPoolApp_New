@@ -1,5 +1,5 @@
 import { ROOT_DIR } from '../../lib/i18n/direction';
-import { GlassBackdrop, glassBg } from '../ui/GlassBackdrop';
+import { GlassBackdrop, glassBg, HAS_LIQUID_GLASS } from '../ui/GlassBackdrop';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: glassBg(whiteAlpha(0.14)),
+    backgroundColor: HAS_LIQUID_GLASS ? 'transparent' : whiteAlpha(0.14),
   },
   circleSpacer: {
     width: 44,

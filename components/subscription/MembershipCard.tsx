@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { PREMIUM_GOLD } from '../ui/designTokensStatic';
-import { GlassBackdrop } from '../ui/GlassBackdrop';
+import { GLASS_NEUTRAL_DARK, GlassBackdrop } from '../ui/GlassBackdrop';
 
 /** The new candle wordmark (white on transparent, 971×128) — tinted near-black and stretched as the card's emboss */
 const WORDMARK = require('../../assets/branding/darkpool-wordmark-candle.png');
@@ -51,7 +51,8 @@ export default function MembershipCard({ premium, tier, line, meta, status, cont
       {status ? (
         <View style={styles.chip}>
           {/* clear glass over the card (a soft fill where Liquid Glass isn't available) */}
-          <GlassBackdrop clear />
+          {/* the card is dark in both themes — so its chip takes the dark neutral glass */}
+          <GlassBackdrop tint={GLASS_NEUTRAL_DARK} />
           <View style={[styles.dot, { backgroundColor: status.color }]} />
           <Text style={styles.chipText}>{status.label}</Text>
         </View>

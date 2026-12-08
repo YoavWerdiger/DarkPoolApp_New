@@ -1,5 +1,5 @@
 import { ROOT_DIR } from '../../lib/i18n/direction';
-import { GlassBackdrop, glassBg } from '../ui/GlassBackdrop';
+import { GlassBackdrop, glassBg, HAS_LIQUID_GLASS } from '../ui/GlassBackdrop';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 /**
@@ -607,7 +607,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     // זכוכית בהירה — קריאה גם על הפסים השחורים וגם על התמונה
-    backgroundColor: glassBg(whiteAlpha(0.16)),
+    backgroundColor: HAS_LIQUID_GLASS ? 'transparent' : whiteAlpha(0.16),
   },
   shutterOuter: {
     width: 84,

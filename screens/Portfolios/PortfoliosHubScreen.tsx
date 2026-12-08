@@ -20,7 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
 import { MainDrawerScreenHeader } from '../../components/ui/MainDrawerScreenHeader';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
-import { DRAWER_MENU_BUTTON_SIZE } from '../../components/ui/DayNavBlurButton';
+import { DRAWER_MENU_BUTTON_SIZE, DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
 import PortfoliosTab from './PortfoliosTab';
 import PortfolioDetailScreen from './PortfolioDetailScreen';
 import { listPortfolios } from '../../services/portfolios/portfolioService';
@@ -182,15 +182,15 @@ export default function PortfoliosHubScreen() {
           onMenuPress={openMainDrawer}
           inRtlTree
           rightAccessory={
-            <TouchableOpacity
-              style={styles.createBtn}
+            // the shared green + (same as Tweets / News / the journal)
+            <DayNavBlurButton
               onPress={handleCreate}
-              activeOpacity={0.88}
-              accessibilityRole="button"
+              size={DRAWER_MENU_BUTTON_SIZE}
+              style={{ backgroundColor: tokens.colors.primary.main }}
               accessibilityLabel={i18n.t('auto.screens__Portfolios__PortfoliosHubScreen.s2')}
             >
-              <Ionicons name="add" size={26} color={tokens.colors.text.inverse} />
-            </TouchableOpacity>
+              <Ionicons name="add" size={26} color="#FFFFFF" />
+            </DayNavBlurButton>
           }
         />
 

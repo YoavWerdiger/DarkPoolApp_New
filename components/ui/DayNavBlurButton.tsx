@@ -175,9 +175,10 @@ export function DayNavBlurButton({
         style={disabled ? styles.disabled : undefined}
       >
         <LiquidGlassView
-          glassEffectStyle={overMedia && !keepSolid ? 'clear' : 'regular'}
+          // one glass everywhere — over a photo too (the theme's neutral / the green brand tint)
+          glassEffectStyle="regular"
           isInteractive
-          tintColor={overMedia && !keepSolid ? undefined : glassTint}
+          tintColor={glassTint}
           style={[dim, styles.innerContent, { borderRadius: r }]}
         >
           {children}

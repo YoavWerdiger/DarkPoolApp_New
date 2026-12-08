@@ -503,7 +503,7 @@ export default function PortfolioDetailScreen({ embedded }: { embedded?: Portfol
             style={styles.segmentedTabs}
           />
 
-          <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: embedded ? mainTabsHeight - insets.bottom + 24 : canAddTransaction ? mainTabsHeight - insets.bottom + 90 : 32, direction: UI_DIR }}>
+          <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16, direction: UI_DIR }}>
             {activeTab === 'overview' && portfolio && (
               <OverviewTab
                 portfolio={portfolio}
@@ -565,6 +565,8 @@ export default function PortfolioDetailScreen({ embedded }: { embedded?: Portfol
             )}
           </View>
           <InvestmentDisclaimer />
+          {/* room under the disclosure for the tab bar / the add button — it stays readable at the bottom */}
+          <View style={{ height: embedded ? mainTabsHeight - insets.bottom + 24 : canAddTransaction ? mainTabsHeight - insets.bottom + 90 : 32 }} />
         </ScrollView>
 <RefreshRing ring={refreshRing} />
       </SafeAreaView>

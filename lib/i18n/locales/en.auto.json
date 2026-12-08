@@ -5527,5 +5527,14 @@
     "calS": "The macro data that moves markets, with a countdown to every release",
     "twT": "Posts from the traders",
     "twS": "Reviews, ideas and market updates from the community’s analysts and traders"
+  },
+  "components__subscription__PlanRows": {
+    "save": "Save {{v0}}%",
+    "perMonth": "{{v0}} / month",
+    "join": "Join Premium",
+    "current": "This is your current plan",
+    "charge": "{{v0}} {{v1}} · Auto-renews, cancel anytime",
+    "title": "Every tool. One plan",
+    "sub": "Trading rooms, live sessions, the academy and insiders — all open to you"
   }
 }

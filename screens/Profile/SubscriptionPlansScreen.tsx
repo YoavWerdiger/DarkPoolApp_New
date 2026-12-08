@@ -5,7 +5,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
-import PlanPicker, { getSelectablePlans } from '../../components/subscription/PlanPicker';
+import { getSelectablePlans } from '../../components/subscription/PlanPicker';
+import PlanRows, { periodUnit, usePricedPlans } from '../../components/subscription/PlanRows';
+import UIButton from '../../components/ui/UIButton';
 import { isSubscriptionCheckoutEnabled } from '../../services/paymentService';
 import { useSubscription } from '../../hooks/useSubscription';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
@@ -49,14 +51,20 @@ export default function SubscriptionPlansScreen({ navigation }: any) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [purchasing, setPurchasing] = useState(false);
+  // Opens on the annual plan — the lowest monthly price; a subscriber sees their own plan
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(
-    currentPlanId === 'free' ? null : currentPlanId,
+    currentPlanId === 'free' ? 'yearly' : currentPlanId,
   );
 
   useEffect(() => {
     if (subLoading) return;
-    setSelectedPlanId(currentPlanId === 'free' ? null : currentPlanId);
+    setSelectedPlanId(currentPlanId === 'free' ? 'yearly' : currentPlanId);
   }, [subLoading, currentPlanId]);
+
+  const plans = usePricedPlans();
+  const selected = plans.find((p) => p.id === selectedPlanId) ?? null;
+  const onCurrent = !!selected && selected.id === currentPlanId;
+  const R = (k: string, v?: Record<string, unknown>) => i18n.t(`auto.components__subscription__PlanRows.${k}`, v);
 
   const handleContinue = () => {
     if (!selectedPlanId || selectedPlanId === 'free') return;
@@ -122,20 +130,20 @@ export default function SubscriptionPlansScreen({ navigation }: any) {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <PlanPicker
-          mode="upgrade"
+        <View style={styles.hero}>
+          <Text style={[styles.heroTitle, { color: tokens.colors.text.primary }]}>{R('title')}</Text>
+          <Text style={[styles.heroSub, { color: tokens.colors.text.secondary }]}>{R('sub')}</Text>
+        </View>
+        {checkoutReady ? null : (
+          <Text style={[styles.banner, { color: tokens.colors.warning.main, backgroundColor: tokens.colors.background.tertiary }]}>
+            {i18n.t('auto.screens__Profile__SubscriptionPlansScreen.s7')}
+          </Text>
+        )}
+        <PlanRows
+          plans={plans}
           selectedPlanId={selectedPlanId}
           currentPlanId={currentPlanId === 'free' ? undefined : currentPlanId}
           onSelect={setSelectedPlanId}
-          onContinue={handleContinue}
-          loading={purchasing}
-          // Through the store there's no payment form — the button subscribes
-          continueLabel={IAP_ENABLED && selectedPlanId && selectedPlanId !== 'free' && selectedPlanId !== currentPlanId ? 'הצטרפות ל-Premium' : undefined}
-          banner={
-            checkoutReady
-              ? null
-              : i18n.t('auto.screens__Profile__SubscriptionPlansScreen.s7')
-          }
         />
         {/* Fine print and secondary actions — small, centred, one block under the button */}
         <View style={styles.footer}>
@@ -187,6 +195,24 @@ export default function SubscriptionPlansScreen({ navigation }: any) {
           ) : null}
         </View>
       </ScrollView>
+
+      {/* The decision stays in reach: what you'll be charged, and the button */}
+      <View style={[styles.ctaBar, { borderTopColor: tokens.colors.border.divider, backgroundColor: tokens.colors.background.primary }]}>
+        {selected ? (
+          <Text style={[styles.chargeLine, { color: tokens.colors.text.secondary }]}>
+            {onCurrent ? R('current') : R('charge', { v0: selected.billed, v1: periodUnit(selected.period) })}
+          </Text>
+        ) : null}
+        <UIButton
+          title={R('join')}
+          variant="primary"
+          size="lg"
+          fullWidth
+          disabled={!selected || onCurrent}
+          loading={purchasing}
+          onPress={handleContinue}
+        />
+      </View>
     </SafeAreaView>
   );
 }
@@ -200,7 +226,13 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
     flexGrow: 1,
   },
-  footer: { marginTop: 16, gap: 12, alignItems: 'center' },
+  footer: { marginTop: 28, gap: 12, alignItems: 'center' },
+  hero: { alignItems: 'center', marginBottom: 22, gap: 6 },
+  heroTitle: { fontSize: 26, lineHeight: 32, fontWeight: '800', textAlign: 'center', writingDirection: TEXT_DIR },
+  heroSub: { ...APP_TYPE.cardBody, textAlign: 'center', writingDirection: TEXT_DIR, maxWidth: 320 },
+  banner: { ...APP_TYPE.footnote, fontWeight: '700', borderRadius: 12, overflow: 'hidden', paddingHorizontal: 14, paddingVertical: 10, marginBottom: 14, textAlign: 'center' },
+  ctaBar: { paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal, paddingTop: 12, paddingBottom: 8, gap: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  chargeLine: { ...APP_TYPE.footnote, textAlign: 'center', writingDirection: TEXT_DIR, fontVariant: ['tabular-nums'] },
   terms: { ...APP_TYPE.footnote, textAlign: 'center', writingDirection: TEXT_DIR },
   links: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
   linkText: { ...APP_TYPE.cardBody, fontWeight: '500', textDecorationLine: 'underline', paddingVertical: 4 },

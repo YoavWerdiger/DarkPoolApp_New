@@ -150,6 +150,14 @@ export const CURATED_EXPLORE_PROFILES: ExplorePerson[] = [
     kind: 'politician',
     activity_score: 85,
   },
+  {
+    id: 'M001243',
+    name: 'David McCormick',
+    subtitle: i18n.t('auto.screens__DarkPool__utils__curatedExploreProfiles.s3'),
+    image_url: `${CONGRESS}/M001243.jpg`,
+    kind: 'politician',
+    activity_score: 84,
+  },
   // ── מנהלי קרנות — 13F (snapshot; רענון via sync-fund-13f / sec-api) ──
   {
     id: '1067983',
@@ -207,6 +215,8 @@ export const CURATED_INSIDER_PROFILES: ExplorePerson[] = [
   ceoExplore('AMD:Lisa Su', 'Lisa Su', 'CEO · AMD', 'AMD', 93),
   ceoExplore('AMZN:Andy Jassy', 'Andy Jassy', 'CEO · Amazon', 'AMZN', 92),
   ceoExplore('PLTR:Alex Karp', 'Alex Karp', 'CEO · Palantir', 'PLTR', 91),
+  ceoExplore('AMZN:Jeff Bezos', 'Jeff Bezos', 'Founder · Amazon', 'AMZN', 90),
+  ceoExplore('PLTR:Peter Thiel', 'Peter Thiel', 'Co-founder · Palantir', 'PLTR', 89),
 ];
 
 /** רשימה מאוחדת לגילוי / חיפוש / People. */

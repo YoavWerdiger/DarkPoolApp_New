@@ -41,6 +41,8 @@ export const CURATED_INSIDER_PINS: CuratedInsiderPin[] = [
   pin('AMD:Lisa Su', 'AMD', 'Lisa Su', 'SU LISA'),
   pin('AMZN:Andy Jassy', 'AMZN', 'Andy Jassy', 'JASSY ANDREW'),
   pin('PLTR:Alex Karp', 'PLTR', 'Alex Karp', 'KARP ALEXANDER'),
+  pin('AMZN:Jeff Bezos', 'AMZN', 'Jeff Bezos', 'BEZOS JEFFREY P'),
+  pin('PLTR:Peter Thiel', 'PLTR', 'Peter Thiel', 'THIEL PETER'),
 ];
 
 export function normalizeInsiderMatchName(name: string): string {

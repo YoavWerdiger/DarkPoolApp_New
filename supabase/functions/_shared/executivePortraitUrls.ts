@@ -16,6 +16,8 @@ export const CURATED_CEO_PORTRAIT_BY_PERSON_ID: Record<string, string> = {
   'AMD:Lisa Su': `${WIKI}/d/de/SXSW-2024-alih-OB7A0861-Lisa_Su_%28cropped_2%29.jpg`,
   'AMZN:Andy Jassy': `${WIKI}/0/07/Andy_Jassy.jpg`,
   'PLTR:Alex Karp': `${WIKI}/5/50/Alex_Karp_attends_AI_Summit_%2853302457013%29_4-5_ratio.jpg`,
+  'AMZN:Jeff Bezos': `${WIKI}/f/fc/260202-D-PM193-2205_SECWAR_Arsenal_of_Freedom_Tour_-_Florida_%283x4_cropped_on_Bezos_and_rotated%29.jpg`,
+  'PLTR:Peter Thiel': `${WIKI}/3/3e/Peter_Thiel_by_Gage_Skidmore.jpg`,
 };
 
 export function curatedCeoPortraitUrl(personId: string | null | undefined): string | null {

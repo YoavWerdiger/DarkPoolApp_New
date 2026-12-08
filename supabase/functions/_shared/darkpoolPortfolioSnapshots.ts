@@ -50,6 +50,7 @@ export const CURATED_MATERIALIZE_TARGETS: Array<{
   { id: 'W000802', kind: 'politician' },
   { id: 'D000032', kind: 'politician' },
   { id: 'M001190', kind: 'politician' },
+  { id: 'M001243', kind: 'politician' },
   { id: '1067983', kind: 'fund_manager' },
   { id: '1697748', kind: 'fund_manager' },
   { id: '1336528', kind: 'fund_manager' },
@@ -127,6 +128,8 @@ export const CURATED_MATERIALIZE_TARGETS: Array<{
   { id: 'AMD:Lisa Su', kind: 'insider', ticker: 'AMD' },
   { id: 'AMZN:Andy Jassy', kind: 'insider', ticker: 'AMZN' },
   { id: 'PLTR:Alex Karp', kind: 'insider', ticker: 'PLTR' },
+  { id: 'AMZN:Jeff Bezos', kind: 'insider', ticker: 'AMZN' },
+  { id: 'PLTR:Peter Thiel', kind: 'insider', ticker: 'PLTR' },
 ];
 
 export const CURATED_ID_SET = new Set(

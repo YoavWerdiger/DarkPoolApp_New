@@ -116,6 +116,7 @@ export const KNOWN_INVESTOR_PORTRAIT_BY_ID: Record<string, string> = {
   W000802: `${CONGRESS}/W000802.jpg`,
   D000032: `${CONGRESS}/D000032.jpg`,
   M001190: `${CONGRESS}/M001190.jpg`,
+  M001243: `${CONGRESS}/M001243.jpg`,
   '888dc73f-f1eb-485a-a241-80657aaaaff9': `${WIKI}/5/56/Donald_Trump_official_portrait.jpg`,
   '1697748': `${WIKI}/4/44/Cathie_Wood_ARK_Invest_Photo.jpg`,
   '1336528': `${WIKI}/d/d8/Bill_Ackman_%2826410186110%29_%28cropped%29.jpg`,
@@ -153,6 +154,10 @@ export const KNOWN_INVESTOR_PORTRAIT_BY_NAME: Record<string, string> = {
   'lisa su': KNOWN_INVESTOR_PORTRAIT_BY_ID['AMD:Lisa Su'],
   'andy jassy': KNOWN_INVESTOR_PORTRAIT_BY_ID['AMZN:Andy Jassy'],
   'alex karp': KNOWN_INVESTOR_PORTRAIT_BY_ID['PLTR:Alex Karp'],
+  'jeff bezos': KNOWN_INVESTOR_PORTRAIT_BY_ID['AMZN:Jeff Bezos'],
+  'peter thiel': KNOWN_INVESTOR_PORTRAIT_BY_ID['PLTR:Peter Thiel'],
+  'david mccormick': KNOWN_INVESTOR_PORTRAIT_BY_ID.M001243,
+  'david h. mccormick': KNOWN_INVESTOR_PORTRAIT_BY_ID.M001243,
 };
 
 /** person_id → URL */

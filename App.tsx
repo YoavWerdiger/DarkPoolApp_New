@@ -99,6 +99,9 @@ function AppContent() {
   const { user, isLoading, passwordRecoveryMode, signOut } = useAuth();
   const { isDarkMode, theme: appTheme } = useTheme();
   const canvas = isDarkMode ? APP_SYSTEM_BACKGROUND : appTheme.background;
+  // «More» pages slide in as a whole page: an opaque canvas — on the root's transparent content only their
+  // components moved over the page underneath
+  const MORE_PAGE_OPTIONS = { ...PUSH_OPTIONS, contentStyle: { backgroundColor: canvas } };
   const navigationTheme = useMemo<NavTheme>(() => {
     if (isDarkMode) return AppNavigationTheme;
     return {
@@ -470,15 +473,15 @@ function AppContent() {
               {USE_TAB_BAR ? (
                 <>
                   {/* The tools that aren't tabs — opened from the menu; same route names as in the drawer */}
-                  <Stack.Screen name="Journal" component={JournalStack} options={PUSH_OPTIONS} listeners={pushPopListeners} />
-                  <Stack.Screen name="Tweets" component={TweetsScreen} options={PUSH_OPTIONS} listeners={pushPopListeners} />
-                  <Stack.Screen name="NewsEarnings" component={NewsEarningsScreen} options={PUSH_OPTIONS} listeners={pushPopListeners} />
-                  <Stack.Screen name="NewsCalendar" component={NewsEconomicCalendarScreen} options={PUSH_OPTIONS} listeners={pushPopListeners} />
-                  <Stack.Screen name="Courses" component={LearningStack} options={PUSH_OPTIONS} listeners={pushPopListeners} />
-                  <Stack.Screen name="Watchlist" component={WatchlistScreen} options={PUSH_OPTIONS} listeners={pushPopListeners} />
-                  <Stack.Screen name="Markets" component={WatchlistScreen} options={PUSH_OPTIONS} listeners={pushPopListeners} />
-                  <Stack.Screen name="MarketsHeatmap" component={MarketsHeatmapScreen} options={PUSH_OPTIONS} listeners={pushPopListeners} />
-                  <Stack.Screen name="NewsLiked" component={LikedArticlesScreen} options={PUSH_OPTIONS} listeners={pushPopListeners} />
+                  <Stack.Screen name="Journal" component={JournalStack} options={MORE_PAGE_OPTIONS} listeners={pushPopListeners} />
+                  <Stack.Screen name="Tweets" component={TweetsScreen} options={MORE_PAGE_OPTIONS} listeners={pushPopListeners} />
+                  <Stack.Screen name="NewsEarnings" component={NewsEarningsScreen} options={MORE_PAGE_OPTIONS} listeners={pushPopListeners} />
+                  <Stack.Screen name="NewsCalendar" component={NewsEconomicCalendarScreen} options={MORE_PAGE_OPTIONS} listeners={pushPopListeners} />
+                  <Stack.Screen name="Courses" component={LearningStack} options={MORE_PAGE_OPTIONS} listeners={pushPopListeners} />
+                  <Stack.Screen name="Watchlist" component={WatchlistScreen} options={MORE_PAGE_OPTIONS} listeners={pushPopListeners} />
+                  <Stack.Screen name="Markets" component={WatchlistScreen} options={MORE_PAGE_OPTIONS} listeners={pushPopListeners} />
+                  <Stack.Screen name="MarketsHeatmap" component={MarketsHeatmapScreen} options={MORE_PAGE_OPTIONS} listeners={pushPopListeners} />
+                  <Stack.Screen name="NewsLiked" component={LikedArticlesScreen} options={MORE_PAGE_OPTIONS} listeners={pushPopListeners} />
                   {/* The menu — a sheet from the bottom */}
                   <Stack.Screen
                     name="AppMenu"

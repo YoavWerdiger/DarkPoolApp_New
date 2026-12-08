@@ -5,8 +5,7 @@
 
 import { useCallback } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { useSubscription } from '../../../hooks/useSubscription';
-import { useIsAdmin } from '../../../hooks/useIsAdmin';
+import { usePremiumAccess } from '../../../hooks/usePremiumAccess';
 
 /** Profiles open to everyone — Nancy Pelosi and NVIDIA (the company's 13F portfolio) */
 const FREE_PROFILE_IDS = new Set(['P000197', '1045810']);
@@ -20,10 +19,8 @@ export function isFreeInsiderProfile(id: string | null | undefined): boolean {
  * App admins always see everything — `isPremium` needs an active paid plan, and an admin may have none.
  */
 export function useInsidersLocked(): boolean {
-  const { isPremium, isLoading } = useSubscription();
-  const { isAdmin, isLoading: adminLoading } = useIsAdmin();
-  if (isAdmin) return false;
-  return !isLoading && !adminLoading && !isPremium;
+  const { hasAccess, isLoading } = usePremiumAccess();
+  return !isLoading && !hasAccess;
 }
 
 /** Opens the Premium promo from anywhere inside the insiders stack */

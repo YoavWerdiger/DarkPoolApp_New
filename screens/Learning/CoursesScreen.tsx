@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { usePremiumAccess } from '../../hooks/usePremiumAccess';
 import { legacyAlert } from '../../utils/appDialog';
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import {
@@ -11,7 +12,6 @@ import {
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { useNavigation } from '@react-navigation/native';
 import { useCourses, useEnrollInCourse } from '../../hooks/useLearning';
-import { useSubscription } from '../../hooks/useSubscription';
 import { useAllowAfterNavigationTransition } from '../../hooks/afterNavigationTransition';
 import {
   AcademyScreenHeader,
@@ -62,7 +62,8 @@ export const CoursesScreen: React.FC = () => {
   const styles = useMemo(() => createStyles(DesignTokens), [DesignTokens]);
   const mainTabsHeight = useMainTabsHeight();
   const [refreshing, setRefreshing] = useState(false);
-  const { isPremium } = useSubscription();
+  // admins get every course too (content access, not the subscription itself)
+  const { hasAccess: isPremium } = usePremiumAccess();
 
   const openMainDrawer = useCallback(() => {
     void triggerDrawerMenuHaptic();

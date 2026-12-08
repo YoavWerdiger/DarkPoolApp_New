@@ -1,4 +1,5 @@
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
+import { usePremiumAccess } from '../../hooks/usePremiumAccess';
 import { GlassBackdrop, useGlassGold } from '../../components/ui/GlassBackdrop';
 import { AppSearchField } from '../../components/ui/AppSearchField';
 import { CollapsingTitleBar, LargeTitle, useCollapsingBarTop } from '../../components/ui/CollapsingTitleBar';
@@ -30,7 +31,6 @@ import { useTabBarInset, useTabBarContainerInset, useTabBarScrollInset } from '.
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { DayNavBlurButton, DRAWER_MENU_BUTTON_SIZE } from '../../components/ui/DayNavBlurButton';
 import { useIsAdmin } from '../../hooks/useIsAdmin';
-import { useSubscription } from '../../hooks/useSubscription';
 import { MainDrawerScreenHeader } from '../../components/ui/MainDrawerScreenHeader';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -299,7 +299,7 @@ export default function ChatGroupsListScreen() {
 
   // בדיקת admin — האם המשתמש admin בלפחות קבוצה אחת
   const { isAdmin: isAppAdmin } = useIsAdmin();
-  const { isPremium: isPremiumUser } = useSubscription();
+  const { hasAccess: isPremiumUser } = usePremiumAccess();
   // אדמין אפליקציה או אדמין באחת הקבוצות — יכול ליצור קבוצה
   const isGlobalAdmin = useMemo(
     () => isAppAdmin || allGroups.some(g => g.my_role === 'admin'),

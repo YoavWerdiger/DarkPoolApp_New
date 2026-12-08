@@ -40,7 +40,7 @@ import {
 } from '../types/darkpool.types';
 import { triggerInsiderSync } from '../services/darkpool/uwSignalsService';
 import { fetchUwLiveInsiderFeed } from '../services/darkpool/uwInsiderFeedService';
-import { useSubscription } from './useSubscription';
+import { usePremiumAccess } from './usePremiumAccess';
 
 export type DarkPoolFeedTab = 'congress' | 'all' | 'watchlist' | 'following';
 export type { InsiderTradeFeedItem };
@@ -130,7 +130,7 @@ export function useDarkPoolInsiderFeed({
   limit,
   enabled = true,
 }: UseDarkPoolInsiderFeedOptions) {
-  const { isPremium: subscriptionIsPremium } = useSubscription();
+  const { hasAccess: subscriptionIsPremium } = usePremiumAccess();
   // כש-Premium gating כבוי — כולם מקבלים גישה מלאה (ללא השהייה / מגבלת כמות).
   const isPremium = DARK_POOL_PREMIUM_GATING_ENABLED ? subscriptionIsPremium : true;
   const forceRef = useRef(false);

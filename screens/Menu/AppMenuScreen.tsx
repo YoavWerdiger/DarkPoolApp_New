@@ -20,6 +20,10 @@ import { GlassBackdrop, glassBg, glassTintFor } from '../../components/ui/GlassB
 import { appPhysicalRightText } from '../../components/ui/appType';
 import { UserNameRow, badgeSizeForLineHeight } from '../../components/ui/badges/UserBadges';
 import { HapticFeedback } from '../../utils/hapticFeedback';
+import { useTheme } from '../../context/ThemeContext';
+
+const LOGO_DARK = require('../../assets/branding/darkpool-logo-full-dark.png');
+const LOGO_LIGHT = require('../../assets/branding/darkpool-logo-full-light.png');
 
 type Tool = {
   route: string;
@@ -46,6 +50,7 @@ const SHEET_GAP = 24;
 export default function AppMenuScreen() {
   const navigation = useNavigation();
   const tokens = useDesignTokens();
+  const isDark = useTheme().isDarkMode;
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const styles = useMemo(() => createStyles(tokens), [tokens]);
@@ -130,6 +135,13 @@ export default function AppMenuScreen() {
         ))}
       </View>
 
+      {/* the brand signs off the sheet — white tagline on dark, black on light */}
+      <Image
+        source={isDark ? LOGO_DARK : LOGO_LIGHT}
+        style={styles.brandLogo}
+        contentFit="contain"
+        accessibilityLabel="DarkPool"
+      />
     </View>
   );
 }
@@ -171,6 +183,13 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       lineHeight: 18,
       color: tokens.colors.text.secondary,
       ...appPhysicalRightText,
+    },
+    brandLogo: {
+      alignSelf: 'center',
+      width: '62%',
+      aspectRatio: 1306 / 571,
+      marginTop: 4,
+      marginBottom: 8,
     },
     grid: {
       flexDirection: 'row',

@@ -46,7 +46,7 @@ export default function MembershipCard({ premium, tier, line, meta, status, cont
       />
 
       {/* the embossed wordmark — across the card's width, in its own proportions */}
-      <Image source={WORDMARK} style={styles.emboss} contentFit="contain" tintColor="#000000" />
+      <Image source={WORDMARK} style={styles.emboss} contentFit="contain" tintColor="#FFFFFF" />
 
       {status ? (
         <View style={styles.chip}>
@@ -103,7 +103,8 @@ const styles = StyleSheet.create({
     left: '6%',
     right: '6%',
     aspectRatio: 962 / 125,
-    opacity: 0.55,
+    // a light relief on the dark card — present, never louder than the plan
+    opacity: 0.11,
   },
   chip: {
     position: 'absolute',

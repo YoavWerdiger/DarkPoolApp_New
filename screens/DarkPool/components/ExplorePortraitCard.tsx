@@ -170,11 +170,11 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       top: 8,
       left: 8,
     },
-    // a gold lock (the chats' Premium gold) on the card's left
+    // a gold lock (the chats' Premium gold) on the card's right
     premiumLock: {
       position: 'absolute',
       top: 10,
-      end: 10,
+      start: 10,
       width: 28,
       height: 28,
       borderRadius: 14,

@@ -26,6 +26,11 @@ export const createStyles = (tokens: any) => {
   theirMessage: {
     justifyContent: 'flex-start',
   },
+  /** Hebrew / Arabic: others' row reversed — the avatar sits on the outer edge (right), the bubble beside it */
+  otherMirrored: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'flex-start',
+  },
   highlightOverlay: {
     ...StyleSheet.absoluteFill,
     backgroundColor: tokens.colors.primary.subtle,
@@ -35,6 +40,10 @@ export const createStyles = (tokens: any) => {
   avatarContainer: {
     marginRight: 6,
     marginBottom: 2,
+  },
+  avatarContainerMirrored: {
+    marginRight: 0,
+    marginLeft: 6,
   },
   avatarSpacer: {
     width: 26,

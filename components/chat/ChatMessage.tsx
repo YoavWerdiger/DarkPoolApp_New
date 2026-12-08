@@ -1,4 +1,7 @@
 import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
+import { IS_RTL_UI } from '../../lib/i18n/direction';
+/** Hebrew / Arabic: bubbles on the opposite sides (mine left, others right) */
+const MIRROR_BUBBLES = IS_RTL_UI;
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 // ============================================
@@ -677,6 +680,9 @@ function ChatMessage({
     void HapticFeedback.impactLight();
   }, []);
 
+  // Which side the bubble sits on: English — mine right, others left; Hebrew / Arabic — mine left, others right
+  // (the client's ask). isMe still decides the colours; onRight decides the side, tail, alignment and swipe.
+  const onRight = MIRROR_BUBBLES ? !isMe : isMe;
   const replyPanGesture = useMemo(
     () =>
       Gesture.Pan()
@@ -686,13 +692,13 @@ function ChatMessage({
         .onUpdate((e) => {
           'worklet';
           const tx = e.translationX;
-          if (isMe) {
+          if (onRight) {
             swipeTranslateX.value = tx > 0 ? 0 : Math.max(-REPLY_SWIPE_MAX, tx);
           } else {
             swipeTranslateX.value = tx < 0 ? 0 : Math.min(REPLY_SWIPE_MAX, tx);
           }
           const v = swipeTranslateX.value;
-          const over = isMe ? v <= -REPLY_SWIPE_THRESHOLD : v >= REPLY_SWIPE_THRESHOLD;
+          const over = onRight ? v <= -REPLY_SWIPE_THRESHOLD : v >= REPLY_SWIPE_THRESHOLD;
           if (over && !swipeArmed.value) {
             swipeArmed.value = 1;
             runOnJS(replyThresholdTick)();
@@ -703,7 +709,7 @@ function ChatMessage({
         .onEnd(() => {
           'worklet';
           const v = swipeTranslateX.value;
-          const crossed = isMe
+          const crossed = onRight
             ? v <= -REPLY_SWIPE_THRESHOLD
             : v >= REPLY_SWIPE_THRESHOLD;
           swipeArmed.value = 0;
@@ -715,7 +721,7 @@ function ChatMessage({
             easing: ReanimatedEasing.out(ReanimatedEasing.cubic),
           });
         }),
-    [isMe, onReply, triggerReplySwipe, replyThresholdTick]
+    [onRight, onReply, triggerReplySwipe, replyThresholdTick]
   );
 
   const swipeReplyAnimatedStyle = useAnimatedStyle(() => ({
@@ -784,13 +790,13 @@ function ChatMessage({
     const label = isMe || message.deleted_for_me ? i18n.t('auto.components__chat__ChatMessage.s4') : i18n.t('auto.components__chat__ChatMessage.s5');
     return (
       <View
-        style={[styles.messageContainer, centered ? styles.centeredMessage : isMe ? styles.myMessage : styles.theirMessage, senderGapStyle]}
+        style={[styles.messageContainer, centered ? styles.centeredMessage : (onRight ? styles.myMessage : styles.theirMessage), !isMe && MIRROR_BUBBLES && styles.otherMirrored, senderGapStyle]}
         accessibilityRole="text"
         accessibilityLabel={label}
       >
         {/* אותה עמודת אווטאר כמו בהודעה רגילה — אחרת הבועה של other נצמדת לקצה */}
         {!isMe && !centered && (showAvatar ? (
-          <View style={styles.avatarContainer}>
+          <View style={[styles.avatarContainer, MIRROR_BUBBLES && styles.avatarContainerMirrored]}>
             {message.sender?.profile_picture ? (
               <Image source={{ uri: message.sender.profile_picture }} style={styles.avatar} />
             ) : (
@@ -802,7 +808,7 @@ function ChatMessage({
         ) : (
           <View style={styles.avatarSpacer} />
         ))}
-        <View style={[styles.bubble, isMe ? styles.myBubble : styles.theirBubble, showTail && (isMe ? styles.myBubbleTail : styles.theirBubbleTail), centered && styles.centeredBubble]}>
+        <View style={[styles.bubble, isMe ? styles.myBubble : styles.theirBubble, showTail && (onRight ? styles.myBubbleTail : styles.theirBubbleTail), centered && styles.centeredBubble]}>
           <View style={styles.deletedRow}>
             <Ionicons name="ban-outline" size={15} style={[styles.deletedIcon, metaColorStyle]} />
             <Text style={[styles.messageText, styles.deletedText, metaColorStyle]}>{label}</Text>
@@ -820,7 +826,7 @@ function ChatMessage({
   return (
     <Animated.View style={[
       styles.messageContainer,
-      centered ? styles.centeredMessage : isMe ? styles.myMessage : styles.theirMessage,
+      centered ? styles.centeredMessage : (onRight ? styles.myMessage : styles.theirMessage), !isMe && MIRROR_BUBBLES && styles.otherMirrored,
       senderGapStyle,
       { opacity: effectiveOpacity, transform: [{ translateY: effectiveTranslateY }] },
     ]}>
@@ -833,7 +839,7 @@ function ChatMessage({
         <TouchableOpacity
           onPress={handleAvatarPress}
           disabled={!onAvatarPress}
-          style={styles.avatarContainer}
+          style={[styles.avatarContainer, MIRROR_BUBBLES && styles.avatarContainerMirrored]}
           accessibilityRole="button"
           accessibilityLabel={i18n.t('auto.components__chat__ChatMessage.s6', { v0: message.sender?.display_name || 'משתמש' })}
         >
@@ -865,14 +871,14 @@ function ChatMessage({
         <View
           style={[
             styles.messageContent,
-            isMe && styles.messageContentMe,
+            onRight && styles.messageContentMe,
             centered && styles.centeredStretch,
             message.message_type === MessageType.AUDIO && styles.audioMessageContent,
             message.message_type === MessageType.POLL && styles.pollMessageContent,
             isWideEntityMessage(message) && styles.wideEntityStretch,
           ]}
         >
-        <View style={[styles.bubbleStack, isMe && styles.bubbleStackMe, centered && styles.centeredStretch, isWideEntityMessage(message) && styles.wideEntityStretch]}>
+        <View style={[styles.bubbleStack, onRight && styles.bubbleStackMe, centered && styles.centeredStretch, isWideEntityMessage(message) && styles.wideEntityStretch]}>
         <GestureDetector gesture={replyPanGesture}>
           <Reanimated.View
             collapsable={false}
@@ -880,7 +886,7 @@ function ChatMessage({
               swipeReplyAnimatedStyle,
               styles.bubble,
               isMe ? styles.myBubble : styles.theirBubble,
-              showTail && (isMe ? styles.myBubbleTail : styles.theirBubbleTail),
+              showTail && (onRight ? styles.myBubbleTail : styles.theirBubbleTail),
               centered && styles.centeredBubble,
               isWideEntityMessage(message) && styles.wideEntityStretch,
               (message.message_type === MessageType.IMAGE ||

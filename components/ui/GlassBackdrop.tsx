@@ -73,10 +73,10 @@ function rgbOf(color: ColorValue): [number, number, number] | null {
 /**
  * THE neutral glass — one per theme, used by every glass element that isn't the green brand action
  * (buttons, pills, tiles, bars, and over photos / video too). One shade, so the app has a single glass.
- *  - dark: a light grey, see-through (45%) — visible on the dark canvas, doesn't darken a photo under it
+ *  - dark: no tint — iOS's own glass, exactly like the native tab bar
  *  - light: dense white — reads on the light canvas
  */
-export const GLASS_NEUTRAL_DARK = 'rgba(110,110,110,0.45)';
+export const GLASS_NEUTRAL_DARK = 'rgba(0,0,0,0)';
 export const GLASS_NEUTRAL_LIGHT = 'rgba(255,255,255,0.85)';
 
 /**

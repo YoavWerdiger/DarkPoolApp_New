@@ -4,7 +4,7 @@
  * בעברית / ערבית הטאב הראשון מימין; באנגלית (ממשק מראה) משמאל.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { glassTintFor } from './GlassBackdrop';
+import { glassTintFor, useIsDarkCanvas } from './GlassBackdrop';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useDesignTokens } from './DesignTokens';
@@ -31,6 +31,8 @@ export function SegmentedTabs<K extends string>({
   accessibilityLabelFor?: (opt: SegmentedTabOption<K>) => string;
 }) {
   const tokens = useDesignTokens();
+  // dark: a light see-through capsule, like the selected tab in the native tab bar (a dark solid one vanished on the clear track)
+  const selectedFill = useIsDarkCanvas() ? 'rgba(255,255,255,0.14)' : tokens.colors.background.cardSolid;
   const reduceMotion = useReducedMotion();
   const frames = useRef(new Map<string, { x: number; width: number }>());
   const [measured, setMeasured] = useState(false);
@@ -71,7 +73,7 @@ export function SegmentedTabs<K extends string>({
       {/* שכבה פיזית (ltr): ה-x של onLayout תמיד משמאל */}
       <View style={styles.highlightLayer} pointerEvents="none">
         {measured ? (
-          <Animated.View style={[styles.highlight, { backgroundColor: tokens.colors.background.cardSolid }, highlightStyle]} />
+          <Animated.View style={[styles.highlight, { backgroundColor: selectedFill }, highlightStyle]} />
         ) : null}
       </View>
       {options.map((opt) => {
@@ -90,7 +92,7 @@ export function SegmentedTabs<K extends string>({
               if (haptic) void HapticFeedback.navigate();
               onChange(opt.id);
             }}
-            style={[styles.tab, active && !measured && { backgroundColor: tokens.colors.background.cardSolid }]}
+            style={[styles.tab, active && !measured && { backgroundColor: selectedFill }]}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={accessibilityLabelFor ? accessibilityLabelFor(opt) : opt.label}

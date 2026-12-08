@@ -129,6 +129,8 @@ export function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       justifyContent: 'center',
       paddingHorizontal: 20,
     },
+    // the interactive glass fills the pill and centres the label inside it
+    followGlass: { alignItems: 'center', justifyContent: 'center' },
     followPillText: {
       fontSize: DARK_POOL_TYPE.body.fontSize,
       fontVariant: ['tabular-nums'],

@@ -1,5 +1,6 @@
 import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
-import { GlassBackdrop, HAS_LIQUID_GLASS, glassBg } from '../../components/ui/GlassBackdrop';
+import { GlassBackdrop, HAS_LIQUID_GLASS, glassBg, useGlassNeutral } from '../../components/ui/GlassBackdrop';
+import { LiquidGlassView } from '../../components/ui/liquidGlass';
 import { formatChartPointDate } from '../../utils/format/date';
 import i18n from '../../lib/i18n';
 import { pickDailyOpenOnDate } from './utils/congressSinceTrade';
@@ -364,6 +365,7 @@ export function PersonPortfolioProfileScreen({
 }: Props) {
   const refreshRing = useRefreshRing();
   const tokens = useDesignTokens();
+  const glassNeutral = useGlassNeutral();
   const stackNav = useDarkPoolStackNav();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
@@ -1552,8 +1554,23 @@ export function PersonPortfolioProfileScreen({
             HAS_LIQUID_GLASS && { backgroundColor: glassBg(chromeSurfaceFill(tokens)), borderWidth: 0 },
           ]}
         >
-          <GlassBackdrop radius={PROFILE_FOLLOW_PILL_RADIUS} />
-          {followBusy ? (
+          {LiquidGlassView ? (
+            // interactive glass wrapping the label — reacts to the finger like the + buttons
+            <LiquidGlassView
+              glassEffectStyle="regular"
+              isInteractive
+              tintColor={glassNeutral}
+              style={[StyleSheet.absoluteFill, styles.followGlass, { borderRadius: PROFILE_FOLLOW_PILL_RADIUS }]}
+            >
+              {followBusy ? (
+                <ActivityIndicator size="small" color={tokens.colors.text.primary} />
+              ) : (
+                <Text style={styles.followPillText} numberOfLines={1}>
+                  {followLabel}
+                </Text>
+              )}
+            </LiquidGlassView>
+          ) : followBusy ? (
             <ActivityIndicator size="small" color={tokens.colors.text.primary} />
           ) : (
             <Text style={styles.followPillText} numberOfLines={1}>

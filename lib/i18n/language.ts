@@ -10,10 +10,10 @@ import { reloadAppAsync } from 'expo';
 export type AppLanguage = 'he' | 'en' | 'ar';
 
 /**
- * אנגלית וערבית מתורגמות אוטומטית — מוסתרות בבילדים לחנות עד שייבדקו (פריט 48, docs/QA_MATRIX.md).
- * פיתוח, או בילד עם EXPO_PUBLIC_ALL_LANGUAGES=1 → כל השפות (לבדיקה).
+ * Hebrew, English and Arabic are all open in production (2026-12-09) — the language picker shows in Settings.
+ * (Before: English / Arabic were hidden in store builds until reviewed — item 48.)
  */
-export const ALL_LANGUAGES_ENABLED = __DEV__ || process.env.EXPO_PUBLIC_ALL_LANGUAGES === '1';
+export const ALL_LANGUAGES_ENABLED = true;
 
 /** סדר הצגה בבורר השפה */
 export const APP_LANGUAGES: readonly AppLanguage[] = ALL_LANGUAGES_ENABLED ? ['he', 'en', 'ar'] : ['he'];

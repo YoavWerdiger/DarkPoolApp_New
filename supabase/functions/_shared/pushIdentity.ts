@@ -21,10 +21,19 @@ export const DARKPOOL_PUSH_AVATAR = `${SUPABASE_URL}/storage/v1/object/public/ap
 /** אותו מזהה ציבורי שבאפליקציה (config/publicEnv.ts) */
 const BRANDFETCH_CLIENT_ID = Deno.env.get('BRANDFETCH_CLIENT_ID') ?? '1idgv-PUKssFHXQBcKA';
 
+/**
+ * Tickers whose Brandfetch logo is wrong — our own image in public storage (mirrors TICKER_LOGO_OVERRIDE in
+ * utils/brandfetch.ts). SPCX = SpaceX since its June 2026 IPO; Brandfetch still returns the old SPAC ETF.
+ */
+const TICKER_LOGO_OVERRIDE: Record<string, string> = {
+  SPCX: `${SUPABASE_URL}/storage/v1/object/public/app-media/logos/SPCX.png`,
+};
+
 export function tickerLogoUrl(symbol: unknown): string | null {
   let s = String(symbol ?? '').trim().replace(/\.US$/i, '').toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
   if (s.startsWith('-')) s = s.slice(1);
   if (!s) return null;
+  if (TICKER_LOGO_OVERRIDE[s]) return TICKER_LOGO_OVERRIDE[s];
   const crypto = /^([A-Z0-9]{2,10})(?:-(?:USD|USDT|USDC)|USDT|USDC)$/.exec(s);
   const route = crypto ? `crypto/${encodeURIComponent(crypto[1])}` : `ticker/${encodeURIComponent(s)}`;
   const q = new URLSearchParams({ c: BRANDFETCH_CLIENT_ID, theme: 'light', fallback: 'lettermark' });

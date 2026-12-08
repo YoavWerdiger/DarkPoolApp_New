@@ -371,6 +371,10 @@ function ChatInputImpl({
   const previewAnchorSV = useSharedValue(0);
   const previewSeenSV = useSharedValue(-1);
   const previewActiveSV = useSharedValue(0);
+  /** cursor clock base (progress at the last re-anchor) */
+  const previewBaseSV = useSharedValue(0);
+  /** 1 from the tap until the preview really plays — the cursor already runs (no stall while it loads) */
+  const previewOptimisticSV = useSharedValue(0);
   const previewScrubbingSV = useSharedValue(0);
   const previewDurationSV = useSharedValue(0);
   const isPreviewScrubbingRef = useRef(false);
@@ -1734,6 +1738,7 @@ function ChatInputImpl({
       recordingDotOpacity.setValue(1);
       setIsPlayingPreview(false);
       previewPlayingSV.value = 0;
+      previewOptimisticSV.value = 0;
 
       // envelope מה-metering החי (או peaks מקובץ WAV אם אין מספיק דגימות) — raw; עיצוב בתצוגה
       const finalWave = await resolveMessageWaveform(uri, liveSamples, WAVEFORM_STORE_BARS);
@@ -1767,10 +1772,12 @@ function ChatInputImpl({
     }
   };
 
-  // פלייהד חלק בפריוויו — UI thread
+  // Optimistic preview playhead (UI thread): a steady clock from the tap; the player's reports only correct real
+  // drift (>0.25s ahead of us / >0.6s behind) — no stall at the start, no jitter between reports
   useFrameCallback((frame) => {
     'worklet';
-    if (previewPlayingSV.value < 0.5 || previewScrubbingSV.value > 0.5 || previewBufferingSV.value > 0.5) {
+    const optimistic = previewOptimisticSV.value > 0.5;
+    if ((previewPlayingSV.value < 0.5 && !optimistic) || previewScrubbingSV.value > 0.5 || (!optimistic && previewBufferingSV.value > 0.5)) {
       previewActiveSV.value = 0;
       return;
     }
@@ -1778,18 +1785,22 @@ function ChatInputImpl({
     if (d <= 0) return;
     const now = frame.timestamp;
     const rep = previewTargetSV.value;
-    // עוגן זמן: כל דיווח חדש מהנגן, או חידוש ניגון — נמדד על ה-UI thread
-    if (previewActiveSV.value < 0.5 || rep !== previewSeenSV.value) {
-      previewSeenSV.value = rep;
-      previewAnchorSV.value = now;
+    if (previewActiveSV.value < 0.5) {
       previewActiveSV.value = 1;
+      previewAnchorSV.value = now;
+      previewBaseSV.value = timelineProgress.value;
+      previewSeenSV.value = rep;
     }
-    // מקור אמת = מיקום האודיו שדווח; אינטרפולציה רק עד 250ms קדימה (לא רץ לפני הקול)
-    const aheadSec = Math.min(0.25, Math.max(0, (now - previewAnchorSV.value) / 1000));
-    let p = Math.min(1, rep + aheadSec / (d / 1000));
-    const cur = timelineProgress.value;
-    // נסיגה קטנה (דיווח מאחר) — מחזיקים במקום; סייק אמיתי (>0.6s) עובר. בשניות, לא באחוזים
-    if (p < cur && (cur - p) * (d / 1000) < 0.6) p = cur;
+    let p = Math.min(1, previewBaseSV.value + (now - previewAnchorSV.value) / d);
+    if (rep !== previewSeenSV.value) {
+      previewSeenSV.value = rep;
+      const driftSec = ((rep - p) * d) / 1000;
+      if (driftSec > 0.25 || driftSec < -0.6) {
+        previewBaseSV.value = rep;
+        previewAnchorSV.value = now;
+        p = rep;
+      }
+    }
     timelineProgress.value = p; // SMOOTH
   }, true);
 
@@ -1799,6 +1810,7 @@ function ChatInputImpl({
     setPreviewPosition(0);
     setIsPlayingPreview(false);
     previewPlayingSV.value = 0;
+    previewOptimisticSV.value = 0;
     releaseVoicePlayback(PREVIEW_PLAYER_ID);
     if (previewPositionInterval.current) {
       clearInterval(previewPositionInterval.current);
@@ -1835,11 +1847,14 @@ function ChatInputImpl({
     setPreviewPosition(0);
     setIsPlayingPreview(false);
     previewPlayingSV.value = 0;
+    previewOptimisticSV.value = 0;
   };
 
   // שמיעת ההקלטה (preview) — resume ממקום השהייה/סקראב
   const playPreview = async () => {
     if (!recordedAudioUri) return;
+    // the cursor starts on the tap (optimistic), not after the file loads
+    previewOptimisticSV.value = 1;
 
     try {
       try {
@@ -1864,6 +1879,7 @@ function ChatInputImpl({
           await soundRef.current.playAsync();
           setIsPlayingPreview(true);
           previewPlayingSV.value = 1;
+          previewOptimisticSV.value = 0;
           return;
         }
         await soundRef.current.unloadAsync();
@@ -1887,6 +1903,7 @@ function ChatInputImpl({
       soundRef.current = sound;
       setIsPlayingPreview(true);
       previewPlayingSV.value = 1;
+      previewOptimisticSV.value = 0;
 
       const status = await sound.getStatusAsync();
       if (status?.isLoaded) {
@@ -1925,10 +1942,12 @@ function ChatInputImpl({
         if (st.isPlaying) {
           setIsPlayingPreview(true);
           previewPlayingSV.value = 1;
+          previewOptimisticSV.value = 0;
           previewBufferingSV.value = st.isBuffering ? 1 : 0;
         }
       });
     } catch (error) {
+      previewOptimisticSV.value = 0;
       releaseVoicePlayback(PREVIEW_PLAYER_ID);
       logger.error('ChatInput', 'Playback error', error);
       legacyAlert(i18n.t('auto.components__chat__ChatInput.s2'), i18n.t('auto.components__chat__ChatInput.s17'));
@@ -1959,6 +1978,7 @@ function ChatInputImpl({
       releaseVoicePlayback(PREVIEW_PLAYER_ID);
       setIsPlayingPreview(false);
       previewPlayingSV.value = 0;
+      previewOptimisticSV.value = 0;
       if (previewPositionInterval.current) {
         clearInterval(previewPositionInterval.current);
         previewPositionInterval.current = null;
@@ -1975,6 +1995,7 @@ function ChatInputImpl({
       releaseVoicePlayback(PREVIEW_PLAYER_ID);
       setIsPlayingPreview(false);
       previewPlayingSV.value = 0;
+      previewOptimisticSV.value = 0;
     }
   }, [previewScrubbingSV, previewPlayingSV]);
 
@@ -2034,6 +2055,7 @@ function ChatInputImpl({
           await soundRef.current.playAsync();
           setIsPlayingPreview(true);
           previewPlayingSV.value = 1;
+          previewOptimisticSV.value = 0;
         }
       } catch (error) {
         logger.error('ChatInput', 'Preview seek error', error);
@@ -2125,6 +2147,7 @@ function ChatInputImpl({
     setIsPaused(false);
     setIsPlayingPreview(false);
     previewPlayingSV.value = 0;
+    previewOptimisticSV.value = 0;
     setPreviewPosition(0);
     setPreviewDuration(0);
     previewDurationSV.value = 0;
@@ -2199,6 +2222,7 @@ function ChatInputImpl({
     setIsPaused(false);
     setIsPlayingPreview(false);
     previewPlayingSV.value = 0;
+    previewOptimisticSV.value = 0;
     setPreviewPosition(0);
     setPreviewDuration(0);
     previewDurationSV.value = 0;

@@ -1846,6 +1846,10 @@ function AudioPlayer({
   const audioAnchorSV = useSharedValue(0);
   const audioSeenSV = useSharedValue(-1);
   const audioActiveSV = useSharedValue(0);
+  /** cursor clock base (progress at the last re-anchor) */
+  const audioBaseSV = useSharedValue(0);
+  /** 1 from the tap until the player is really playing — the cursor already runs (no stall while it loads) */
+  const optimisticSV = useSharedValue(0);
   const isPlayingSV = useSharedValue(0);
   const lastPlayCmdAtRef = useRef(0);
   const isScrubbingSV = useSharedValue(0);
@@ -1896,6 +1900,7 @@ function AudioPlayer({
     setPosition(0);
     setIsPlaying(false);
     isPlayingSV.value = 0;
+    optimisticSV.value = 0;
     if (soundRef.current) {
       try {
         // stop לפני seek — מונע replay לא מכוון אחרי didJustFinish בחלק מהפלטפורמות
@@ -1932,6 +1937,7 @@ function AudioPlayer({
     setPosition(0);
     setIsPlaying(false);
     isPlayingSV.value = 0;
+    optimisticSV.value = 0;
   };
 
   const claimExclusivePlayback = useCallback(() => {
@@ -1951,9 +1957,12 @@ function AudioPlayer({
   );
 
   // פלייהד חלק על ה-UI thread — כמו הוויבפורם החי (dt בין פריימים)
+  // Optimistic playhead on the UI thread: a steady clock from the tap at the playback rate; the player's reports only
+  // correct real drift (>0.25s ahead of us / >0.6s behind) — no stall while the file loads, no jitter between reports
   useFrameCallback((frame) => {
     'worklet';
-    if (isPlayingSV.value < 0.5 || isScrubbingSV.value > 0.5 || bufferingSV.value > 0.5) {
+    const optimistic = optimisticSV.value > 0.5;
+    if ((isPlayingSV.value < 0.5 && !optimistic) || isScrubbingSV.value > 0.5 || (!optimistic && bufferingSV.value > 0.5)) {
       audioActiveSV.value = 0;
       return;
     }
@@ -1961,19 +1970,23 @@ function AudioPlayer({
     if (d <= 0) return;
     const now = frame.timestamp;
     const rep = audioTargetSV.value;
-    // עוגן זמן: כל דיווח חדש מהנגן, או חידוש ניגון — נמדד על ה-UI thread
-    if (audioActiveSV.value < 0.5 || rep !== audioSeenSV.value) {
-      audioSeenSV.value = rep;
-      audioAnchorSV.value = now;
+    if (audioActiveSV.value < 0.5) {
+      // (re)start the clock from where the cursor is
       audioActiveSV.value = 1;
+      audioAnchorSV.value = now;
+      audioBaseSV.value = progressSV.value;
+      audioSeenSV.value = rep;
     }
-    // מקור אמת = מיקום האודיו שדווח; אינטרפולציה רק עד 250ms קדימה (לא רץ לפני הקול)
-    const aheadSec = Math.min(0.25, Math.max(0, (now - audioAnchorSV.value) / 1000));
-    let p = Math.min(1, rep + (aheadSec * rateSV.value) / d);
-    const cur = progressSV.value;
-    // נסיגה קטנה (דיווח מאחר) — מחזיקים במקום במקום לקפוץ אחורה; סייק אמיתי (>0.6s) עובר.
-    // בשניות ולא באחוזים — אחרת בהקלטה קצרה פיגור רגיל נראה כמו קפיצה
-    if (p < cur && (cur - p) * d < 0.6) p = cur;
+    let p = Math.min(1, audioBaseSV.value + (((now - audioAnchorSV.value) / 1000) * rateSV.value) / d);
+    if (rep !== audioSeenSV.value) {
+      audioSeenSV.value = rep;
+      const driftSec = (rep - p) * d;
+      if (driftSec > 0.25 || driftSec < -0.6) {
+        audioBaseSV.value = rep;
+        audioAnchorSV.value = now;
+        p = rep;
+      }
+    }
     progressSV.value = p; // SMOOTH
   }, true);
 
@@ -2038,12 +2051,14 @@ function AudioPlayer({
       if (status.isPlaying) {
         setIsPlaying(true);
         isPlayingSV.value = 1;
+        optimisticSV.value = 0;
         bufferingSV.value = status.isBuffering ? 1 : 0;
       } else if (isPlayingSV.value > 0.5 && Date.now() - lastPlayCmdAtRef.current > 1500) {
         // (חסד של 1.5s אחרי «נגן» — ב-Android מגיעים קודם דיווחי playing=false בזמן הטעינה)
         // עצירה/תקיעה — הנקודה נשארת במקומה (קודם הוצמדה לדיווח המאחר → «חוזרת אחורה»)
         setIsPlaying(false);
         isPlayingSV.value = 0;
+        optimisticSV.value = 0;
         bufferingSV.value = 0;
         audioTargetSV.value = progressSV.value;
       }
@@ -2106,6 +2121,7 @@ function AudioPlayer({
           await soundRef.current.playAsync();
           setIsPlaying(true);
           isPlayingSV.value = 1;
+          optimisticSV.value = 0;
         }
       } catch (error) {
         if (isMountedRef.current) {
@@ -2134,6 +2150,7 @@ function AudioPlayer({
       releaseVoicePlayback(playerId);
       setIsPlaying(false);
       isPlayingSV.value = 0;
+      optimisticSV.value = 0;
     }
   }, [isScrubbingSV, isPlayingSV, playerId]);
 
@@ -2159,6 +2176,8 @@ function AudioPlayer({
       logger.warn('ChatMessage', 'Voice playback skipped — expo-av native module missing');
       return;
     }
+    // going to play → the cursor starts now (optimistic), not after the file loads
+    if (isPlayingSV.value < 0.5) optimisticSV.value = 1;
     if (Platform.OS !== 'web') {
       try {
         Haptics.selectionAsync();
@@ -2173,6 +2192,7 @@ function AudioPlayer({
       }
       if (!isPlayableMediaUri(currentUriRef.current)) {
         logger.warn('ChatMessage', 'Audio URL not ready', { messageId: message.id });
+        optimisticSV.value = 0;
         return;
       }
 
@@ -2193,6 +2213,7 @@ function AudioPlayer({
         soundRef.current = sound;
         setIsPlaying(true);
         isPlayingSV.value = 1;
+        optimisticSV.value = 0;
         const status = await sound.getStatusAsync();
         if (status?.isLoaded && status.durationMillis && status.durationMillis > 0) {
           setActualDuration(status.durationMillis / 1000);
@@ -2211,6 +2232,7 @@ function AudioPlayer({
             releaseVoicePlayback(playerId);
             setIsPlaying(false);
             isPlayingSV.value = 0;
+            optimisticSV.value = 0;
             const pos = (status.positionMillis ?? 0) / 1000;
             const dur =
               status.durationMillis && status.durationMillis > 0
@@ -2235,10 +2257,12 @@ function AudioPlayer({
             await soundRef.current.playAsync();
             setIsPlaying(true);
             isPlayingSV.value = 1;
+            optimisticSV.value = 0;
           }
         }
       }
     } catch (error) {
+      optimisticSV.value = 0;
       logger.error('ChatMessage', 'Audio playback error', error);
     }
   };

@@ -5,7 +5,7 @@
  * nothing and the button keeps its colour.
  */
 import React from 'react';
-import { StyleSheet, View, type ColorValue } from 'react-native';
+import { StyleSheet, type ColorValue } from 'react-native';
 import { LiquidGlassView } from './liquidGlass';
 import { useDesignTokens } from './useDesignTokens';
 import { LIKE_PINK, PREMIUM_GOLD } from './designTokensStatic';
@@ -126,21 +126,13 @@ export function GlassBackdrop({
 }) {
   const dark = useIsDarkCanvas();
   if (!LiquidGlassView) return null;
-  const neutral = tint == null || tint === GLASS_NEUTRAL_DARK;
   return (
-    <>
-      {/* dark neutral: a solid base of the original grey under the glass — a device renders the glass tint
-          lighter than the simulator, so the contrast must not depend on the tint alone */}
-      {dark && neutral ? (
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: GLASS_NEUTRAL_DARK }]} />
-      ) : null}
-      <LiquidGlassView
-        pointerEvents="none"
-        glassEffectStyle="regular"
-        // no tint given = the theme's neutral glass (one glass for the whole app)
-        tintColor={tint ?? (dark ? GLASS_NEUTRAL_DARK : GLASS_NEUTRAL_LIGHT)}
-        style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
-      />
-    </>
+    <LiquidGlassView
+      pointerEvents="none"
+      glassEffectStyle="regular"
+      // no tint given = the theme's neutral glass (one glass for the whole app)
+      tintColor={tint ?? (dark ? GLASS_NEUTRAL_DARK : GLASS_NEUTRAL_LIGHT)}
+      style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
+    />
   );
 }

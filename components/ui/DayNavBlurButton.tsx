@@ -1,7 +1,7 @@
 import React from 'react';
 import { SoftUI } from './softUiPalette';
 import { useTheme } from '../../context/ThemeContext';
-import { GLASS_NEUTRAL_DARK, glassTintFor } from './GlassBackdrop';
+import { glassTintFor } from './GlassBackdrop';
 import { View, Pressable, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { NavGlassSurface } from './NavGlassSurface';
 import type { NavGlassIntensity } from './navGlass';
@@ -179,14 +179,7 @@ export function DayNavBlurButton({
           glassEffectStyle="regular"
           isInteractive
           tintColor={glassTint}
-          style={[
-            dim,
-            styles.innerContent,
-            { borderRadius: r },
-            // dark neutral: a solid base of the original grey under the glass (devices tint the glass lighter
-            // than the simulator — the contrast must not depend on the tint alone)
-            glassTint === GLASS_NEUTRAL_DARK ? { backgroundColor: GLASS_NEUTRAL_DARK } : null,
-          ]}
+          style={[dim, styles.innerContent, { borderRadius: r }]}
         >
           {children}
         </LiquidGlassView>

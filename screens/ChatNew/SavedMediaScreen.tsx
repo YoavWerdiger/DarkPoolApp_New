@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { EmptyState } from '../../components/ui/EmptyState';
 // ============================================
 // Saved Media Screen - Starred media from group
 // ============================================
@@ -168,11 +169,12 @@ export default function SavedMediaScreen() {
             <Text style={styles.emptyText}>{i18n.t('auto.screens__ChatNew__SavedMediaScreen.s3')}</Text>
           </View>
         ) : savedMedia.length === 0 ? (
-          <View style={styles.centerContent}>
-            <Ionicons name="images-outline" size={48} color={DesignTokens.colors.text.secondary} />
-            <Text style={styles.emptyTitle}>{i18n.t('auto.screens__ChatNew__SavedMediaScreen.s4')}</Text>
-            <Text style={styles.emptyText}>{i18n.t('auto.screens__ChatNew__SavedMediaScreen.s5')}</Text>
-          </View>
+          // the app's shared empty state
+          <EmptyState
+            icon="images-outline"
+            title={i18n.t('auto.screens__ChatNew__SavedMediaScreen.s4')}
+            subtitle={i18n.t('auto.screens__ChatNew__SavedMediaScreen.s5')}
+          />
         ) : (
           <FlatList
             data={savedMedia}

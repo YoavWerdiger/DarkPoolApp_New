@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { EmptyState } from '../../components/ui/EmptyState';
 // ============================================
 // Chat Group Starred Messages Screen
 // ============================================
@@ -244,11 +245,12 @@ export default function ChatGroupStarredMessagesScreen() {
             <Text style={styles.loadingText}>{i18n.t('auto.screens__ChatNew__ChatGroupStarredMessagesScreen.s9')}</Text>
           </View>
         ) : messages.length === 0 ? (
-          <View style={styles.centerContent}>
-            <Ionicons name="star-outline" size={48} color={DesignTokens.colors.text.secondary} />
-            <Text style={styles.emptyTitle}>{i18n.t('auto.screens__ChatNew__ChatGroupStarredMessagesScreen.s10')}</Text>
-            <Text style={styles.emptySubtitle}>{i18n.t('auto.screens__ChatNew__ChatGroupStarredMessagesScreen.s11')}</Text>
-          </View>
+          // the app's shared empty state — same circle, sizes and type as everywhere else
+          <EmptyState
+            icon="star-outline"
+            title={i18n.t('auto.screens__ChatNew__ChatGroupStarredMessagesScreen.s10')}
+            subtitle={i18n.t('auto.screens__ChatNew__ChatGroupStarredMessagesScreen.s11')}
+          />
         ) : (
           <FlatList
             data={messages}

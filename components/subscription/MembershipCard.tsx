@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { PREMIUM_GOLD } from '../ui/designTokensStatic';
+import { GlassBackdrop } from '../ui/GlassBackdrop';
 
 /** The new candle wordmark (white on transparent, 971×128) — tinted near-black and stretched as the card's emboss */
 const WORDMARK = require('../../assets/branding/darkpool-wordmark-candle.png');
@@ -26,8 +27,8 @@ export type MembershipCardProps = {
 };
 
 /**
- * The DarkPool membership card — a black bank-style card in both themes: the wordmark stretched across the top as an
- * embossed texture, a soft diagonal sheen, the member's plan at the bottom-left and the bull & bear where a card
+ * The DarkPool membership card — a bank-style card in both themes: the wordmark across the top as an
+ * embossed texture, the member's plan at the bottom-left and the bull & bear where a card
  * network's logo would be. Laid out physically (like a real card), whatever the language.
  */
 export default function MembershipCard({ premium, tier, line, meta, status, contentKey }: MembershipCardProps) {
@@ -43,20 +44,14 @@ export default function MembershipCard({ premium, tier, line, meta, status, cont
         end={{ x: 0, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
-      {/* the sheen — a soft light streak across the top-left, like brushed metal */}
-      <LinearGradient
-        colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.10)', 'rgba(255,255,255,0)']}
-        locations={[0.15, 0.36, 0.62]}
-        start={{ x: 0, y: 0.1 }}
-        end={{ x: 1, y: 0.9 }}
-        style={StyleSheet.absoluteFill}
-      />
 
-      {/* the embossed wordmark — stretched to the card's width, taller than its own proportions */}
-      <Image source={WORDMARK} style={styles.emboss} contentFit="fill" tintColor="#000000" />
+      {/* the embossed wordmark — across the card's width, in its own proportions */}
+      <Image source={WORDMARK} style={styles.emboss} contentFit="contain" tintColor="#000000" />
 
       {status ? (
         <View style={styles.chip}>
+          {/* clear glass over the card (a soft fill where Liquid Glass isn't available) */}
+          <GlassBackdrop clear />
           <View style={[styles.dot, { backgroundColor: status.color }]} />
           <Text style={styles.chipText}>{status.label}</Text>
         </View>
@@ -78,7 +73,12 @@ export default function MembershipCard({ premium, tier, line, meta, status, cont
             </Text>
           ) : null}
         </Animated.View>
-        <Image source={MARK} style={styles.mark} contentFit="contain" />
+        <Image
+          source={MARK}
+          style={styles.mark}
+          contentFit="contain"
+          tintColor={premium ? PREMIUM_GOLD : 'rgba(255,255,255,0.88)'}
+        />
       </View>
     </View>
   );
@@ -99,11 +99,11 @@ const styles = StyleSheet.create({
   },
   emboss: {
     position: 'absolute',
-    top: '6%',
+    top: '9%',
     left: '6%',
     right: '6%',
-    height: '27%',
-    opacity: 0.92,
+    aspectRatio: 962 / 125,
+    opacity: 0.55,
   },
   chip: {
     position: 'absolute',
@@ -113,9 +113,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 8,
-    backgroundColor: 'rgba(38,38,38,0.92)',
+    paddingVertical: 6,
+    borderRadius: 999,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,0.18)',
   },
   dot: { width: 7, height: 7, borderRadius: 3.5 },
   chipText: { color: '#FFFFFF', fontSize: 14, lineHeight: 18, fontWeight: '700', writingDirection: TEXT_DIR },
@@ -149,5 +152,5 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   // where VISA sits on a bank card
-  mark: { height: 46, width: 46 * (215 / 158) },
+  mark: { height: 32, width: 32 * (215 / 158) },
 });

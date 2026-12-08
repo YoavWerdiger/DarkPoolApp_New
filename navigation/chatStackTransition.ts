@@ -15,16 +15,27 @@ import { SoftUI } from '../components/ui/softUiPalette';
  * iOS: ה-push המובנה (~350ms). Android: ios_from_right — אנימציה מובנית של react-native-screens
  * שמחקה את iOS (אותו כיוון וקצב), במקום slide_from_right שמזיז את שני המסכים ב-400ms ומרגיש איטי.
  */
-export const CHAT_STACK_ANIMATION = (Platform.OS === 'android' ? 'ios_from_right' : 'slide_from_right') as
+export const CHAT_STACK_ANIMATION = (Platform.OS === 'android' ? 'ios_from_right' : 'slide_from_left') as
   | 'ios_from_right'
+  | 'slide_from_left';
+
+/**
+ * Push / pop for every stack. On a device the native stack runs mirrored (RTL): a screen recording (2026-12-08)
+ * showed slide_from_right entering from the LEFT and leaving to the LEFT. slide_from_left mirrored = in from the
+ * right, out to the right — with the back swipe. (The simulator / Expo Go runs it unmirrored, so it can't show this.)
+ */
+export const PUSH_ANIMATION = (Platform.OS === 'ios' ? 'slide_from_left' : 'slide_from_right') as
+  | 'slide_from_left'
   | 'slide_from_right';
 
 /**
- * Push / pop for every stack — exactly as in September: in from the right, out to the right with the back swipe.
- * The NavigationContainer runs `ltr` in Hebrew (ROOT_DIR), so iOS does NOT mirror it — measured frame by frame in
- * the simulator (slide_from_left went in and out on the left, against the swipe).
+ * The back swipe runs the same animation (and direction) as the button — without it iOS uses its own RTL swipe,
+ * which pulls the page the other way from the finger.
  */
-export const PUSH_ANIMATION = 'slide_from_right' as const;
+export const PUSH_OPTIONS = {
+  animation: PUSH_ANIMATION,
+  animationMatchesGesture: true,
+} as const;
 
 /** משך המערכת בפועל — לא מועבר כ-animationDuration. */
 export const CHAT_STACK_ANIMATION_MS = 350;
@@ -37,6 +48,7 @@ export function createChatStackScreenOptions(isDarkMode = true): NativeStackNavi
     headerShown: false,
     contentStyle: { backgroundColor: isDarkMode ? SoftUI.canvas : LIGHT_CANVAS },
     animation: CHAT_STACK_ANIMATION,
+    animationMatchesGesture: true,
     gestureEnabled: true,
     freezeOnBlur: false,
   };

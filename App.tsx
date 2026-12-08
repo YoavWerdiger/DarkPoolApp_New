@@ -1,5 +1,5 @@
 import { ROOT_DIR } from './lib/i18n/direction';
-import { PUSH_ANIMATION } from './navigation/chatStackTransition';
+import { PUSH_OPTIONS } from './navigation/chatStackTransition';
 import i18n from './lib/i18n';
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { DarkTheme, DefaultTheme, NavigationContainer, Theme as NavTheme } from '@react-navigation/native';
@@ -470,15 +470,15 @@ function AppContent() {
               {USE_TAB_BAR ? (
                 <>
                   {/* The tools that aren't tabs — opened from the menu; same route names as in the drawer */}
-                  <Stack.Screen name="Journal" component={JournalStack} options={{ animation: PUSH_ANIMATION }} />
-                  <Stack.Screen name="Tweets" component={TweetsScreen} options={{ animation: PUSH_ANIMATION }} />
-                  <Stack.Screen name="NewsEarnings" component={NewsEarningsScreen} options={{ animation: PUSH_ANIMATION }} />
-                  <Stack.Screen name="NewsCalendar" component={NewsEconomicCalendarScreen} options={{ animation: PUSH_ANIMATION }} />
-                  <Stack.Screen name="Courses" component={LearningStack} options={{ animation: PUSH_ANIMATION }} />
-                  <Stack.Screen name="Watchlist" component={WatchlistScreen} options={{ animation: PUSH_ANIMATION }} />
-                  <Stack.Screen name="Markets" component={WatchlistScreen} options={{ animation: PUSH_ANIMATION }} />
-                  <Stack.Screen name="MarketsHeatmap" component={MarketsHeatmapScreen} options={{ animation: PUSH_ANIMATION }} />
-                  <Stack.Screen name="NewsLiked" component={LikedArticlesScreen} options={{ animation: PUSH_ANIMATION }} />
+                  <Stack.Screen name="Journal" component={JournalStack} options={PUSH_OPTIONS} />
+                  <Stack.Screen name="Tweets" component={TweetsScreen} options={PUSH_OPTIONS} />
+                  <Stack.Screen name="NewsEarnings" component={NewsEarningsScreen} options={PUSH_OPTIONS} />
+                  <Stack.Screen name="NewsCalendar" component={NewsEconomicCalendarScreen} options={PUSH_OPTIONS} />
+                  <Stack.Screen name="Courses" component={LearningStack} options={PUSH_OPTIONS} />
+                  <Stack.Screen name="Watchlist" component={WatchlistScreen} options={PUSH_OPTIONS} />
+                  <Stack.Screen name="Markets" component={WatchlistScreen} options={PUSH_OPTIONS} />
+                  <Stack.Screen name="MarketsHeatmap" component={MarketsHeatmapScreen} options={PUSH_OPTIONS} />
+                  <Stack.Screen name="NewsLiked" component={LikedArticlesScreen} options={PUSH_OPTIONS} />
                   {/* The menu — a sheet from the bottom */}
                   <Stack.Screen
                     name="AppMenu"

@@ -1,5 +1,5 @@
 import { UI_DIR } from '../lib/i18n/direction';
-import { PUSH_ANIMATION } from './chatStackTransition';
+import { PUSH_OPTIONS } from './chatStackTransition';
 /**
  * Dark Pool — Stack: מעטפת טאבים (בית) + push לפרופיל / טיקר / פרטי עסקה.
  */
@@ -76,22 +76,22 @@ export default function DarkPoolStack() {
         <Stack.Screen
           name="DarkPoolTicker"
           component={DarkPoolTickerScreen}
-          options={{ animation: PUSH_ANIMATION }}
+          options={PUSH_OPTIONS}
         />
         <Stack.Screen
           name="DarkPoolInvestor"
           component={DarkPoolInvestorProfileScreen}
-          options={{ animation: PUSH_ANIMATION }}
+          options={PUSH_OPTIONS}
         />
         <Stack.Screen
           name="DarkPoolTradeDetail"
           component={DarkPoolTradeDetailScreen}
-          options={{ animation: PUSH_ANIMATION }}
+          options={PUSH_OPTIONS}
         />
         <Stack.Screen
           name="DarkPoolPosition"
           component={DarkPoolPositionScreen}
-          options={{ animation: PUSH_ANIMATION }}
+          options={PUSH_OPTIONS}
         />
       </Stack.Navigator>
     </View>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { PUSH_ANIMATION } from './chatStackTransition';
+import { PUSH_OPTIONS } from './chatStackTransition';
 import { useDesignTokens } from '../components/ui/DesignTokens';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import TradingScreen from '../screens/Journal/TradingScreen';
@@ -36,12 +36,12 @@ export default function JournalStack() {
       <Stack.Screen
         name="AddTrade"
         component={AddTradeScreen}
-        options={{ animation: PUSH_ANIMATION }}
+        options={PUSH_OPTIONS}
       />
       <Stack.Screen
         name="TradeDetail"
         component={TradeDetailScreen}
-        options={{ animation: PUSH_ANIMATION }}
+        options={PUSH_OPTIONS}
       />
     </Stack.Navigator>
   );

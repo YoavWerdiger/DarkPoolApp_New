@@ -12,6 +12,7 @@ import { Image } from 'expo-image';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { Ionicons } from '@expo/vector-icons';
 import { Trash2 } from '../../components/ui/icons';
+import { DayNavBlurButton, DRAWER_MENU_BUTTON_SIZE } from '../../components/ui/DayNavBlurButton';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
@@ -349,13 +350,21 @@ export default function LikedArticlesScreen() {
     },
     [feedById],
   );
-  const renderArticle = ({ item }: { item: LikedArticle }) => (
-    <BreakingNewsCard
-      article={toNewsArticle(item)}
-      isLiked
-      onPress={() => handleArticlePress(item)}
-      onLike={() => void handleUnlike(item)}
-    />
+  // card objects built once per data change — not on every render (a fresh object each render re-drew every card)
+  const articleById = useMemo(
+    () => new Map(likedArticles.map((item) => [item.id, toNewsArticle(item)])),
+    [likedArticles, toNewsArticle],
+  );
+  const renderArticle = useCallback(
+    ({ item }: { item: LikedArticle }) => (
+      <BreakingNewsCard
+        article={articleById.get(item.id) ?? toNewsArticle(item)}
+        isLiked
+        onPress={() => handleArticlePress(item)}
+        onLike={() => void handleUnlike(item)}
+      />
+    ),
+    [articleById, toNewsArticle, handleArticlePress, handleUnlike],
   );
 
   // רינדור רשימה ריקה
@@ -364,25 +373,21 @@ export default function LikedArticlesScreen() {
     </EmptyState>
   );
 
-  const headerRight =
-    !loading && likedArticles.length > 0 ? (
-      <TouchableOpacity
+  // the shared round button in the danger colour = red-tinted glass (like the green / gold ones). It holds its slot
+  // from the first frame (hidden while there's nothing to clear) so the header never jumps after loading.
+  const canClear = !loading && likedArticles.length > 0;
+  const headerRight = (
+    <View style={{ opacity: canClear ? 1 : 0 }} pointerEvents={canClear ? 'auto' : 'none'}>
+      <DayNavBlurButton
         onPress={handleClearAll}
+        size={DRAWER_MENU_BUTTON_SIZE}
+        style={{ backgroundColor: DesignTokens.colors.danger.main }}
         accessibilityLabel={i18n.t('auto.screens__News__LikedArticlesScreen.s13')}
-        style={{
-          width: 46,
-          height: 46,
-          borderRadius: 23,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: likePinkAlpha(0.12),
-          borderWidth: StyleSheet.hairlineWidth * 2,
-          borderColor: likePinkAlpha(0.28),
-        }}
       >
-        <Trash2 size={18} color={LIKE_PINK} strokeWidth={2} />
-      </TouchableOpacity>
-    ) : null;
+        <Trash2 size={18} color="#FFFFFF" strokeWidth={2} />
+      </DayNavBlurButton>
+    </View>
+  );
 
   const listHeaderMeta =
     likedArticles.length > 0 ? (
@@ -396,19 +401,6 @@ export default function LikedArticlesScreen() {
       >
         {i18n.t('auto.screens__News__LikedArticlesScreen.s14', { v0: likedArticles.length })}</Text>
     ) : null;
-
-  if (loading) {
-    return (
-      <NewsScreenShell title={i18n.t('auto.screens__News__LikedArticlesScreen.s15')} onBack={goBack}>
-        {/* כרטיסי שלד באותה רשימה ושוליים — במקום ספינר וטקסט «טוען» */}
-        <View>
-          {[0, 1, 2].map((i) => (
-            <BreakingNewsCardSkeleton key={i} />
-          ))}
-        </View>
-      </NewsScreenShell>
-    );
-  }
 
   return (
     <NewsScreenShell title={i18n.t('auto.screens__News__LikedArticlesScreen.s15')} headerRight={headerRight} onBack={goBack}>
@@ -425,13 +417,24 @@ export default function LikedArticlesScreen() {
             colors={[DesignTokens.colors.primary.main]}
           />
         }
-        ListEmptyComponent={renderEmptyState}
+        // while loading: skeleton cards inside the same list (the screen doesn't swap trees → no flash)
+        ListEmptyComponent={
+          loading ? (
+            <View>
+              {[0, 1, 2].map((i) => (
+                <BreakingNewsCardSkeleton key={i} />
+              ))}
+            </View>
+          ) : (
+            renderEmptyState
+          )
+        }
         showsVerticalScrollIndicator={false}
         // הכרטיס של הפיד כבר עם marginHorizontal — בלי ריפוד כפול
         contentContainerStyle={{
           paddingBottom: listBottomPadding,
           flexGrow: 1,
-          ...(likedArticles.length === 0 && { flex: 1 }),
+          ...(!loading && likedArticles.length === 0 && { flex: 1 }),
         }}
       />
 <RefreshRing ring={refreshRing} />

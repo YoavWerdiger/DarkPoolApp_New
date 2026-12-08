@@ -1,7 +1,10 @@
 import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
-import { IS_RTL_UI } from '../../lib/i18n/direction';
-/** Hebrew / Arabic: bubbles on the opposite sides (mine left, others right) */
-const MIRROR_BUBBLES = IS_RTL_UI;
+/**
+ * Bubble sides: Hebrew / Arabic — mine left, others right; English — mine right, others left (the client's ask).
+ * The layout code is written for Hebrew and English is its exact mirror (ROOT_DIR), so swapping the sides once in
+ * the code gives both: mine left in Hebrew, and — mirrored — mine right in English.
+ */
+const MIRROR_BUBBLES = true;
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 // ============================================

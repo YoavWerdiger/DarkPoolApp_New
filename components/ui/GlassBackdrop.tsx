@@ -73,10 +73,10 @@ function rgbOf(color: ColorValue): [number, number, number] | null {
 /**
  * THE neutral glass — one per theme, used by every glass element that isn't the green brand action
  * (buttons, pills, tiles, bars, and over photos / video too). One shade, so the app has a single glass.
- *  - dark: a lifted grey (the «More» tiles) — visible on the dark canvas without glowing
+ *  - dark: see-through frosted glass (white 14%) — reads as glass over a photo, still visible on the dark canvas
  *  - light: dense white — reads on the light canvas
  */
-export const GLASS_NEUTRAL_DARK = 'rgba(93,93,93,0.7)';
+export const GLASS_NEUTRAL_DARK = 'rgba(255,255,255,0.14)';
 export const GLASS_NEUTRAL_LIGHT = 'rgba(255,255,255,0.85)';
 
 /**

@@ -4,7 +4,7 @@
  * בעברית / ערבית הטאב הראשון מימין; באנגלית (ממשק מראה) משמאל.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { glassTintFor, useIsDarkCanvas } from './GlassBackdrop';
+import { glassTintFor } from './GlassBackdrop';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useDesignTokens } from './DesignTokens';
@@ -31,8 +31,8 @@ export function SegmentedTabs<K extends string>({
   accessibilityLabelFor?: (opt: SegmentedTabOption<K>) => string;
 }) {
   const tokens = useDesignTokens();
-  // dark: a light see-through capsule, like the selected tab in the native tab bar (a dark solid one vanished on the clear track)
-  const selectedFill = useIsDarkCanvas() ? 'rgba(255,255,255,0.14)' : tokens.colors.background.cardSolid;
+  // the original capsule colour (darker than the grey track in dark, white on light)
+  const selectedFill = tokens.colors.background.cardSolid;
   const reduceMotion = useReducedMotion();
   const frames = useRef(new Map<string, { x: number; width: number }>());
   const [measured, setMeasured] = useState(false);

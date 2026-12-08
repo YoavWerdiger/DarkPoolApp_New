@@ -1606,21 +1606,6 @@ export default function ChatGroupsListScreen() {
                   />
                 </DayNavBlurButton>
               </View>
-              {isGlobalAdmin ? (
-                // + ליצירת קבוצה — בשורת הכותרת, מתחת לכפתור החיפוש
-                <DayNavBlurButton
-                  onPress={() => {
-                    void HapticFeedback.selection();
-                    setCreateGroupSheetVisible(true);
-                  }}
-                  glass
-                  glassIntensity="subtle"
-                  size={DRAWER_MENU_BUTTON_SIZE}
-                  accessibilityLabel={i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s46')}
-                >
-                  <Ionicons name="add" size={24} color={tokens.colors.text.primary} />
-                </DayNavBlurButton>
-              ) : undefined}
     </>
   );
   const listHeader = (

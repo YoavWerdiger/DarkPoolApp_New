@@ -11,7 +11,7 @@ import { View, Text, Pressable, TouchableOpacity, Image as RNImage, ScrollView, 
 import { Image } from 'expo-image';
 import { RefreshControl } from '../../components/ui/AppRefreshControl';
 import { Ionicons } from '@expo/vector-icons';
-import { DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
+import { DayNavBlurButton, headerExitButtonFill } from '../../components/ui/DayNavBlurButton';
 // import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { SkeletonBox, SkeletonLine } from '../../components/ui/SkeletonLoader';
 import BottomSheet, {
@@ -157,10 +157,11 @@ const SheetCloseButton: React.FC<{
         onPress={handleClose}
         size={SHEET_CLOSE_SIZE}
         glass={false}
-        style={{ backgroundColor: tokens.colors.primary.lightCta }}
+        // the theme's glass, like every other close / back button (it was the CTA colour → a foreign tint)
+        style={{ backgroundColor: headerExitButtonFill(tokens.colors.background.cardSolid) }}
         accessibilityLabel={i18n.t('auto.screens__News__BreakingNewsTab.s1')}
       >
-        <Ionicons name="chevron-down" size={20} color={tokens.colors.text.inverse} />
+        <Ionicons name="chevron-down" size={20} color={tokens.colors.text.primary} />
       </DayNavBlurButton>
     </View>
   );

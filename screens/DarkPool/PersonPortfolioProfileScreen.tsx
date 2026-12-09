@@ -1176,7 +1176,12 @@ export function PersonPortfolioProfileScreen({
   // מחיר חי לכל אחזקה בתיק 13F שאין לה מחיר מהסדרה (מחוץ ל-40 הטיקרים של הגרף / שליפה שנכשלה) — אחרת אין תשואה
   const missingPriceTickers = useMemo(() => {
     if (kind !== 'fund_manager' && holdingsEngine !== 'congress') return [] as string[];
-    const have = quotesMapFromDailyCloses(kind === 'fund_manager' ? fundPricesQuery.data : basketPricesQuery.data);
+    // 13F: live quotes for every holding — the holding page prices off the live quote, so the list must too
+    // (yesterday's close here vs live there gave two different «since trade» returns for the same holding)
+    if (kind === 'fund_manager') {
+      return holdings.map((h) => h.ticker.toUpperCase().trim()).filter(Boolean).slice(0, 40);
+    }
+    const have = quotesMapFromDailyCloses(basketPricesQuery.data);
     return holdings
       .map((h) => h.ticker.toUpperCase().trim())
       .filter((t) => t && !have.has(t))
@@ -1204,7 +1209,8 @@ export function PersonPortfolioProfileScreen({
       const quotes = quotesMapFromDailyCloses(fundPricesQuery.data);
       return holdings.map((h) => {
         const sym = h.ticker.toUpperCase();
-        const live = quotes.get(sym) ?? holdingLiveQuotesQuery.data?.get(sym)?.price ?? h.current_price ?? null;
+        // live quote first (same as the holding page), then the last daily close
+        const live = holdingLiveQuotesQuery.data?.get(sym)?.price ?? quotes.get(sym) ?? h.current_price ?? null;
         const replayed = filingAvgByTicker.get(sym);
         const lastMark = impliedFilingPriceFrom13f(h.value_usd, h.shares);
         const entry = replayed?.avgCost ?? lastMark;

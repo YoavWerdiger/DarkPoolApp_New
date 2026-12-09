@@ -348,7 +348,7 @@
     "s3": "Decrease",
     "s4": "Full exit",
     "s5": "How is the holding calculated?",
-    "s6": "Source: 13F reports that investment managers file with the U.S. Securities and Exchange Commission (SEC) within 45 days of each quarter's end. A report lists the number of shares held and their value at quarter end.\n\nTrades: the reports don't list buys and sells. Each change in share count between two reports is shown as a trade at that quarter's closing price — not at the actual date and price of execution.\n\nAverage price: a weighted average of quarter-end prices across every increase in the position. It is an estimate, not the actual purchase price.\n\nValue and return: shares in the latest report times the stock's current price. The position may have changed since that report.\n\nNot included: the report covers only U.S.-listed securities. Cash, bonds, private companies and other markets don't appear.\n\nThis information is provided for informational purposes only and is not investment advice or a recommendation to buy or sell securities.",
+    "s6": "Data comes from 13F reports funds file with the SEC each quarter, up to 45 days after it ends.\n\nAverage price and return are estimates: each change in shares between two reports counts as a trade at the quarter-end price.\n\nFor information only — not investment advice.",
     "s7": "{{v0}} shares",
     "s8": "Back",
     "s9": "Holding details",
@@ -385,8 +385,8 @@
     "d6": "Last filing",
     "d7": "Held since",
     "d8": "Position changes",
-    "h1": "Source: disclosures that members of Congress file under the STOCK Act, within 45 days of a trade.\n\nAmounts: each disclosure gives a dollar range (e.g. $1,001–$15,000), not an exact amount or share count. The holding's value, share count and portfolio weight are therefore estimates.\n\nCurrent holding: based on the latest holdings disclosure, times the stock's current price. Shares sold after that disclosure may still appear.\n\nReturn: «Since the trade» is the stock's price change from the reported trade date to today — not the actual profit or loss.\n\nThis information is provided for informational purposes only and is not investment advice or a recommendation to buy or sell securities.",
-    "h2": "Source: Form 4 filings that company insiders — officers, directors and holders of more than 10% — submit to the SEC within two business days of each trade.\n\nQuantity and price: the share count and price per share come from the filing itself; the trade value is their product.\n\nCurrent holding: shares reported after the latest trade, times the stock's current price. Indirect holdings, options and unreported shares aren't included.\n\nReturn: the average price in the filings against the current price. It doesn't account for taxes, fees or unreported trades.\n\nThis information is provided for informational purposes only and is not investment advice or a recommendation to buy or sell securities."
+    "h1": "Data comes from disclosures members of Congress file under the STOCK Act, up to 45 days after a trade.\n\nEach disclosure gives an amount range, not an exact figure, so value and shares are estimates. «Since trade» is the stock's price change since then — not the actual profit.\n\nFor information only — not investment advice.",
+    "h2": "Data comes from Form 4 filings company insiders submit to the SEC within two business days of a trade.\n\nShares and price are exact, from the filing. «Since trade» compares the live price with the filed price.\n\nFor information only — not investment advice."
   },
   "App": {
     "s1": "Verify your identity to enter the app",

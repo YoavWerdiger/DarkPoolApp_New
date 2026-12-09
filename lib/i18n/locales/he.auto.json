@@ -5793,7 +5793,11 @@
     "scn_options": "פותח פוזיציית אופציות",
     "path_end": "סוחר עצמאי",
     "mk_europe": "מניות אירופה",
-    "mk_commodities": "סחורות",
-    "mk_forex": "מט״ח"
+    "mk_commodities": "מתכות וסחורות",
+    "mk_forex": "מט״ח",
+    "cat_stocks": "מניות",
+    "cat_us": "ארה״ב",
+    "cat_il": "ישראל",
+    "cat_eu": "אירופה"
   }
 }

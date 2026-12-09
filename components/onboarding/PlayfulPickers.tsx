@@ -1,7 +1,7 @@
 /**
  * Registration — one small interaction per question instead of a list of cards:
  *  • trading style  → a market scenario («SPY −2% at the open — what do you do?»): each answer is a style (multi)
- *  • markets        → a heatmap: tile size = market size, tap a tile to add it (multi)
+ *  • markets        → a heatmap of asset classes (stocks holds US / Israel / Europe), tap to add (multi)
  *  • goal           → a progress path toward «independent trader»: each goal is a station that lights up (multi)
  *  • how you heard  → sources (real logos) turning around the DarkPool logo: each pick draws a line in (multi)
  * Geometry is laid out LTR and mirrored by hand where it matters; the text keeps the language's direction.
@@ -129,28 +129,31 @@ export function StyleScenario({ options, selected, onToggle }: MultiProps) {
 
 // ─────────────────────────────── markets: a heatmap ───────────────────────────────
 
-/** Tile sizes follow the market's size (a treemap, like a market heatmap) — fractions of the area, LTR */
-const HEAT_TILES: Record<string, { x: number; y: number; w: number; h: number; sym: string }> = {
-  us_stocks: { x: 0, y: 0, w: 0.5, h: 0.62, sym: 'S&P 500' },
-  tase: { x: 0, y: 0.62, w: 0.5, h: 0.38, sym: 'TA-125' },
-  europe: { x: 0.5, y: 0, w: 0.5, h: 0.36, sym: 'STOXX 600' },
-  crypto: { x: 0.5, y: 0.36, w: 0.27, h: 0.34, sym: 'BTC' },
-  commodities: { x: 0.77, y: 0.36, w: 0.23, h: 0.34, sym: 'GOLD' },
-  forex: { x: 0.5, y: 0.7, w: 0.5, h: 0.3, sym: 'USD/ILS' },
-};
+/** Asset-class tiles (a treemap, like a market heatmap) — fractions of the area, LTR. Stocks holds its exchanges. */
+const STOCK_SUBS = [
+  { value: 'us_stocks', key: 'cat_us' },
+  { value: 'tase', key: 'cat_il' },
+  { value: 'europe', key: 'cat_eu' },
+];
+const HEAT_TILES: { id: string; x: number; y: number; w: number; h: number; tickers: string }[] = [
+  { id: 'stocks', x: 0, y: 0, w: 0.56, h: 0.62, tickers: 'NASDAQ · S&P 500 · TA-125' },
+  { id: 'options', x: 0.56, y: 0, w: 0.44, h: 0.34, tickers: 'CALLS · PUTS · 0DTE' },
+  { id: 'crypto', x: 0.56, y: 0.34, w: 0.44, h: 0.28, tickers: 'BTC · ETH · SOL' },
+  { id: 'commodities', x: 0, y: 0.62, w: 0.56, h: 0.38, tickers: 'GOLD · SILVER · OIL' },
+  { id: 'forex', x: 0.56, y: 0.62, w: 0.44, h: 0.38, tickers: 'USD/ILS · EUR/USD' },
+];
 
-function HeatTile({ option, selected, box, onPress }: {
-  option: PickerOption;
+function HeatTile({ title, tickers, selected, box, onPress, children }: {
+  title: string;
+  tickers: string;
   selected: boolean;
   box: { left: number; top: number; width: number; height: number };
   onPress: () => void;
+  children?: React.ReactNode;
 }) {
   const tokens = useDesignTokens();
   const green = useGlassBrand();
-  const meta = HEAT_TILES[option.value];
-  const area = box.width * box.height;
-  const size = area > 26000 ? 'l' : area > 12000 ? 'm' : 's';
-  const showName = box.height >= 84 && box.width >= 96;
+  const big = box.width * box.height > 26000;
   const ink = selected ? '#FFFFFF' : tokens.colors.text.primary;
   return (
     <Pressable
@@ -158,20 +161,25 @@ function HeatTile({ option, selected, box, onPress }: {
       style={[styles.heatCell, box]}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected }}
-      accessibilityLabel={option.label}
+      accessibilityLabel={title}
     >
       <View style={[styles.heatTile, { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}>
         <GlassBackdrop interactive radius={14} tint={selected ? green : undefined} />
-        {/* a heatmap cell: ticker + market, centred — no made-up price moves */}
-        <View pointerEvents="none" style={styles.heatBody}>
-          <Text style={[styles.heatSym, size === 'l' ? styles.heatSymL : size === 'm' ? styles.heatSymM : styles.heatSymS, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-            {meta?.sym ?? option.label}
+        {/* a heatmap cell: the asset class + a few of its tickers */}
+        <View pointerEvents="box-none" style={styles.heatBody}>
+          <Text pointerEvents="none" style={[styles.heatTitle, big ? styles.heatTitleL : styles.heatTitleM, { color: ink }]} numberOfLines={1}>
+            {title}
           </Text>
-          {showName ? (
-            <Text style={[styles.heatName, { color: selected ? 'rgba(255,255,255,0.78)' : tokens.colors.text.secondary }]} numberOfLines={1}>
-              {option.label}
-            </Text>
-          ) : null}
+          <Text
+            pointerEvents="none"
+            style={[styles.heatTickers, { color: selected ? 'rgba(255,255,255,0.78)' : tokens.colors.text.secondary }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+          >
+            {tickers}
+          </Text>
+          {children}
         </View>
       </View>
     </Pressable>
@@ -179,27 +187,72 @@ function HeatTile({ option, selected, box, onPress }: {
 }
 
 export function MarketHeatmap({ options, selected, onToggle }: MultiProps) {
+  const tokens = useDesignTokens();
   const [w, onLayout] = useWidth();
   const H = 330;
   const GAP = 4;
+  const label = (v: string) => options.find((o) => o.value === v)?.label ?? v;
+  const subsOn = STOCK_SUBS.filter((x) => selected.includes(x.value));
+  const tap = (fn: () => void) => () => {
+    void HapticFeedback.selection();
+    fn();
+  };
   return (
     <View style={[styles.ltr, { height: H }]} onLayout={onLayout}>
       {w > 0
-        ? options.map((o) => {
-            const t = HEAT_TILES[o.value];
-            if (!t) return null;
+        ? HEAT_TILES.map((t) => {
             // the big tile sits on the reading side (right in Hebrew / Arabic)
             const x = IS_RTL_UI ? 1 - t.x - t.w : t.x;
+            const box = { left: x * w + GAP / 2, top: t.y * H + GAP / 2, width: t.w * w - GAP, height: t.h * H - GAP };
+            if (t.id === 'stocks') {
+              const on = subsOn.length > 0;
+              return (
+                <HeatTile
+                  key={t.id}
+                  title={G('cat_stocks')}
+                  tickers={t.tickers}
+                  selected={on}
+                  box={box}
+                  // the tile: on = US by default; off = clear every exchange
+                  onPress={tap(() => (on ? subsOn.forEach((x) => onToggle(x.value)) : onToggle('us_stocks')))}
+                >
+                  {/* which exchanges — Israel lives here */}
+                  <View style={styles.subRow}>
+                    {STOCK_SUBS.map((sub) => {
+                      const subOn = selected.includes(sub.value);
+                      return (
+                        <Pressable
+                          key={sub.value}
+                          onPress={tap(() => onToggle(sub.value))}
+                          hitSlop={4}
+                          style={[
+                            styles.subChip,
+                            subOn
+                              ? { backgroundColor: '#FFFFFF' }
+                              : { backgroundColor: on ? 'rgba(255,255,255,0.16)' : `${tokens.colors.text.primary}14` },
+                          ]}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: subOn }}
+                          accessibilityLabel={label(sub.value)}
+                        >
+                          <Text style={[styles.subChipText, { color: subOn ? SoftUI.brand : on ? '#FFFFFF' : tokens.colors.text.primary }]}>
+                            {G(sub.key)}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </HeatTile>
+              );
+            }
             return (
               <HeatTile
-                key={o.value}
-                option={o}
-                selected={selected.includes(o.value)}
-                box={{ left: x * w + GAP / 2, top: t.y * H + GAP / 2, width: t.w * w - GAP, height: t.h * H - GAP }}
-                onPress={() => {
-                  void HapticFeedback.selection();
-                  onToggle(o.value);
-                }}
+                key={t.id}
+                title={label(t.id)}
+                tickers={t.tickers}
+                selected={selected.includes(t.id)}
+                box={box}
+                onPress={tap(() => onToggle(t.id))}
               />
             );
           })
@@ -516,12 +569,14 @@ const styles = StyleSheet.create({
   answerTag: { fontSize: 12.5, lineHeight: 17, textAlign: 'right', writingDirection: TEXT_DIR },
   heatCell: { position: 'absolute' },
   heatTile: { flex: 1, borderRadius: 14, overflow: 'hidden' },
-  heatBody: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, gap: 2 },
-  heatSym: { fontWeight: '700', letterSpacing: 0.2, writingDirection: 'ltr', textAlign: 'center' },
-  heatSymL: { fontSize: 24, lineHeight: 29 },
-  heatSymM: { fontSize: 17, lineHeight: 22 },
-  heatSymS: { fontSize: 14, lineHeight: 18 },
-  heatName: { fontSize: 11.5, lineHeight: 15, marginTop: 2, textAlign: 'center', writingDirection: TEXT_DIR },
+  heatBody: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, gap: 3 },
+  heatTitle: { fontWeight: '700', textAlign: 'center', writingDirection: TEXT_DIR },
+  heatTitleL: { fontSize: 24, lineHeight: 30 },
+  heatTitleM: { fontSize: 18, lineHeight: 23 },
+  heatTickers: { fontSize: 11.5, lineHeight: 15, fontWeight: '600', letterSpacing: 0.4, textAlign: 'center', writingDirection: 'ltr' },
+  subRow: { flexDirection: 'row', gap: 6, marginTop: 12, flexWrap: 'wrap', justifyContent: 'center' },
+  subChip: { height: 30, paddingHorizontal: 12, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  subChipText: { fontSize: 13, fontWeight: '600', writingDirection: TEXT_DIR },
   station: { position: 'absolute', width: 52, height: 52 },
   stationDisc: { width: 52, height: 52, borderRadius: 26, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   stationLabelBox: { position: 'absolute', top: 0, height: 52, width: 150, justifyContent: 'center' },

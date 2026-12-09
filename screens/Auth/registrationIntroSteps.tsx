@@ -120,6 +120,7 @@ const marketsConfig: IntroQuestionConfig = {
   subtitle: Q('q_multi_sub'),
   options: withIcons(MARKET_OPTIONS, {
     us_stocks: 'stats-chart-outline',
+    options: 'git-branch-outline',
     tase: 'business-outline',
     crypto: 'logo-bitcoin',
     europe: 'globe-outline',

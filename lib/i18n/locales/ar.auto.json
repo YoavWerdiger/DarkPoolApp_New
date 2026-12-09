@@ -5623,7 +5623,11 @@
     "scn_options": "أفتح مركز خيارات",
     "path_end": "متداول مستقل",
     "mk_europe": "الأسهم الأوروبية",
-    "mk_commodities": "السلع",
-    "mk_forex": "العملات"
+    "mk_commodities": "المعادن والسلع",
+    "mk_forex": "العملات",
+    "cat_stocks": "الأسهم",
+    "cat_us": "أمريكا",
+    "cat_il": "إسرائيل",
+    "cat_eu": "أوروبا"
   }
 }

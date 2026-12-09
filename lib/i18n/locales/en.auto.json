@@ -5623,7 +5623,11 @@
     "scn_options": "Open an options position",
     "path_end": "Independent trader",
     "mk_europe": "European stocks",
-    "mk_commodities": "Commodities",
-    "mk_forex": "Forex"
+    "mk_commodities": "Metals & commodities",
+    "mk_forex": "Forex",
+    "cat_stocks": "Stocks",
+    "cat_us": "US",
+    "cat_il": "Israel",
+    "cat_eu": "Europe"
   }
 }

@@ -1,4 +1,5 @@
 import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
+import { GlassBackdrop, glassBg } from '../ui/GlassBackdrop';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -577,11 +578,14 @@ export default function MediaPickerSheet({
               accessibilityRole="button"
               accessibilityLabel={action.label}
             >
+              <GlassBackdrop interactive radius={999} />
               {/* RTL: הטקסט קודם (מימין) והאייקון אחריו */}
-              <Text style={styles.primaryPillLabel} numberOfLines={1}>
+              <Text pointerEvents="none" style={styles.primaryPillLabel} numberOfLines={1}>
                 {action.label}
               </Text>
-              <Icon size={22} color={tokens.colors.text.primary} strokeWidth={2} />
+              <View pointerEvents="none">
+                <Icon size={22} color={tokens.colors.text.primary} strokeWidth={2} />
+              </View>
             </TouchableOpacity>
           );
         })}
@@ -601,9 +605,12 @@ export default function MediaPickerSheet({
                 accessibilityLabel={action.label}
               >
                 <View style={styles.actionCircle}>
-                  <Icon size={22} color={tokens.colors.text.primary} strokeWidth={2} />
+                  <GlassBackdrop interactive radius={MEDIA_ATTACH_ACTION_BTN_PX / 2} />
+                  <View pointerEvents="none">
+                    <Icon size={22} color={tokens.colors.text.primary} strokeWidth={2} />
+                  </View>
                 </View>
-                <Text style={styles.actionLabel} numberOfLines={1}>
+                <Text pointerEvents="none" style={styles.actionLabel} numberOfLines={1}>
                   {action.label}
                 </Text>
               </TouchableOpacity>
@@ -1000,7 +1007,8 @@ const createStyles = (
       flex: 1,
       height: MEDIA_ATTACH_PRIMARY_ROW_PX,
       borderRadius: MEDIA_ATTACH_PRIMARY_ROW_PX / 2,
-      backgroundColor: tokens.colors.background.cardSolid,
+      backgroundColor: glassBg(tokens.colors.background.cardSolid),
+      overflow: 'hidden',
       flexDirection: 'row',
       direction: UI_DIR,
       alignItems: 'center',
@@ -1052,8 +1060,9 @@ const createStyles = (
       borderRadius: MEDIA_ATTACH_ACTION_BTN_PX / 2,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: tokens.colors.background.cardSolid,
+      backgroundColor: glassBg(tokens.colors.background.cardSolid),
       borderWidth: 0,
+      overflow: 'hidden',
     },
     actionLabel: {
       ...appPhysicalRightText,

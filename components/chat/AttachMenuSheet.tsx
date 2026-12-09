@@ -1,4 +1,5 @@
 import { ROOT_DIR, UI_DIR, dirIcon } from '../../lib/i18n/direction';
+import { GlassBackdrop, glassBg, glassTintFor } from '../ui/GlassBackdrop';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 /**
@@ -157,10 +158,14 @@ export default function AttachMenuSheet({
                 accessibilityRole="button"
                 accessibilityLabel={a.title}
               >
-                <View style={[styles.gridCircle, { backgroundColor: a.color }]}>
-                  <Icon size={24} color={PURE_WHITE} strokeWidth={1.9} />
+                {/* glass tinted with the action's colour (like every other button), iOS press animation */}
+                <View style={[styles.gridCircle, { backgroundColor: glassBg(a.color) }]}>
+                  <GlassBackdrop interactive radius={28} tint={glassTintFor(a.color)} />
+                  <View pointerEvents="none">
+                    <Icon size={24} color={PURE_WHITE} strokeWidth={1.9} />
+                  </View>
                 </View>
-                <Text style={[styles.gridLabel, { color: tokens.colors.text.primary }]} numberOfLines={1}>
+                <Text pointerEvents="none" style={[styles.gridLabel, { color: tokens.colors.text.primary }]} numberOfLines={1}>
                   {a.title}
                 </Text>
               </Pressable>
@@ -252,6 +257,7 @@ function createStyles() {
       width: 56,
       height: 56,
       borderRadius: 28,
+      overflow: 'hidden',
       alignItems: 'center',
       justifyContent: 'center',
     },

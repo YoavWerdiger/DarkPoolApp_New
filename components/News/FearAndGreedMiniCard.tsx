@@ -110,16 +110,28 @@ export default function FearAndGreedMiniCard({ onPress }: Props) {
           ))}
         </View>
 
+        {/* the zone the market is in reads in its colour; the others stay quiet */}
         <View style={styles.labelsRow}>
-          {SEGMENTS.map((s) => (
-            <Text
-              key={s.label}
-              numberOfLines={2}
-              style={[styles.segLabel, { color: tokens.colors.text.tertiary, flex: s.to - s.from }]}
-            >
-              {s.label}
-            </Text>
-          ))}
+          {SEGMENTS.map((s, i) => {
+            const active = hasValue && pct >= s.from && (pct < s.to || (i === SEGMENTS.length - 1 && pct <= s.to));
+            return (
+              <Text
+                key={s.label}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
+                style={[
+                  styles.segLabel,
+                  { flex: s.to - s.from },
+                  active
+                    ? { color: s.color, fontWeight: '600' }
+                    : { color: tokens.colors.text.tertiary, opacity: hasValue ? 0.75 : 1 },
+                ]}
+              >
+                {s.label}
+              </Text>
+            );
+          })}
         </View>
       </View>
     </UICard>
@@ -246,6 +258,7 @@ const styles = StyleSheet.create({
     ...appCaption2Style,
     flex: 1,
     width: undefined,
+    paddingHorizontal: 1,
     textAlign: 'center',
     writingDirection: TEXT_DIR,
   },

@@ -76,9 +76,8 @@ export default function AppMenuScreen() {
     <View
       style={[
         styles.root,
-        // iOS: as before (the home-indicator inset). Android: the sheet runs to the screen edge, under the
-        // system navigation — the gesture bar or the 3 buttons (insets.bottom covers both) + the section gap.
-        { paddingBottom: Platform.OS === 'ios' ? Math.max(insets.bottom, 16) : insets.bottom + SHEET_GAP },
+        // Under the logo: just the safe area (home indicator / Android system navigation) — nothing more
+        { paddingBottom: Math.max(insets.bottom, 12) },
       ]}
     >
       <TouchableOpacity
@@ -189,7 +188,7 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       width: '62%',
       aspectRatio: 1306 / 571,
       marginTop: 4,
-      marginBottom: 8,
+      marginBottom: 0,
     },
     grid: {
       flexDirection: 'row',

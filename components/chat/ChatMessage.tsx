@@ -337,16 +337,30 @@ export const CHAT_SENDER_CHANGE_MARGIN = 12;
 
 /**
  * Text alignment inside a bubble follows the text's own language, never the bubble's side: Hebrew / Arabic pinned
- * right, English left. Set through the writing direction (natural alignment) — physical, so the English UI's
- * mirrored layout doesn't flip it the way a 'left' / 'right' textAlign could.
+ * right, English left.
  */
 const RTL_LETTERS = /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 const LATIN_LETTERS = /[A-Za-z]/;
-const textDirectionStyle = (text: string): { writingDirection: 'rtl' | 'ltr'; textAlign: 'auto' } | null => {
+// 'auto' (natural) alignment followed the forced app direction, not the text — so it's physical now, the same way
+// the rest of the app pins text (direction: ROOT_DIR makes 'right' / 'left' mean the screen's right / left).
+// The first strong letter decides (a Hebrew message that opens with a $TICKER is still Hebrew).
+const textDirectionStyle = (
+  text: string,
+): { direction: 'ltr' | 'rtl'; writingDirection: 'rtl' | 'ltr'; textAlign: 'right' | 'left' } | null => {
   if (!text) return null;
-  if (RTL_LETTERS.test(text)) return { writingDirection: 'rtl', textAlign: 'auto' };
-  if (LATIN_LETTERS.test(text)) return { writingDirection: 'ltr', textAlign: 'auto' };
-  return null;
+  const plain = text.replace(/\$[A-Za-z][A-Za-z.]*/g, ' ');
+  const rtlAt = plain.search(RTL_LETTERS);
+  const latinAt = plain.search(LATIN_LETTERS);
+  if (rtlAt < 0 && latinAt < 0) {
+    // only tickers / numbers / emoji — fall back to the original text
+    if (RTL_LETTERS.test(text)) return { direction: ROOT_DIR, writingDirection: 'rtl', textAlign: 'right' };
+    if (LATIN_LETTERS.test(text)) return { direction: ROOT_DIR, writingDirection: 'ltr', textAlign: 'left' };
+    return null;
+  }
+  const rtl = rtlAt >= 0 && (latinAt < 0 || rtlAt < latinAt);
+  return rtl
+    ? { direction: ROOT_DIR, writingDirection: 'rtl', textAlign: 'right' }
+    : { direction: ROOT_DIR, writingDirection: 'ltr', textAlign: 'left' };
 };
 
 /** החלקה לריפליי (וואטסאפ): me = שמאלה, other = ימינה */

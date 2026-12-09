@@ -13,9 +13,7 @@ import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
-  withDelay,
   withRepeat,
-  withSequence,
   withSpring,
   withTiming,
   type SharedValue,
@@ -425,7 +423,7 @@ export function GoalFeed({ options, selected, onToggle }: MultiProps) {
 const LOGO_DARK = require('../../assets/branding/darkpool-logo-full-dark.png');
 const LOGO_LIGHT = require('../../assets/branding/darkpool-logo-full-light.png');
 /** one slow turn of the orbit */
-const ORBIT_MS = 48000;
+const ORBIT_MS = 90000;
 const NODE = 58;
 
 type OrbitGeo = { cx: number; cy: number; R: number; base: number };
@@ -441,7 +439,8 @@ function OrbitNode({ option, selected, geo, rot, onPress }: {
   const green = useGlassBrand();
   const s = useSharedValue(1);
   useEffect(() => {
-    s.value = selected ? withSequence(withSpring(1.22, { damping: 8, stiffness: 260 }), withSpring(1.1, SPRING)) : withSpring(1, SPRING);
+    // a quiet acknowledgement — the colour change carries the selection
+    s.value = withTiming(selected ? 1.06 : 1, { duration: 180, easing: Easing.out(Easing.cubic) });
   }, [selected, s]);
   const style = useAnimatedStyle(() => {
     const a = geo.base + rot.value;
@@ -470,20 +469,18 @@ function OrbitNode({ option, selected, geo, rot, onPress }: {
             { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) },
           ]}
         >
-          <GlassBackdrop radius={999} tint={selected ? green : undefined} />
+          {option.logo ? null : <GlassBackdrop interactive radius={999} tint={selected ? green : undefined} />}
           {option.logo ? (
-            // the network's own logo, on a white tile so every brand reads the same
-            <View pointerEvents="none" style={styles.nodeLogoTile}>
-              <Image source={typeof option.logo === 'string' ? { uri: option.logo } : option.logo} style={styles.nodeLogo} resizeMode="contain" />
-            </View>
+            // the network's own logo fills the button; picked = a green ring around it
+            <Image
+              pointerEvents="none"
+              source={typeof option.logo === 'string' ? { uri: option.logo } : option.logo}
+              style={[styles.nodeLogoFill, selected && styles.nodeLogoPicked]}
+              resizeMode="cover"
+            />
           ) : (
             <Ionicons pointerEvents="none" name={option.icon ?? 'ellipsis-horizontal'} size={22} color={ink} />
           )}
-          {selected ? (
-            <View pointerEvents="none" style={styles.nodeCheck}>
-              <Ionicons name="checkmark" size={11} color={SoftUI.brand} />
-            </View>
-          ) : null}
         </View>
         <Text
           pointerEvents="none"
@@ -498,7 +495,40 @@ function OrbitNode({ option, selected, geo, rot, onPress }: {
 }
 
 /** the line from a picked source into the logo — follows the orbit, draws itself in */
-function OrbitLine({ selected, geo, rot, inner }: { selected: boolean; geo: OrbitGeo; rot: SharedValue<number>; inner: number }) {
+/** Distance along a ray from the logo's centre to where its drawing ends — the logo is two boxes:
+ *  the bull/bear mark (narrow, top) and the wordmark + tagline (wide, bottom). Measured from the PNG. */
+function logoEdge(ox: number, oy: number, lw: number, lh: number) {
+  'worklet';
+  const exitBox = (x0: number, x1: number, y0: number, y1: number) => {
+    // slab method: [enter, exit] of the ray within the box, or null
+    let tIn = 0;
+    let tOut = 1e9;
+    if (Math.abs(ox) < 1e-6) {
+      if (x0 > 0 || x1 < 0) return null;
+    } else {
+      const a = x0 / ox;
+      const b = x1 / ox;
+      tIn = Math.max(tIn, Math.min(a, b));
+      tOut = Math.min(tOut, Math.max(a, b));
+    }
+    if (Math.abs(oy) < 1e-6) {
+      if (y0 > 0 || y1 < 0) return null;
+    } else {
+      const a = y0 / oy;
+      const b = y1 / oy;
+      tIn = Math.max(tIn, Math.min(a, b));
+      tOut = Math.min(tOut, Math.max(a, b));
+    }
+    return tOut >= tIn ? [tIn, tOut] : null;
+  };
+  const mark = exitBox(-0.17 * lw, 0.165 * lw, -0.5 * lh, 0.08 * lh);
+  const band = exitBox(-0.5 * lw, 0.5 * lw, 0.09 * lh, 0.5 * lh);
+  let t = mark ? mark[1] : 0;
+  if (band && band[0] <= t + 2) t = Math.max(t, band[1]);
+  return t;
+}
+
+function OrbitLine({ selected, geo, rot, lw, lh }: { selected: boolean; geo: OrbitGeo; rot: SharedValue<number>; lw: number; lh: number }) {
   const draw = useSharedValue(selected ? 1 : 0);
   useEffect(() => {
     draw.value = withTiming(selected ? 1 : 0, { duration: selected ? 420 : 200, easing: Easing.out(Easing.cubic) });
@@ -510,6 +540,8 @@ function OrbitLine({ selected, geo, rot, inner }: { selected: boolean; geo: Orbi
     // from the node's edge to the logo's edge
     const x1 = geo.cx + ox * (geo.R - NODE / 2 - 2);
     const y1 = geo.cy + oy * (geo.R - NODE / 2 - 2);
+    // ends just off the logo's own drawing (not its bounding box — that left the line in empty air)
+    const inner = logoEdge(ox, oy, lw, lh) + 5;
     const x2 = geo.cx + ox * inner;
     const y2 = geo.cy + oy * inner;
     return {
@@ -532,18 +564,12 @@ export function ReferralOrbit({ options, selected, onToggle }: MultiProps) {
   const cx = w / 2;
   const cy = H / 2;
   const logoW = Math.min(150, R * 1.25);
-  const inner = logoW / 2 + 6;
+  const logoH = logoW / (1306 / 571);
   const rot = useSharedValue(0);
   useEffect(() => {
     // the sources turn slowly around the logo
     rot.value = withRepeat(withTiming(Math.PI * 2, { duration: ORBIT_MS, easing: Easing.linear }), -1, false);
   }, [rot]);
-  const count = selected.length;
-  const glow = useSharedValue(1);
-  useEffect(() => {
-    if (count) glow.value = withDelay(360, withSequence(withSpring(1.06, { damping: 8, stiffness: 260 }), withSpring(1, SPRING)));
-  }, [count, glow]);
-  const logoStyle = useAnimatedStyle(() => ({ transform: [{ scale: glow.value }] }));
   const geo = (i: number): OrbitGeo => ({ cx, cy, R, base: -Math.PI / 2 + (i * 2 * Math.PI) / options.length });
 
   return (
@@ -553,13 +579,13 @@ export function ReferralOrbit({ options, selected, onToggle }: MultiProps) {
           <Svg width={w} height={H} style={StyleSheet.absoluteFill}>
             <Circle cx={cx} cy={cy} r={R} stroke={tokens.colors.text.primary} strokeOpacity={0.1} strokeDasharray="2 6" fill="none" />
             {options.map((o, i) => (
-              <OrbitLine key={o.value} selected={selected.includes(o.value)} geo={geo(i)} rot={rot} inner={inner} />
+              <OrbitLine key={o.value} selected={selected.includes(o.value)} geo={geo(i)} rot={rot} lw={logoW} lh={logoH} />
             ))}
           </Svg>
           {/* the full logo — «DarkPool · Israel's traders community» */}
-          <Animated.View pointerEvents="none" style={[styles.orbitLogo, { left: cx - logoW / 2, top: cy - logoW / 4.6, width: logoW }, logoStyle]}>
-            <Image source={dark ? LOGO_DARK : LOGO_LIGHT} style={{ width: logoW, height: logoW / (1306 / 571) }} resizeMode="contain" />
-          </Animated.View>
+          <View pointerEvents="none" style={[styles.orbitLogo, { left: cx - logoW / 2, top: cy - logoH / 2, width: logoW }]}>
+            <Image source={dark ? LOGO_DARK : LOGO_LIGHT} style={{ width: logoW, height: logoH }} resizeMode="contain" />
+          </View>
           {options.map((o, i) => (
             <OrbitNode
               key={o.value}
@@ -620,9 +646,8 @@ const styles = StyleSheet.create({
   feedBarFill: { width: '38%', height: '100%', borderRadius: 2 },
   node: { position: 'absolute', left: 0, top: 0, width: NODE, alignItems: 'center' },
   orbitLogo: { position: 'absolute', alignItems: 'center' },
-  nodeLogoTile: { width: 34, height: 34, borderRadius: 10, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  nodeLogo: { width: 26, height: 26 },
-  nodeCheck: { position: 'absolute', top: 2, right: 2, width: 18, height: 18, borderRadius: 9, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  nodeLogoFill: { position: 'absolute', top: 0, left: 0, width: NODE, height: NODE, borderRadius: NODE / 2 },
+  nodeLogoPicked: { borderWidth: 3, borderColor: SoftUI.brand },
   nodeHit: { alignItems: 'center', width: 80, marginHorizontal: -11 },
   nodeDisc: { width: 58, height: 58, borderRadius: 29, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   nodeLabel: { fontSize: 12, lineHeight: 16, marginTop: 4, fontWeight: '500', writingDirection: TEXT_DIR },

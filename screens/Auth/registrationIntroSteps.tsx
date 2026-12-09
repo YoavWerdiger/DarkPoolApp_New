@@ -99,7 +99,7 @@ const focusConfig: IntroQuestionConfig = {
   }).map((o) => ({ ...o, description: FOCUS_HORIZON[o.value] || undefined })),
   nextRoute: 'RegistrationMarkets',
   multiple: true,
-  // a playful card grid — each style with its own little chart
+  // floating bubbles — tap to swell
   displayMode: 'styleCards',
   // Apple 5.1.1: לא חובה למסור מידע שלא נדרש לתפקוד האפליקציה — «דלג»
   optional: true,
@@ -118,7 +118,7 @@ const marketsConfig: IntroQuestionConfig = {
   }),
   nextRoute: 'RegistrationGoals',
   multiple: true,
-  // the same playful card grid — each market with its own chart
+  // build a portfolio — each market a slice of the donut
   displayMode: 'marketCards',
   optional: true,
 };
@@ -136,7 +136,7 @@ const goalsConfig: IntroQuestionConfig = {
   }),
   nextRoute: 'RegistrationPlatform',
   multiple: true,
-  // card grid — a big icon per goal that pops when picked
+  // a target — each goal lands as a dart
   displayMode: 'goalCards',
   optional: true,
 };
@@ -156,7 +156,7 @@ const referralConfig: IntroQuestionConfig = {
     other: 'ellipsis-horizontal',
   }),
   nextRoute: 'RegistrationTrack',
-  // compact card grid — the source's icon pops when picked
+  // an orbit of sources around the DarkPool mark
   displayMode: 'sourceCards',
   optional: true,
   allowDeselect: true,

@@ -6,7 +6,7 @@
  *  • how you heard  → sources (real logos) turning around the DarkPool logo: each pick draws a line in (multi)
  * Geometry is laid out LTR and mirrored by hand where it matters; the text keeps the language's direction.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   Easing,
@@ -20,6 +20,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from '../ui/DesignTokens';
 import { GlassBackdrop, glassBg, useGlassBrand, useIsDarkCanvas } from '../ui/GlassBackdrop';
@@ -282,6 +283,35 @@ export function GoalPath({ options, selected, onToggle }: MultiProps) {
   const start = { x: (IS_RTL_UI ? 1 - 0.55 : 0.55) * w, y: 4 };
   // the path runs into the top of the finish badge
   const end = { x: w / 2, y: H - 42 };
+
+  // drag a finger down the path: every station it passes lights up (or, if the first one was lit, turns off) — a tick each
+  const selRef = useRef(selected);
+  selRef.current = selected;
+  const ptsRef = useRef(pts);
+  ptsRef.current = pts;
+  const drag = useRef<{ mode: 'on' | 'off' | null; seen: Set<number> }>({ mode: null, seen: new Set() });
+  const pan = useMemo(
+    () =>
+      Gesture.Pan()
+        .runOnJS(true)
+        .minDistance(6)
+        .onBegin(() => {
+          drag.current = { mode: null, seen: new Set() };
+        })
+        .onUpdate((e) => {
+          const hit = ptsRef.current.findIndex((p) => Math.hypot(p.x - e.x, p.y - e.y) < ST / 2 + 12);
+          if (hit < 0 || drag.current.seen.has(hit)) return;
+          drag.current.seen.add(hit);
+          const v = options[hit].value;
+          const isOn = selRef.current.includes(v);
+          if (!drag.current.mode) drag.current.mode = isOn ? 'off' : 'on';
+          if ((drag.current.mode === 'on') !== isOn) {
+            void HapticFeedback.selection();
+            onToggle(v);
+          }
+        }),
+    [options, onToggle],
+  );
   const chain = [start, ...pts, end];
   const seg = (a: { x: number; y: number }, b: { x: number; y: number }) => {
     const my = (a.y + b.y) / 2;
@@ -289,6 +319,7 @@ export function GoalPath({ options, selected, onToggle }: MultiProps) {
   };
   const ring = tokens.colors.text.primary;
   return (
+    <GestureDetector gesture={pan}>
     <View style={[styles.ltr, { height: H }]} onLayout={onLayout}>
       {w > 0 ? (
         <>
@@ -363,6 +394,7 @@ export function GoalPath({ options, selected, onToggle }: MultiProps) {
         </>
       ) : null}
     </View>
+    </GestureDetector>
   );
 }
 

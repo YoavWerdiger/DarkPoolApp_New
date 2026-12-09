@@ -6,7 +6,7 @@
  *  • how you heard  → sources (real logos) turning around the DarkPool logo: each pick draws a line in (multi)
  * Geometry is laid out LTR and mirrored by hand where it matters; the text keeps the language's direction.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   Easing,
@@ -20,7 +20,6 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from '../ui/DesignTokens';
 import { GlassBackdrop, glassBg, useGlassBrand, useIsDarkCanvas } from '../ui/GlassBackdrop';
@@ -270,6 +269,40 @@ const PATH_X = [0.74, 0.3, 0.82, 0.22, 0.68, 0.36];
 /** station disc */
 const ST = 46;
 
+type Pt = { x: number; y: number };
+
+/** One leg of the route: always a quiet dashed trail; when its station is picked a green line draws itself in
+ *  over it (like the lines in «how did you hear») */
+function PathSegment({ a, b, lit, ring }: { a: Pt; b: Pt; lit: boolean; ring: string }) {
+  const my = (a.y + b.y) / 2;
+  const d = `M${a.x} ${a.y} C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`;
+  // the curve's length (sampled) — for the draw-in dash
+  let len = 0;
+  let px = a.x;
+  let py = a.y;
+  for (let k = 1; k <= 24; k++) {
+    const t = k / 24;
+    const u = 1 - t;
+    const x = u * u * u * a.x + 3 * u * u * t * a.x + 3 * u * t * t * b.x + t * t * t * b.x;
+    const y = u * u * u * a.y + 3 * u * u * t * my + 3 * u * t * t * my + t * t * t * b.y;
+    len += Math.hypot(x - px, y - py);
+    px = x;
+    py = y;
+  }
+  len = Math.ceil(len) + 2;
+  const draw = useSharedValue(lit ? 1 : 0);
+  useEffect(() => {
+    draw.value = withTiming(lit ? 1 : 0, { duration: lit ? 480 : 220, easing: Easing.out(Easing.cubic) });
+  }, [lit, draw]);
+  const props = useAnimatedProps(() => ({ strokeDashoffset: len * (1 - draw.value) }));
+  return (
+    <>
+      <Path d={d} stroke={ring} strokeOpacity={0.16} strokeWidth={2} strokeDasharray="4 6" strokeLinecap="round" fill="none" />
+      <AnimatedPath d={d} stroke={SoftUI.brand} strokeWidth={3} strokeLinecap="round" fill="none" strokeDasharray={`${len} ${len}`} animatedProps={props} />
+    </>
+  );
+}
+
 export function GoalPath({ options, selected, onToggle }: MultiProps) {
   const tokens = useDesignTokens();
   const green = useGlassBrand();
@@ -283,76 +316,27 @@ export function GoalPath({ options, selected, onToggle }: MultiProps) {
   const start = { x: (IS_RTL_UI ? 1 - 0.55 : 0.55) * w, y: 4 };
   // the path runs into the top of the finish badge
   const end = { x: w / 2, y: H - 42 };
-
-  // drag a finger down the path: every station it passes lights up (or, if the first one was lit, turns off) — a tick each
-  const selRef = useRef(selected);
-  selRef.current = selected;
-  const ptsRef = useRef(pts);
-  ptsRef.current = pts;
-  const drag = useRef<{ mode: 'on' | 'off' | null; seen: Set<number> }>({ mode: null, seen: new Set() });
-  const pan = useMemo(
-    () =>
-      Gesture.Pan()
-        .runOnJS(true)
-        .minDistance(6)
-        .onBegin(() => {
-          drag.current = { mode: null, seen: new Set() };
-        })
-        .onUpdate((e) => {
-          const hit = ptsRef.current.findIndex((p) => Math.hypot(p.x - e.x, p.y - e.y) < ST / 2 + 12);
-          if (hit < 0 || drag.current.seen.has(hit)) return;
-          drag.current.seen.add(hit);
-          const v = options[hit].value;
-          const isOn = selRef.current.includes(v);
-          if (!drag.current.mode) drag.current.mode = isOn ? 'off' : 'on';
-          if ((drag.current.mode === 'on') !== isOn) {
-            void HapticFeedback.selection();
-            onToggle(v);
-          }
-        }),
-    [options, onToggle],
-  );
   const chain = [start, ...pts, end];
-  const seg = (a: { x: number; y: number }, b: { x: number; y: number }) => {
-    const my = (a.y + b.y) / 2;
-    return `M${a.x} ${a.y} C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`;
-  };
   const ring = tokens.colors.text.primary;
   return (
-    <GestureDetector gesture={pan}>
     <View style={[styles.ltr, { height: H }]} onLayout={onLayout}>
       {w > 0 ? (
         <>
           <Svg width={w} height={H} style={StyleSheet.absoluteFill}>
             {chain.slice(1).map((b, i) => {
               const a = chain[i];
-              // a segment lights up when the station it leads into is picked
-              const lit = i < n && selected.includes(options[i].value);
-              return (
-                <Path
-                  // keyed by state: the native path doesn't drop its dashes when the prop goes away
-                  key={`${i}-${lit ? 1 : 0}`}
-                  d={seg(a, b)}
-                  stroke={lit ? SoftUI.brand : ring}
-                  strokeOpacity={lit ? 1 : 0.16}
-                  strokeWidth={lit ? 3 : 2}
-                  strokeDasharray={lit ? undefined : '4 6'}
-                  strokeLinecap="round"
-                  fill="none"
-                />
-              );
+              // a leg lights up when the station it leads into is picked; the last one (into the finish) once there's any goal
+              const lit = i < n ? selected.includes(options[i].value) : selected.length > 0;
+              return <PathSegment key={i} a={a} b={b} lit={lit} ring={ring} />;
             })}
             <Circle cx={start.x} cy={start.y} r={5} fill={ring} fillOpacity={0.35} />
           </Svg>
-          {/* the finish — where the path leads */}
-          {/* the finish — a badge the path leads into; lights up once the user has a goal */}
+          {/* the finish — the green-glass badge the path leads into */}
           <View pointerEvents="none" style={[styles.pathEndWrap, { left: end.x - 100, top: end.y }]}>
-            <View style={[styles.pathEnd, { backgroundColor: glassBg(tokens.colors.background.cardSolid), borderColor: selected.length ? SoftUI.brand : 'transparent' }]}>
-              <GlassBackdrop radius={999} />
-              <View style={[styles.pathEndIcon, { backgroundColor: selected.length ? SoftUI.brand : `${tokens.colors.text.primary}14` }]}>
-                <Ionicons name="trophy" size={15} color={selected.length ? '#FFFFFF' : tokens.colors.text.secondary} />
-              </View>
-              <Text style={[styles.pathEndText, { color: selected.length ? tokens.colors.text.primary : tokens.colors.text.secondary }]}>{G('path_end')}</Text>
+            <View style={[styles.pathEnd, { backgroundColor: glassBg(SoftUI.brand) }]}>
+              <GlassBackdrop radius={999} tint={green} />
+              <Ionicons name="trophy" size={16} color="#FFFFFF" />
+              <Text style={[styles.pathEndText, { color: '#FFFFFF' }]}>{G('path_end')}</Text>
             </View>
           </View>
           {options.map((o, i) => {
@@ -394,7 +378,6 @@ export function GoalPath({ options, selected, onToggle }: MultiProps) {
         </>
       ) : null}
     </View>
-    </GestureDetector>
   );
 }
 
@@ -626,8 +609,7 @@ const styles = StyleSheet.create({
   stationLabelBox: { position: 'absolute', top: -6, height: ST + 12, justifyContent: 'center' },
   stationLabel: { fontSize: 15, lineHeight: 20, writingDirection: TEXT_DIR },
   pathEndWrap: { position: 'absolute', width: 200, alignItems: 'center' },
-  pathEnd: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingStart: 5, paddingEnd: 16, borderRadius: 20, borderWidth: 1.5, overflow: 'hidden' },
-  pathEndIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  pathEnd: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 18, borderRadius: 20, overflow: 'hidden' },
   pathEndText: { fontSize: 15, fontWeight: '700', writingDirection: TEXT_DIR },
   node: { position: 'absolute', left: 0, top: 0, width: NODE, alignItems: 'center' },
   orbitLogo: { position: 'absolute', alignItems: 'center' },

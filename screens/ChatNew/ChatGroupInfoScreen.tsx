@@ -1,4 +1,6 @@
 import { ROOT_DIR } from '../../lib/i18n/direction';
+import { SoftUI } from '../../components/ui/softUiPalette';
+import { GlassBackdrop, glassBg, useGlassBrand } from '../../components/ui/GlassBackdrop';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 // ============================================
@@ -1060,8 +1062,10 @@ function ActionPill({
   filled?: boolean;
   tokens: ReturnType<typeof useDesignTokens>;
 }) {
-  const fg = filled ? tokens.colors.background.primary : tokens.colors.text.primary;
-  const bg = filled ? tokens.colors.primary.lightCta : tokens.colors.background.cardSolid;
+  // Glass like every other button; «muted» = the brand-green glass of a selection (white content)
+  const green = useGlassBrand();
+  const fg = filled ? '#FFFFFF' : tokens.colors.text.primary;
+  const bg = filled ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid);
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -1079,8 +1083,10 @@ function ActionPill({
         gap: 8,
         paddingHorizontal: 12,
         backgroundColor: bg,
+        overflow: 'hidden',
       }}
     >
+      <GlassBackdrop radius={999} tint={filled ? green : undefined} />
       <Icon size={20} color={fg} strokeWidth={2} />
       <Text numberOfLines={1} style={{ ...APP_CTA_LABEL_FONT, fontSize: 17, lineHeight: 22, color: fg, writingDirection: TEXT_DIR }}>
         {label}

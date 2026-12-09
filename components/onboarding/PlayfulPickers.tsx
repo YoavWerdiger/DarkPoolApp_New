@@ -263,8 +263,9 @@ export function MarketHeatmap({ options, selected, onToggle }: MultiProps) {
 
 // ─────────────────────────────── goal: a progress path ───────────────────────────────
 
-/** Stations wind down the path like a route (no two share a column), toward «independent trader» */
-const PATH_X = [0.72, 0.44, 0.2, 0.64, 0.84, 0.58];
+/** Stations wind down the path toward «independent trader»: each one crosses to the other side of the one before,
+ *  but at its own distance from the centre — so no two share a column (a route, not a zig-zag) */
+const PATH_X = [0.74, 0.3, 0.82, 0.22, 0.68, 0.36];
 /** station disc */
 const ST = 46;
 

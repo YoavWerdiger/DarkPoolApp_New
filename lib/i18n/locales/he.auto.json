@@ -5750,9 +5750,9 @@
     "mk_options": "אופציות",
     "mk_tase": "בורסת תל אביב",
     "mk_crypto": "קריפטו",
-    "goal_learn": "ללמוד מאפס",
-    "goal_ideas": "לקבל רעיונות למסחר",
-    "goal_community": "קהילה של סוחרים",
+    "goal_learn": "ללמוד לסחור מאפס",
+    "goal_ideas": "לקבל רעיונות לעסקאות",
+    "goal_community": "להיות חלק מקהילת סוחרים",
     "goal_options": "ללמוד אופציות",
     "ref_instagram": "אינסטגרם",
     "ref_tiktok": "טיקטוק",
@@ -5798,6 +5798,9 @@
     "cat_stocks": "מניות",
     "cat_us": "ארה״ב",
     "cat_il": "ישראל",
-    "cat_eu": "אירופה"
+    "cat_eu": "אירופה",
+    "goal_smart_money": "לעקוב אחרי הכסף החכם",
+    "goal_improve": "לשפר את התוצאות שלי",
+    "goal_income": "לבנות הכנסה מהמסחר"
   }
 }

@@ -264,17 +264,18 @@ export function MarketHeatmap({ options, selected, onToggle }: MultiProps) {
 // ─────────────────────────────── goal: a progress path ───────────────────────────────
 
 /** Stations zig-zag down the path, toward «independent trader» */
-const PATH_X = [0.26, 0.74, 0.3, 0.7];
+const PATH_X = [0.27, 0.73, 0.3, 0.7, 0.27, 0.73];
 
 export function GoalPath({ options, selected, onToggle }: MultiProps) {
   const tokens = useDesignTokens();
   const green = useGlassBrand();
   const [w, onLayout] = useWidth();
-  const STEP = 96;
+  // tighter rhythm with more stations, so six still fit the screen
+  const STEP = options.length > 4 ? 74 : 96;
   const TOP = 34;
   const n = options.length;
   const H = TOP + STEP * n + 44;
-  const pts = options.map((_, i) => ({ x: (IS_RTL_UI ? 1 - PATH_X[i % 4] : PATH_X[i % 4]) * w, y: TOP + STEP * i + STEP / 2 }));
+  const pts = options.map((_, i) => ({ x: (IS_RTL_UI ? 1 - PATH_X[i % PATH_X.length] : PATH_X[i % PATH_X.length]) * w, y: TOP + STEP * i + STEP / 2 }));
   const start = { x: w / 2, y: 8 };
   const end = { x: w / 2, y: H - 14 };
   const chain = [start, ...pts, end];
@@ -333,7 +334,7 @@ export function GoalPath({ options, selected, onToggle }: MultiProps) {
                   <GlassBackdrop interactive radius={999} tint={on ? green : undefined} />
                   <Ionicons pointerEvents="none" name={o.icon ?? 'ellipse-outline'} size={22} color={on ? '#FFFFFF' : tokens.colors.text.primary} />
                 </View>
-                <View pointerEvents="none" style={[styles.stationLabelBox, labelOnLeft ? { right: 64 } : { left: 64 }]}>
+                <View pointerEvents="none" style={[styles.stationLabelBox, labelOnLeft ? { right: 64 } : { left: 64 }, { width: Math.max(120, (labelOnLeft ? p.x : w - p.x) - 26 - 14) }]}>
                   <Text
                     style={[
                       styles.stationLabel,
@@ -579,7 +580,7 @@ const styles = StyleSheet.create({
   subChipText: { fontSize: 13, fontWeight: '600', writingDirection: TEXT_DIR },
   station: { position: 'absolute', width: 52, height: 52 },
   stationDisc: { width: 52, height: 52, borderRadius: 26, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  stationLabelBox: { position: 'absolute', top: 0, height: 52, width: 150, justifyContent: 'center' },
+  stationLabelBox: { position: 'absolute', top: 0, height: 52, justifyContent: 'center' },
   stationLabel: { fontSize: 15, lineHeight: 20, writingDirection: TEXT_DIR },
   pathEnd: { position: 'absolute', width: 180, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   pathEndText: { fontSize: 14, fontWeight: '600', writingDirection: TEXT_DIR },

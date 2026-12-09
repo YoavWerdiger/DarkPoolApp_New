@@ -142,8 +142,10 @@ const goalsConfig: IntroQuestionConfig = {
   options: withIcons(GOAL_OPTIONS, {
     learn: 'school-outline',
     ideas: 'bulb-outline',
+    smart_money: 'eye-outline',
     community: 'people-outline',
-    options: 'git-branch-outline',
+    improve: 'analytics-outline',
+    income: 'cash-outline',
   }),
   nextRoute: 'RegistrationPlatform',
   multiple: true,

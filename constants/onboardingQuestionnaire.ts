@@ -44,7 +44,7 @@ export type PortfolioSize =
   | 'over_100k';
 
 export type Market = 'us_stocks' | 'options' | 'tase' | 'crypto' | 'europe' | 'commodities' | 'forex';
-export type Goal = 'learn' | 'ideas' | 'community' | 'options';
+export type Goal = 'learn' | 'ideas' | 'smart_money' | 'community' | 'improve' | 'income' | 'options';
 export type ReferralSource = 'instagram' | 'tiktok' | 'youtube' | 'friend' | 'conference' | 'colmex' | 'other';
 
 export type OnboardingIntroData = {
@@ -143,9 +143,16 @@ export const MARKET_OPTIONS: { label: string; value: Market }[] = [
 ];
 
 export const GOAL_OPTIONS: { label: string; value: Goal }[] = [
-  { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_learn'), value: 'learn' },
-  { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_ideas'), value: 'ideas' },
-  { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_community'), value: 'community' },
+  // a journey (the path in registration) — each one tells the team what the user is after
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_learn'), value: 'learn' }, // beginner → courses
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_ideas'), value: 'ideas' }, // alerts / premium
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_smart_money'), value: 'smart_money' }, // insiders / whales → premium
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_community'), value: 'community' }, // chat / groups
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_improve'), value: 'improve' }, // active trader → journal
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_income'), value: 'income' }, // serious → course / subscription
+];
+/** earlier answers may hold «options» — kept for the admin / profile labels */
+const LEGACY_GOAL_LABELS: { label: string; value: Goal }[] = [
   { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_options'), value: 'options' },
 ];
 
@@ -281,7 +288,7 @@ export function formatIntroDataRows(
     { key: 'trading_styles', getLabel: (v) => listLabels(TRADING_FOCUS_OPTIONS, v) },
     { key: 'trading_focus', getLabel: (v) => getTradingFocusLabel(String(v)) },
     { key: 'markets', getLabel: (v) => listLabels(MARKET_OPTIONS, v) },
-    { key: 'goals', getLabel: (v) => listLabels(GOAL_OPTIONS, v) },
+    { key: 'goals', getLabel: (v) => listLabels([...GOAL_OPTIONS, ...LEGACY_GOAL_LABELS], v) },
     { key: 'trading_platform', getLabel: getTradingPlatformLabels },
     { key: 'trading_platform_other', getLabel: (v) => (v ? String(v) : null) },
     { key: 'portfolio_size', getLabel: (v) => getPortfolioSizeLabel(String(v)) },

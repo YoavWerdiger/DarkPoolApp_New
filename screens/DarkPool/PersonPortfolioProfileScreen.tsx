@@ -445,8 +445,9 @@ export function PersonPortfolioProfileScreen({
   const [optimisticFollowing, setOptimisticFollowing] = useState<boolean | null>(null);
   const togglingRef = useRef(false);
   const [period, setPeriod] = useState<PerformancePeriod>('1M');
-  // QA 11.6: תיקי אינסיידרים בתשלום — בלי שיתוף לצ'אט/ציוצים ובלי צילומי מסך
-  usePreventScreenCaptureSafe('person-portfolio');
+  // QA 11.6: תיקי אינסיידרים בתשלום — בלי שיתוף לצ'אט/ציוצים. צילומי מסך מותרים עכשיו: הגרף נושא watermark
+  // של DarkPool (סמל + טקסטמארק). להחזרת החסימה — enabled=true.
+  usePreventScreenCaptureSafe('person-portfolio', false);
   const [helpOpen, setHelpOpen] = useState(false);
 
   const listFollowing = useMemo(
@@ -1803,11 +1804,23 @@ export function PersonPortfolioProfileScreen({
                   source={require('../../assets/badges/rank_mark.png')}
                   style={[
                     {
-                      height: (kind === 'politician' ? 176 : 220) * 0.86,
+                      height: (kind === 'politician' ? 176 : 220) * 0.66,
                       aspectRatio: 686 / 512,
                       opacity: String(tokens.colors.background.primary) === LIGHT_CANVAS ? 0.045 : 0.055,
                     },
                   ]}
+                  contentFit="contain"
+                  tintColor={tokens.colors.text.primary}
+                />
+                {/* the DARKPOOL textmark right under it — same colour and opacity (so a screenshot carries the brand) */}
+                <Image
+                  source={require('../../assets/branding/darkpool-wordmark-candle.png')}
+                  style={{
+                    marginTop: (kind === 'politician' ? 176 : 220) * 0.04,
+                    width: (kind === 'politician' ? 176 : 220) * 0.66 * (686 / 512),
+                    aspectRatio: 971 / 128,
+                    opacity: String(tokens.colors.background.primary) === LIGHT_CANVAS ? 0.045 : 0.055,
+                  }}
                   contentFit="contain"
                   tintColor={tokens.colors.text.primary}
                 />

@@ -335,26 +335,18 @@ export const CHAT_BUBBLE_MARGIN = 2;
 /** מרווח מול older כשמחליפים שולח (marginTop ב-inverted) */
 export const CHAT_SENDER_CHANGE_MARGIN = 12;
 
-// פונקציה לזיהוי כיוון טקסט (RTL/LTR)
-const detectTextDirection = (text: string): 'right' | 'left' | 'auto' => {
-  if (!text) return 'auto';
-
-  // בדיקה אם יש תווים עבריים
-  const hebrewRegex = /[\u0590-\u05FF]/;
-  const hasHebrew = hebrewRegex.test(text);
-
-  // בדיקה אם יש תווים אנגליים/לטיניים
-  const latinRegex = /[A-Za-z]/;
-  const hasLatin = latinRegex.test(text);
-
-  // אם יש עברית - RTL
-  if (hasHebrew) return 'right';
-
-  // אם יש רק לטיני - LTR
-  if (hasLatin && !hasHebrew) return 'left';
-
-  // אחרת - auto
-  return 'auto';
+/**
+ * Text alignment inside a bubble follows the text's own language, never the bubble's side: Hebrew / Arabic pinned
+ * right, English left. Set through the writing direction (natural alignment) — physical, so the English UI's
+ * mirrored layout doesn't flip it the way a 'left' / 'right' textAlign could.
+ */
+const RTL_LETTERS = /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const LATIN_LETTERS = /[A-Za-z]/;
+const textDirectionStyle = (text: string): { writingDirection: 'rtl' | 'ltr'; textAlign: 'auto' } | null => {
+  if (!text) return null;
+  if (RTL_LETTERS.test(text)) return { writingDirection: 'rtl', textAlign: 'auto' };
+  if (LATIN_LETTERS.test(text)) return { writingDirection: 'ltr', textAlign: 'auto' };
+  return null;
 };
 
 /** החלקה לריפליי (וואטסאפ): me = שמאלה, other = ימינה */
@@ -1114,7 +1106,7 @@ function ChatMessage({
               isMe ? styles.myMessageText : styles.theirMessageText,
               message.media_url && styles.messageTextWithMedia,
               boldText && styles.messageTextBold,
-              { textAlign: detectTextDirection(displayContent) }
+              textDirectionStyle(displayContent)
             ];
             // תיוג ירוק גם בבועה שלי — כמו הקישור
             const mentionStyle = {

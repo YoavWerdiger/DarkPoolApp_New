@@ -14,7 +14,6 @@ import UICard from '../ui/UICard';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../ui/appLayout';
 import {
   APP_TYPE,
-  appCaption2Style,
   appSectionTitleStyle,
 } from '../ui/appType';
 import {
@@ -110,26 +109,23 @@ export default function FearAndGreedMiniCard({ onPress }: Props) {
           ))}
         </View>
 
-        {/* the zone the market is in reads in its colour; the others stay quiet */}
+        {/* one size for every label, centred under its own segment (not squeezed into narrow ones);
+            the zone the market is in reads in its colour */}
         <View style={styles.labelsRow}>
           {SEGMENTS.map((s, i) => {
             const active = hasValue && pct >= s.from && (pct < s.to || (i === SEGMENTS.length - 1 && pct <= s.to));
             return (
-              <Text
-                key={s.label}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.8}
-                style={[
-                  styles.segLabel,
-                  { flex: s.to - s.from },
-                  active
-                    ? { color: s.color, fontWeight: '600' }
-                    : { color: tokens.colors.text.tertiary, opacity: hasValue ? 0.75 : 1 },
-                ]}
-              >
-                {s.label}
-              </Text>
+              <View key={s.label} style={[styles.segLabelBox, { left: `${(s.from + s.to) / 2}%` as any }]}>
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.segLabel,
+                    active ? { color: s.color, fontWeight: '600' } : { color: tokens.colors.text.secondary },
+                  ]}
+                >
+                  {s.label}
+                </Text>
+              </View>
             );
           })}
         </View>
@@ -251,14 +247,20 @@ const styles = StyleSheet.create({
   },
   labelsRow: {
     direction: ROOT_DIR,
-    flexDirection: 'row',
+    height: 16,
     marginTop: APP_LAYOUT.groupLabelToContent,
   },
+  segLabelBox: {
+    position: 'absolute',
+    top: 0,
+    width: 84,
+    marginLeft: -42,
+    alignItems: 'center',
+  },
   segLabel: {
-    ...appCaption2Style,
-    flex: 1,
-    width: undefined,
-    paddingHorizontal: 1,
+    fontSize: APP_TYPE.caption.fontSize,
+    lineHeight: APP_TYPE.caption.lineHeight,
+    fontWeight: APP_TYPE.caption.fontWeight,
     textAlign: 'center',
     writingDirection: TEXT_DIR,
   },

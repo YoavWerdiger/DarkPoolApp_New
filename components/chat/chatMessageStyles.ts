@@ -228,7 +228,8 @@ export const createStyles = (tokens: any) => {
     fontSize: APP_TYPE.cardSubtitle.fontSize,
     fontWeight: '600',
     lineHeight: APP_TYPE.cardSubtitle.lineHeight,
-    marginTop: 0,
+    // the name's line box has more air above the glyphs — pulled up so its top gap matches the bottom
+    marginTop: -2,
     marginBottom: 3,
     direction: ROOT_DIR,
     textAlign: 'right',
@@ -278,11 +279,11 @@ export const createStyles = (tokens: any) => {
     opacity: 0.9,
   },
 
-  // קצב אנכי: ריפוד 7/6, שם→טקסט 3, טקסט→שעה 3 (קודם 5/5, 2, 1 — הכל נצמד)
+  // קצב אנכי: ריפוד 6/7 — נמדד על הגליפים: 7pt מעל הטקסט = 7pt מתחת לשעה (7/6 נתן 8 למעלה / 6 למטה)
   bubble: {
     borderRadius: 16,
-    paddingTop: 7,
-    paddingBottom: 6,
+    paddingTop: 6,
+    paddingBottom: 7,
     paddingHorizontal: 10,
     maxWidth: '100%',
   },

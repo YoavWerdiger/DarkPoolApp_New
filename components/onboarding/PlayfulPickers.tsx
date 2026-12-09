@@ -1,7 +1,7 @@
 /**
  * Registration — one small interaction per question instead of a list of cards:
  *  • trading style  → a market scenario («SPY −2% at the open — what do you do?»): each answer is a style (multi)
- *  • markets        → a live heatmap: tile size = market size, tap a tile to add it (multi)
+ *  • markets        → a heatmap: tile size = market size, tap a tile to add it (multi)
  *  • goal           → a progress path toward «independent trader»: each goal is a station that lights up (multi)
  *  • how you heard  → sources (real logos) turning around the DarkPool logo: each pick draws a line in (multi)
  * Geometry is laid out LTR and mirrored by hand where it matters; the text keeps the language's direction.
@@ -129,29 +129,28 @@ export function StyleScenario({ options, selected, onToggle }: MultiProps) {
 
 // ─────────────────────────────── markets: a heatmap ───────────────────────────────
 
-/** Tile sizes follow the market's size (a treemap, like a market heatmap) — fractions of the area */
-const HEAT_TILES: Record<string, { x: number; y: number; w: number; h: number; sym: string; vol: number }> = {
-  us_stocks: { x: 0, y: 0, w: 0.58, h: 1, sym: 'S&P 500', vol: 0.08 },
-  tase: { x: 0.58, y: 0, w: 0.42, h: 0.52, sym: 'TA-125', vol: 0.06 },
-  crypto: { x: 0.58, y: 0.52, w: 0.42, h: 0.48, sym: 'BTC', vol: 0.25 },
+/** Tile sizes follow the market's size (a treemap, like a market heatmap) — fractions of the area, LTR */
+const HEAT_TILES: Record<string, { x: number; y: number; w: number; h: number; sym: string }> = {
+  us_stocks: { x: 0, y: 0, w: 0.5, h: 0.62, sym: 'S&P 500' },
+  tase: { x: 0, y: 0.62, w: 0.5, h: 0.38, sym: 'TA-125' },
+  europe: { x: 0.5, y: 0, w: 0.5, h: 0.36, sym: 'STOXX 600' },
+  crypto: { x: 0.5, y: 0.36, w: 0.27, h: 0.34, sym: 'BTC' },
+  commodities: { x: 0.77, y: 0.36, w: 0.23, h: 0.34, sym: 'GOLD' },
+  forex: { x: 0.5, y: 0.7, w: 0.5, h: 0.3, sym: 'USD/ILS' },
 };
-const HEAT_START: Record<string, number> = { us_stocks: 0.84, tase: 0.37, crypto: -1.4 };
 
-function HeatTile({ option, selected, chg, box, onPress }: {
+function HeatTile({ option, selected, box, onPress }: {
   option: PickerOption;
   selected: boolean;
-  chg: number;
   box: { left: number; top: number; width: number; height: number };
   onPress: () => void;
 }) {
   const tokens = useDesignTokens();
   const green = useGlassBrand();
   const meta = HEAT_TILES[option.value];
-  const up = chg >= 0;
-  const big = box.width * box.height > 30000;
-  const small = box.height < 76;
-  // unselected: a faint heat wash (green up / red down) — the heatmap read; selected: the brand glass
-  const heat = up ? tokens.colors.status.success : tokens.colors.status.danger;
+  const area = box.width * box.height;
+  const size = area > 26000 ? 'l' : area > 12000 ? 'm' : 's';
+  const showName = box.height >= 84 && box.width >= 96;
   const ink = selected ? '#FFFFFF' : tokens.colors.text.primary;
   return (
     <Pressable
@@ -162,20 +161,17 @@ function HeatTile({ option, selected, chg, box, onPress }: {
       accessibilityLabel={option.label}
     >
       <View style={[styles.heatTile, { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}>
-        <GlassBackdrop interactive radius={16} tint={selected ? green : undefined} />
-        {selected ? null : <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: heat, opacity: Math.min(0.22, 0.06 + Math.abs(chg) * 0.04) }]} />}
-        <View pointerEvents="none" style={[styles.heatBody, small && styles.heatBodySmall]}>
-          <Text style={[big ? styles.heatSymBig : styles.heatSym, { color: ink }]} numberOfLines={1}>
+        <GlassBackdrop interactive radius={14} tint={selected ? green : undefined} />
+        {/* a heatmap cell: ticker + market, centred — no made-up price moves */}
+        <View pointerEvents="none" style={styles.heatBody}>
+          <Text style={[styles.heatSym, size === 'l' ? styles.heatSymL : size === 'm' ? styles.heatSymM : styles.heatSymS, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
             {meta?.sym ?? option.label}
           </Text>
-          {small ? null : (
-            <Text style={[styles.heatName, { color: selected ? 'rgba(255,255,255,0.8)' : tokens.colors.text.secondary }]} numberOfLines={1}>
+          {showName ? (
+            <Text style={[styles.heatName, { color: selected ? 'rgba(255,255,255,0.78)' : tokens.colors.text.secondary }]} numberOfLines={1}>
               {option.label}
             </Text>
-          )}
-          <Text style={[big ? styles.heatChgBig : styles.heatChg, { color: selected ? '#FFFFFF' : heat }]}>
-            {`⁦${up ? '+' : ''}${chg.toFixed(2)}%⁩`}
-          </Text>
+          ) : null}
         </View>
       </View>
     </Pressable>
@@ -184,20 +180,8 @@ function HeatTile({ option, selected, chg, box, onPress }: {
 
 export function MarketHeatmap({ options, selected, onToggle }: MultiProps) {
   const [w, onLayout] = useWidth();
-  const H = 300;
-  const GAP = 6;
-  const [chg, setChg] = useState<Record<string, number>>(HEAT_START);
-  // the board is live — small moves every ~1.2s (illustrative, not real quotes)
-  useEffect(() => {
-    const id = setInterval(() => {
-      setChg((prev) => {
-        const next: Record<string, number> = {};
-        for (const k of Object.keys(prev)) next[k] = prev[k] + (Math.random() - 0.5) * (HEAT_TILES[k]?.vol ?? 0.1);
-        return next;
-      });
-    }, 1200);
-    return () => clearInterval(id);
-  }, []);
+  const H = 330;
+  const GAP = 4;
   return (
     <View style={[styles.ltr, { height: H }]} onLayout={onLayout}>
       {w > 0
@@ -211,7 +195,6 @@ export function MarketHeatmap({ options, selected, onToggle }: MultiProps) {
                 key={o.value}
                 option={o}
                 selected={selected.includes(o.value)}
-                chg={chg[o.value] ?? 0}
                 box={{ left: x * w + GAP / 2, top: t.y * H + GAP / 2, width: t.w * w - GAP, height: t.h * H - GAP }}
                 onPress={() => {
                   void HapticFeedback.selection();
@@ -532,14 +515,13 @@ const styles = StyleSheet.create({
   answerTitle: { fontSize: 15.5, lineHeight: 21, fontWeight: '600', textAlign: 'right', writingDirection: TEXT_DIR },
   answerTag: { fontSize: 12.5, lineHeight: 17, textAlign: 'right', writingDirection: TEXT_DIR },
   heatCell: { position: 'absolute' },
-  heatTile: { flex: 1, borderRadius: 16, overflow: 'hidden' },
-  heatBody: { flex: 1, padding: 14, justifyContent: 'flex-end', gap: 2 },
-  heatBodySmall: { paddingVertical: 8, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 8 },
-  heatSymBig: { fontSize: 26, lineHeight: 31, fontWeight: '600', writingDirection: 'ltr', textAlign: 'right' },
-  heatSym: { fontSize: 17, lineHeight: 22, fontWeight: '600', writingDirection: 'ltr', textAlign: 'right' },
-  heatName: { fontSize: 12.5, lineHeight: 17, textAlign: 'right', writingDirection: TEXT_DIR },
-  heatChgBig: { fontSize: 18, lineHeight: 24, fontWeight: '600', fontVariant: ['tabular-nums'], textAlign: 'right' },
-  heatChg: { fontSize: 14, lineHeight: 19, fontWeight: '600', fontVariant: ['tabular-nums'], textAlign: 'right' },
+  heatTile: { flex: 1, borderRadius: 14, overflow: 'hidden' },
+  heatBody: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, gap: 2 },
+  heatSym: { fontWeight: '700', letterSpacing: 0.2, writingDirection: 'ltr', textAlign: 'center' },
+  heatSymL: { fontSize: 24, lineHeight: 29 },
+  heatSymM: { fontSize: 17, lineHeight: 22 },
+  heatSymS: { fontSize: 14, lineHeight: 18 },
+  heatName: { fontSize: 11.5, lineHeight: 15, marginTop: 2, textAlign: 'center', writingDirection: TEXT_DIR },
   station: { position: 'absolute', width: 52, height: 52 },
   stationDisc: { width: 52, height: 52, borderRadius: 26, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   stationLabelBox: { position: 'absolute', top: 0, height: 52, width: 150, justifyContent: 'center' },

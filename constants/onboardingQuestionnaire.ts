@@ -43,7 +43,7 @@ export type PortfolioSize =
   /** legacy (before the 100K–500K / 500K+ split) */
   | 'over_100k';
 
-export type Market = 'us_stocks' | 'options' | 'tase' | 'crypto';
+export type Market = 'us_stocks' | 'options' | 'tase' | 'crypto' | 'europe' | 'commodities' | 'forex';
 export type Goal = 'learn' | 'ideas' | 'community' | 'options';
 export type ReferralSource = 'instagram' | 'tiktok' | 'youtube' | 'friend' | 'conference' | 'colmex' | 'other';
 
@@ -136,6 +136,9 @@ export const MARKET_OPTIONS: { label: string; value: Market }[] = [
   { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_us_stocks'), value: 'us_stocks' },
   { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_tase'), value: 'tase' },
   { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_crypto'), value: 'crypto' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_europe'), value: 'europe' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_commodities'), value: 'commodities' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_forex'), value: 'forex' },
 ];
 /** earlier answers may still hold «options» — kept for the admin / profile labels */
 const LEGACY_MARKET_LABELS: { label: string; value: Market }[] = [

@@ -275,7 +275,7 @@ const UIButton: React.FC<UIButtonProps> = ({
         // (Apple's prominent glass button) — the label keeps its colour
         <LiquidGlassView
           glassEffectStyle="regular"
-          // not isInteractive — it swallowed the first tap (the Pressable's own scale is the press feedback)
+          isInteractive
           tintColor={
             variant === 'secondary'
               ? glassTintFor(variantStyles.container.backgroundColor ?? 'transparent')

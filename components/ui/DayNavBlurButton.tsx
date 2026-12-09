@@ -177,8 +177,7 @@ export function DayNavBlurButton({
         <LiquidGlassView
           // one glass everywhere — over a photo too (the theme's neutral / the green brand tint)
           glassEffectStyle="regular"
-          // not isInteractive: the native interactive glass grabs the touch for its own press animation and the
-          // first tap often never reached onPress (exit / back needed two taps)
+          isInteractive
           tintColor={glassTint}
           style={[dim, styles.innerContent, { borderRadius: r }]}
         >

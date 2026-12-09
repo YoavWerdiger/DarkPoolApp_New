@@ -58,7 +58,7 @@ const FOCUS_HORIZON: Record<string, string> = {
   day_trading: i18n.t('auto.screens__Auth__registrationIntroSteps.s1'),
   swing: i18n.t('auto.screens__Auth__registrationIntroSteps.s2'),
   long_term: i18n.t('auto.screens__Auth__registrationIntroSteps.s3'),
-  options: '',
+  options: Q('style_options_desc'),
 };
 
 /** רמת ניסיון — מד 1–4 + הסבר קצר */
@@ -99,6 +99,8 @@ const focusConfig: IntroQuestionConfig = {
   }).map((o) => ({ ...o, description: FOCUS_HORIZON[o.value] || undefined })),
   nextRoute: 'RegistrationMarkets',
   multiple: true,
+  // a playful card grid — each style with its own little chart
+  displayMode: 'styleCards',
   // Apple 5.1.1: לא חובה למסור מידע שלא נדרש לתפקוד האפליקציה — «דלג»
   optional: true,
 };
@@ -116,6 +118,8 @@ const marketsConfig: IntroQuestionConfig = {
   }),
   nextRoute: 'RegistrationGoals',
   multiple: true,
+  // the same playful card grid — each market with its own chart
+  displayMode: 'marketCards',
   optional: true,
 };
 
@@ -132,6 +136,8 @@ const goalsConfig: IntroQuestionConfig = {
   }),
   nextRoute: 'RegistrationPlatform',
   multiple: true,
+  // card grid — a big icon per goal that pops when picked
+  displayMode: 'goalCards',
   optional: true,
 };
 
@@ -150,6 +156,8 @@ const referralConfig: IntroQuestionConfig = {
     other: 'ellipsis-horizontal',
   }),
   nextRoute: 'RegistrationTrack',
+  // compact card grid — the source's icon pops when picked
+  displayMode: 'sourceCards',
   optional: true,
   allowDeselect: true,
 };

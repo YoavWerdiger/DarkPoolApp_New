@@ -5773,6 +5773,7 @@
     "dob_under18": "ההרשמה מיועדת לגילאי 18 ומעלה בלבד",
     "dob_day": "יום",
     "dob_month": "חודש",
-    "dob_year": "שנה"
+    "dob_year": "שנה",
+    "style_options_desc": "קולים ופוטים"
   }
 }

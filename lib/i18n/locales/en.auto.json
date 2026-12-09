@@ -5603,6 +5603,7 @@
     "dob_under18": "Registration is for ages 18 and over only",
     "dob_day": "Day",
     "dob_month": "Month",
-    "dob_year": "Year"
+    "dob_year": "Year",
+    "style_options_desc": "Calls & puts"
   }
 }

@@ -18,6 +18,7 @@ import { StopSlider } from '../../components/onboarding/StopSlider';
 import { PortfolioCurve } from '../../components/onboarding/PortfolioCurve';
 import { ExpandingTiles } from '../../components/onboarding/ExpandingTiles';
 import { ExperienceStairs } from '../../components/onboarding/ExperienceStairs';
+import { TradingStyleCards } from '../../components/onboarding/TradingStyleCards';
 import { VerticalStopSlider } from '../../components/onboarding/VerticalStopSlider';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import type { OnboardingStepKey } from '../../constants/onboardingFlow';
@@ -58,7 +59,7 @@ export type IntroQuestionConfig = {
   optional?: boolean;
   allowDeselect?: boolean;
   /** Display mode: 'list' (default), 'swipe', או סליידר עם עצירות */
-  displayMode?: 'list' | 'swipe' | 'curve' | 'sliderLevel' | 'sliderIcon' | 'sliderMoney' | 'sliderGauge' | 'sliderRank' | 'stairs' | 'sliderVertical' | 'tiles';
+  displayMode?: 'list' | 'swipe' | 'curve' | 'sliderLevel' | 'sliderIcon' | 'sliderMoney' | 'sliderGauge' | 'sliderRank' | 'stairs' | 'sliderVertical' | 'tiles' | 'styleCards' | 'marketCards' | 'goalCards' | 'sourceCards';
   /** Multi-select question — the answer is stored as an array of values */
   multiple?: boolean;
   /** Picking this option opens a free-text field (e.g. «Other» platform) */
@@ -166,7 +167,17 @@ const RegistrationIntroQuestionScreen = ({ navigation, config }: Props) => {
         </View>
       }
     >
-      {displayMode === 'curve' ? (
+      {displayMode === 'styleCards' || displayMode === 'marketCards' || displayMode === 'goalCards' || displayMode === 'sourceCards' ? (
+        <>
+          <TradingStyleCards
+            options={config.options}
+            selected={selected}
+            onToggle={handleOptionPress}
+            chartSet={displayMode === 'marketCards' ? 'market' : displayMode === 'goalCards' ? 'goal' : displayMode === 'sourceCards' ? 'source' : 'style'}
+          />
+          <View style={{ flex: 1 }} />
+        </>
+      ) : displayMode === 'curve' ? (
         <>
           <PortfolioCurve options={config.options} value={selected[0] ?? ''} onChange={handleValueChange} />
           <View style={{ flex: 1 }} />

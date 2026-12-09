@@ -737,7 +737,7 @@ function MediaPreviewBody({
               accessibilityRole="button"
               accessibilityLabel={i18n.t('auto.components__chat__MediaPreviewModal.s3')}
             >
-              <GlassBackdrop radius={22} />
+              <GlassBackdrop interactive radius={22} />
               <X size={22} color={tokens.colors.text.primary} strokeWidth={2} />
             </Pressable>
             {localFiles.length > 1 ? (
@@ -761,8 +761,8 @@ function MediaPreviewBody({
                   accessibilityRole="button"
                   accessibilityLabel={videoPlaying ? i18n.t('auto.components__chat__MediaPreviewModal.s4') : i18n.t('auto.components__chat__MediaPreviewModal.s5')}
                 >
-                  <GlassBackdrop radius={22} />
-                  <Ionicons name={videoPlaying ? 'pause' : 'play'} size={22} color={tokens.colors.text.primary} />
+                  <GlassBackdrop interactive radius={22} />
+                  <Ionicons pointerEvents="none" name={videoPlaying ? 'pause' : 'play'} size={22} color={tokens.colors.text.primary} />
                 </TouchableOpacity>
                 <Text style={[styles.videoTimeText, { color: iconColor }]}>
                   {formatDuration(videoDisplayPosition)}
@@ -889,8 +889,8 @@ function MediaPreviewBody({
                   accessibilityRole="button"
                   accessibilityLabel={i18n.t('auto.components__chat__MediaPreviewModal.s8')}
                 >
-                  <GlassBackdrop />
-                  <Text style={[styles.targetChipText, { color: tokens.colors.text.primary }]} numberOfLines={1}>
+                  <GlassBackdrop interactive />
+                  <Text pointerEvents="none" style={[styles.targetChipText, { color: tokens.colors.text.primary }]} numberOfLines={1}>
                     {extraGroupIds.length > 0
                       ? `${targetGroupName} +${extraGroupIds.length}`
                       : targetGroupName}

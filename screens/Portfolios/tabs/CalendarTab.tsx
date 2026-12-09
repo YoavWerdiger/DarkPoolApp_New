@@ -366,8 +366,8 @@ export default function CalendarTab({ portfolioId, currency, refreshKey }: Props
               }}
               accessibilityLabel={i18n.t('auto.screens__Portfolios__tabs__CalendarTab.s22')}
             >
-              <GlassBackdrop />
-              <Ionicons
+              <GlassBackdrop interactive />
+              <Ionicons pointerEvents="none"
                 name={dirIcon('chevron-back')}
                 size={20}
                 color={tokens.colors.text.primary}
@@ -384,8 +384,8 @@ export default function CalendarTab({ portfolioId, currency, refreshKey }: Props
               }}
               accessibilityLabel={i18n.t('auto.screens__Portfolios__tabs__CalendarTab.s23')}
             >
-              <GlassBackdrop />
-              <Ionicons
+              <GlassBackdrop interactive />
+              <Ionicons pointerEvents="none"
                 name={dirIcon('chevron-forward')}
                 size={20}
                 color={tokens.colors.text.primary}

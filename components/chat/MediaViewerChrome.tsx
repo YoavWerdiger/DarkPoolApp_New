@@ -77,8 +77,8 @@ function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <GlassBackdrop radius={22} />
-      <Ionicons name={name} size={size} color={tokens.colors.text.primary} />
+      <GlassBackdrop interactive radius={22} />
+      <Ionicons pointerEvents="none" name={name} size={size} color={tokens.colors.text.primary} />
     </TouchableOpacity>
   );
 }
@@ -207,9 +207,9 @@ export function MediaViewerChrome({
             accessibilityRole="button"
             accessibilityLabel={i18n.t('auto.components__chat__MediaViewerChrome.s4')}
           >
-            <GlassBackdrop radius={22} />
-            <Ionicons name="chatbubble-outline" size={18} color={tokens.colors.text.primary} />
-            <Text style={[styles.replyBtnText, { color: tokens.colors.text.primary }]}>{i18n.t('auto.components__chat__MediaViewerChrome.s4')}</Text>
+            <GlassBackdrop interactive radius={22} />
+            <Ionicons pointerEvents="none" name="chatbubble-outline" size={18} color={tokens.colors.text.primary} />
+            <Text pointerEvents="none" style={[styles.replyBtnText, { color: tokens.colors.text.primary }]}>{i18n.t('auto.components__chat__MediaViewerChrome.s4')}</Text>
           </Pressable>
         ) : null}
       </View>

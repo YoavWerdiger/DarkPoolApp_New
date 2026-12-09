@@ -210,8 +210,8 @@ function PostCard({
                   backgroundColor: glassBg(tokens.colors.background.primary),
                 }}
               >
-                <GlassBackdrop />
-                <Ionicons
+                <GlassBackdrop interactive />
+                <Ionicons pointerEvents="none"
                   name="trash-outline"
                   size={17}
                   color={tokens.colors.text.secondary}
@@ -346,14 +346,14 @@ function PostCard({
             }}
             accessibilityLabel={post.likedByMe ? i18n.t('auto.screens__Tweets__TweetsFeed.s6') : i18n.t('auto.screens__Tweets__TweetsFeed.s7')}
           >
-            {post.likedByMe ? null : <GlassBackdrop radius={tokens.borderRadius.button} />}
-            <Ionicons
+            {post.likedByMe ? null : <GlassBackdrop interactive radius={tokens.borderRadius.button} />}
+            <Ionicons pointerEvents="none"
               name={post.likedByMe ? 'heart' : 'heart-outline'}
               size={18}
               color={post.likedByMe ? tokens.colors.text.danger : tokens.colors.text.secondary}
             />
             {post.likeCount > 0 ? (
-              <Text
+              <Text pointerEvents="none"
                 style={{
                   color: tokens.colors.text.secondary,
                   fontSize: APP_TYPE.caption.fontSize,
@@ -379,14 +379,14 @@ function PostCard({
             }}
             accessibilityLabel={i18n.t('auto.screens__Tweets__TweetsFeed.s8')}
           >
-            <GlassBackdrop radius={tokens.borderRadius.button} />
-            <Ionicons
+            <GlassBackdrop interactive radius={tokens.borderRadius.button} />
+            <Ionicons pointerEvents="none"
               name="chatbubble-outline"
               size={17}
               color={tokens.colors.text.secondary}
             />
             {post.replyCount > 0 ? (
-              <Text
+              <Text pointerEvents="none"
                 style={{
                   color: tokens.colors.text.secondary,
                   fontSize: APP_TYPE.caption.fontSize,
@@ -411,8 +411,8 @@ function PostCard({
             }}
             accessibilityLabel={i18n.t('auto.screens__Tweets__TweetsFeed.s9')}
           >
-            <GlassBackdrop />
-            <Ionicons
+            <GlassBackdrop interactive />
+            <Ionicons pointerEvents="none"
               name="share-outline"
               size={18}
               color={tokens.colors.text.secondary}

@@ -96,9 +96,9 @@ export default function FollowUserButton({
         { backgroundColor: glassBg(tokens.colors.background.primary) },
       ]}
     >
-      <GlassBackdrop />
+      <GlassBackdrop interactive />
       {/* אופטימי: התווית מתחלפת מיד (בלי ספינר); כשל — חוזרת לקודמת */}
-      <Text style={[styles.label, { color: labelColor }]}>
+      <Text pointerEvents="none" style={[styles.label, { color: labelColor }]}>
         {following ? i18n.t('auto.components__profile__FollowUserButton.s7') : i18n.t('auto.components__profile__FollowUserButton.s6')}
       </Text>
     </TouchableOpacity>

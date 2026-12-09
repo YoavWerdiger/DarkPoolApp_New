@@ -523,8 +523,8 @@ export default function MediaGalleryViewer({
                 style={[styles.videoPlayBtn, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
                 onPress={togglePlayPause}
               >
-                <GlassBackdrop radius={22} />
-                <Ionicons name={isPlaying ? 'pause' : 'play'} size={22} color={tokens.colors.text.primary} />
+                <GlassBackdrop interactive radius={22} />
+                <Ionicons pointerEvents="none" name={isPlaying ? 'pause' : 'play'} size={22} color={tokens.colors.text.primary} />
               </TouchableOpacity>
               <Text style={styles.videoTimeText}>{formatTime(displayPosition)}</Text>
               <GestureDetector gesture={timelineGesture}>

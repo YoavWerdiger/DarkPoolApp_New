@@ -385,9 +385,9 @@ export default function PortfoliosTab() {
           accessibilityLabel={i18n.t('auto.screens__Portfolios__PortfoliosTab.s11')}
           style={styles.sortBtnWrap}
         >
-          <GlassBackdrop />
-          <View style={styles.sortBtnInner}>
-            <Ionicons
+          <GlassBackdrop interactive />
+          <View pointerEvents="none" style={styles.sortBtnInner}>
+            <Ionicons pointerEvents="none"
               name="filter"
               size={20}
               color={

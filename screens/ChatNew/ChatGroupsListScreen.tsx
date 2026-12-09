@@ -1465,10 +1465,10 @@ export default function ChatGroupsListScreen() {
                 accessibilityRole="button"
               >
                 {/* gold-tinted glass, like the green actions */}
-                <GlassBackdrop tint={goldGlass} />
+                <GlassBackdrop interactive tint={goldGlass} />
                 {/* The lock comes after the words, in reading order */}
-                <Text style={styles.premiumPillText}>{i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.prem2')}</Text>
-                <Ionicons name="lock-closed" size={11} color={PURE_WHITE} />
+                <Text pointerEvents="none" style={styles.premiumPillText}>{i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.prem2')}</Text>
+                <Ionicons pointerEvents="none" name="lock-closed" size={11} color={PURE_WHITE} />
               </TouchableOpacity>
             ) : (
             <TouchableOpacity

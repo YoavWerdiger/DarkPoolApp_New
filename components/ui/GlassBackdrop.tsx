@@ -124,8 +124,11 @@ export function GlassBackdrop({
   radius = 999,
   tint,
   clear = false,
+  interactive = false,
 }: {
   radius?: number;
+  /** Inside a button: iOS's own press animation (the glass takes the touch; the button above it still gets the press) */
+  interactive?: boolean;
   /** Tinted glass (e.g. a selected / liked state) */
   tint?: string;
   /** @deprecated kept for callers — over media now uses the same neutral glass as everywhere else */
@@ -135,7 +138,8 @@ export function GlassBackdrop({
   if (!LiquidGlassView) return null;
   return (
     <LiquidGlassView
-      pointerEvents="none"
+      pointerEvents={interactive ? 'auto' : 'none'}
+      isInteractive={interactive}
       glassEffectStyle="regular"
       // no tint given = the theme's neutral glass (one glass for the whole app)
       tintColor={tint ?? (dark ? GLASS_NEUTRAL_DARK : GLASS_NEUTRAL_LIGHT)}

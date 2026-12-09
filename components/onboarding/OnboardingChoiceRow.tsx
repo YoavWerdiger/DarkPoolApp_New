@@ -110,7 +110,7 @@ const OnboardingChoiceRow: React.FC<OnboardingChoiceRowProps> = ({
             cardAnim,
           ]}
         >
-          <GlassBackdrop radius={UI_CARD_RADIUS} />
+          <GlassBackdrop interactive radius={UI_CARD_RADIUS} />
           {/* מילוי «נבחר» — דוהה פנימה מעל הכרטיס */}
           <Animated.View
             pointerEvents="none"
@@ -120,11 +120,11 @@ const OnboardingChoiceRow: React.FC<OnboardingChoiceRowProps> = ({
               selectedOverlay,
             ]}
           >
-            <GlassBackdrop radius={UI_CARD_RADIUS} tint={greenGlass} />
+            <GlassBackdrop interactive radius={UI_CARD_RADIUS} tint={greenGlass} />
           </Animated.View>
 
           {hasLeading ? (
-            <View
+            <View pointerEvents="none"
               style={[
                 styles.iconTile,
                 {
@@ -135,7 +135,7 @@ const OnboardingChoiceRow: React.FC<OnboardingChoiceRowProps> = ({
               ]}
             >
               {logo ? (
-                <Image
+                <Image pointerEvents="none"
                   source={(typeof logo === 'string' ? { uri: logo } : logo) as ExpoImageProps['source']}
                   style={styles.logo}
                   contentFit="cover"
@@ -145,24 +145,24 @@ const OnboardingChoiceRow: React.FC<OnboardingChoiceRowProps> = ({
               ) : level != null ? (
                 <LevelBars level={level} color={glyphColor} />
               ) : icon ? (
-                <Ionicons name={icon} size={21} color={glyphColor} />
+                <Ionicons pointerEvents="none" name={icon} size={21} color={glyphColor} />
               ) : null}
             </View>
           ) : null}
 
-          <View style={styles.textCol}>
-            <Text style={[styles.label, { color: labelColor }]} numberOfLines={2}>
+          <View pointerEvents="none" style={styles.textCol}>
+            <Text pointerEvents="none" style={[styles.label, { color: labelColor }]} numberOfLines={2}>
               {label}
             </Text>
             {description ? (
-              <Text style={[styles.description, { color: subColor }]} numberOfLines={2}>
+              <Text pointerEvents="none" style={[styles.description, { color: subColor }]} numberOfLines={2}>
                 {description}
               </Text>
             ) : null}
           </View>
 
           {multiple ? (
-            <View
+            <View pointerEvents="none"
               style={[
                 styles.check,
                 {
@@ -173,11 +173,11 @@ const OnboardingChoiceRow: React.FC<OnboardingChoiceRowProps> = ({
               ]}
             >
               {selected ? (
-                <Ionicons name="checkmark" size={15} color={SoftUI.brand} />
+                <Ionicons pointerEvents="none" name="checkmark" size={15} color={SoftUI.brand} />
               ) : null}
             </View>
           ) : selected ? (
-            <Ionicons name="checkmark-circle" size={24} color="#FFFFFF" />
+            <Ionicons pointerEvents="none" name="checkmark-circle" size={24} color="#FFFFFF" />
           ) : null}
         </Animated.View>
       </Pressable>

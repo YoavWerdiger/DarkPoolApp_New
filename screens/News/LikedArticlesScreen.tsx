@@ -150,8 +150,8 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                 activeOpacity={0.7}
                 accessibilityLabel={i18n.t('auto.screens__News__LikedArticlesScreen.s1')}
               >
-                <GlassBackdrop radius={18} tint={pinkGlass} />
-                <Ionicons name="heart" size={18} color={LIKE_PINK} />
+                <GlassBackdrop interactive radius={18} tint={pinkGlass} />
+                <Ionicons pointerEvents="none" name="heart" size={18} color={LIKE_PINK} />
               </TouchableOpacity>
             </View>
           ) : (
@@ -190,8 +190,8 @@ const LikedArticleCard: React.FC<LikedArticleCardProps> = ({ article, onPress, o
                 activeOpacity={0.7}
                 accessibilityLabel={i18n.t('auto.screens__News__LikedArticlesScreen.s1')}
               >
-                <GlassBackdrop radius={18} tint={pinkGlass} />
-                <Ionicons name="heart" size={18} color={LIKE_PINK} />
+                <GlassBackdrop interactive radius={18} tint={pinkGlass} />
+                <Ionicons pointerEvents="none" name="heart" size={18} color={LIKE_PINK} />
               </TouchableOpacity>
             </View>
           )}

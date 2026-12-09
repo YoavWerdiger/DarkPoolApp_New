@@ -76,8 +76,9 @@ export default function AppMenuScreen() {
     <View
       style={[
         styles.root,
-        // Under the logo: just the safe area (home indicator / Android system navigation) — nothing more
-        { paddingBottom: Math.max(insets.bottom, 12) },
+        // Under the logo: iOS — just clear of the home indicator (the full inset left a big empty band);
+        // Android — the system navigation (gesture bar / 3 buttons)
+        { paddingBottom: Platform.OS === 'ios' ? Math.max(insets.bottom - 18, 8) : Math.max(insets.bottom, 12) },
       ]}
     >
       <TouchableOpacity
@@ -88,25 +89,25 @@ export default function AppMenuScreen() {
         accessibilityLabel={i18n.t('drawer.menuProfile')}
       >
         {/* glass in the card's own colour — same material as the tool tiles */}
-        <GlassBackdrop radius={20} tint={glassTintFor(tokens.colors.background.cardSolid)} />
+        <GlassBackdrop interactive radius={20} tint={glassTintFor(tokens.colors.background.cardSolid)} />
         {user?.profile_picture ? (
-          <Image source={{ uri: user.profile_picture }} style={styles.avatar} contentFit="cover" />
+          <Image pointerEvents="none" source={{ uri: user.profile_picture }} style={styles.avatar} contentFit="cover" />
         ) : (
-          <View style={[styles.avatar, styles.avatarPlaceholder]}>
-            <Ionicons name="person" size={22} color={tokens.colors.text.secondary} />
+          <View pointerEvents="none" style={[styles.avatar, styles.avatarPlaceholder]}>
+            <Ionicons pointerEvents="none" name="person" size={22} color={tokens.colors.text.secondary} />
           </View>
         )}
-        <View style={styles.profileInfo}>
+        <View pointerEvents="none" style={styles.profileInfo}>
           <UserNameRow userId={user?.id} size={badgeSizeForLineHeight(22)}>
-            <Text style={styles.profileName} numberOfLines={1}>
+            <Text pointerEvents="none" style={styles.profileName} numberOfLines={1}>
               {displayName}
             </Text>
           </UserNameRow>
-          <Text style={styles.profileMeta} numberOfLines={1}>
+          <Text pointerEvents="none" style={styles.profileMeta} numberOfLines={1}>
             {activeSince}
           </Text>
         </View>
-        <Ionicons name={dirIcon('chevron-back')} size={20} color={tokens.colors.text.tertiary} />
+        <Ionicons pointerEvents="none" name={dirIcon('chevron-back')} size={20} color={tokens.colors.text.tertiary} />
       </TouchableOpacity>
 
       <View style={styles.grid}>
@@ -120,14 +121,14 @@ export default function AppMenuScreen() {
             accessibilityLabel={t.label}
           >
             <View style={[styles.tileCircle, { backgroundColor: glassBg(tokens.colors.background.cardSolid), overflow: 'hidden' }]}>
-              <GlassBackdrop tint={glassTintFor(tokens.colors.background.cardSolid)} />
+              <GlassBackdrop interactive tint={glassTintFor(tokens.colors.background.cardSolid)} />
               {t.feather ? (
                 <Feather name={t.icon as never} size={24} color={tokens.colors.text.primary} />
               ) : (
-                <Ionicons name={t.icon as never} size={26} color={tokens.colors.text.primary} />
+                <Ionicons pointerEvents="none" name={t.icon as never} size={26} color={tokens.colors.text.primary} />
               )}
             </View>
-            <Text style={styles.tileLabel} numberOfLines={2}>
+            <Text pointerEvents="none" style={styles.tileLabel} numberOfLines={2}>
               {t.label}
             </Text>
           </TouchableOpacity>

@@ -166,21 +166,21 @@ export function PortfolioSwitcher({
           accessibilityRole="button"
           accessibilityLabel={i18n.t('auto.screens__Portfolios__components__PortfolioSwitcher.s3', { v0: selected?.name ?? '' })}
         >
-          {compact ? <GlassBackdrop radius={18} /> : null}
-          <Text
+          {compact ? <GlassBackdrop interactive radius={18} /> : null}
+          <Text pointerEvents="none"
             style={[compact ? styles.compactTitle : styles.anchorTitle, { color: tokens.colors.text.primary }]}
             numberOfLines={1}
           >
             {selected?.name ?? ''}
           </Text>
           {compact ? (
-            <Ionicons name="chevron-down" size={15} color={tokens.colors.text.secondary} />
+            <Ionicons pointerEvents="none" name="chevron-down" size={15} color={tokens.colors.text.secondary} />
           ) : centered ? (
-            <View style={[styles.chevronChip, { backgroundColor: tokens.colors.background.tertiary }]}>
-              <Ionicons name="chevron-down" size={16} color={tokens.colors.text.primary} />
+            <View pointerEvents="none" style={[styles.chevronChip, { backgroundColor: tokens.colors.background.tertiary }]}>
+              <Ionicons pointerEvents="none" name="chevron-down" size={16} color={tokens.colors.text.primary} />
             </View>
           ) : (
-            <Ionicons name="chevron-down" size={20} color={tokens.colors.text.tertiary} />
+            <Ionicons pointerEvents="none" name="chevron-down" size={20} color={tokens.colors.text.tertiary} />
           )}
         </Pressable>
       </View>

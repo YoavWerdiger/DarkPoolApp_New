@@ -1086,9 +1086,9 @@ function ActionPill({
         overflow: 'hidden',
       }}
     >
-      <GlassBackdrop radius={999} tint={filled ? green : undefined} />
-      <Icon size={20} color={fg} strokeWidth={2} />
-      <Text numberOfLines={1} style={{ ...APP_CTA_LABEL_FONT, fontSize: 17, lineHeight: 22, color: fg, writingDirection: TEXT_DIR }}>
+      <GlassBackdrop interactive radius={999} tint={filled ? green : undefined} />
+      <Icon pointerEvents="none" size={20} color={fg} strokeWidth={2} />
+      <Text pointerEvents="none" numberOfLines={1} style={{ ...APP_CTA_LABEL_FONT, fontSize: 17, lineHeight: 22, color: fg, writingDirection: TEXT_DIR }}>
         {label}
       </Text>
     </TouchableOpacity>

@@ -77,10 +77,10 @@ function GlassPill({
           style,
         ]}
       >
-        <GlassBackdrop radius={999} tint={selected ? green : undefined} />
-        {dot ? <View style={[styles.pillDot, { backgroundColor: dot }]} /> : null}
-        {icon ? <Ionicons name={icon} size={16} color={ink} /> : null}
-        <Text style={[styles.pillText, { color: ink }]} numberOfLines={1}>
+        <GlassBackdrop interactive radius={999} tint={selected ? green : undefined} />
+        {dot ? <View pointerEvents="none" style={[styles.pillDot, { backgroundColor: dot }]} /> : null}
+        {icon ? <Ionicons pointerEvents="none" name={icon} size={16} color={ink} /> : null}
+        <Text pointerEvents="none" style={[styles.pillText, { color: ink }]} numberOfLines={1}>
           {label}
         </Text>
       </Animated.View>
@@ -151,8 +151,8 @@ function Bubble({ option, selected, onPress, cx, cy, base, phase }: {
         accessibilityState={{ checked: selected }}
         accessibilityLabel={option.label}
       >
-        <GlassBackdrop radius={999} tint={selected ? green : undefined} />
-        <Svg width="52%" height={22} viewBox="0 0 100 40" preserveAspectRatio="none">
+        <GlassBackdrop interactive radius={999} tint={selected ? green : undefined} />
+        <Svg pointerEvents="none" width="52%" height={22} viewBox="0 0 100 40" preserveAspectRatio="none">
           <Path
             d={STYLE_LINES[option.value] ?? STYLE_LINES.swing}
             stroke={selected ? '#FFFFFF' : tokens.colors.text.secondary}
@@ -162,7 +162,7 @@ function Bubble({ option, selected, onPress, cx, cy, base, phase }: {
             strokeLinejoin="round"
           />
         </Svg>
-        <Text style={[styles.bubbleText, { color: ink }]} numberOfLines={2}>
+        <Text pointerEvents="none" style={[styles.bubbleText, { color: ink }]} numberOfLines={2}>
           {option.label}
         </Text>
       </Pressable>
@@ -392,10 +392,10 @@ function OrbitNode({ option, selected, x, y, onPress }: { option: PickerOption; 
         accessibilityLabel={option.label}
       >
         <View style={[styles.nodeDisc, { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}>
-          <GlassBackdrop radius={999} tint={selected ? green : undefined} />
-          <Ionicons name={option.icon ?? 'ellipsis-horizontal'} size={22} color={ink} />
+          <GlassBackdrop interactive radius={999} tint={selected ? green : undefined} />
+          <Ionicons pointerEvents="none" name={option.icon ?? 'ellipsis-horizontal'} size={22} color={ink} />
         </View>
-        <Text style={[styles.nodeLabel, { color: selected ? tokens.colors.text.primary : tokens.colors.text.secondary }]} numberOfLines={1}>
+        <Text pointerEvents="none" style={[styles.nodeLabel, { color: selected ? tokens.colors.text.primary : tokens.colors.text.secondary }]} numberOfLines={1}>
           {option.label}
         </Text>
       </Pressable>

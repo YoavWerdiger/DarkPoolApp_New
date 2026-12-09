@@ -843,7 +843,7 @@ function StoryViewerScreenInner() {
               accessibilityRole="button"
               accessibilityLabel={i18n.t('auto.screens__Stories__StoryViewerScreen.s4')}
             >
-              <GlassBackdrop radius={24} />
+              <GlassBackdrop interactive radius={24} />
               <Trash2 size={19} color={designTokens.colors.danger.main} strokeWidth={2} />
             </TouchableOpacity>
           </View>

@@ -271,11 +271,11 @@ export function WatchlistAddSheet({ visible, onClose, existingSymbols, onAdd, ti
                   </View>
                 ) : (
                   <View style={[styles.addBtn, { backgroundColor: glassBg(tokens.colors.background.tertiary), overflow: 'hidden' }]}>
-                    <GlassBackdrop radius={17} />
+                    <GlassBackdrop interactive radius={17} />
                     {busy ? (
                       <ActivityIndicator size="small" color={tokens.colors.text.primary} />
                     ) : (
-                      <Ionicons name="add" size={20} color={tokens.colors.text.primary} />
+                      <Ionicons pointerEvents="none" name="add" size={20} color={tokens.colors.text.primary} />
                     )}
                   </View>
                 )}

@@ -424,8 +424,8 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
           }}
           activeOpacity={0.7}
         >
-          <GlassBackdrop radius={24} tint={isLiked ? pinkGlass : undefined} />
-          <Text
+          <GlassBackdrop interactive radius={24} tint={isLiked ? pinkGlass : undefined} />
+          <Text pointerEvents="none"
             style={{
               ...appSheetButtonLabelStyle,
               // labels on glass use the primary text colour — secondary sank into the glass
@@ -436,7 +436,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
             {isLiked ? i18n.t('auto.screens__News__BreakingNewsTab.s3') : i18n.t('auto.screens__News__BreakingNewsTab.s4')}
           </Text>
           {likeCount > 0 ? (
-            <Text
+            <Text pointerEvents="none"
               style={{
                 ...APP_TYPE.caption,
                 color: DesignTokens.colors.text.tertiary,
@@ -446,7 +446,7 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
               ({likeCount})
             </Text>
           ) : null}
-          <Ionicons
+          <Ionicons pointerEvents="none"
             name={isLiked ? 'heart' : 'heart-outline'}
             size={18}
             color={isLiked ? LIKE_PINK_LIGHT : DesignTokens.colors.text.primary}
@@ -470,15 +470,15 @@ const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
           onPress={() => (shareAttachment ? setShareOpen(true) : onShare(article))}
           activeOpacity={0.7}
         >
-          <GlassBackdrop radius={24} />
-          <Text
+          <GlassBackdrop interactive radius={24} />
+          <Text pointerEvents="none"
             style={{
               ...appSheetButtonLabelStyle,
               color: DesignTokens.colors.text.primary,
               ...newsDetailRtlText,
             }}
           >{i18n.t('auto.screens__News__BreakingNewsTab.s5')}</Text>
-          <Ionicons
+          <Ionicons pointerEvents="none"
             name="share-outline"
             size={18}
             color={DesignTokens.colors.text.primary}
@@ -804,8 +804,8 @@ export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, on
               }}
               activeOpacity={0.7}
             >
-              <GlassBackdrop radius={16} tint={isLiked ? pinkGlass : undefined} />
-              <Ionicons
+              <GlassBackdrop interactive radius={16} tint={isLiked ? pinkGlass : undefined} />
+              <Ionicons pointerEvents="none"
                 name={isLiked ? 'heart' : 'heart-outline'}
                 size={16}
                 color={isLiked ? LIKE_PINK : DesignTokens.colors.text.primary}
@@ -825,8 +825,8 @@ export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, on
                 handleSharePress();
               }}
             >
-              <GlassBackdrop radius={16} />
-              <Ionicons name="share-outline" size={16} color={DesignTokens.colors.text.secondary} />
+              <GlassBackdrop interactive radius={16} />
+              <Ionicons pointerEvents="none" name="share-outline" size={16} color={DesignTokens.colors.text.secondary} />
             </TouchableOpacity>
           </View>
 

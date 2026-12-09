@@ -5604,6 +5604,17 @@
     "dob_day": "Day",
     "dob_month": "Month",
     "dob_year": "Year",
-    "style_options_desc": "Calls & puts"
+    "style_options_desc": "Calls & puts",
+    "feed_header": "Your feed",
+    "feed_empty": "Pick what interests you and we’ll build your feed",
+    "feed_learn_title": "Lesson 1 · Reading a candlestick chart",
+    "feed_ideas_title": "NVDA · Trade idea",
+    "feed_ideas_sub": "Entry, target and stop — explained",
+    "feed_community_title": "Traders group",
+    "feed_community_sub": "“Anyone see Apple’s earnings?”",
+    "feed_options_title": "SPY 600C · Options flow",
+    "feed_options_sub": "Unusual trades in real time",
+    "style_chart_empty": "Pick a style to see its chart",
+    "watch_header": "Your watchlist"
   }
 }

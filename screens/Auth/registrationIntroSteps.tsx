@@ -46,6 +46,14 @@ const PLATFORM_LOGOS: Record<string, string | number | undefined> = {
   etoro: brandLogo('etoro.com'),
 };
 
+/** «How did you hear» — the networks' own logos */
+const REFERRAL_LOGOS: Record<string, string | number | undefined> = {
+  instagram: brandLogo('instagram.com'),
+  tiktok: brandLogo('tiktok.com'),
+  youtube: brandLogo('youtube.com'),
+  colmex: require('../../assets/colmex-logo.png'),
+};
+
 /** אפשרויות בלי לוגו מותג */
 const PLATFORM_ICONS: Record<string, IconName> = {
   no_account: 'add-circle-outline',
@@ -99,7 +107,7 @@ const focusConfig: IntroQuestionConfig = {
   }).map((o) => ({ ...o, description: FOCUS_HORIZON[o.value] || undefined })),
   nextRoute: 'RegistrationMarkets',
   multiple: true,
-  // floating bubbles — tap to swell
+  // a chart with timeframe buttons — the line morphs into the style
   displayMode: 'styleCards',
   // Apple 5.1.1: לא חובה למסור מידע שלא נדרש לתפקוד האפליקציה — «דלג»
   optional: true,
@@ -118,7 +126,7 @@ const marketsConfig: IntroQuestionConfig = {
   }),
   nextRoute: 'RegistrationGoals',
   multiple: true,
-  // build a portfolio — each market a slice of the donut
+  // a live watchlist — tap a market to add it
   displayMode: 'marketCards',
   optional: true,
 };
@@ -136,7 +144,7 @@ const goalsConfig: IntroQuestionConfig = {
   }),
   nextRoute: 'RegistrationPlatform',
   multiple: true,
-  // a target — each goal lands as a dart
+  // «your feed» — each goal adds a preview of what it brings
   displayMode: 'goalCards',
   optional: true,
 };
@@ -154,12 +162,12 @@ const referralConfig: IntroQuestionConfig = {
     conference: 'mic-outline',
     colmex: 'briefcase-outline',
     other: 'ellipsis-horizontal',
-  }),
+  }).map((o) => ({ ...o, logo: REFERRAL_LOGOS[o.value] })),
   nextRoute: 'RegistrationTrack',
-  // an orbit of sources around the DarkPool mark
+  // an orbit of sources (real logos) turning around the DarkPool logo — more than one is fine
   displayMode: 'sourceCards',
+  multiple: true,
   optional: true,
-  allowDeselect: true,
 };
 
 const platformConfig: IntroQuestionConfig = {

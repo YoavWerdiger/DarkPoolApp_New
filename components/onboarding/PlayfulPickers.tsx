@@ -1,9 +1,9 @@
 /**
  * Registration — one small interaction per question instead of a list of cards:
- *  • trading style  → floating bubbles: tap one and it swells into green glass (multi)
- *  • markets        → build a portfolio: each market you tap becomes a slice of the donut (multi)
- *  • goal           → a target: each goal you tap lands as a dart on the board (multi)
- *  • how you heard  → an orbit of sources around the DarkPool mark: tap one and a line draws it in (single)
+ *  • trading style  → a chart with timeframe buttons: the line morphs into the style's shape (multi)
+ *  • markets        → a live watchlist: each market ticks with its own sparkline; tap to add it (multi)
+ *  • goal           → «your feed»: each goal you pick adds a preview of what it brings (multi)
+ *  • how you heard  → sources (real logos) turning around the DarkPool logo: each pick draws a line in (multi)
  * Layout is forced LTR (geometry is symmetric); the text keeps the language's direction.
  */
 import React, { useEffect, useState } from 'react';
@@ -19,23 +19,29 @@ import Animated, {
   withSpring,
   withTiming,
   type SharedValue,
+  FadeIn,
+  FadeInDown,
+  FadeOut,
+  LinearTransition,
 } from 'react-native-reanimated';
-import Svg, { Circle, Line, Path } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from '../ui/DesignTokens';
-import { GlassBackdrop, glassBg, useGlassBrand } from '../ui/GlassBackdrop';
+import { GlassBackdrop, glassBg, useGlassBrand, useIsDarkCanvas } from '../ui/GlassBackdrop';
 import { SoftUI } from '../ui/softUiPalette';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { HapticFeedback } from '../../utils/hapticFeedback';
+import i18n from '../../lib/i18n';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
-export type PickerOption = { label: string; value: string; icon?: IconName };
+export type PickerOption = { label: string; value: string; icon?: IconName; description?: string; logo?: string | number };
 type MultiProps = { options: PickerOption[]; selected: string[]; onToggle: (v: string) => void };
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedLine = Animated.createAnimatedComponent(Line);
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 const SPRING = { damping: 13, stiffness: 180, mass: 0.8 };
+const G = (k: string) => i18n.t(`auto.constants__onboardingQuestionnaire.${k}`);
 
 function useWidth() {
   const [w, setW] = useState(0);
@@ -88,268 +94,313 @@ function GlassPill({
   );
 }
 
-// ─────────────────────────────── trading style: bubbles ───────────────────────────────
+// ─────────────────────────────── trading style: a chart with timeframe buttons ───────────────────────────────
 
-/** Mini chart per style (100×40 box) — the bubble's own little line */
-const STYLE_LINES: Record<string, string> = {
-  day_trading: 'M4 24 L14 12 L22 28 L30 8 L38 26 L46 10 L54 30 L62 14 L70 24 L78 6 L86 22 L96 12',
-  swing: 'M4 26 C18 4 30 4 44 24 C58 44 70 44 84 20 C90 10 94 8 96 10',
-  long_term: 'M4 34 C24 32 36 28 50 22 C64 16 76 12 96 4',
-  options: 'M4 20 L40 20 M40 20 C56 20 66 8 96 6 M40 20 C56 20 66 32 96 34',
+const PTS = 48;
+/** deterministic noise (no Math.random — the same chart every time) */
+const noise = (i: number, k: number) => Math.sin(i * 12.9898 * k + k * 78.233) * 0.5;
+/** Each style's price shape, 0 (top) … 1 (bottom) */
+const SHAPES: Record<string, number[]> = {
+  // intraday: fast, jagged, small net move
+  day_trading: Array.from({ length: PTS }, (_, i) => 0.55 - i * 0.003 + noise(i, 3.1) * 0.34 * (i % 2 ? 1 : -0.6)),
+  // swing: a few waves of days/weeks, drifting up
+  swing: Array.from({ length: PTS }, (_, i) => 0.62 - i * 0.006 + Math.sin((i / PTS) * Math.PI * 5) * 0.2 + noise(i, 1.7) * 0.04),
+  // long term: a steady climb over years, small pull-backs
+  long_term: Array.from({ length: PTS }, (_, i) => 0.9 - Math.pow(i / (PTS - 1), 1.35) * 0.78 + noise(i, 2.3) * 0.05),
+  // options: the payoff «hockey stick» — flat until the strike, then leverage
+  options: Array.from({ length: PTS }, (_, i) => (i < PTS * 0.55 ? 0.82 : 0.82 - ((i - PTS * 0.55) / (PTS * 0.45)) * 0.74)),
 };
-/** Bubble centres, as a fraction of the area (a loose cluster, not a grid) */
-const BUBBLE_SPOTS = [
-  { x: 0.3, y: 0.27 },
-  { x: 0.72, y: 0.22 },
-  { x: 0.7, y: 0.71 },
-  { x: 0.29, y: 0.76 },
-];
+const FLAT = Array.from({ length: PTS }, (_, i) => 0.55 + noise(i, 0.9) * 0.05);
 
-function Bubble({ option, selected, onPress, cx, cy, base, phase }: {
-  option: PickerOption;
-  selected: boolean;
-  onPress: () => void;
-  cx: number;
-  cy: number;
-  base: number;
-  phase: number;
-}) {
+export function StyleChart({ options, selected, onToggle }: MultiProps & { options: (PickerOption & { description?: string })[] }) {
   const tokens = useDesignTokens();
-  const green = useGlassBrand();
-  const size = useSharedValue(base);
-  const float = useSharedValue(0);
-  const press = useSharedValue(1);
-
-  useEffect(() => {
-    size.value = withSpring(selected ? base * 1.2 : base, { damping: 10, stiffness: 150, mass: 0.9 });
-  }, [selected, base, size]);
-  useEffect(() => {
-    // a slow drift so the cluster feels alive (≈ 3.6s per cycle, a few px)
-    float.value = withDelay(phase * 450, withRepeat(withTiming(1, { duration: 1800, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [float, phase]);
-
-  const style = useAnimatedStyle(() => ({
-    width: size.value,
-    height: size.value,
-    borderRadius: size.value / 2,
-    transform: [
-      { translateX: cx - size.value / 2 },
-      { translateY: cy - size.value / 2 + (float.value - 0.5) * 8 },
-      { scale: press.value },
-    ],
-  }));
-
-  const ink = selected ? '#FFFFFF' : tokens.colors.text.primary;
-  return (
-    <Animated.View style={[styles.bubble, { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }, style]}>
-      <Pressable
-        style={styles.bubbleHit}
-        onPressIn={() => (press.value = withSpring(0.93, { damping: 15, stiffness: 400 }))}
-        onPressOut={() => (press.value = withSpring(1, SPRING))}
-        onPress={onPress}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: selected }}
-        accessibilityLabel={option.label}
-      >
-        <GlassBackdrop interactive radius={999} tint={selected ? green : undefined} />
-        <Svg pointerEvents="none" width="52%" height={22} viewBox="0 0 100 40" preserveAspectRatio="none">
-          <Path
-            d={STYLE_LINES[option.value] ?? STYLE_LINES.swing}
-            stroke={selected ? '#FFFFFF' : tokens.colors.text.secondary}
-            strokeWidth={3}
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </Svg>
-        <Text pointerEvents="none" style={[styles.bubbleText, { color: ink }]} numberOfLines={2}>
-          {option.label}
-        </Text>
-      </Pressable>
-    </Animated.View>
-  );
-}
-
-export function StyleBubbles({ options, selected, onToggle }: MultiProps) {
   const [w, onLayout] = useWidth();
-  const h = Math.round(w * 0.95);
-  const base = Math.round(w * 0.34);
-  return (
-    <View style={[styles.ltr, { height: h || 320 }]} onLayout={onLayout}>
-      {w > 0
-        ? options.slice(0, BUBBLE_SPOTS.length).map((o, i) => (
-            <Bubble
-              key={o.value}
-              option={o}
-              selected={selected.includes(o.value)}
-              onPress={() => {
-                void HapticFeedback.selection();
-                onToggle(o.value);
-              }}
-              cx={BUBBLE_SPOTS[i].x * w}
-              cy={BUBBLE_SPOTS[i].y * h}
-              base={base}
-              phase={i}
-            />
-          ))
-        : null}
-    </View>
-  );
-}
-
-// ─────────────────────────────── markets: portfolio donut ───────────────────────────────
-
-/** One accent: the brand green in steps, a slice per market */
-const SLICE_ALPHA = ['FF', 'BF', '8C', '5E'];
-
-function Slice({ weights, index, r, color, sw }: { weights: SharedValue<number>[]; index: number; r: number; color: string; sw: number }) {
-  const c = 2 * Math.PI * r;
-  const props = useAnimatedProps(() => {
-    const total = weights.reduce((s, x) => s + x.value, 0);
-    if (total < 0.001) return { strokeDasharray: [0, c], strokeDashoffset: 0 };
-    const before = weights.slice(0, index).reduce((s, x) => s + x.value, 0);
-    const gap = total - weights[index].value > 0.001 ? 4 : 0; // a hairline between slices
-    const len = Math.max(0, (weights[index].value / total) * c - gap);
-    return { strokeDasharray: [len, c], strokeDashoffset: -(before / total) * c };
-  });
-  return (
-    <AnimatedCircle
-      cx={0}
-      cy={0}
-      r={r}
-      stroke={color}
-      strokeWidth={sw}
-      fill="none"
-      animatedProps={props}
-    />
-  );
-}
-
-export function MarketDonut({ options, selected, onToggle }: MultiProps) {
-  const tokens = useDesignTokens();
-  const opts = options.slice(0, 4);
-  const w0 = useSharedValue(0);
-  const w1 = useSharedValue(0);
-  const w2 = useSharedValue(0);
-  const w3 = useSharedValue(0);
-  const weights = [w0, w1, w2, w3];
-  const pop = useSharedValue(1);
-  const count = opts.filter((o) => selected.includes(o.value)).length;
+  const H = 170;
+  const PAD = 10;
+  // the chart shows the style picked last
+  const active = selected.length ? selected[selected.length - 1] : '';
+  const activeOpt = options.find((o) => o.value === active);
+  const from = useSharedValue<number[]>(FLAT);
+  const to = useSharedValue<number[]>(FLAT);
+  const t = useSharedValue(1);
+  const pulse = useSharedValue(0);
 
   useEffect(() => {
-    opts.forEach((o, i) => {
-      weights[i].value = withSpring(selected.includes(o.value) ? 1 : 0, { damping: 16, stiffness: 140 });
-    });
-    pop.value = withSequence(withTiming(1.08, { duration: 110 }), withSpring(1, SPRING));
-  }, [selected.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+    // morph from wherever the line is now
+    const k = t.value;
+    from.value = from.value.map((v, i) => v + (to.value[i] - v) * k);
+    to.value = SHAPES[active] ?? FLAT;
+    t.value = 0;
+    t.value = withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) });
+  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    pulse.value = withRepeat(withTiming(1, { duration: 1400, easing: Easing.out(Easing.quad) }), -1, false);
+  }, [pulse]);
 
-  const D = 220;
-  const SW = 30;
-  const R = (D - SW) / 2;
-  const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
+  const cw = Math.max(1, w - PAD * 2);
+  const ys = () => {
+    'worklet';
+    const out: number[] = [];
+    for (let i = 0; i < PTS; i++) out.push(PAD + (from.value[i] + (to.value[i] - from.value[i]) * t.value) * (H - PAD * 2));
+    return out;
+  };
+  const lineProps = useAnimatedProps(() => {
+    const y = ys();
+    let d = '';
+    for (let i = 0; i < PTS; i++) d += `${i ? 'L' : 'M'}${(PAD + (i / (PTS - 1)) * cw).toFixed(1)} ${y[i].toFixed(1)}`;
+    return { d };
+  });
+  const areaProps = useAnimatedProps(() => {
+    const y = ys();
+    let d = `M${PAD} ${H}`;
+    for (let i = 0; i < PTS; i++) d += `L${(PAD + (i / (PTS - 1)) * cw).toFixed(1)} ${y[i].toFixed(1)}`;
+    return { d: `${d}L${PAD + cw} ${H}Z` };
+  });
+  const dotProps = useAnimatedProps(() => ({ cy: ys()[PTS - 1] }));
+  const ringProps = useAnimatedProps(() => ({ cy: ys()[PTS - 1], r: 4 + pulse.value * 10, opacity: (1 - pulse.value) * 0.6 }));
 
+  const on = !!active;
+  const lineColor = on ? SoftUI.brand : tokens.colors.text.secondary;
   return (
-    <View style={styles.center}>
-      <Animated.View style={[{ width: D, height: D }, popStyle]}>
-        <Svg width={D} height={D} viewBox={`${-D / 2} ${-D / 2} ${D} ${D}`} style={{ transform: [{ rotate: '-90deg' }] }}>
-          {/* empty portfolio — a quiet ring */}
-          <Circle cx={0} cy={0} r={R} stroke={tokens.colors.text.primary} strokeOpacity={0.08} strokeWidth={SW} fill="none" />
-          {opts.map((o, i) => (
-            <Slice key={o.value} weights={weights} index={i} r={R} sw={SW} color={`${SoftUI.brand}${SLICE_ALPHA[i]}`} />
-          ))}
-        </Svg>
-        <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none">
-          <Text style={[styles.donutNum, { color: tokens.colors.text.primary }]}>{count}</Text>
-          <Text style={[styles.donutSub, { color: tokens.colors.text.secondary }]}>
-            {count === 0 ? '—' : opts.filter((o) => selected.includes(o.value)).map((o) => o.label).join(' · ')}
+    <View>
+      <View style={[styles.chartPanel, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}>
+        <GlassBackdrop radius={22} />
+        <View style={styles.chartHead}>
+          <Text style={[styles.chartTitle, { color: tokens.colors.text.primary }]} numberOfLines={1}>
+            {activeOpt?.label ?? G('style_chart_empty')}
           </Text>
+          {activeOpt?.description ? (
+            <Text style={[styles.chartSub, { color: tokens.colors.text.secondary }]} numberOfLines={1}>
+              {activeOpt.description}
+            </Text>
+          ) : null}
         </View>
-      </Animated.View>
+        <View style={styles.ltrBox} onLayout={onLayout}>
+          {w > 0 ? (
+            <Svg width={w} height={H}>
+              <Defs>
+                <LinearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0" stopColor={lineColor} stopOpacity={on ? 0.28 : 0.1} />
+                  <Stop offset="1" stopColor={lineColor} stopOpacity={0} />
+                </LinearGradient>
+              </Defs>
+              <AnimatedPath animatedProps={areaProps} fill="url(#area)" />
+              <AnimatedPath animatedProps={lineProps} stroke={lineColor} strokeWidth={2.4} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+              {on ? <AnimatedCircle cx={PAD + cw} fill={SoftUI.brand} animatedProps={ringProps} /> : null}
+              <AnimatedCircle cx={PAD + cw} r={4} fill={lineColor} animatedProps={dotProps} />
+            </Svg>
+          ) : (
+            <View style={{ height: H }} />
+          )}
+        </View>
+      </View>
+      {/* timeframe buttons — like the chart's own tabs; more than one is fine */}
       <View style={styles.pillWrap}>
-        {opts.map((o, i) => {
-          const on = selected.includes(o.value);
-          return (
-            <GlassPill
-              key={o.value}
-              label={o.label}
-              icon={o.icon}
-              selected={on}
-              dot={on ? `${'#FFFFFF'}${SLICE_ALPHA[i]}` : undefined}
-              onPress={() => {
-                void HapticFeedback.selection();
-                onToggle(o.value);
-              }}
-            />
-          );
-        })}
+        {options.map((o) => (
+          <GlassPill
+            key={o.value}
+            label={o.label}
+            selected={selected.includes(o.value)}
+            onPress={() => {
+              void HapticFeedback.selection();
+              onToggle(o.value);
+            }}
+          />
+        ))}
       </View>
     </View>
   );
 }
 
-// ─────────────────────────────── goal: target ───────────────────────────────
+// ─────────────────────────────── markets: a live watchlist ───────────────────────────────
 
-/** Where each goal's dart lands (angle in deg, distance as a fraction of the board radius) */
-const DART_SPOTS = [
-  { a: -50, d: 0.32 },
-  { a: 40, d: 0.5 },
-  { a: 150, d: 0.4 },
-  { a: 235, d: 0.58 },
-];
+const WATCH: Record<string, { sym: string; vol: number; drift: number }> = {
+  us_stocks: { sym: 'SPX', vol: 0.012, drift: 0.0012 },
+  options: { sym: 'SPY 0DTE', vol: 0.05, drift: 0.002 },
+  tase: { sym: 'TA-125', vol: 0.009, drift: 0.0008 },
+  crypto: { sym: 'BTC', vol: 0.03, drift: 0.0015 },
+};
+const SPARK = 28;
 
-function Dart({ selected, x, y, icon }: { selected: boolean; x: number; y: number; icon?: IconName }) {
-  const t = useSharedValue(selected ? 1 : 0);
-  useEffect(() => {
-    if (selected) {
-      t.value = 0;
-      t.value = withSpring(1, { damping: 12, stiffness: 170 });
-      const id = setTimeout(() => void HapticFeedback.impactLight(), 230); // the «thunk» as it lands
-      return () => clearTimeout(id);
-    }
-    t.value = withTiming(0, { duration: 160 });
-  }, [selected, t]);
-  const style = useAnimatedStyle(() => ({
-    opacity: Math.min(1, t.value * 2),
-    transform: [
-      { translateX: x - 17 },
-      { translateY: y - 17 + (1 - t.value) * 140 },
-      { scale: 0.6 + 0.4 * t.value },
-    ],
-  }));
+function seedSeries(k: number) {
+  let v = 100;
+  return Array.from({ length: SPARK }, (_, i) => (v *= 1 + Math.sin(i * 1.7 + k * 3.1) * 0.01 + 0.001));
+}
+
+function WatchRow({ option, series, selected, onPress }: { option: PickerOption; series: number[]; selected: boolean; onPress: () => void }) {
+  const tokens = useDesignTokens();
+  const green = useGlassBrand();
+  const scale = useSharedValue(1);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const meta = WATCH[option.value] ?? { sym: option.value.toUpperCase() };
+  const chg = ((series[series.length - 1] - series[0]) / series[0]) * 100;
+  const up = chg >= 0;
+  const min = Math.min(...series);
+  const max = Math.max(...series);
+  const SW = 76;
+  const SH = 28;
+  const d = series
+    .map((v, i) => `${i ? 'L' : 'M'}${((i / (SPARK - 1)) * SW).toFixed(1)} ${(SH - ((v - min) / (max - min || 1)) * SH).toFixed(1)}`)
+    .join('');
+  const ink = selected ? '#FFFFFF' : tokens.colors.text.primary;
+  const sub = selected ? 'rgba(255,255,255,0.75)' : tokens.colors.text.secondary;
+  const chgColor = selected ? '#FFFFFF' : up ? tokens.colors.status.success : tokens.colors.status.danger;
   return (
-    <Animated.View style={[styles.dart, style]} pointerEvents="none">
-      <Ionicons name={icon ?? 'checkmark'} size={16} color={SoftUI.brand} />
+    <Pressable
+      onPressIn={() => (scale.value = withSpring(0.97, { damping: 15, stiffness: 400 }))}
+      onPressOut={() => (scale.value = withSpring(1, SPRING))}
+      onPress={onPress}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: selected }}
+      accessibilityLabel={option.label}
+    >
+      <Animated.View style={[styles.watchRow, { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }, style]}>
+        <GlassBackdrop radius={18} tint={selected ? green : undefined} />
+        <View style={[styles.watchCheck, { borderColor: selected ? '#FFFFFF' : `${tokens.colors.text.primary}40`, backgroundColor: selected ? '#FFFFFF' : 'transparent' }]}>
+          {selected ? <Ionicons name="checkmark" size={14} color={SoftUI.brand} /> : null}
+        </View>
+        <View style={styles.watchName}>
+          <Text style={[styles.watchSym, { color: ink }]} numberOfLines={1}>{meta.sym}</Text>
+          <Text style={[styles.watchLabel, { color: sub }]} numberOfLines={1}>{option.label}</Text>
+        </View>
+        <View style={styles.ltrInline}>
+          <Svg width={SW} height={SH}>
+            <Path d={d} stroke={selected ? '#FFFFFF' : up ? tokens.colors.status.success : tokens.colors.status.danger} strokeWidth={1.8} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+          </Svg>
+        </View>
+        <Text style={[styles.watchChg, { color: chgColor }]}>{`⁦${up ? '+' : ''}${chg.toFixed(2)}%⁩`}</Text>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+export function MarketWatch({ options, selected, onToggle }: MultiProps) {
+  const tokens = useDesignTokens();
+  const [series, setSeries] = useState<Record<string, number[]>>(() =>
+    Object.fromEntries(options.map((o, i) => [o.value, seedSeries(i + 1)])),
+  );
+  // the market ticks — a new point every ~0.9s (illustrative, not real quotes)
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSeries((prev) => {
+        const next: Record<string, number[]> = {};
+        for (const k of Object.keys(prev)) {
+          const m = WATCH[k] ?? { vol: 0.01, drift: 0 };
+          const last = prev[k][prev[k].length - 1];
+          next[k] = [...prev[k].slice(1), last * (1 + m.drift + (Math.random() - 0.5) * m.vol)];
+        }
+        return next;
+      });
+    }, 900);
+    return () => clearInterval(id);
+  }, []);
+  const count = options.filter((o) => selected.includes(o.value)).length;
+  return (
+    <View style={styles.watchList}>
+      <Text style={[styles.watchHeader, { color: tokens.colors.text.secondary }]}>
+        {G('watch_header')}
+        {count ? ` · ${count}` : ''}
+      </Text>
+      {options.map((o) => (
+        <WatchRow
+          key={o.value}
+          option={o}
+          series={series[o.value] ?? seedSeries(1)}
+          selected={selected.includes(o.value)}
+          onPress={() => {
+            void HapticFeedback.selection();
+            onToggle(o.value);
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+// ─────────────────────────────── goal: your feed ───────────────────────────────
+
+/** What each goal brings into the feed — a small preview of the real thing in the app */
+function FeedItem({ value }: { value: string }) {
+  const tokens = useDesignTokens();
+  const ink = tokens.colors.text.primary;
+  const sub = tokens.colors.text.secondary;
+  const icon = (name: IconName, bg: string = tokens.colors.background.tertiary, color: string = ink) => (
+    <View style={[styles.feedIcon, { backgroundColor: bg }]}>
+      <Ionicons name={name} size={16} color={color} />
+    </View>
+  );
+  let body: React.ReactNode;
+  if (value === 'learn') {
+    body = (
+      <>
+        {icon('play')}
+        <View style={styles.feedText}>
+          <Text style={[styles.feedTitle, { color: ink }]} numberOfLines={1}>{G('feed_learn_title')}</Text>
+          <View style={[styles.feedBar, { backgroundColor: tokens.colors.background.tertiary }]}>
+            <View style={[styles.feedBarFill, { backgroundColor: SoftUI.brand }]} />
+          </View>
+        </View>
+      </>
+    );
+  } else if (value === 'ideas') {
+    body = (
+      <>
+        {icon('trending-up', `${SoftUI.brand}26`, SoftUI.brand)}
+        <View style={styles.feedText}>
+          <Text style={[styles.feedTitle, { color: ink }]} numberOfLines={1}>{G('feed_ideas_title')}</Text>
+          <Text style={[styles.feedSub, { color: sub }]} numberOfLines={1}>{G('feed_ideas_sub')}</Text>
+        </View>
+      </>
+    );
+  } else if (value === 'community') {
+    body = (
+      <>
+        {icon('chatbubbles')}
+        <View style={styles.feedText}>
+          <Text style={[styles.feedTitle, { color: ink }]} numberOfLines={1}>{G('feed_community_title')}</Text>
+          <Text style={[styles.feedSub, { color: sub }]} numberOfLines={1}>{G('feed_community_sub')}</Text>
+        </View>
+      </>
+    );
+  } else {
+    body = (
+      <>
+        {icon('git-branch')}
+        <View style={styles.feedText}>
+          <Text style={[styles.feedTitle, { color: ink }]} numberOfLines={1}>{G('feed_options_title')}</Text>
+          <Text style={[styles.feedSub, { color: sub }]} numberOfLines={1}>{G('feed_options_sub')}</Text>
+        </View>
+      </>
+    );
+  }
+  return (
+    <Animated.View
+      entering={FadeInDown.springify().damping(16).stiffness(180)}
+      exiting={FadeOut.duration(140)}
+      layout={LinearTransition.springify().damping(18).stiffness(200)}
+      style={[styles.feedRow, { backgroundColor: tokens.colors.background.cardSolid }]}
+    >
+      {body}
     </Animated.View>
   );
 }
 
-export function GoalTarget({ options, selected, onToggle }: MultiProps) {
+export function GoalFeed({ options, selected, onToggle }: MultiProps) {
   const tokens = useDesignTokens();
-  const D = 230;
-  const R = D / 2;
-  const ring = tokens.colors.text.primary;
+  // feed order follows the pick order (newest on top, like a real feed)
+  const picked = [...selected].reverse().filter((v) => options.some((o) => o.value === v));
   return (
-    <View style={styles.center}>
-      <View style={[styles.ltr, { width: D, height: D }]}>
-        <Svg width={D} height={D}>
-          <Circle cx={R} cy={R} r={R - 1} fill={ring} fillOpacity={0.04} stroke={ring} strokeOpacity={0.1} />
-          <Circle cx={R} cy={R} r={R * 0.72} fill={ring} fillOpacity={0.04} stroke={ring} strokeOpacity={0.1} />
-          <Circle cx={R} cy={R} r={R * 0.44} fill={ring} fillOpacity={0.05} stroke={ring} strokeOpacity={0.12} />
-          <Circle cx={R} cy={R} r={R * 0.16} fill={SoftUI.brand} />
-        </Svg>
-        {options.slice(0, DART_SPOTS.length).map((o, i) => {
-          const s = DART_SPOTS[i];
-          const rad = (s.a * Math.PI) / 180;
-          return (
-            <Dart
-              key={o.value}
-              icon={o.icon}
-              selected={selected.includes(o.value)}
-              x={R + Math.cos(rad) * R * s.d}
-              y={R + Math.sin(rad) * R * s.d}
-            />
-          );
-        })}
+    <View>
+      <View style={[styles.feedPanel, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}>
+        <GlassBackdrop radius={22} />
+        <Text style={[styles.feedHeader, { color: tokens.colors.text.secondary }]}>{G('feed_header')}</Text>
+        {picked.length === 0 ? (
+          <Animated.View entering={FadeIn} exiting={FadeOut.duration(120)} style={[styles.feedEmpty, { borderColor: `${tokens.colors.text.primary}1F` }]}>
+            <Text style={[styles.feedSub, { color: tokens.colors.text.secondary, textAlign: 'center' }]}>{G('feed_empty')}</Text>
+          </Animated.View>
+        ) : (
+          picked.map((v) => <FeedItem key={v} value={v} />)
+        )}
       </View>
       <View style={styles.pillWrap}>
         {options.map((o) => (
@@ -371,31 +422,74 @@ export function GoalTarget({ options, selected, onToggle }: MultiProps) {
 
 // ─────────────────────────────── how you heard: orbit ───────────────────────────────
 
-const MARK = require('../../assets/branding/darkpool-mark-bullbear.png');
+const LOGO_DARK = require('../../assets/branding/darkpool-logo-full-dark.png');
+const LOGO_LIGHT = require('../../assets/branding/darkpool-logo-full-light.png');
+/** one slow turn of the orbit */
+const ORBIT_MS = 48000;
+const NODE = 58;
 
-function OrbitNode({ option, selected, x, y, onPress }: { option: PickerOption; selected: boolean; x: number; y: number; onPress: () => void }) {
+type OrbitGeo = { cx: number; cy: number; R: number; base: number };
+
+function OrbitNode({ option, selected, geo, rot, onPress }: {
+  option: PickerOption;
+  selected: boolean;
+  geo: OrbitGeo;
+  rot: SharedValue<number>;
+  onPress: () => void;
+}) {
   const tokens = useDesignTokens();
   const green = useGlassBrand();
   const s = useSharedValue(1);
   useEffect(() => {
-    s.value = selected ? withSequence(withSpring(1.22, { damping: 8, stiffness: 260 }), withSpring(1.12, SPRING)) : withSpring(1, SPRING);
+    s.value = selected ? withSequence(withSpring(1.22, { damping: 8, stiffness: 260 }), withSpring(1.1, SPRING)) : withSpring(1, SPRING);
   }, [selected, s]);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x - 29 }, { translateY: y - 29 }, { scale: s.value }] }));
+  const style = useAnimatedStyle(() => {
+    const a = geo.base + rot.value;
+    return {
+      transform: [
+        { translateX: geo.cx + Math.cos(a) * geo.R - NODE / 2 },
+        { translateY: geo.cy + Math.sin(a) * geo.R - NODE / 2 },
+        { scale: s.value },
+      ],
+    };
+  });
   const ink = selected ? '#FFFFFF' : tokens.colors.text.primary;
   return (
     <Animated.View style={[styles.node, style]}>
       <Pressable
         onPress={onPress}
         style={styles.nodeHit}
-        accessibilityRole="radio"
+        hitSlop={6}
+        accessibilityRole="checkbox"
         accessibilityState={{ checked: selected }}
         accessibilityLabel={option.label}
       >
-        <View style={[styles.nodeDisc, { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}>
-          <GlassBackdrop interactive radius={999} tint={selected ? green : undefined} />
-          <Ionicons pointerEvents="none" name={option.icon ?? 'ellipsis-horizontal'} size={22} color={ink} />
+        <View
+          style={[
+            styles.nodeDisc,
+            { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) },
+          ]}
+        >
+          <GlassBackdrop radius={999} tint={selected ? green : undefined} />
+          {option.logo ? (
+            // the network's own logo, on a white tile so every brand reads the same
+            <View pointerEvents="none" style={styles.nodeLogoTile}>
+              <Image source={typeof option.logo === 'string' ? { uri: option.logo } : option.logo} style={styles.nodeLogo} resizeMode="contain" />
+            </View>
+          ) : (
+            <Ionicons pointerEvents="none" name={option.icon ?? 'ellipsis-horizontal'} size={22} color={ink} />
+          )}
+          {selected ? (
+            <View pointerEvents="none" style={styles.nodeCheck}>
+              <Ionicons name="checkmark" size={11} color={SoftUI.brand} />
+            </View>
+          ) : null}
         </View>
-        <Text pointerEvents="none" style={[styles.nodeLabel, { color: selected ? tokens.colors.text.primary : tokens.colors.text.secondary }]} numberOfLines={1}>
+        <Text
+          pointerEvents="none"
+          style={[styles.nodeLabel, { color: selected ? tokens.colors.text.primary : tokens.colors.text.secondary, fontWeight: selected ? '600' : '500' }]}
+          numberOfLines={1}
+        >
           {option.label}
         </Text>
       </Pressable>
@@ -403,73 +497,82 @@ function OrbitNode({ option, selected, x, y, onPress }: { option: PickerOption; 
   );
 }
 
-export function ReferralOrbit({ options, selected, onPick }: { options: PickerOption[]; selected: string; onPick: (v: string) => void }) {
+/** the line from a picked source into the logo — follows the orbit, draws itself in */
+function OrbitLine({ selected, geo, rot, inner }: { selected: boolean; geo: OrbitGeo; rot: SharedValue<number>; inner: number }) {
+  const draw = useSharedValue(selected ? 1 : 0);
+  useEffect(() => {
+    draw.value = withTiming(selected ? 1 : 0, { duration: selected ? 420 : 200, easing: Easing.out(Easing.cubic) });
+  }, [selected, draw]);
+  const props = useAnimatedProps(() => {
+    const a = geo.base + rot.value;
+    const ox = Math.cos(a);
+    const oy = Math.sin(a);
+    // from the node's edge to the logo's edge
+    const x1 = geo.cx + ox * (geo.R - NODE / 2 - 2);
+    const y1 = geo.cy + oy * (geo.R - NODE / 2 - 2);
+    const x2 = geo.cx + ox * inner;
+    const y2 = geo.cy + oy * inner;
+    return {
+      x1,
+      y1,
+      x2: x1 + (x2 - x1) * draw.value,
+      y2: y1 + (y2 - y1) * draw.value,
+      strokeOpacity: draw.value,
+    };
+  });
+  return <AnimatedLine stroke={SoftUI.brand} strokeWidth={2.5} strokeLinecap="round" animatedProps={props} />;
+}
+
+export function ReferralOrbit({ options, selected, onToggle }: MultiProps) {
   const tokens = useDesignTokens();
+  const dark = useIsDarkCanvas();
   const [w, onLayout] = useWidth();
-  const H = Math.min(w, 340);
-  const R = H / 2 - 40;
+  const H = Math.min(w, 360);
+  const R = H / 2 - 38;
   const cx = w / 2;
   const cy = H / 2;
-  const idx = options.findIndex((o) => o.value === selected);
-  const pos = (i: number) => {
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / options.length;
-    return { x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R };
-  };
-  // the line from the source into the mark draws itself in
-  const draw = useSharedValue(0);
+  const logoW = Math.min(150, R * 1.25);
+  const inner = logoW / 2 + 6;
+  const rot = useSharedValue(0);
   useEffect(() => {
-    draw.value = 0;
-    if (idx >= 0) draw.value = withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) });
-  }, [idx, draw]);
-  const target = idx >= 0 ? pos(idx) : { x: cx, y: cy };
-  const len = Math.hypot(target.x - cx, target.y - cy);
-  const lineProps = useAnimatedProps(() => ({ strokeDashoffset: len * (1 - draw.value) }));
+    // the sources turn slowly around the logo
+    rot.value = withRepeat(withTiming(Math.PI * 2, { duration: ORBIT_MS, easing: Easing.linear }), -1, false);
+  }, [rot]);
+  const count = selected.length;
   const glow = useSharedValue(1);
   useEffect(() => {
-    if (idx >= 0) glow.value = withDelay(380, withSequence(withSpring(1.12, { damping: 8, stiffness: 260 }), withSpring(1, SPRING)));
-  }, [idx, glow]);
-  const markStyle = useAnimatedStyle(() => ({ transform: [{ scale: glow.value }] }));
+    if (count) glow.value = withDelay(360, withSequence(withSpring(1.06, { damping: 8, stiffness: 260 }), withSpring(1, SPRING)));
+  }, [count, glow]);
+  const logoStyle = useAnimatedStyle(() => ({ transform: [{ scale: glow.value }] }));
+  const geo = (i: number): OrbitGeo => ({ cx, cy, R, base: -Math.PI / 2 + (i * 2 * Math.PI) / options.length });
 
   return (
-    <View style={[styles.ltr, { height: H || 320 }]} onLayout={onLayout}>
+    <View style={[styles.ltr, { height: H || 340 }]} onLayout={onLayout}>
       {w > 0 ? (
         <>
           <Svg width={w} height={H} style={StyleSheet.absoluteFill}>
-            <Circle cx={cx} cy={cy} r={R} stroke={tokens.colors.text.primary} strokeOpacity={0.08} strokeDasharray="2 6" fill="none" />
-            {idx >= 0 ? (
-              <AnimatedLine
-                x1={target.x}
-                y1={target.y}
-                x2={cx}
-                y2={cy}
-                stroke={SoftUI.brand}
-                strokeWidth={2.5}
-                strokeLinecap="round"
-                strokeDasharray={`${len} ${len}`}
-                animatedProps={lineProps}
-              />
-            ) : null}
+            <Circle cx={cx} cy={cy} r={R} stroke={tokens.colors.text.primary} strokeOpacity={0.1} strokeDasharray="2 6" fill="none" />
+            {options.map((o, i) => (
+              <OrbitLine key={o.value} selected={selected.includes(o.value)} geo={geo(i)} rot={rot} inner={inner} />
+            ))}
           </Svg>
-          <Animated.View style={[styles.mark, { left: cx - 38, top: cy - 38, backgroundColor: glassBg(tokens.colors.background.cardSolid) }, markStyle]}>
-            <GlassBackdrop radius={999} />
-            <Image source={MARK} style={styles.markImg} resizeMode="contain" />
+          {/* the full logo — «DarkPool · Israel's traders community» */}
+          <Animated.View pointerEvents="none" style={[styles.orbitLogo, { left: cx - logoW / 2, top: cy - logoW / 4.6, width: logoW }, logoStyle]}>
+            <Image source={dark ? LOGO_DARK : LOGO_LIGHT} style={{ width: logoW, height: logoW / (1306 / 571) }} resizeMode="contain" />
           </Animated.View>
-          {options.map((o, i) => {
-            const p = pos(i);
-            return (
-              <OrbitNode
-                key={o.value}
-                option={o}
-                selected={o.value === selected}
-                x={p.x}
-                y={p.y}
-                onPress={() => {
-                  void HapticFeedback.selection();
-                  onPick(o.value);
-                }}
-              />
-            );
-          })}
+          {options.map((o, i) => (
+            <OrbitNode
+              key={o.value}
+              option={o}
+              selected={selected.includes(o.value)}
+              geo={geo(i)}
+              rot={rot}
+              onPress={() => {
+                void HapticFeedback.selection();
+                onToggle(o.value);
+              }}
+            />
+          ))}
         </>
       ) : null}
     </View>
@@ -491,30 +594,36 @@ const styles = StyleSheet.create({
   pillDot: { width: 8, height: 8, borderRadius: 4 },
   pillText: { fontSize: 15, fontWeight: '600', writingDirection: TEXT_DIR },
   pillWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 24 },
-  bubble: { position: 'absolute', left: 0, top: 0, overflow: 'hidden' },
-  bubbleHit: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, gap: 8 },
-  bubbleText: { fontSize: 15, lineHeight: 19, fontWeight: '600', textAlign: 'center', writingDirection: TEXT_DIR },
-  donutNum: { fontSize: 40, lineHeight: 44, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  donutSub: { fontSize: 12, lineHeight: 16, marginTop: 2, maxWidth: 130, textAlign: 'center', writingDirection: TEXT_DIR },
-  dart: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  node: { position: 'absolute', left: 0, top: 0, width: 58, alignItems: 'center' },
+  ltrBox: { direction: 'ltr' },
+  ltrInline: { direction: 'ltr' },
+  chartPanel: { borderRadius: 22, overflow: 'hidden', paddingTop: 16, paddingBottom: 8 },
+  chartHead: { paddingHorizontal: 16, marginBottom: 6, minHeight: 44 },
+  chartTitle: { fontSize: 20, lineHeight: 26, fontWeight: '600', textAlign: 'right', writingDirection: TEXT_DIR },
+  chartSub: { fontSize: 13, lineHeight: 18, marginTop: 2, textAlign: 'right', writingDirection: TEXT_DIR },
+  watchList: { gap: 8 },
+  watchHeader: { fontSize: 13, lineHeight: 18, fontWeight: '500', paddingHorizontal: 4, textAlign: 'right', writingDirection: TEXT_DIR },
+  watchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 64, paddingHorizontal: 14, borderRadius: 18, overflow: 'hidden' },
+  watchCheck: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  watchName: { flex: 1 },
+  watchSym: { fontSize: 16, lineHeight: 21, fontWeight: '600', textAlign: 'right', writingDirection: 'ltr' },
+  watchLabel: { fontSize: 12.5, lineHeight: 17, textAlign: 'right', writingDirection: TEXT_DIR },
+  watchChg: { width: 64, fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'], textAlign: 'left' },
+  feedPanel: { borderRadius: 22, overflow: 'hidden', padding: 12, gap: 8, minHeight: 236 },
+  feedHeader: { fontSize: 13, lineHeight: 18, fontWeight: '500', paddingHorizontal: 4, textAlign: 'right', writingDirection: TEXT_DIR },
+  feedEmpty: { flex: 1, minHeight: 180, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  feedRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10 },
+  feedIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  feedText: { flex: 1, gap: 4 },
+  feedTitle: { fontSize: 14, lineHeight: 19, fontWeight: '600', textAlign: 'right', writingDirection: TEXT_DIR },
+  feedSub: { fontSize: 12.5, lineHeight: 17, textAlign: 'right', writingDirection: TEXT_DIR },
+  feedBar: { height: 4, borderRadius: 2, overflow: 'hidden' },
+  feedBarFill: { width: '38%', height: '100%', borderRadius: 2 },
+  node: { position: 'absolute', left: 0, top: 0, width: NODE, alignItems: 'center' },
+  orbitLogo: { position: 'absolute', alignItems: 'center' },
+  nodeLogoTile: { width: 34, height: 34, borderRadius: 10, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  nodeLogo: { width: 26, height: 26 },
+  nodeCheck: { position: 'absolute', top: 2, right: 2, width: 18, height: 18, borderRadius: 9, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   nodeHit: { alignItems: 'center', width: 80, marginHorizontal: -11 },
   nodeDisc: { width: 58, height: 58, borderRadius: 29, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   nodeLabel: { fontSize: 12, lineHeight: 16, marginTop: 4, fontWeight: '500', writingDirection: TEXT_DIR },
-  mark: { position: 'absolute', width: 76, height: 76, borderRadius: 38, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  markImg: { width: 50, height: 50 },
 });

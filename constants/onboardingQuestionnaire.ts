@@ -67,7 +67,8 @@ export type OnboardingIntroData = {
   trading_platform_other?: string;
   /** Optional — may be empty string when skipped */
   portfolio_size: PortfolioSize | '';
-  referral_source?: ReferralSource | '';
+  /** one or more sources (older rows: a single string) */
+  referral_source?: ReferralSource[] | ReferralSource | '';
 };
 
 export const AGE_RANGE_OPTIONS: { label: string; value: AgeRange }[] = [
@@ -315,7 +316,7 @@ export function buildOnboardingIntroData(input: {
   tradingPlatform?: string[] | string | null;
   platformOther?: string | null;
   portfolioSize?: string | null;
-  referralSource?: string | null;
+  referralSource?: string[] | string | null;
 }): OnboardingIntroData {
   const styles = (input.tradingStyles ?? []).filter(Boolean) as TradingFocus[];
   const result: OnboardingIntroData = {
@@ -330,7 +331,8 @@ export function buildOnboardingIntroData(input: {
   if (input.goals?.length) result.goals = input.goals as Goal[];
   const other = input.platformOther?.trim();
   if (other && result.trading_platform.includes('other')) result.trading_platform_other = other.slice(0, 80);
-  if (input.referralSource) result.referral_source = input.referralSource as ReferralSource;
+  const refs = (Array.isArray(input.referralSource) ? input.referralSource : input.referralSource ? [input.referralSource] : []).filter(Boolean);
+  if (refs.length) result.referral_source = refs as ReferralSource[];
   if (input.birthDate) result.birth_date = input.birthDate;
 
   // מעדיף age מספרי על age_range

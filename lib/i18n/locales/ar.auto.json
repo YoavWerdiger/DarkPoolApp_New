@@ -5604,6 +5604,17 @@
     "dob_day": "اليوم",
     "dob_month": "الشهر",
     "dob_year": "السنة",
-    "style_options_desc": "خيارات الشراء والبيع"
+    "style_options_desc": "خيارات الشراء والبيع",
+    "feed_header": "موجزك",
+    "feed_empty": "اختر ما يهمك وسنبني لك موجزك",
+    "feed_learn_title": "الدرس 1 · قراءة الشموع اليابانية",
+    "feed_ideas_title": "NVDA · فكرة تداول",
+    "feed_ideas_sub": "دخول وهدف ووقف — مع شرح",
+    "feed_community_title": "مجموعة المتداولين",
+    "feed_community_sub": "«هل رأى أحد نتائج أبل؟»",
+    "feed_options_title": "SPY 600C · تدفق الخيارات",
+    "feed_options_sub": "صفقات غير اعتيادية لحظيًا",
+    "style_chart_empty": "اختر أسلوبًا لترى رسمه البياني",
+    "watch_header": "قائمة متابعتك"
   }
 }

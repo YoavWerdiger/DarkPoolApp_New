@@ -18,7 +18,7 @@ import { StopSlider } from '../../components/onboarding/StopSlider';
 import { PortfolioCurve } from '../../components/onboarding/PortfolioCurve';
 import { ExpandingTiles } from '../../components/onboarding/ExpandingTiles';
 import { ExperienceStairs } from '../../components/onboarding/ExperienceStairs';
-import { GoalTarget, MarketDonut, ReferralOrbit, StyleBubbles } from '../../components/onboarding/PlayfulPickers';
+import { GoalFeed, MarketWatch, ReferralOrbit, StyleChart } from '../../components/onboarding/PlayfulPickers';
 import { VerticalStopSlider } from '../../components/onboarding/VerticalStopSlider';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import type { OnboardingStepKey } from '../../constants/onboardingFlow';
@@ -169,15 +169,15 @@ const RegistrationIntroQuestionScreen = ({ navigation, config }: Props) => {
     >
       {displayMode === 'styleCards' || displayMode === 'marketCards' || displayMode === 'goalCards' || displayMode === 'sourceCards' ? (
         <>
-          {/* one small interaction per question (bubbles / portfolio donut / target / orbit) */}
+          {/* one small interaction per question (chart / watchlist / your feed / orbit) */}
           {displayMode === 'styleCards' ? (
-            <StyleBubbles options={config.options} selected={selected} onToggle={handleOptionPress} />
+            <StyleChart options={config.options} selected={selected} onToggle={handleOptionPress} />
           ) : displayMode === 'marketCards' ? (
-            <MarketDonut options={config.options} selected={selected} onToggle={handleOptionPress} />
+            <MarketWatch options={config.options} selected={selected} onToggle={handleOptionPress} />
           ) : displayMode === 'goalCards' ? (
-            <GoalTarget options={config.options} selected={selected} onToggle={handleOptionPress} />
+            <GoalFeed options={config.options} selected={selected} onToggle={handleOptionPress} />
           ) : (
-            <ReferralOrbit options={config.options} selected={selected[0] ?? ''} onPick={handleOptionPress} />
+            <ReferralOrbit options={config.options} selected={selected} onToggle={handleOptionPress} />
           )}
           <View style={{ flex: 1 }} />
         </>

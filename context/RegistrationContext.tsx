@@ -38,7 +38,7 @@ export type RegistrationData = {
   platformOther: string;
   /** אופציונלי */
   portfolioSize: string;
-  referralSource: string;
+  referralSource: string[];
 
   // סוג חשבון
   accountType: string;
@@ -83,7 +83,7 @@ const defaultData: RegistrationData = {
   tradingPlatform: [],
   platformOther: '',
   portfolioSize: '',
-  referralSource: '',
+  referralSource: [],
 
   accountType: 'free',
 

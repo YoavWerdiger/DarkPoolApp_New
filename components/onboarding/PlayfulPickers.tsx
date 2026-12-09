@@ -521,8 +521,8 @@ function logoEdge(ox: number, oy: number, lw: number, lh: number) {
     }
     return tOut >= tIn ? [tIn, tOut] : null;
   };
-  const mark = exitBox(-0.17 * lw, 0.165 * lw, -0.5 * lh, 0.08 * lh);
-  const band = exitBox(-0.5 * lw, 0.5 * lw, 0.09 * lh, 0.5 * lh);
+  const mark = exitBox(-0.2 * lw, 0.2 * lw, -0.52 * lh, 0.1 * lh);
+  const band = exitBox(-0.52 * lw, 0.52 * lw, 0.06 * lh, 0.54 * lh);
   let t = mark ? mark[1] : 0;
   if (band && band[0] <= t + 2) t = Math.max(t, band[1]);
   return t;
@@ -540,8 +540,8 @@ function OrbitLine({ selected, geo, rot, lw, lh }: { selected: boolean; geo: Orb
     // from the node's edge to the logo's edge
     const x1 = geo.cx + ox * (geo.R - NODE / 2 - 2);
     const y1 = geo.cy + oy * (geo.R - NODE / 2 - 2);
-    // ends just off the logo's own drawing (not its bounding box — that left the line in empty air)
-    const inner = logoEdge(ox, oy, lw, lh) + 5;
+    // ends a clear step off the logo's own drawing (not its bounding box — that left the line in empty air)
+    const inner = logoEdge(ox, oy, lw, lh) + 14;
     const x2 = geo.cx + ox * inner;
     const y2 = geo.cy + oy * inner;
     return {

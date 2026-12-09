@@ -9,6 +9,7 @@ import { StyleSheet, type ColorValue } from 'react-native';
 import { LiquidGlassView } from './liquidGlass';
 import { useDesignTokens } from './useDesignTokens';
 import { LIKE_PINK, PREMIUM_GOLD } from './designTokensStatic';
+import { SoftUI } from './softUiPalette';
 
 /** The theme by its canvas (works wherever design tokens do) */
 export function useIsDarkCanvas(): boolean {
@@ -27,6 +28,11 @@ export function useGlassGold(): string {
 /** Pink-tinted glass for a liked state (heart buttons) — the like colour, light enough that the pink heart still reads */
 export function useGlassPink(): string {
   return `${LIKE_PINK}${useIsDarkCanvas() ? '59' : '4D'}`;
+}
+
+/** Brand-green glass (selected / primary actions) — the same recipe as the green + buttons: 60% dark, 88% light */
+export function useGlassBrand(): string {
+  return `${SoftUI.brand}${useIsDarkCanvas() ? '99' : 'E0'}`;
 }
 
 /** The theme's neutral glass tint */

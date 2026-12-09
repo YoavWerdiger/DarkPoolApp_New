@@ -1,3 +1,4 @@
+import i18n from '../lib/i18n';
 /** Intake questionnaire options — DB values are English snake_case; labels are Hebrew UI. */
 
 export type AgeRange =
@@ -14,9 +15,10 @@ export type ExperienceLevel =
   | 'intermediate'
   | 'advanced';
 
-export type TradingFocus = 'day_trading' | 'swing' | 'long_term' | 'all_styles';
+export type TradingFocus = 'day_trading' | 'swing' | 'long_term' | 'options' | 'all_styles';
 
 export type TradingPlatform =
+  | 'no_account'
   | 'bank'
   | 'interactive_brokers'
   | 'tradestation'
@@ -26,25 +28,46 @@ export type TradingPlatform =
   | 'altshuler'
   | 'meitav'
   | 'ibi'
+  | 'schwab'
+  | 'webull'
+  | 'etoro'
   | 'other';
 
 export type PortfolioSize =
+  | 'not_started'
   | 'under_10k'
   | '10k_50k'
   | '50k_100k'
+  | '100k_500k'
+  | 'over_500k'
+  /** legacy (before the 100K–500K / 500K+ split) */
   | 'over_100k';
 
+export type Market = 'us_stocks' | 'options' | 'tase' | 'crypto';
+export type Goal = 'learn' | 'ideas' | 'community' | 'options';
+export type ReferralSource = 'instagram' | 'tiktok' | 'youtube' | 'friend' | 'conference' | 'colmex' | 'other';
+
 export type OnboardingIntroData = {
-  /** גיל מספרי - החדש והמועדף */
+  /** גיל מספרי (נגזר מתאריך הלידה) */
   age?: number | null;
+  /** YYYY-MM-DD — מאפשר ברכת יום הולדת */
+  birth_date?: string;
   /** @deprecated - טווח גיל מרשימה, נשאר לתמיכה לאחור */
   age_range?: AgeRange | '';
   experience_level: ExperienceLevel | '';
+  /** legacy single value — the first of trading_styles */
   trading_focus: TradingFocus | '';
+  /** Multi-select trading styles */
+  trading_styles?: TradingFocus[];
+  markets?: Market[];
+  goals?: Goal[];
   /** Multi-select — legacy rows may still hold a single string */
   trading_platform: TradingPlatform[];
+  /** free text when «Other» is picked */
+  trading_platform_other?: string;
   /** Optional — may be empty string when skipped */
   portfolio_size: PortfolioSize | '';
+  referral_source?: ReferralSource | '';
 };
 
 export const AGE_RANGE_OPTIONS: { label: string; value: AgeRange }[] = [
@@ -57,41 +80,78 @@ export const AGE_RANGE_OPTIONS: { label: string; value: AgeRange }[] = [
 ];
 
 export const EXPERIENCE_LEVEL_OPTIONS: { label: string; value: ExperienceLevel }[] = [
-  { label: 'עושה צעדים ראשונים', value: 'first_steps' },
-  { label: 'סוחר מתחיל', value: 'beginner' },
-  { label: 'סוחר בינוני', value: 'intermediate' },
-  { label: 'סוחר מתקדם', value: 'advanced' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.exp_first_steps'), value: 'first_steps' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.exp_beginner'), value: 'beginner' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.exp_intermediate'), value: 'intermediate' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.exp_advanced'), value: 'advanced' },
 ];
 
+/** Multi-select trading styles (cards) — «all styles» is gone: pick several instead */
 export const TRADING_FOCUS_OPTIONS: { label: string; value: TradingFocus }[] = [
-  { label: 'מסחר יומי', value: 'day_trading' },
-  { label: 'מסחר סווינג', value: 'swing' },
-  { label: 'השקעה לטווח ארוך', value: 'long_term' },
-  { label: 'פעיל בשוק בכל המובנים', value: 'all_styles' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.style_day_trading'), value: 'day_trading' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.style_swing'), value: 'swing' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.style_long_term'), value: 'long_term' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.style_options'), value: 'options' },
 ];
 
+/** «No account yet» first — the warmest lead for Colmex Pro */
 export const TRADING_PLATFORM_OPTIONS: { label: string; value: TradingPlatform }[] = [
-  { label: 'קולמקס פרו', value: 'colmex' },
-  { label: 'אינטראקטיב ברוקרס', value: 'interactive_brokers' },
-  { label: 'בלינק', value: 'blink' },
-  { label: 'אקסלנס', value: 'excellence' },
-  { label: 'אי בי איי', value: 'ibi' },
-  { label: 'מיטב', value: 'meitav' },
-  { label: 'אלטשולר שחם', value: 'altshuler' },
-  { label: 'דרך הבנק', value: 'bank' },
-  { label: 'אחר', value: 'other' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_no_account'), value: 'no_account' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_colmex'), value: 'colmex' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_interactive_brokers'), value: 'interactive_brokers' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_schwab'), value: 'schwab' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_webull'), value: 'webull' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_etoro'), value: 'etoro' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_blink'), value: 'blink' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_excellence'), value: 'excellence' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_ibi'), value: 'ibi' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_meitav'), value: 'meitav' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_altshuler'), value: 'altshuler' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_bank'), value: 'bank' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_other'), value: 'other' },
 ];
 
 /** תוויות לערכים ישנים שכבר לא מוצגים בשאלה (משתמשים קיימים) */
 const LEGACY_TRADING_PLATFORM_LABELS: { label: string; value: TradingPlatform }[] = [
-  { label: 'טריידסטיישן', value: 'tradestation' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.pf_tradestation'), value: 'tradestation' },
 ];
 
 export const PORTFOLIO_SIZE_OPTIONS: { label: string; value: PortfolioSize }[] = [
-  { label: 'עד $10K', value: 'under_10k' },
-  { label: 'בין $10K ל-$50K', value: '10k_50k' },
-  { label: 'בין $50K ל-$100K', value: '50k_100k' },
-  { label: 'מעל $100K', value: 'over_100k' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ps_not_started'), value: 'not_started' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ps_under_10k'), value: 'under_10k' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ps_10k_50k'), value: '10k_50k' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ps_50k_100k'), value: '50k_100k' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ps_100k_500k'), value: '100k_500k' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ps_over_500k'), value: 'over_500k' },
+];
+
+const LEGACY_LABELS: { label: string; value: string }[] = [
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ps_over_100k'), value: 'over_100k' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.style_all_styles'), value: 'all_styles' },
+];
+
+export const MARKET_OPTIONS: { label: string; value: Market }[] = [
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_us_stocks'), value: 'us_stocks' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_options'), value: 'options' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_tase'), value: 'tase' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_crypto'), value: 'crypto' },
+];
+
+export const GOAL_OPTIONS: { label: string; value: Goal }[] = [
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_learn'), value: 'learn' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_ideas'), value: 'ideas' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_community'), value: 'community' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.goal_options'), value: 'options' },
+];
+
+export const REFERRAL_OPTIONS: { label: string; value: ReferralSource }[] = [
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ref_instagram'), value: 'instagram' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ref_tiktok'), value: 'tiktok' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ref_youtube'), value: 'youtube' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ref_friend'), value: 'friend' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ref_conference'), value: 'conference' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ref_colmex'), value: 'colmex' },
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.ref_other'), value: 'other' },
 ];
 
 function labelFor<T extends string>(
@@ -111,7 +171,7 @@ export function getExperienceLevelLabel(value?: string | null) {
 }
 
 export function getTradingFocusLabel(value?: string | null) {
-  return labelFor(TRADING_FOCUS_OPTIONS, value);
+  return labelFor([...TRADING_FOCUS_OPTIONS, ...LEGACY_LABELS] as { label: string; value: string }[], value);
 }
 
 export function getTradingPlatformLabel(value?: string | null) {
@@ -144,7 +204,13 @@ export function getTradingPlatformLabels(value: unknown): string | null {
 }
 
 export function getPortfolioSizeLabel(value?: string | null) {
-  return labelFor(PORTFOLIO_SIZE_OPTIONS, value);
+  return labelFor([...PORTFOLIO_SIZE_OPTIONS, ...LEGACY_LABELS] as { label: string; value: string }[], value);
+}
+
+function listLabels(options: { label: string; value: string }[], value: unknown): string | null {
+  const vals = Array.isArray(value) ? value : typeof value === 'string' && value ? [value] : [];
+  const labels = vals.map((v) => labelFor(options, String(v))).filter((l): l is string => !!l);
+  return labels.length ? labels.join(', ') : null;
 }
 
 /** Field labels (Hebrew) for admin / profile display of intro_data keys. */
@@ -154,7 +220,13 @@ export const INTRO_DATA_FIELD_LABELS: Partial<Record<keyof OnboardingIntroData, 
   experience_level: 'רמת ניסיון',
   trading_focus: 'סגנון מסחר',
   trading_platform: 'פלטפורמת מסחר',
+  trading_platform_other: 'פלטפורמה אחרת',
   portfolio_size: 'גודל תיק',
+  birth_date: 'תאריך לידה',
+  trading_styles: 'סגנונות מסחר',
+  markets: 'שווקים',
+  goals: 'מטרות',
+  referral_source: 'איך שמע עלינו',
 };
 
 export type IntroDataDisplayRow = {
@@ -200,9 +272,15 @@ export function formatIntroDataRows(
     getLabel: (v: unknown) => string | null;
   }[] = [
     { key: 'experience_level', getLabel: (v) => getExperienceLevelLabel(String(v)) },
+    { key: 'birth_date', getLabel: (v) => (v ? String(v) : null) },
+    { key: 'trading_styles', getLabel: (v) => listLabels(TRADING_FOCUS_OPTIONS, v) },
     { key: 'trading_focus', getLabel: (v) => getTradingFocusLabel(String(v)) },
+    { key: 'markets', getLabel: (v) => listLabels(MARKET_OPTIONS, v) },
+    { key: 'goals', getLabel: (v) => listLabels(GOAL_OPTIONS, v) },
     { key: 'trading_platform', getLabel: getTradingPlatformLabels },
+    { key: 'trading_platform_other', getLabel: (v) => (v ? String(v) : null) },
     { key: 'portfolio_size', getLabel: (v) => getPortfolioSizeLabel(String(v)) },
+    { key: 'referral_source', getLabel: (v) => listLabels(REFERRAL_OPTIONS, v) },
   ];
 
   for (const { key, getLabel } of resolvers) {
@@ -227,18 +305,33 @@ export function hasIntroDataAnswers(raw: unknown): boolean {
 
 export function buildOnboardingIntroData(input: {
   age?: number | null;
+  birthDate?: string | null;
   ageRange?: string | null;
   experienceLevel?: string | null;
   tradingFocus?: string | null;
+  tradingStyles?: string[] | null;
+  markets?: string[] | null;
+  goals?: string[] | null;
   tradingPlatform?: string[] | string | null;
+  platformOther?: string | null;
   portfolioSize?: string | null;
+  referralSource?: string | null;
 }): OnboardingIntroData {
+  const styles = (input.tradingStyles ?? []).filter(Boolean) as TradingFocus[];
   const result: OnboardingIntroData = {
     experience_level: (input.experienceLevel || '') as OnboardingIntroData['experience_level'],
-    trading_focus: (input.tradingFocus || '') as OnboardingIntroData['trading_focus'],
+    // legacy readers keep a single style — the first picked
+    trading_focus: (styles[0] || input.tradingFocus || '') as OnboardingIntroData['trading_focus'],
     trading_platform: toTradingPlatformArray(input.tradingPlatform),
     portfolio_size: (input.portfolioSize || '') as OnboardingIntroData['portfolio_size'],
   };
+  if (styles.length) result.trading_styles = styles;
+  if (input.markets?.length) result.markets = input.markets as Market[];
+  if (input.goals?.length) result.goals = input.goals as Goal[];
+  const other = input.platformOther?.trim();
+  if (other && result.trading_platform.includes('other')) result.trading_platform_other = other.slice(0, 80);
+  if (input.referralSource) result.referral_source = input.referralSource as ReferralSource;
+  if (input.birthDate) result.birth_date = input.birthDate;
 
   // מעדיף age מספרי על age_range
   if (typeof input.age === 'number' && input.age > 0) {

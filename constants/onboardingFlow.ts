@@ -26,8 +26,11 @@ const STEP_ORDER = [
   'age',
   'experience',
   'tradingFocus',
+  'markets',
+  'goals',
   'platform',
   'portfolio',
+  'referral',
   'track',
   'summary',
 ] as const;
@@ -43,8 +46,11 @@ export type OnboardingStepKey =
   | 'age'
   | 'experience'
   | 'tradingFocus'
+  | 'markets'
+  | 'goals'
   | 'platform'
   | 'portfolio'
+  | 'referral'
   | 'track'
   | 'summary';
 

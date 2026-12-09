@@ -1,6 +1,7 @@
 import i18n from '../../lib/i18n';
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
+import { TEXT_DIR } from '../../lib/i18n/language';
 import {
   useRegistration,
   type RegistrationData,
@@ -30,8 +31,12 @@ type IntroField =
   | 'ageRange'
   | 'experienceLevel'
   | 'tradingFocus'
+  | 'tradingStyles'
+  | 'markets'
+  | 'goals'
   | 'tradingPlatform'
-  | 'portfolioSize';
+  | 'portfolioSize'
+  | 'referralSource';
 
 export type IntroQuestionConfig = {
   field: IntroField;
@@ -56,6 +61,8 @@ export type IntroQuestionConfig = {
   displayMode?: 'list' | 'swipe' | 'curve' | 'sliderLevel' | 'sliderIcon' | 'sliderMoney' | 'sliderGauge' | 'sliderRank' | 'stairs' | 'sliderVertical' | 'tiles';
   /** Multi-select question — the answer is stored as an array of values */
   multiple?: boolean;
+  /** Picking this option opens a free-text field (e.g. «Other» platform) */
+  otherText?: { value: string; field: 'platformOther'; placeholder: string };
 };
 
 /** Registration state holds either a single value or an array, depending on the question. */
@@ -81,6 +88,8 @@ const RegistrationIntroQuestionScreen = ({ navigation, config }: Props) => {
   const tokens = useDesignTokens();
   const isMulti = !!config.multiple;
   const [selected, setSelected] = useState<string[]>(() => toValueArray(data[config.field]));
+  const [otherText, setOtherText] = useState<string>(() => (config.otherText ? String(data[config.otherText.field] ?? '') : ''));
+  const showOther = !!config.otherText && selected.includes(config.otherText.value);
 
   const canContinue = config.optional ? true : selected.length > 0;
   const displayMode = config.displayMode || 'list';
@@ -90,6 +99,7 @@ const RegistrationIntroQuestionScreen = ({ navigation, config }: Props) => {
     setData({
       ...data,
       [config.field]: isMulti ? selected : selected[0] ?? '',
+      ...(config.otherText ? { [config.otherText.field]: showOther ? otherText.trim() : '' } : null),
       accountType: data.accountType || 'free',
     } as RegistrationData);
     navigation.navigate(config.nextRoute);
@@ -238,6 +248,28 @@ const RegistrationIntroQuestionScreen = ({ navigation, config }: Props) => {
               />
             ))}
           </OnboardingChoiceGroup>
+          {showOther ? (
+            <TextInput
+              value={otherText}
+              onChangeText={setOtherText}
+              placeholder={config.otherText!.placeholder}
+              placeholderTextColor={tokens.colors.text.secondary}
+              maxLength={80}
+              autoFocus
+              returnKeyType="done"
+              style={{
+                marginTop: APP_LAYOUT.componentGap,
+                minHeight: 52,
+                borderRadius: 16,
+                paddingHorizontal: 16,
+                fontSize: 16,
+                color: tokens.colors.text.primary,
+                backgroundColor: tokens.colors.background.cardSolid,
+                textAlign: 'right',
+                writingDirection: TEXT_DIR,
+              }}
+            />
+          ) : null}
           <View style={{ flex: 1 }} />
         </>
       )}

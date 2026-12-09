@@ -15,6 +15,8 @@ import { APP_LAYOUT, UI_CARD_RADIUS } from '../ui/appLayout';
 import { APP_TYPE, appPhysicalRightText } from '../ui/appType';
 
 import { greyAlpha } from '../ui/designTokensStatic';
+import { GlassBackdrop, HAS_LIQUID_GLASS, glassBg, useGlassBrand } from '../ui/GlassBackdrop';
+import { SoftUI } from '../ui/softUiPalette';
 const ROW_MIN_HEIGHT = 68;
 const ICON_TILE = 44;
 /** כניסה מדורגת — כל כרטיס 60ms אחרי הקודם */
@@ -80,9 +82,11 @@ const OnboardingChoiceRow: React.FC<OnboardingChoiceRowProps> = ({
     onPress();
   };
 
-  const labelColor = selected ? tokens.colors.text.inverse : tokens.colors.text.primary;
-  const subColor = selected ? tokens.colors.text.inverse : tokens.colors.text.secondary;
-  const glyphColor = selected ? tokens.colors.text.inverse : tokens.colors.text.primary;
+  // selected = brand-green glass with white content (the app's one selection colour); otherwise the neutral glass
+  const labelColor = selected ? '#FFFFFF' : tokens.colors.text.primary;
+  const subColor = selected ? 'rgba(255,255,255,0.85)' : tokens.colors.text.secondary;
+  const glyphColor = selected ? '#FFFFFF' : tokens.colors.text.primary;
+  const greenGlass = useGlassBrand();
   const hasLeading = !!icon || !!logo || level != null;
 
   return (
@@ -102,19 +106,22 @@ const OnboardingChoiceRow: React.FC<OnboardingChoiceRowProps> = ({
         <Animated.View
           style={[
             styles.card,
-            { backgroundColor: tokens.colors.background.cardSolid },
+            { backgroundColor: glassBg(tokens.colors.background.cardSolid), overflow: 'hidden' },
             cardAnim,
           ]}
         >
+          <GlassBackdrop radius={UI_CARD_RADIUS} />
           {/* מילוי «נבחר» — דוהה פנימה מעל הכרטיס */}
           <Animated.View
             pointerEvents="none"
             style={[
               StyleSheet.absoluteFill,
-              { backgroundColor: tokens.colors.text.primary, borderRadius: UI_CARD_RADIUS },
+              { backgroundColor: HAS_LIQUID_GLASS ? 'transparent' : SoftUI.brand, borderRadius: UI_CARD_RADIUS, overflow: 'hidden' },
               selectedOverlay,
             ]}
-          />
+          >
+            <GlassBackdrop radius={UI_CARD_RADIUS} tint={greenGlass} />
+          </Animated.View>
 
           {hasLeading ? (
             <View
@@ -160,17 +167,17 @@ const OnboardingChoiceRow: React.FC<OnboardingChoiceRowProps> = ({
                 styles.check,
                 {
                   borderRadius: 7,
-                  borderColor: selected ? tokens.colors.text.inverse : tokens.colors.text.tertiary,
-                  backgroundColor: selected ? tokens.colors.text.inverse : 'transparent',
+                  borderColor: selected ? '#FFFFFF' : tokens.colors.text.tertiary,
+                  backgroundColor: selected ? '#FFFFFF' : 'transparent',
                 },
               ]}
             >
               {selected ? (
-                <Ionicons name="checkmark" size={15} color={tokens.colors.text.primary} />
+                <Ionicons name="checkmark" size={15} color={SoftUI.brand} />
               ) : null}
             </View>
           ) : selected ? (
-            <Ionicons name="checkmark-circle" size={24} color={tokens.colors.text.inverse} />
+            <Ionicons name="checkmark-circle" size={24} color="#FFFFFF" />
           ) : null}
         </Animated.View>
       </Pressable>

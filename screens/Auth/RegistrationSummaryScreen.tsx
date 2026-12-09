@@ -131,11 +131,17 @@ const RegistrationSummaryScreen = ({ navigation }: { navigation: any }) => {
     try {
       const introData = buildOnboardingIntroData({
         age: data.age,
+        birthDate: data.birthDate,
         ageRange: data.ageRange,
         experienceLevel: data.experienceLevel,
         tradingFocus: data.tradingFocus,
+        tradingStyles: data.tradingStyles,
+        markets: data.markets,
+        goals: data.goals,
         tradingPlatform: data.tradingPlatform,
+        platformOther: data.platformOther,
         portfolioSize: data.portfolioSize,
+        referralSource: data.referralSource,
       });
 
       const planId = data.accountType || 'free';

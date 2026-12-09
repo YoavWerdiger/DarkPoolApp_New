@@ -5,8 +5,19 @@ import { Text, View, StyleSheet } from 'react-native';
 import { WheelPicker } from '../../components/onboarding/WheelPicker';
 import { appCaptionStyle } from '../../components/ui/appType';
 
-const AGES = Array.from({ length: 100 - 16 + 1 }, (_, i) => 16 + i);
-const DEFAULT_AGE = 28;
+const THIS_YEAR = new Date().getFullYear();
+const YEARS = Array.from({ length: 100 }, (_, i) => THIS_YEAR - 99 + i);
+const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
+const MIN_AGE = 18;
+const daysIn = (y: number, m: number) => new Date(y, m, 0).getDate();
+/** Full years between the birth date and today */
+function ageOn(y: number, m: number, d: number): number {
+  const now = new Date();
+  let age = now.getFullYear() - y;
+  if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age -= 1;
+  return age;
+}
+const Q = (k: string) => i18n.t(`auto.constants__onboardingQuestionnaire.${k}`);
 import { useRegistration } from '../../context/RegistrationContext';
 import CashAppScreen from '../../components/ui/CashAppScreen';
 import CashAppButton from '../../components/ui/CashAppButton';
@@ -30,9 +41,17 @@ const RegistrationAgeInputScreen = ({ navigation }: Props) => {
   const { data, setData } = useRegistration();
   const exitRegistration = useRegistrationExitOptional();
   const tokens = useDesignTokens();
-  const existingAge = data.age ? String(data.age) : String(DEFAULT_AGE);
-  const [value, setValue] = useState(existingAge);
+  // Birth date — three wheels. Nothing counts as chosen until the user moves one (no preset age slips through).
+  const saved = data.birthDate ? data.birthDate.split('-').map((n) => parseInt(n, 10)) : null;
+  const [year, setYear] = useState(saved?.[0] ?? THIS_YEAR - 25);
+  const [month, setMonth] = useState(saved?.[1] ?? 1);
+  const [day, setDay] = useState(saved?.[2] ?? 1);
+  const [touched, setTouched] = useState(!!saved);
   const [error, setError] = useState('');
+  const dayCount = daysIn(year, month);
+  const safeDay = Math.min(day, dayCount);
+  const age = ageOn(year, month, safeDay);
+  const underAge = touched && age < MIN_AGE;
   const isGoogleFlow = data.isGoogleSignUp || !!data.googleUserId;
   const [stackCanGoBack, setStackCanGoBack] = useState(() => navigation.canGoBack());
 
@@ -48,29 +67,26 @@ const RegistrationAgeInputScreen = ({ navigation }: Props) => {
     return navigation.addListener('state', syncBackState);
   }, [navigation]);
 
-  const validateAge = (text: string): boolean => {
-    if (!text.trim()) {
-      setError(i18n.t('auto.screens__Auth__RegistrationAgeInputScreen.s1'));
-      return false;
-    }
-    const num = parseInt(text, 10);
-    if (isNaN(num) || num < 16 || num > 100) {
-      setError(i18n.t('auto.screens__Auth__RegistrationAgeInputScreen.s2'));
-      return false;
-    }
-    setError('');
-    return true;
-  };
-
   const handleNext = () => {
-    if (!validateAge(value)) return;
-    const age = parseInt(value, 10);
+    if (!touched) return;
+    if (age < MIN_AGE) {
+      setError(Q('dob_under18'));
+      return;
+    }
+    const pad = (n: number) => String(n).padStart(2, '0');
     setData({
       ...data,
       age,
+      birthDate: `${year}-${pad(month)}-${pad(safeDay)}`,
       accountType: data.accountType || 'free',
     });
     navigation.navigate('RegistrationExperience');
+  };
+
+  const pick = (set: (v: number) => void) => (v: number) => {
+    set(v);
+    setTouched(true);
+    if (error) setError('');
   };
 
   const handleBack = () => {
@@ -81,21 +97,13 @@ const RegistrationAgeInputScreen = ({ navigation }: Props) => {
     });
   };
 
-  const handleChangeText = (text: string) => {
-    const filtered = text.replace(/[^0-9]/g, '');
-    setValue(filtered);
-    if (error && filtered) {
-      setError('');
-    }
-  };
-
-  const canContinue = !!value.trim();
+  const canContinue = touched && !underAge;
   const showBack = stackCanGoBack || !isGoogleFlow || !!exitRegistration;
 
   return (
     <CashAppScreen
-      title={i18n.t('auto.screens__Auth__RegistrationAgeInputScreen.s3')}
-      subtitle={i18n.t('auto.screens__Auth__RegistrationAgeInputScreen.s4')}
+      title={Q('dob_title')}
+      subtitle={Q('dob_sub')}
       currentStep={ONBOARDING_STEPS.age}
       totalSteps={ONBOARDING_TOTAL_STEPS}
       progressVariant="dots"
@@ -103,9 +111,9 @@ const RegistrationAgeInputScreen = ({ navigation }: Props) => {
       onBack={handleBack}
       footer={
         <View>
-          {error ? (
+          {underAge || error ? (
             <Text style={[appCaptionStyle, styles.errorText, { color: tokens.colors.danger.main }]}>
-              {error}
+              {underAge ? Q('dob_under18') : error}
             </Text>
           ) : null}
           <CashAppButton
@@ -118,12 +126,20 @@ const RegistrationAgeInputScreen = ({ navigation }: Props) => {
         </View>
       }
     >
-      <View style={styles.container}>
-        <WheelPicker
-          values={AGES}
-          value={parseInt(value, 10) || DEFAULT_AGE}
-          onChange={(v) => handleChangeText(String(v))}
-        />
+      {/* day · month · year — laid out physically so the order reads the same in every language */}
+      <View style={styles.wheels}>
+        <View style={styles.wheel}>
+          <Text style={[styles.wheelLabel, { color: tokens.colors.text.secondary }]}>{Q('dob_day')}</Text>
+          <WheelPicker key={`d${dayCount}`} values={Array.from({ length: dayCount }, (_, i) => i + 1)} value={safeDay} onChange={pick(setDay)} />
+        </View>
+        <View style={styles.wheel}>
+          <Text style={[styles.wheelLabel, { color: tokens.colors.text.secondary }]}>{Q('dob_month')}</Text>
+          <WheelPicker values={MONTHS} value={month} onChange={pick(setMonth)} />
+        </View>
+        <View style={[styles.wheel, styles.wheelYear]}>
+          <Text style={[styles.wheelLabel, { color: tokens.colors.text.secondary }]}>{Q('dob_year')}</Text>
+          <WheelPicker values={YEARS} value={year} onChange={pick(setYear)} />
+        </View>
       </View>
       <View style={{ flex: 1 }} />
     </CashAppScreen>
@@ -131,11 +147,15 @@ const RegistrationAgeInputScreen = ({ navigation }: Props) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    alignItems: 'stretch',
-    justifyContent: 'center',
+  wheels: {
+    direction: 'ltr',
+    flexDirection: 'row',
+    gap: 8,
     paddingTop: 12,
   },
+  wheel: { flex: 1, alignItems: 'stretch' },
+  wheelYear: { flex: 1.4 },
+  wheelLabel: { textAlign: 'center', fontSize: 13, fontWeight: '600', marginBottom: 6 },
   errorText: {
     textAlign: 'center',
     marginBottom: 12,

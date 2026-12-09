@@ -10,7 +10,12 @@ import {
   TRADING_FOCUS_OPTIONS,
   TRADING_PLATFORM_OPTIONS,
   PORTFOLIO_SIZE_OPTIONS,
+  MARKET_OPTIONS,
+  GOAL_OPTIONS,
+  REFERRAL_OPTIONS,
 } from '../../constants/onboardingQuestionnaire';
+
+const Q = (k: string) => i18n.t(`auto.constants__onboardingQuestionnaire.${k}`);
 
 type IconName = React.ComponentProps<typeof import('@expo/vector-icons').Ionicons>['name'];
 
@@ -36,10 +41,14 @@ const PLATFORM_LOGOS: Record<string, string | number | undefined> = {
   altshuler: brandLogo('as-invest.co.il'),
   meitav: brandLogo('meitav.co.il'),
   ibi: brandLogo('ibi.co.il'),
+  schwab: brandLogo('schwab.com'),
+  webull: brandLogo('webull.com'),
+  etoro: brandLogo('etoro.com'),
 };
 
 /** אפשרויות בלי לוגו מותג */
 const PLATFORM_ICONS: Record<string, IconName> = {
+  no_account: 'add-circle-outline',
   bank: 'business-outline',
   other: 'ellipsis-horizontal',
 };
@@ -49,7 +58,7 @@ const FOCUS_HORIZON: Record<string, string> = {
   day_trading: i18n.t('auto.screens__Auth__registrationIntroSteps.s1'),
   swing: i18n.t('auto.screens__Auth__registrationIntroSteps.s2'),
   long_term: i18n.t('auto.screens__Auth__registrationIntroSteps.s3'),
-  all_styles: i18n.t('auto.screens__Auth__registrationIntroSteps.s4'),
+  options: '',
 };
 
 /** רמת ניסיון — מד 1–4 + הסבר קצר */
@@ -76,21 +85,73 @@ const experienceConfig: IntroQuestionConfig = {
   optional: true,
 };
 
+// Multi-select cards (a slider read «active in every way» as a point on a time axis)
 const focusConfig: IntroQuestionConfig = {
-  field: 'tradingFocus',
+  field: 'tradingStyles',
   stepKey: 'tradingFocus',
-  title: i18n.t('auto.screens__Auth__registrationIntroSteps.s15'),
-  subtitle: i18n.t('auto.screens__Auth__registrationIntroSteps.s16'),
+  title: Q('q_style_title'),
+  subtitle: Q('q_multi_sub'),
   options: withIcons(TRADING_FOCUS_OPTIONS, {
     day_trading: 'flash-outline',
     swing: 'pulse-outline',
     long_term: 'trending-up-outline',
-    all_styles: 'infinite-outline',
-  }).map((o) => ({ ...o, description: FOCUS_HORIZON[o.value] })),
-  nextRoute: 'RegistrationPlatform',
-  displayMode: 'sliderGauge',
+    options: 'git-branch-outline',
+  }).map((o) => ({ ...o, description: FOCUS_HORIZON[o.value] || undefined })),
+  nextRoute: 'RegistrationMarkets',
+  multiple: true,
   // Apple 5.1.1: לא חובה למסור מידע שלא נדרש לתפקוד האפליקציה — «דלג»
   optional: true,
+};
+
+const marketsConfig: IntroQuestionConfig = {
+  field: 'markets',
+  stepKey: 'markets',
+  title: Q('q_markets_title'),
+  subtitle: Q('q_multi_sub'),
+  options: withIcons(MARKET_OPTIONS, {
+    us_stocks: 'stats-chart-outline',
+    options: 'git-branch-outline',
+    tase: 'business-outline',
+    crypto: 'logo-bitcoin',
+  }),
+  nextRoute: 'RegistrationGoals',
+  multiple: true,
+  optional: true,
+};
+
+const goalsConfig: IntroQuestionConfig = {
+  field: 'goals',
+  stepKey: 'goals',
+  title: Q('q_goals_title'),
+  subtitle: Q('q_multi_sub'),
+  options: withIcons(GOAL_OPTIONS, {
+    learn: 'school-outline',
+    ideas: 'bulb-outline',
+    community: 'people-outline',
+    options: 'git-branch-outline',
+  }),
+  nextRoute: 'RegistrationPlatform',
+  multiple: true,
+  optional: true,
+};
+
+const referralConfig: IntroQuestionConfig = {
+  field: 'referralSource',
+  stepKey: 'referral',
+  title: Q('q_referral_title'),
+  subtitle: Q('q_referral_sub'),
+  options: withIcons(REFERRAL_OPTIONS, {
+    instagram: 'logo-instagram',
+    tiktok: 'logo-tiktok',
+    youtube: 'logo-youtube',
+    friend: 'person-outline',
+    conference: 'mic-outline',
+    colmex: 'briefcase-outline',
+    other: 'ellipsis-horizontal',
+  }),
+  nextRoute: 'RegistrationTrack',
+  optional: true,
+  allowDeselect: true,
 };
 
 const platformConfig: IntroQuestionConfig = {
@@ -106,6 +167,8 @@ const platformConfig: IntroQuestionConfig = {
   })),
   nextRoute: 'RegistrationPortfolio',
   multiple: true,
+  // «Other» opens a text field — which platform
+  otherText: { value: 'other', field: 'platformOther', placeholder: Q('other_placeholder') },
   // Apple 5.1.1: לא חובה למסור מידע שלא נדרש לתפקוד האפליקציה — «דלג»
   optional: true,
 };
@@ -116,7 +179,7 @@ const portfolioConfig: IntroQuestionConfig = {
   title: i18n.t('auto.screens__Auth__registrationIntroSteps.s19'),
   subtitle: i18n.t('auto.screens__Auth__registrationIntroSteps.s20'),
   options: PORTFOLIO_SIZE_OPTIONS.map((o, i) => ({ ...o, level: i + 1 })),
-  nextRoute: 'RegistrationTrack',
+  nextRoute: 'RegistrationReferral',
   // An equity curve you scrub, not another slider
   displayMode: 'curve',
   optional: true,
@@ -141,4 +204,16 @@ export const RegistrationPlatformScreen = ({ navigation }: { navigation: any }) 
 
 export const RegistrationPortfolioScreen = ({ navigation }: { navigation: any }) => (
   <RegistrationIntroQuestionScreen navigation={navigation} config={portfolioConfig} />
+);
+
+export const RegistrationMarketsScreen = ({ navigation }: { navigation: any }) => (
+  <RegistrationIntroQuestionScreen navigation={navigation} config={marketsConfig} />
+);
+
+export const RegistrationGoalsScreen = ({ navigation }: { navigation: any }) => (
+  <RegistrationIntroQuestionScreen navigation={navigation} config={goalsConfig} />
+);
+
+export const RegistrationReferralScreen = ({ navigation }: { navigation: any }) => (
+  <RegistrationIntroQuestionScreen navigation={navigation} config={referralConfig} />
 );

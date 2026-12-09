@@ -16,6 +16,9 @@ import {
   RegistrationTradingFocusScreen,
   RegistrationPlatformScreen,
   RegistrationPortfolioScreen,
+  RegistrationMarketsScreen,
+  RegistrationGoalsScreen,
+  RegistrationReferralScreen,
 } from '../screens/Auth/registrationIntroSteps';
 import RegistrationTrackScreen from '../screens/Auth/RegistrationTrackScreen';
 import RegistrationSummaryScreen from '../screens/Auth/RegistrationSummaryScreen';
@@ -138,8 +141,11 @@ const OnboardingNavigator = () => {
         <Stack.Screen name="RegistrationAge" component={RegistrationAgeScreen} />
         <Stack.Screen name="RegistrationExperience" component={RegistrationExperienceScreen} />
         <Stack.Screen name="RegistrationTradingFocus" component={RegistrationTradingFocusScreen} />
+        <Stack.Screen name="RegistrationMarkets" component={RegistrationMarketsScreen} />
+        <Stack.Screen name="RegistrationGoals" component={RegistrationGoalsScreen} />
         <Stack.Screen name="RegistrationPlatform" component={RegistrationPlatformScreen} />
         <Stack.Screen name="RegistrationPortfolio" component={RegistrationPortfolioScreen} />
+        <Stack.Screen name="RegistrationReferral" component={RegistrationReferralScreen} />
         <Stack.Screen name="RegistrationTrack" component={RegistrationTrackScreen} />
         <Stack.Screen name="CreditCardCheckout" component={CreditCardCheckoutScreen as any} />
         <Stack.Screen name="RegistrationSummary" component={RegistrationSummaryScreen} />

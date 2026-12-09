@@ -23,12 +23,22 @@ export type RegistrationData = {
   age: number | null;
   /** @deprecated - נשאר לתמיכה לאחור, החדש הוא age */
   ageRange: string;
+  /** YYYY-MM-DD */
+  birthDate: string | null;
   experienceLevel: string;
+  /** @deprecated single style — the new field is tradingStyles */
   tradingFocus: string;
   /** בחירה מרובה */
+  tradingStyles: string[];
+  markets: string[];
+  goals: string[];
+  /** בחירה מרובה */
   tradingPlatform: string[];
+  /** free text for «Other» */
+  platformOther: string;
   /** אופציונלי */
   portfolioSize: string;
+  referralSource: string;
 
   // סוג חשבון
   accountType: string;
@@ -64,10 +74,16 @@ const defaultData: RegistrationData = {
 
   age: null,
   ageRange: '',
+  birthDate: null,
   experienceLevel: '',
   tradingFocus: '',
+  tradingStyles: [],
+  markets: [],
+  goals: [],
   tradingPlatform: [],
+  platformOther: '',
   portfolioSize: '',
+  referralSource: '',
 
   accountType: 'free',
 

@@ -274,10 +274,11 @@ export function GoalPath({ options, selected, onToggle }: MultiProps) {
   const STEP = options.length > 4 ? 74 : 96;
   const TOP = 34;
   const n = options.length;
-  const H = TOP + STEP * n + 44;
+  const H = TOP + STEP * n + 64;
   const pts = options.map((_, i) => ({ x: (IS_RTL_UI ? 1 - PATH_X[i % PATH_X.length] : PATH_X[i % PATH_X.length]) * w, y: TOP + STEP * i + STEP / 2 }));
   const start = { x: w / 2, y: 8 };
-  const end = { x: w / 2, y: H - 14 };
+  // the path runs into the top of the finish badge
+  const end = { x: w / 2, y: H - 46 };
   const chain = [start, ...pts, end];
   const seg = (a: { x: number; y: number }, b: { x: number; y: number }) => {
     const my = (a.y + b.y) / 2;
@@ -309,9 +310,15 @@ export function GoalPath({ options, selected, onToggle }: MultiProps) {
             <Circle cx={start.x} cy={start.y} r={5} fill={ring} fillOpacity={0.35} />
           </Svg>
           {/* the finish — where the path leads */}
-          <View pointerEvents="none" style={[styles.pathEnd, { left: end.x - 90, top: end.y - 22 }]}>
-            <Ionicons name="flag" size={16} color={selected.length ? SoftUI.brand : tokens.colors.text.secondary} />
-            <Text style={[styles.pathEndText, { color: selected.length ? tokens.colors.text.primary : tokens.colors.text.secondary }]}>{G('path_end')}</Text>
+          {/* the finish — a badge the path leads into; lights up once the user has a goal */}
+          <View pointerEvents="none" style={[styles.pathEndWrap, { left: end.x - 100, top: end.y }]}>
+            <View style={[styles.pathEnd, { backgroundColor: glassBg(tokens.colors.background.cardSolid), borderColor: selected.length ? SoftUI.brand : 'transparent' }]}>
+              <GlassBackdrop radius={999} />
+              <View style={[styles.pathEndIcon, { backgroundColor: selected.length ? SoftUI.brand : `${tokens.colors.text.primary}14` }]}>
+                <Ionicons name="trophy" size={15} color={selected.length ? '#FFFFFF' : tokens.colors.text.secondary} />
+              </View>
+              <Text style={[styles.pathEndText, { color: selected.length ? tokens.colors.text.primary : tokens.colors.text.secondary }]}>{G('path_end')}</Text>
+            </View>
           </View>
           {options.map((o, i) => {
             const on = selected.includes(o.value);
@@ -582,8 +589,10 @@ const styles = StyleSheet.create({
   stationDisc: { width: 52, height: 52, borderRadius: 26, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   stationLabelBox: { position: 'absolute', top: 0, height: 52, justifyContent: 'center' },
   stationLabel: { fontSize: 15, lineHeight: 20, writingDirection: TEXT_DIR },
-  pathEnd: { position: 'absolute', width: 180, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  pathEndText: { fontSize: 14, fontWeight: '600', writingDirection: TEXT_DIR },
+  pathEndWrap: { position: 'absolute', width: 200, alignItems: 'center' },
+  pathEnd: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 42, paddingStart: 6, paddingEnd: 16, borderRadius: 21, borderWidth: 1.5, overflow: 'hidden' },
+  pathEndIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  pathEndText: { fontSize: 15, fontWeight: '700', writingDirection: TEXT_DIR },
   node: { position: 'absolute', left: 0, top: 0, width: NODE, alignItems: 'center' },
   orbitLogo: { position: 'absolute', alignItems: 'center' },
   nodeLogoFill: { position: 'absolute', top: 0, left: 0, width: NODE, height: NODE, borderRadius: NODE / 2 },

@@ -48,7 +48,7 @@ export const AppSearchField = forwardRef<any, AppSearchFieldProps>(function AppS
   return (
     <Shell
       {...(LiquidGlassView
-        ? { glassEffectStyle: 'regular' as const, isInteractive: true, tintColor: glassTintFor(tokens.colors.background.cardSolid) }
+        ? { glassEffectStyle: 'regular' as const, tintColor: glassTintFor(tokens.colors.background.cardSolid) }
         : {})}
       style={[
         styles.shell,

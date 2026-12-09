@@ -101,7 +101,8 @@ export default function ChatComposerBar({
       {LiquidGlassView ? (
         <LiquidGlassView
           glassEffectStyle="regular"
-          isInteractive
+          // not isInteractive: this glass wraps the field AND the send / attach buttons — its native press
+          // gesture took the first tap, so «send» needed two
           tintColor={glassTintFor(chromeSurfaceFill(tokens))}
           style={[styles.pillOuter, pillStyle, { backgroundColor: 'transparent' }]}
         >

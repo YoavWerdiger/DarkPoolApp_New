@@ -1558,7 +1558,6 @@ export function PersonPortfolioProfileScreen({
             // interactive glass wrapping the label — reacts to the finger like the + buttons
             <LiquidGlassView
               glassEffectStyle="regular"
-              isInteractive
               tintColor={glassNeutral}
               style={[StyleSheet.absoluteFill, styles.followGlass, { borderRadius: PROFILE_FOLLOW_PILL_RADIUS }]}
             >

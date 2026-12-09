@@ -3,8 +3,8 @@
  * Profile card on top, the tools that aren't tabs as a 3×2 grid of tiles (big icon in a circle + name, like a
  * control center — fast to scan). A native form sheet sized to its content, on the app canvas.
  */
-import React, { useCallback, useMemo } from 'react';
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useNavigation } from '@react-navigation/native';
@@ -20,6 +20,7 @@ import { GlassBackdrop, glassBg, glassTintFor } from '../../components/ui/GlassB
 import { appPhysicalRightText } from '../../components/ui/appType';
 import { UserNameRow, badgeSizeForLineHeight } from '../../components/ui/badges/UserBadges';
 import { HapticFeedback } from '../../utils/hapticFeedback';
+import BottomSheet, { BOTTOM_SHEET_EDGE_HANDLE_HEIGHT } from '../../components/ui/BottomSheet/BottomSheet';
 import { useTheme } from '../../context/ThemeContext';
 
 const LOGO_DARK = require('../../assets/branding/darkpool-logo-full-dark.png');
@@ -59,26 +60,39 @@ export default function AppMenuScreen() {
     user?.display_name || user?.full_name || user?.email?.split('@')?.[0] || i18n.t('common.user');
   const activeSince = useMemo(() => formatActiveSince(user?.created_at), [user?.created_at]);
 
-  /** Close the sheet, then open the destination from the root stack */
-  const go = useCallback(
-    (name: string, params?: object) => {
-      void HapticFeedback.navigate();
-      if (navigation.canGoBack()) navigation.goBack();
-      requestAnimationFrame(() => {
-        if (!rootNavigationRef.isReady()) return;
-        (rootNavigationRef.navigate as (n: string, p?: object) => void)(name, params);
-      });
+  // Our own sheet (edge to edge, like News) — the native iOS 26 sheet floats inset from the screen edges.
+  // The route is a transparent modal; the sheet slides down, then the route pops.
+  const [open, setOpen] = useState(true);
+  const [menuH, setMenuH] = useState<number | null>(null);
+  const closeThen = useCallback(
+    (after?: () => void) => {
+      setOpen(false);
+      setTimeout(() => {
+        if (navigation.canGoBack()) navigation.goBack();
+        if (after) requestAnimationFrame(after);
+      }, 260);
     },
     [navigation],
   );
 
-  return (
+  /** Close the sheet, then open the destination from the root stack */
+  const go = useCallback(
+    (name: string, params?: object) => {
+      void HapticFeedback.navigate();
+      closeThen(() => {
+        if (!rootNavigationRef.isReady()) return;
+        (rootNavigationRef.navigate as (n: string, p?: object) => void)(name, params);
+      });
+    },
+    [closeThen],
+  );
+
+  const menuBody = (
     <View
       style={[
         styles.root,
-        // Under the logo: iOS — just clear of the home indicator (the full inset left a big empty band);
-        // Android — the system navigation (gesture bar / 3 buttons)
-        { paddingBottom: Platform.OS === 'ios' ? Math.max(insets.bottom - 18, 8) : Math.max(insets.bottom, 12) },
+        // Under the logo: the sheet runs to the screen edge — just clear of the home indicator / system navigation
+        { paddingBottom: Math.max(insets.bottom, 12) + 8 },
       ]}
     >
       <TouchableOpacity
@@ -144,16 +158,43 @@ export default function AppMenuScreen() {
       />
     </View>
   );
+
+  return (
+    <>
+    {/* measured off-screen first: the sheet opens at exactly the menu's height (no clipped logo) */}
+    {menuH == null ? (
+      <View pointerEvents="none" style={styles.measure} onLayout={(e) => setMenuH(Math.ceil(e.nativeEvent.layout.height))}>
+        {menuBody}
+      </View>
+    ) : null}
+    <BottomSheet
+      isOpen={open && menuH != null}
+      snapPoints={[Math.min(0.92, ((menuH ?? 0) + BOTTOM_SHEET_EDGE_HANDLE_HEIGHT) / Dimensions.get('window').height)]}
+      onClose={() => closeThen()}
+      useModal={false}
+      fitContent
+      enablePanDownToClose
+      showHandle
+      edgeToEdge
+      showBrandBackground={false}
+      showBrandWatermark={false}
+      contentPaddingBottom={0}
+      backgroundColor={tokens.colors.background.primary}
+    >
+      {menuBody}
+    </BottomSheet>
+    </>
+  );
 }
 
 function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
   return StyleSheet.create({
+    measure: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0 },
     root: {
       direction: UI_DIR,
-      // The app canvas (not the see-through system sheet)
-      backgroundColor: tokens.colors.background.primary,
+      width: '100%',
       paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
-      paddingTop: SHEET_GAP,
+      paddingTop: 8,
       gap: SHEET_GAP,
     },
     profileCard: {

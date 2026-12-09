@@ -486,14 +486,12 @@ function AppContent() {
                   <Stack.Screen
                     name="AppMenu"
                     component={AppMenuScreen}
-                    // «עוד» — a native sheet sized to its content, with the grabber
+                    // «עוד» — our own sheet (edge to edge, like News) on a transparent route; the screen draws the
+                    // backdrop + sheet and pops itself after the close animation
                     options={{
-                      presentation: 'formSheet',
-                      sheetAllowedDetents: 'fitToContents',
-                      sheetGrabberVisible: true,
-                      sheetCornerRadius: 28,
-                      // The whole sheet on the app canvas (also under the content, by the home indicator)
-                      contentStyle: { backgroundColor: canvas },
+                      presentation: 'transparentModal',
+                      animation: 'none',
+                      contentStyle: { backgroundColor: 'transparent' },
                       headerShown: false,
                     }}
                   />

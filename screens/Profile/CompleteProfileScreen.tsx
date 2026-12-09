@@ -83,7 +83,7 @@ export default function CompleteProfileScreen({ navigation }: { navigation: any 
   const save = async () => {
     if (!user?.id) return;
     setSaving(true);
-    const intro = buildOnboardingIntroData({
+    const edited = buildOnboardingIntroData({
       age: typeof prev.age === 'number' ? (prev.age as number) : null,
       ageRange,
       experienceLevel: experience,
@@ -91,6 +91,11 @@ export default function CompleteProfileScreen({ navigation }: { navigation: any 
       tradingPlatform: platforms,
       portfolioSize: portfolio,
     });
+    // merge over what registration saved — this screen edits only some fields; rebuilding from scratch wiped
+    // birth_date, trading_styles, markets, goals, referral_source, trading_platform_other
+    const intro: Record<string, unknown> = { ...prev, ...edited };
+    if (focus && focus !== prev.trading_focus) intro.trading_styles = [focus];
+    if (!platforms.includes('other')) delete intro.trading_platform_other;
     const { error } = await updateProfile({ id: user.id, intro_data: intro });
     setSaving(false);
     if (error) {

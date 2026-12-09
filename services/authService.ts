@@ -311,7 +311,12 @@ function hasCompletedRegistrationEvidence(user: AuthUser): boolean {
       record.experience ||
       record.markets ||
       record.level ||
-      record.goal
+      record.goal ||
+      // the current questionnaire (every answer optional — the birth date is always there)
+      record.birth_date ||
+      record.trading_styles ||
+      record.goals ||
+      record.referral_source
     ) {
       return true;
     }

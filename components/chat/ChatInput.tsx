@@ -599,7 +599,11 @@ function ChatInputImpl({
 
   const handleSend = async () => {
     if (sendInFlightRef.current) return;
-    if (!(await ensureUgcTermsAccepted())) return;
+    // claim the send before anything async — two calls in the same tap used to slip past the guard together
+    sendInFlightRef.current = true;
+    const accepted = await ensureUgcTermsAccepted().catch(() => false);
+    sendInFlightRef.current = false;
+    if (!accepted) return;
     track('message_sent');
     void HapticFeedback.impactLight();
     const messageText = text.trim();
@@ -2857,9 +2861,7 @@ function ChatInputImpl({
                     ]).start();
                     void handleSend();
                   }}
-                  onPress={() => {
-                    void handleSend();
-                  }}
+                  // one send per tap — onPressIn already sent (a second call on release raced the first)
                   style={styles.sendBtnTouchable}
                   disabled={disabled || isUploading}
                   accessibilityRole="button"

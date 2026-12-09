@@ -1,10 +1,10 @@
 /**
  * Registration — one small interaction per question instead of a list of cards:
- *  • trading style  → a chart with timeframe buttons: the line morphs into the style's shape (multi)
- *  • markets        → a live watchlist: each market ticks with its own sparkline; tap to add it (multi)
- *  • goal           → «your feed»: each goal you pick adds a preview of what it brings (multi)
+ *  • trading style  → a market scenario («SPY −2% at the open — what do you do?»): each answer is a style (multi)
+ *  • markets        → a live heatmap: tile size = market size, tap a tile to add it (multi)
+ *  • goal           → a progress path toward «independent trader»: each goal is a station that lights up (multi)
  *  • how you heard  → sources (real logos) turning around the DarkPool logo: each pick draws a line in (multi)
- * Layout is forced LTR (geometry is symmetric); the text keeps the language's direction.
+ * Geometry is laid out LTR and mirrored by hand where it matters; the text keeps the language's direction.
  */
 import React, { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
@@ -15,19 +15,17 @@ import Animated, {
   useSharedValue,
   withRepeat,
   withSpring,
+  withDelay,
   withTiming,
   type SharedValue,
-  FadeIn,
-  FadeInDown,
-  FadeOut,
-  LinearTransition,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from '../ui/DesignTokens';
 import { GlassBackdrop, glassBg, useGlassBrand, useIsDarkCanvas } from '../ui/GlassBackdrop';
 import { SoftUI } from '../ui/softUiPalette';
 import { TEXT_DIR } from '../../lib/i18n/language';
+import { IS_RTL_UI } from '../../lib/i18n/direction';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import i18n from '../../lib/i18n';
 
@@ -35,7 +33,6 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export type PickerOption = { label: string; value: string; icon?: IconName; description?: string; logo?: string | number };
 type MultiProps = { options: PickerOption[]; selected: string[]; onToggle: (v: string) => void };
 
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedLine = Animated.createAnimatedComponent(Line);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const SPRING = { damping: 13, stiffness: 180, mass: 0.8 };
@@ -46,203 +43,25 @@ function useWidth() {
   return [w, (e: LayoutChangeEvent) => setW(Math.round(e.nativeEvent.layout.width))] as const;
 }
 
-/** A glass pill label — neutral, or brand-green glass when picked */
-function GlassPill({
-  label,
-  selected,
-  onPress,
-  dot,
-  icon,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-  dot?: string;
-  icon?: IconName;
-}) {
+// ─────────────────────────────── trading style: a market scenario ───────────────────────────────
+
+/** What you'd do when SPY drops 2% at the open — each answer is a trading style */
+const SCENARIO: Record<string, { key: string; icon: IconName }> = {
+  day_trading: { key: 'scn_day', icon: 'flash-outline' },
+  swing: { key: 'scn_swing', icon: 'hourglass-outline' },
+  long_term: { key: 'scn_long', icon: 'leaf-outline' },
+  options: { key: 'scn_options', icon: 'shield-half-outline' },
+};
+/** the open: a steady morning, then the 2% gap down */
+const DROP = 'M0 16 L12 14 L22 17 L32 12 L42 15 L50 13 L56 34 L62 30 L70 38 L78 33 L86 40 L94 36 L100 39';
+
+function ScenarioAnswer({ option, selected, onPress }: { option: PickerOption; selected: boolean; onPress: () => void }) {
   const tokens = useDesignTokens();
   const green = useGlassBrand();
   const scale = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const meta = SCENARIO[option.value];
   const ink = selected ? '#FFFFFF' : tokens.colors.text.primary;
-  return (
-    <Pressable
-      onPressIn={() => (scale.value = withSpring(0.94, { damping: 15, stiffness: 400 }))}
-      onPressOut={() => (scale.value = withSpring(1, SPRING))}
-      onPress={onPress}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: selected }}
-      accessibilityLabel={label}
-    >
-      <Animated.View
-        style={[
-          styles.pill,
-          { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) },
-          style,
-        ]}
-      >
-        <GlassBackdrop interactive radius={999} tint={selected ? green : undefined} />
-        {dot ? <View pointerEvents="none" style={[styles.pillDot, { backgroundColor: dot }]} /> : null}
-        {icon ? <Ionicons pointerEvents="none" name={icon} size={16} color={ink} /> : null}
-        <Text pointerEvents="none" style={[styles.pillText, { color: ink }]} numberOfLines={1}>
-          {label}
-        </Text>
-      </Animated.View>
-    </Pressable>
-  );
-}
-
-// ─────────────────────────────── trading style: a chart with timeframe buttons ───────────────────────────────
-
-const PTS = 48;
-/** deterministic noise (no Math.random — the same chart every time) */
-const noise = (i: number, k: number) => Math.sin(i * 12.9898 * k + k * 78.233) * 0.5;
-/** Each style's price shape, 0 (top) … 1 (bottom) */
-const SHAPES: Record<string, number[]> = {
-  // intraday: fast, jagged, small net move
-  day_trading: Array.from({ length: PTS }, (_, i) => 0.55 - i * 0.003 + noise(i, 3.1) * 0.34 * (i % 2 ? 1 : -0.6)),
-  // swing: a few waves of days/weeks, drifting up
-  swing: Array.from({ length: PTS }, (_, i) => 0.62 - i * 0.006 + Math.sin((i / PTS) * Math.PI * 5) * 0.2 + noise(i, 1.7) * 0.04),
-  // long term: a steady climb over years, small pull-backs
-  long_term: Array.from({ length: PTS }, (_, i) => 0.9 - Math.pow(i / (PTS - 1), 1.35) * 0.78 + noise(i, 2.3) * 0.05),
-  // options: the payoff «hockey stick» — flat until the strike, then leverage
-  options: Array.from({ length: PTS }, (_, i) => (i < PTS * 0.55 ? 0.82 : 0.82 - ((i - PTS * 0.55) / (PTS * 0.45)) * 0.74)),
-};
-const FLAT = Array.from({ length: PTS }, (_, i) => 0.55 + noise(i, 0.9) * 0.05);
-
-export function StyleChart({ options, selected, onToggle }: MultiProps & { options: (PickerOption & { description?: string })[] }) {
-  const tokens = useDesignTokens();
-  const [w, onLayout] = useWidth();
-  const H = 170;
-  const PAD = 10;
-  // the chart shows the style picked last
-  const active = selected.length ? selected[selected.length - 1] : '';
-  const activeOpt = options.find((o) => o.value === active);
-  const from = useSharedValue<number[]>(FLAT);
-  const to = useSharedValue<number[]>(FLAT);
-  const t = useSharedValue(1);
-  const pulse = useSharedValue(0);
-
-  useEffect(() => {
-    // morph from wherever the line is now
-    const k = t.value;
-    from.value = from.value.map((v, i) => v + (to.value[i] - v) * k);
-    to.value = SHAPES[active] ?? FLAT;
-    t.value = 0;
-    t.value = withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) });
-  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    pulse.value = withRepeat(withTiming(1, { duration: 1400, easing: Easing.out(Easing.quad) }), -1, false);
-  }, [pulse]);
-
-  const cw = Math.max(1, w - PAD * 2);
-  const ys = () => {
-    'worklet';
-    const out: number[] = [];
-    for (let i = 0; i < PTS; i++) out.push(PAD + (from.value[i] + (to.value[i] - from.value[i]) * t.value) * (H - PAD * 2));
-    return out;
-  };
-  const lineProps = useAnimatedProps(() => {
-    const y = ys();
-    let d = '';
-    for (let i = 0; i < PTS; i++) d += `${i ? 'L' : 'M'}${(PAD + (i / (PTS - 1)) * cw).toFixed(1)} ${y[i].toFixed(1)}`;
-    return { d };
-  });
-  const areaProps = useAnimatedProps(() => {
-    const y = ys();
-    let d = `M${PAD} ${H}`;
-    for (let i = 0; i < PTS; i++) d += `L${(PAD + (i / (PTS - 1)) * cw).toFixed(1)} ${y[i].toFixed(1)}`;
-    return { d: `${d}L${PAD + cw} ${H}Z` };
-  });
-  const dotProps = useAnimatedProps(() => ({ cy: ys()[PTS - 1] }));
-  const ringProps = useAnimatedProps(() => ({ cy: ys()[PTS - 1], r: 4 + pulse.value * 10, opacity: (1 - pulse.value) * 0.6 }));
-
-  const on = !!active;
-  const lineColor = on ? SoftUI.brand : tokens.colors.text.secondary;
-  return (
-    <View>
-      <View style={[styles.chartPanel, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}>
-        <GlassBackdrop radius={22} />
-        <View style={styles.chartHead}>
-          <Text style={[styles.chartTitle, { color: tokens.colors.text.primary }]} numberOfLines={1}>
-            {activeOpt?.label ?? G('style_chart_empty')}
-          </Text>
-          {activeOpt?.description ? (
-            <Text style={[styles.chartSub, { color: tokens.colors.text.secondary }]} numberOfLines={1}>
-              {activeOpt.description}
-            </Text>
-          ) : null}
-        </View>
-        <View style={styles.ltrBox} onLayout={onLayout}>
-          {w > 0 ? (
-            <Svg width={w} height={H}>
-              <Defs>
-                <LinearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor={lineColor} stopOpacity={on ? 0.28 : 0.1} />
-                  <Stop offset="1" stopColor={lineColor} stopOpacity={0} />
-                </LinearGradient>
-              </Defs>
-              <AnimatedPath animatedProps={areaProps} fill="url(#area)" />
-              <AnimatedPath animatedProps={lineProps} stroke={lineColor} strokeWidth={2.4} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-              {on ? <AnimatedCircle cx={PAD + cw} fill={SoftUI.brand} animatedProps={ringProps} /> : null}
-              <AnimatedCircle cx={PAD + cw} r={4} fill={lineColor} animatedProps={dotProps} />
-            </Svg>
-          ) : (
-            <View style={{ height: H }} />
-          )}
-        </View>
-      </View>
-      {/* timeframe buttons — like the chart's own tabs; more than one is fine */}
-      <View style={styles.pillWrap}>
-        {options.map((o) => (
-          <GlassPill
-            key={o.value}
-            label={o.label}
-            selected={selected.includes(o.value)}
-            onPress={() => {
-              void HapticFeedback.selection();
-              onToggle(o.value);
-            }}
-          />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-// ─────────────────────────────── markets: a live watchlist ───────────────────────────────
-
-const WATCH: Record<string, { sym: string; vol: number; drift: number }> = {
-  us_stocks: { sym: 'SPX', vol: 0.012, drift: 0.0012 },
-  options: { sym: 'SPY 0DTE', vol: 0.05, drift: 0.002 },
-  tase: { sym: 'TA-125', vol: 0.009, drift: 0.0008 },
-  crypto: { sym: 'BTC', vol: 0.03, drift: 0.0015 },
-};
-const SPARK = 28;
-
-function seedSeries(k: number) {
-  let v = 100;
-  return Array.from({ length: SPARK }, (_, i) => (v *= 1 + Math.sin(i * 1.7 + k * 3.1) * 0.01 + 0.001));
-}
-
-function WatchRow({ option, series, selected, onPress }: { option: PickerOption; series: number[]; selected: boolean; onPress: () => void }) {
-  const tokens = useDesignTokens();
-  const green = useGlassBrand();
-  const scale = useSharedValue(1);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  const meta = WATCH[option.value] ?? { sym: option.value.toUpperCase() };
-  const chg = ((series[series.length - 1] - series[0]) / series[0]) * 100;
-  const up = chg >= 0;
-  const min = Math.min(...series);
-  const max = Math.max(...series);
-  const SW = 76;
-  const SH = 28;
-  const d = series
-    .map((v, i) => `${i ? 'L' : 'M'}${((i / (SPARK - 1)) * SW).toFixed(1)} ${(SH - ((v - min) / (max - min || 1)) * SH).toFixed(1)}`)
-    .join('');
-  const ink = selected ? '#FFFFFF' : tokens.colors.text.primary;
-  const sub = selected ? 'rgba(255,255,255,0.75)' : tokens.colors.text.secondary;
-  const chgColor = selected ? '#FFFFFF' : up ? tokens.colors.status.success : tokens.colors.status.danger;
   return (
     <Pressable
       onPressIn={() => (scale.value = withSpring(0.97, { damping: 15, stiffness: 400 }))}
@@ -252,58 +71,51 @@ function WatchRow({ option, series, selected, onPress }: { option: PickerOption;
       accessibilityState={{ checked: selected }}
       accessibilityLabel={option.label}
     >
-      <Animated.View style={[styles.watchRow, { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }, style]}>
-        <GlassBackdrop radius={18} tint={selected ? green : undefined} />
-        <View style={[styles.watchCheck, { borderColor: selected ? '#FFFFFF' : `${tokens.colors.text.primary}40`, backgroundColor: selected ? '#FFFFFF' : 'transparent' }]}>
-          {selected ? <Ionicons name="checkmark" size={14} color={SoftUI.brand} /> : null}
+      <Animated.View style={[styles.answer, { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }, style]}>
+        <GlassBackdrop interactive radius={18} tint={selected ? green : undefined} />
+        <Ionicons pointerEvents="none" name={meta?.icon ?? 'ellipse-outline'} size={20} color={ink} />
+        <View pointerEvents="none" style={styles.answerText}>
+          <Text style={[styles.answerTitle, { color: ink }]}>{meta ? G(meta.key) : option.label}</Text>
+          {/* the style it maps to — small, so the answer reads first */}
+          <Text style={[styles.answerTag, { color: selected ? 'rgba(255,255,255,0.8)' : tokens.colors.text.secondary }]} numberOfLines={1}>
+            {option.label}
+          </Text>
         </View>
-        <View style={styles.watchName}>
-          <Text style={[styles.watchSym, { color: ink }]} numberOfLines={1}>{meta.sym}</Text>
-          <Text style={[styles.watchLabel, { color: sub }]} numberOfLines={1}>{option.label}</Text>
-        </View>
-        <View style={styles.ltrInline}>
-          <Svg width={SW} height={SH}>
-            <Path d={d} stroke={selected ? '#FFFFFF' : up ? tokens.colors.status.success : tokens.colors.status.danger} strokeWidth={1.8} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-          </Svg>
-        </View>
-        <Text style={[styles.watchChg, { color: chgColor }]}>{`⁦${up ? '+' : ''}${chg.toFixed(2)}%⁩`}</Text>
       </Animated.View>
     </Pressable>
   );
 }
 
-export function MarketWatch({ options, selected, onToggle }: MultiProps) {
+export function StyleScenario({ options, selected, onToggle }: MultiProps) {
   const tokens = useDesignTokens();
-  const [series, setSeries] = useState<Record<string, number[]>>(() =>
-    Object.fromEntries(options.map((o, i) => [o.value, seedSeries(i + 1)])),
-  );
-  // the market ticks — a new point every ~0.9s (illustrative, not real quotes)
+  const draw = useSharedValue(0);
   useEffect(() => {
-    const id = setInterval(() => {
-      setSeries((prev) => {
-        const next: Record<string, number[]> = {};
-        for (const k of Object.keys(prev)) {
-          const m = WATCH[k] ?? { vol: 0.01, drift: 0 };
-          const last = prev[k][prev[k].length - 1];
-          next[k] = [...prev[k].slice(1), last * (1 + m.drift + (Math.random() - 0.5) * m.vol)];
-        }
-        return next;
-      });
-    }, 900);
-    return () => clearInterval(id);
-  }, []);
-  const count = options.filter((o) => selected.includes(o.value)).length;
+    draw.value = withDelay(200, withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.cubic) }));
+  }, [draw]);
+  const LEN = 140;
+  const lineProps = useAnimatedProps(() => ({ strokeDashoffset: LEN * (1 - draw.value) }));
+  const red = tokens.colors.status.danger;
   return (
-    <View style={styles.watchList}>
-      <Text style={[styles.watchHeader, { color: tokens.colors.text.secondary }]}>
-        {G('watch_header')}
-        {count ? ` · ${count}` : ''}
-      </Text>
+    <View style={{ gap: 10 }}>
+      <View style={[styles.scnCard, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}>
+        <GlassBackdrop radius={22} />
+        <View style={styles.scnTop}>
+          <View style={styles.scnQuote}>
+            <Text style={[styles.scnSym, { color: tokens.colors.text.primary }]}>SPY</Text>
+            <Text style={[styles.scnChg, { color: red }]}>{'⁦-2.1%⁩'}</Text>
+          </View>
+          <View style={styles.ltrInline}>
+            <Svg width={120} height={44} viewBox="0 0 100 48" preserveAspectRatio="none">
+              <AnimatedPath d={DROP} stroke={red} strokeWidth={2.4} fill="none" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={`${LEN} ${LEN}`} animatedProps={lineProps} />
+            </Svg>
+          </View>
+        </View>
+        <Text style={[styles.scnQ, { color: tokens.colors.text.primary }]}>{G('scn_question')}</Text>
+      </View>
       {options.map((o) => (
-        <WatchRow
+        <ScenarioAnswer
           key={o.value}
           option={o}
-          series={series[o.value] ?? seedSeries(1)}
           selected={selected.includes(o.value)}
           onPress={() => {
             void HapticFeedback.selection();
@@ -315,105 +127,194 @@ export function MarketWatch({ options, selected, onToggle }: MultiProps) {
   );
 }
 
-// ─────────────────────────────── goal: your feed ───────────────────────────────
+// ─────────────────────────────── markets: a heatmap ───────────────────────────────
 
-/** What each goal brings into the feed — a small preview of the real thing in the app */
-function FeedItem({ value }: { value: string }) {
+/** Tile sizes follow the market's size (a treemap, like a market heatmap) — fractions of the area */
+const HEAT_TILES: Record<string, { x: number; y: number; w: number; h: number; sym: string; vol: number }> = {
+  us_stocks: { x: 0, y: 0, w: 0.58, h: 1, sym: 'S&P 500', vol: 0.08 },
+  options: { x: 0.58, y: 0, w: 0.42, h: 0.5, sym: 'SPY 0DTE', vol: 0.35 },
+  crypto: { x: 0.58, y: 0.5, w: 0.42, h: 0.28, sym: 'BTC', vol: 0.25 },
+  tase: { x: 0.58, y: 0.78, w: 0.42, h: 0.22, sym: 'TA-125', vol: 0.06 },
+};
+const HEAT_START: Record<string, number> = { us_stocks: 0.84, options: 3.2, crypto: -1.4, tase: 0.37 };
+
+function HeatTile({ option, selected, chg, box, onPress }: {
+  option: PickerOption;
+  selected: boolean;
+  chg: number;
+  box: { left: number; top: number; width: number; height: number };
+  onPress: () => void;
+}) {
   const tokens = useDesignTokens();
-  const ink = tokens.colors.text.primary;
-  const sub = tokens.colors.text.secondary;
-  const icon = (name: IconName, bg: string = tokens.colors.background.tertiary, color: string = ink) => (
-    <View style={[styles.feedIcon, { backgroundColor: bg }]}>
-      <Ionicons name={name} size={16} color={color} />
-    </View>
-  );
-  let body: React.ReactNode;
-  if (value === 'learn') {
-    body = (
-      <>
-        {icon('play')}
-        <View style={styles.feedText}>
-          <Text style={[styles.feedTitle, { color: ink }]} numberOfLines={1}>{G('feed_learn_title')}</Text>
-          <View style={[styles.feedBar, { backgroundColor: tokens.colors.background.tertiary }]}>
-            <View style={[styles.feedBarFill, { backgroundColor: SoftUI.brand }]} />
-          </View>
-        </View>
-      </>
-    );
-  } else if (value === 'ideas') {
-    body = (
-      <>
-        {icon('trending-up', `${SoftUI.brand}26`, SoftUI.brand)}
-        <View style={styles.feedText}>
-          <Text style={[styles.feedTitle, { color: ink }]} numberOfLines={1}>{G('feed_ideas_title')}</Text>
-          <Text style={[styles.feedSub, { color: sub }]} numberOfLines={1}>{G('feed_ideas_sub')}</Text>
-        </View>
-      </>
-    );
-  } else if (value === 'community') {
-    body = (
-      <>
-        {icon('chatbubbles')}
-        <View style={styles.feedText}>
-          <Text style={[styles.feedTitle, { color: ink }]} numberOfLines={1}>{G('feed_community_title')}</Text>
-          <Text style={[styles.feedSub, { color: sub }]} numberOfLines={1}>{G('feed_community_sub')}</Text>
-        </View>
-      </>
-    );
-  } else {
-    body = (
-      <>
-        {icon('git-branch')}
-        <View style={styles.feedText}>
-          <Text style={[styles.feedTitle, { color: ink }]} numberOfLines={1}>{G('feed_options_title')}</Text>
-          <Text style={[styles.feedSub, { color: sub }]} numberOfLines={1}>{G('feed_options_sub')}</Text>
-        </View>
-      </>
-    );
-  }
+  const green = useGlassBrand();
+  const meta = HEAT_TILES[option.value];
+  const up = chg >= 0;
+  const big = box.width * box.height > 30000;
+  const small = box.height < 76;
+  // unselected: a faint heat wash (green up / red down) — the heatmap read; selected: the brand glass
+  const heat = up ? tokens.colors.status.success : tokens.colors.status.danger;
+  const ink = selected ? '#FFFFFF' : tokens.colors.text.primary;
   return (
-    <Animated.View
-      entering={FadeInDown.springify().damping(16).stiffness(180)}
-      exiting={FadeOut.duration(140)}
-      layout={LinearTransition.springify().damping(18).stiffness(200)}
-      style={[styles.feedRow, { backgroundColor: tokens.colors.background.cardSolid }]}
+    <Pressable
+      onPress={onPress}
+      style={[styles.heatCell, box]}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: selected }}
+      accessibilityLabel={option.label}
     >
-      {body}
-    </Animated.View>
+      <View style={[styles.heatTile, { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}>
+        <GlassBackdrop interactive radius={16} tint={selected ? green : undefined} />
+        {selected ? null : <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: heat, opacity: Math.min(0.22, 0.06 + Math.abs(chg) * 0.04) }]} />}
+        <View pointerEvents="none" style={[styles.heatBody, small && styles.heatBodySmall]}>
+          <Text style={[big ? styles.heatSymBig : styles.heatSym, { color: ink }]} numberOfLines={1}>
+            {meta?.sym ?? option.label}
+          </Text>
+          {small ? null : (
+            <Text style={[styles.heatName, { color: selected ? 'rgba(255,255,255,0.8)' : tokens.colors.text.secondary }]} numberOfLines={1}>
+              {option.label}
+            </Text>
+          )}
+          <Text style={[big ? styles.heatChgBig : styles.heatChg, { color: selected ? '#FFFFFF' : heat }]}>
+            {`⁦${up ? '+' : ''}${chg.toFixed(2)}%⁩`}
+          </Text>
+        </View>
+      </View>
+    </Pressable>
   );
 }
 
-export function GoalFeed({ options, selected, onToggle }: MultiProps) {
-  const tokens = useDesignTokens();
-  // feed order follows the pick order (newest on top, like a real feed)
-  const picked = [...selected].reverse().filter((v) => options.some((o) => o.value === v));
+export function MarketHeatmap({ options, selected, onToggle }: MultiProps) {
+  const [w, onLayout] = useWidth();
+  const H = 300;
+  const GAP = 6;
+  const [chg, setChg] = useState<Record<string, number>>(HEAT_START);
+  // the board is live — small moves every ~1.2s (illustrative, not real quotes)
+  useEffect(() => {
+    const id = setInterval(() => {
+      setChg((prev) => {
+        const next: Record<string, number> = {};
+        for (const k of Object.keys(prev)) next[k] = prev[k] + (Math.random() - 0.5) * (HEAT_TILES[k]?.vol ?? 0.1);
+        return next;
+      });
+    }, 1200);
+    return () => clearInterval(id);
+  }, []);
   return (
-    <View>
-      <View style={[styles.feedPanel, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}>
-        <GlassBackdrop radius={22} />
-        <Text style={[styles.feedHeader, { color: tokens.colors.text.secondary }]}>{G('feed_header')}</Text>
-        {picked.length === 0 ? (
-          <Animated.View entering={FadeIn} exiting={FadeOut.duration(120)} style={[styles.feedEmpty, { borderColor: `${tokens.colors.text.primary}1F` }]}>
-            <Text style={[styles.feedSub, { color: tokens.colors.text.secondary, textAlign: 'center' }]}>{G('feed_empty')}</Text>
-          </Animated.View>
-        ) : (
-          picked.map((v) => <FeedItem key={v} value={v} />)
-        )}
-      </View>
-      <View style={styles.pillWrap}>
-        {options.map((o) => (
-          <GlassPill
-            key={o.value}
-            label={o.label}
-            icon={o.icon}
-            selected={selected.includes(o.value)}
-            onPress={() => {
-              void HapticFeedback.selection();
-              onToggle(o.value);
-            }}
-          />
-        ))}
-      </View>
+    <View style={[styles.ltr, { height: H }]} onLayout={onLayout}>
+      {w > 0
+        ? options.map((o) => {
+            const t = HEAT_TILES[o.value];
+            if (!t) return null;
+            // the big tile sits on the reading side (right in Hebrew / Arabic)
+            const x = IS_RTL_UI ? 1 - t.x - t.w : t.x;
+            return (
+              <HeatTile
+                key={o.value}
+                option={o}
+                selected={selected.includes(o.value)}
+                chg={chg[o.value] ?? 0}
+                box={{ left: x * w + GAP / 2, top: t.y * H + GAP / 2, width: t.w * w - GAP, height: t.h * H - GAP }}
+                onPress={() => {
+                  void HapticFeedback.selection();
+                  onToggle(o.value);
+                }}
+              />
+            );
+          })
+        : null}
+    </View>
+  );
+}
+
+// ─────────────────────────────── goal: a progress path ───────────────────────────────
+
+/** Stations zig-zag down the path, toward «independent trader» */
+const PATH_X = [0.26, 0.74, 0.3, 0.7];
+
+export function GoalPath({ options, selected, onToggle }: MultiProps) {
+  const tokens = useDesignTokens();
+  const green = useGlassBrand();
+  const [w, onLayout] = useWidth();
+  const STEP = 96;
+  const TOP = 34;
+  const n = options.length;
+  const H = TOP + STEP * n + 44;
+  const pts = options.map((_, i) => ({ x: (IS_RTL_UI ? 1 - PATH_X[i % 4] : PATH_X[i % 4]) * w, y: TOP + STEP * i + STEP / 2 }));
+  const start = { x: w / 2, y: 8 };
+  const end = { x: w / 2, y: H - 14 };
+  const chain = [start, ...pts, end];
+  const seg = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+    const my = (a.y + b.y) / 2;
+    return `M${a.x} ${a.y} C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`;
+  };
+  const ring = tokens.colors.text.primary;
+  return (
+    <View style={[styles.ltr, { height: H }]} onLayout={onLayout}>
+      {w > 0 ? (
+        <>
+          <Svg width={w} height={H} style={StyleSheet.absoluteFill}>
+            {chain.slice(1).map((b, i) => {
+              const a = chain[i];
+              // a segment lights up when the station it leads into is picked
+              const lit = i < n && selected.includes(options[i].value);
+              return (
+                <Path
+                  key={i}
+                  d={seg(a, b)}
+                  stroke={lit ? SoftUI.brand : ring}
+                  strokeOpacity={lit ? 1 : 0.16}
+                  strokeWidth={lit ? 3 : 2}
+                  strokeDasharray={lit ? undefined : '4 6'}
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              );
+            })}
+            <Circle cx={start.x} cy={start.y} r={5} fill={ring} fillOpacity={0.35} />
+          </Svg>
+          {/* the finish — where the path leads */}
+          <View pointerEvents="none" style={[styles.pathEnd, { left: end.x - 90, top: end.y - 22 }]}>
+            <Ionicons name="flag" size={16} color={selected.length ? SoftUI.brand : tokens.colors.text.secondary} />
+            <Text style={[styles.pathEndText, { color: selected.length ? tokens.colors.text.primary : tokens.colors.text.secondary }]}>{G('path_end')}</Text>
+          </View>
+          {options.map((o, i) => {
+            const on = selected.includes(o.value);
+            const p = pts[i];
+            const labelOnLeft = p.x > w / 2;
+            return (
+              <Pressable
+                key={o.value}
+                onPress={() => {
+                  void HapticFeedback.selection();
+                  onToggle(o.value);
+                }}
+                hitSlop={8}
+                style={[styles.station, { left: p.x - 26, top: p.y - 26 }]}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={o.label}
+              >
+                <View style={[styles.stationDisc, { backgroundColor: on ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}>
+                  <GlassBackdrop interactive radius={999} tint={on ? green : undefined} />
+                  <Ionicons pointerEvents="none" name={o.icon ?? 'ellipse-outline'} size={22} color={on ? '#FFFFFF' : tokens.colors.text.primary} />
+                </View>
+                <View pointerEvents="none" style={[styles.stationLabelBox, labelOnLeft ? { right: 64 } : { left: 64 }]}>
+                  <Text
+                    style={[
+                      styles.stationLabel,
+                      { textAlign: labelOnLeft ? 'right' : 'left' },
+                      { color: on ? tokens.colors.text.primary : tokens.colors.text.secondary, fontWeight: on ? '600' : '500' },
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {o.label}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </>
+      ) : null}
     </View>
   );
 }
@@ -620,30 +521,32 @@ const styles = StyleSheet.create({
   pillDot: { width: 8, height: 8, borderRadius: 4 },
   pillText: { fontSize: 15, fontWeight: '600', writingDirection: TEXT_DIR },
   pillWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 24 },
-  ltrBox: { direction: 'ltr' },
   ltrInline: { direction: 'ltr' },
-  chartPanel: { borderRadius: 22, overflow: 'hidden', paddingTop: 16, paddingBottom: 8 },
-  chartHead: { paddingHorizontal: 16, marginBottom: 6, minHeight: 44 },
-  chartTitle: { fontSize: 20, lineHeight: 26, fontWeight: '600', textAlign: 'right', writingDirection: TEXT_DIR },
-  chartSub: { fontSize: 13, lineHeight: 18, marginTop: 2, textAlign: 'right', writingDirection: TEXT_DIR },
-  watchList: { gap: 8 },
-  watchHeader: { fontSize: 13, lineHeight: 18, fontWeight: '500', paddingHorizontal: 4, textAlign: 'right', writingDirection: TEXT_DIR },
-  watchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 64, paddingHorizontal: 14, borderRadius: 18, overflow: 'hidden' },
-  watchCheck: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  watchName: { flex: 1 },
-  watchSym: { fontSize: 16, lineHeight: 21, fontWeight: '600', textAlign: 'right', writingDirection: 'ltr' },
-  watchLabel: { fontSize: 12.5, lineHeight: 17, textAlign: 'right', writingDirection: TEXT_DIR },
-  watchChg: { width: 64, fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'], textAlign: 'left' },
-  feedPanel: { borderRadius: 22, overflow: 'hidden', padding: 12, gap: 8, minHeight: 236 },
-  feedHeader: { fontSize: 13, lineHeight: 18, fontWeight: '500', paddingHorizontal: 4, textAlign: 'right', writingDirection: TEXT_DIR },
-  feedEmpty: { flex: 1, minHeight: 180, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', padding: 16 },
-  feedRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10 },
-  feedIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  feedText: { flex: 1, gap: 4 },
-  feedTitle: { fontSize: 14, lineHeight: 19, fontWeight: '600', textAlign: 'right', writingDirection: TEXT_DIR },
-  feedSub: { fontSize: 12.5, lineHeight: 17, textAlign: 'right', writingDirection: TEXT_DIR },
-  feedBar: { height: 4, borderRadius: 2, overflow: 'hidden' },
-  feedBarFill: { width: '38%', height: '100%', borderRadius: 2 },
+  scnCard: { borderRadius: 22, overflow: 'hidden', padding: 16, gap: 10, marginBottom: 4 },
+  scnTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  scnQuote: { gap: 2 },
+  scnSym: { fontSize: 22, lineHeight: 26, fontWeight: '600', writingDirection: 'ltr', textAlign: 'right' },
+  scnChg: { fontSize: 15, lineHeight: 20, fontWeight: '600', fontVariant: ['tabular-nums'], textAlign: 'right' },
+  scnQ: { fontSize: 17, lineHeight: 23, fontWeight: '600', textAlign: 'right', writingDirection: TEXT_DIR },
+  answer: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 18, overflow: 'hidden' },
+  answerText: { flex: 1, gap: 2 },
+  answerTitle: { fontSize: 15.5, lineHeight: 21, fontWeight: '600', textAlign: 'right', writingDirection: TEXT_DIR },
+  answerTag: { fontSize: 12.5, lineHeight: 17, textAlign: 'right', writingDirection: TEXT_DIR },
+  heatCell: { position: 'absolute' },
+  heatTile: { flex: 1, borderRadius: 16, overflow: 'hidden' },
+  heatBody: { flex: 1, padding: 14, justifyContent: 'flex-end', gap: 2 },
+  heatBodySmall: { paddingVertical: 8, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 8 },
+  heatSymBig: { fontSize: 26, lineHeight: 31, fontWeight: '600', writingDirection: 'ltr', textAlign: 'right' },
+  heatSym: { fontSize: 17, lineHeight: 22, fontWeight: '600', writingDirection: 'ltr', textAlign: 'right' },
+  heatName: { fontSize: 12.5, lineHeight: 17, textAlign: 'right', writingDirection: TEXT_DIR },
+  heatChgBig: { fontSize: 18, lineHeight: 24, fontWeight: '600', fontVariant: ['tabular-nums'], textAlign: 'right' },
+  heatChg: { fontSize: 14, lineHeight: 19, fontWeight: '600', fontVariant: ['tabular-nums'], textAlign: 'right' },
+  station: { position: 'absolute', width: 52, height: 52 },
+  stationDisc: { width: 52, height: 52, borderRadius: 26, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  stationLabelBox: { position: 'absolute', top: 0, height: 52, width: 150, justifyContent: 'center' },
+  stationLabel: { fontSize: 15, lineHeight: 20, writingDirection: TEXT_DIR },
+  pathEnd: { position: 'absolute', width: 180, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  pathEndText: { fontSize: 14, fontWeight: '600', writingDirection: TEXT_DIR },
   node: { position: 'absolute', left: 0, top: 0, width: NODE, alignItems: 'center' },
   orbitLogo: { position: 'absolute', alignItems: 'center' },
   nodeLogoFill: { position: 'absolute', top: 0, left: 0, width: NODE, height: NODE, borderRadius: NODE / 2 },

@@ -18,7 +18,7 @@ import { StopSlider } from '../../components/onboarding/StopSlider';
 import { PortfolioCurve } from '../../components/onboarding/PortfolioCurve';
 import { ExpandingTiles } from '../../components/onboarding/ExpandingTiles';
 import { ExperienceStairs } from '../../components/onboarding/ExperienceStairs';
-import { GoalFeed, MarketWatch, ReferralOrbit, StyleChart } from '../../components/onboarding/PlayfulPickers';
+import { GoalPath, MarketHeatmap, ReferralOrbit, StyleScenario } from '../../components/onboarding/PlayfulPickers';
 import { VerticalStopSlider } from '../../components/onboarding/VerticalStopSlider';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import type { OnboardingStepKey } from '../../constants/onboardingFlow';
@@ -169,13 +169,13 @@ const RegistrationIntroQuestionScreen = ({ navigation, config }: Props) => {
     >
       {displayMode === 'styleCards' || displayMode === 'marketCards' || displayMode === 'goalCards' || displayMode === 'sourceCards' ? (
         <>
-          {/* one small interaction per question (chart / watchlist / your feed / orbit) */}
+          {/* one small interaction per question (scenario / heatmap / path / orbit) */}
           {displayMode === 'styleCards' ? (
-            <StyleChart options={config.options} selected={selected} onToggle={handleOptionPress} />
+            <StyleScenario options={config.options} selected={selected} onToggle={handleOptionPress} />
           ) : displayMode === 'marketCards' ? (
-            <MarketWatch options={config.options} selected={selected} onToggle={handleOptionPress} />
+            <MarketHeatmap options={config.options} selected={selected} onToggle={handleOptionPress} />
           ) : displayMode === 'goalCards' ? (
-            <GoalFeed options={config.options} selected={selected} onToggle={handleOptionPress} />
+            <GoalPath options={config.options} selected={selected} onToggle={handleOptionPress} />
           ) : (
             <ReferralOrbit options={config.options} selected={selected} onToggle={handleOptionPress} />
           )}

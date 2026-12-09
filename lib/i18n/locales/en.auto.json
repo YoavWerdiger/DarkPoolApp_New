@@ -5615,6 +5615,12 @@
     "feed_options_title": "SPY 600C · Options flow",
     "feed_options_sub": "Unusual trades in real time",
     "style_chart_empty": "Pick a style to see its chart",
-    "watch_header": "Your watchlist"
+    "watch_header": "Your watchlist",
+    "scn_question": "SPY drops 2% at the open. What do you do?",
+    "scn_day": "Jump in for a quick trade today",
+    "scn_swing": "Wait for confirmation, hold a few days",
+    "scn_long": "Buy more — I’m in it for years",
+    "scn_options": "Open an options position",
+    "path_end": "Independent trader"
   }
 }

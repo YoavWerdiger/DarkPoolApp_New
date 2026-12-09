@@ -107,7 +107,7 @@ const focusConfig: IntroQuestionConfig = {
   }).map((o) => ({ ...o, description: FOCUS_HORIZON[o.value] || undefined })),
   nextRoute: 'RegistrationMarkets',
   multiple: true,
-  // a chart with timeframe buttons — the line morphs into the style
+  // a market scenario — each answer is a style
   displayMode: 'styleCards',
   // Apple 5.1.1: לא חובה למסור מידע שלא נדרש לתפקוד האפליקציה — «דלג»
   optional: true,
@@ -126,7 +126,7 @@ const marketsConfig: IntroQuestionConfig = {
   }),
   nextRoute: 'RegistrationGoals',
   multiple: true,
-  // a live watchlist — tap a market to add it
+  // a live market heatmap — tile size = market size
   displayMode: 'marketCards',
   optional: true,
 };
@@ -144,7 +144,7 @@ const goalsConfig: IntroQuestionConfig = {
   }),
   nextRoute: 'RegistrationPlatform',
   multiple: true,
-  // «your feed» — each goal adds a preview of what it brings
+  // a progress path — each goal a station toward «independent trader»
   displayMode: 'goalCards',
   optional: true,
 };

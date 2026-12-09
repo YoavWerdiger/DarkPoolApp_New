@@ -132,11 +132,10 @@ export function StyleScenario({ options, selected, onToggle }: MultiProps) {
 /** Tile sizes follow the market's size (a treemap, like a market heatmap) — fractions of the area */
 const HEAT_TILES: Record<string, { x: number; y: number; w: number; h: number; sym: string; vol: number }> = {
   us_stocks: { x: 0, y: 0, w: 0.58, h: 1, sym: 'S&P 500', vol: 0.08 },
-  options: { x: 0.58, y: 0, w: 0.42, h: 0.5, sym: 'SPY 0DTE', vol: 0.35 },
-  crypto: { x: 0.58, y: 0.5, w: 0.42, h: 0.28, sym: 'BTC', vol: 0.25 },
-  tase: { x: 0.58, y: 0.78, w: 0.42, h: 0.22, sym: 'TA-125', vol: 0.06 },
+  tase: { x: 0.58, y: 0, w: 0.42, h: 0.52, sym: 'TA-125', vol: 0.06 },
+  crypto: { x: 0.58, y: 0.52, w: 0.42, h: 0.48, sym: 'BTC', vol: 0.25 },
 };
-const HEAT_START: Record<string, number> = { us_stocks: 0.84, options: 3.2, crypto: -1.4, tase: 0.37 };
+const HEAT_START: Record<string, number> = { us_stocks: 0.84, tase: 0.37, crypto: -1.4 };
 
 function HeatTile({ option, selected, chg, box, onPress }: {
   option: PickerOption;

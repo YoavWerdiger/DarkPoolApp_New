@@ -132,10 +132,14 @@ const LEGACY_LABELS: { label: string; value: string }[] = [
 ];
 
 export const MARKET_OPTIONS: { label: string; value: Market }[] = [
+  // where you trade — options are an instrument, not a market (they're an answer in the trading-style step)
   { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_us_stocks'), value: 'us_stocks' },
-  { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_options'), value: 'options' },
   { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_tase'), value: 'tase' },
   { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_crypto'), value: 'crypto' },
+];
+/** earlier answers may still hold «options» — kept for the admin / profile labels */
+const LEGACY_MARKET_LABELS: { label: string; value: Market }[] = [
+  { label: i18n.t('auto.constants__onboardingQuestionnaire.mk_options'), value: 'options' },
 ];
 
 export const GOAL_OPTIONS: { label: string; value: Goal }[] = [
@@ -276,7 +280,7 @@ export function formatIntroDataRows(
     { key: 'birth_date', getLabel: (v) => (v ? String(v) : null) },
     { key: 'trading_styles', getLabel: (v) => listLabels(TRADING_FOCUS_OPTIONS, v) },
     { key: 'trading_focus', getLabel: (v) => getTradingFocusLabel(String(v)) },
-    { key: 'markets', getLabel: (v) => listLabels(MARKET_OPTIONS, v) },
+    { key: 'markets', getLabel: (v) => listLabels([...MARKET_OPTIONS, ...LEGACY_MARKET_LABELS], v) },
     { key: 'goals', getLabel: (v) => listLabels(GOAL_OPTIONS, v) },
     { key: 'trading_platform', getLabel: getTradingPlatformLabels },
     { key: 'trading_platform_other', getLabel: (v) => (v ? String(v) : null) },

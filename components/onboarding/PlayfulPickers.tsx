@@ -263,22 +263,24 @@ export function MarketHeatmap({ options, selected, onToggle }: MultiProps) {
 
 // ─────────────────────────────── goal: a progress path ───────────────────────────────
 
-/** Stations zig-zag down the path, toward «independent trader» */
-const PATH_X = [0.27, 0.73, 0.3, 0.7, 0.27, 0.73];
+/** Stations wind down the path like a route (no two share a column), toward «independent trader» */
+const PATH_X = [0.72, 0.44, 0.2, 0.64, 0.84, 0.58];
+/** station disc */
+const ST = 46;
 
 export function GoalPath({ options, selected, onToggle }: MultiProps) {
   const tokens = useDesignTokens();
   const green = useGlassBrand();
   const [w, onLayout] = useWidth();
   // tighter rhythm with more stations, so six still fit the screen
-  const STEP = options.length > 4 ? 74 : 96;
-  const TOP = 34;
+  const STEP = options.length > 4 ? 62 : 84;
+  const TOP = 16;
   const n = options.length;
-  const H = TOP + STEP * n + 64;
+  const H = TOP + STEP * n + 58;
   const pts = options.map((_, i) => ({ x: (IS_RTL_UI ? 1 - PATH_X[i % PATH_X.length] : PATH_X[i % PATH_X.length]) * w, y: TOP + STEP * i + STEP / 2 }));
-  const start = { x: w / 2, y: 8 };
+  const start = { x: (IS_RTL_UI ? 1 - 0.55 : 0.55) * w, y: 4 };
   // the path runs into the top of the finish badge
-  const end = { x: w / 2, y: H - 46 };
+  const end = { x: w / 2, y: H - 42 };
   const chain = [start, ...pts, end];
   const seg = (a: { x: number; y: number }, b: { x: number; y: number }) => {
     const my = (a.y + b.y) / 2;
@@ -296,7 +298,8 @@ export function GoalPath({ options, selected, onToggle }: MultiProps) {
               const lit = i < n && selected.includes(options[i].value);
               return (
                 <Path
-                  key={i}
+                  // keyed by state: the native path doesn't drop its dashes when the prop goes away
+                  key={`${i}-${lit ? 1 : 0}`}
                   d={seg(a, b)}
                   stroke={lit ? SoftUI.brand : ring}
                   strokeOpacity={lit ? 1 : 0.16}
@@ -332,16 +335,16 @@ export function GoalPath({ options, selected, onToggle }: MultiProps) {
                   onToggle(o.value);
                 }}
                 hitSlop={8}
-                style={[styles.station, { left: p.x - 26, top: p.y - 26 }]}
+                style={[styles.station, { left: p.x - ST / 2, top: p.y - ST / 2 }]}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: on }}
                 accessibilityLabel={o.label}
               >
                 <View style={[styles.stationDisc, { backgroundColor: on ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}>
                   <GlassBackdrop interactive radius={999} tint={on ? green : undefined} />
-                  <Ionicons pointerEvents="none" name={o.icon ?? 'ellipse-outline'} size={22} color={on ? '#FFFFFF' : tokens.colors.text.primary} />
+                  <Ionicons pointerEvents="none" name={o.icon ?? 'ellipse-outline'} size={20} color={on ? '#FFFFFF' : tokens.colors.text.primary} />
                 </View>
-                <View pointerEvents="none" style={[styles.stationLabelBox, labelOnLeft ? { right: 64 } : { left: 64 }, { width: Math.max(120, (labelOnLeft ? p.x : w - p.x) - 26 - 14) }]}>
+                <View pointerEvents="none" style={[styles.stationLabelBox, labelOnLeft ? { right: ST + 12 } : { left: ST + 12 }, { width: Math.max(110, (labelOnLeft ? p.x : w - p.x) - ST / 2 - 14) }]}>
                   <Text
                     style={[
                       styles.stationLabel,
@@ -585,12 +588,12 @@ const styles = StyleSheet.create({
   subRow: { flexDirection: 'row', gap: 6, marginTop: 12, flexWrap: 'wrap', justifyContent: 'center' },
   subChip: { height: 30, paddingHorizontal: 12, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   subChipText: { fontSize: 13, fontWeight: '600', writingDirection: TEXT_DIR },
-  station: { position: 'absolute', width: 52, height: 52 },
-  stationDisc: { width: 52, height: 52, borderRadius: 26, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  stationLabelBox: { position: 'absolute', top: 0, height: 52, justifyContent: 'center' },
+  station: { position: 'absolute', width: ST, height: ST },
+  stationDisc: { width: ST, height: ST, borderRadius: ST / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  stationLabelBox: { position: 'absolute', top: -6, height: ST + 12, justifyContent: 'center' },
   stationLabel: { fontSize: 15, lineHeight: 20, writingDirection: TEXT_DIR },
   pathEndWrap: { position: 'absolute', width: 200, alignItems: 'center' },
-  pathEnd: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 42, paddingStart: 6, paddingEnd: 16, borderRadius: 21, borderWidth: 1.5, overflow: 'hidden' },
+  pathEnd: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingStart: 5, paddingEnd: 16, borderRadius: 20, borderWidth: 1.5, overflow: 'hidden' },
   pathEndIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   pathEndText: { fontSize: 15, fontWeight: '700', writingDirection: TEXT_DIR },
   node: { position: 'absolute', left: 0, top: 0, width: NODE, alignItems: 'center' },

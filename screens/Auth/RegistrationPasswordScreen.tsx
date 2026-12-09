@@ -1,9 +1,8 @@
 import i18n from '../../lib/i18n';
-import { TEXT_DIR } from '../../lib/i18n/language';
+import { FormErrorNote } from '../../components/onboarding/FormErrorNote';
 import React, { useLayoutEffect, useState } from 'react';
 import { checkPassword, isPasswordValid, passwordErrorMessage } from '../../utils/passwordPolicy';
-import { View, Text } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View } from 'react-native';
 import { useRegistration } from '../../context/RegistrationContext';
 import { AuthService } from '../../services/authService';
 import CashAppScreen from '../../components/ui/CashAppScreen';
@@ -15,7 +14,6 @@ import { HapticFeedback } from '../../utils/hapticFeedback';
 import { ONBOARDING_STEPS, ONBOARDING_TOTAL_STEPS } from '../../constants/onboardingFlow';
 import { safeRegistrationBack } from '../../hooks/useExitRegistration';
 
-import { lossRedAlpha } from '../../components/ui/designTokensStatic';
 const RegistrationPasswordScreen = ({ navigation }: { navigation: any }) => {
   const { data, setData } = useRegistration();
   const tokens = useDesignTokens();
@@ -91,34 +89,7 @@ const RegistrationPasswordScreen = ({ navigation }: { navigation: any }) => {
         />
       }
     >
-      {error ? (
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            backgroundColor: lossRedAlpha(0.08),
-            borderWidth: 1,
-            borderColor: lossRedAlpha(0.35),
-            borderRadius: 12,
-            padding: 16,
-            marginBottom: tokens.spacing.lg,
-          }}
-        >
-          <Ionicons name="alert-circle" size={20} color={tokens.colors.status.danger} style={{ marginLeft: 8 }} />
-          <Text
-            style={{
-              color: tokens.colors.status.danger,
-              fontSize: 15,
-              fontWeight: '600',
-              textAlign: 'right',
-              writingDirection: TEXT_DIR,
-              flex: 1,
-            }}
-          >
-            {error}
-          </Text>
-        </View>
-      ) : null}
+      {error ? <FormErrorNote message={error} /> : null}
 
       <View style={{ gap: tokens.spacing.lg }}>
         <CashAppInput

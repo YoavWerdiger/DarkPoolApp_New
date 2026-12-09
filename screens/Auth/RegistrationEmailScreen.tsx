@@ -1,17 +1,13 @@
 import i18n from '../../lib/i18n';
-import { IS_RTL_UI } from '../../lib/i18n/direction';
-import { APP_TYPE } from '../../components/ui/appType';
-import { TEXT_DIR } from '../../lib/i18n/language';
+import { FormErrorNote } from '../../components/onboarding/FormErrorNote';
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View } from 'react-native';
 import { useRegistration } from '../../context/RegistrationContext';
 import { AuthService } from '../../services/authService';
 import CashAppScreen from '../../components/ui/CashAppScreen';
 import CashAppInput from '../../components/ui/CashAppInput';
 import CashAppButton from '../../components/ui/CashAppButton';
 import { EmailDomainChips } from '../../components/onboarding/RegistrationLive';
-import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { ONBOARDING_STEPS, ONBOARDING_TOTAL_STEPS } from '../../constants/onboardingFlow';
 import {
@@ -20,13 +16,11 @@ import {
 } from '../../hooks/useExitRegistration';
 import { noteError } from '../../utils/silentError';
 
-import { lossRedAlpha } from '../../components/ui/designTokensStatic';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const RegistrationEmailScreen = ({ navigation }: { navigation: any }) => {
   const { data, setData } = useRegistration();
   const exitRegistration = useRegistrationExitOptional();
-  const tokens = useDesignTokens();
   const [email, setEmail] = useState(data.email || '');
   const [error, setError] = useState('');
 
@@ -186,59 +180,14 @@ const RegistrationEmailScreen = ({ navigation }: { navigation: any }) => {
       }
     >
       {error ? (
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            backgroundColor: lossRedAlpha(0.08),
-            borderWidth: 1,
-            borderColor: lossRedAlpha(0.35),
-            borderRadius: 12,
-            padding: 16,
-            marginBottom: tokens.spacing.lg,
-          }}
-        >
-          <Ionicons name="alert-circle" size={20} color={tokens.colors.status.danger} style={{ marginLeft: 8 }} />
-          <Text
-            style={{
-              color: tokens.colors.status.danger,
-              fontSize: 15,
-              fontWeight: '600',
-              textAlign: 'right',
-              writingDirection: TEXT_DIR,
-              flex: 1,
-            }}
-          >
-            {error}
-          </Text>
-        </View>
+        <FormErrorNote
+          message={error}
+          {...(error === i18n.t('auto.screens__Auth__RegistrationEmailScreen.s2')
+            ? { actionLabel: i18n.t('auto.screens__Auth__RegistrationEmailScreen.s12'), onAction: openPasswordReset }
+            : null)}
+        />
       ) : null}
 
-      {/* המייל כבר רשום — איפוס סיסמה בצעד אחד (מסך «שכחתי סיסמה» עם המייל ממולא) */}
-      {error && error === i18n.t('auto.screens__Auth__RegistrationEmailScreen.s2') ? (
-        <TouchableOpacity
-          onPress={openPasswordReset}
-          activeOpacity={0.7}
-          hitSlop={8}
-          // בצד הטקסט (ימין בעברית/ערבית, שמאל באנגלית) — שורש LTR, לכן יישור פיזי
-          style={{ alignSelf: IS_RTL_UI ? 'flex-end' : 'flex-start', marginTop: -tokens.spacing.sm, marginBottom: tokens.spacing.lg }}
-          accessibilityRole="link"
-        >
-          {/* אותה טיפוגרפיה כמו «שכחת סיסמה?» במסך הכניסה */}
-          <Text
-            style={{
-              fontSize: APP_TYPE.cardBody.fontSize,
-              lineHeight: APP_TYPE.cardBody.lineHeight,
-              fontWeight: APP_TYPE.cardTitle.fontWeight,
-              color: tokens.colors.text.primary,
-              textAlign: IS_RTL_UI ? 'right' : 'left',
-              writingDirection: TEXT_DIR,
-            }}
-          >
-            {i18n.t('auto.screens__Auth__RegistrationEmailScreen.s12')}
-          </Text>
-        </TouchableOpacity>
-      ) : null}
 
       <CashAppInput
         label={i18n.t('auto.screens__Auth__RegistrationEmailScreen.s9')}

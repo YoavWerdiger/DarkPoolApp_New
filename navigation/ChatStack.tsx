@@ -48,6 +48,10 @@ function ChatStackNavigator() {
         options={{
           presentation: 'card',
           animation: CHAT_STACK_ANIMATION,
+          // swipe-to-close only from the screen edge (like WhatsApp) — the rest of the screen is free for
+          // swipe-to-reply on a bubble, which runs the same direction and used to close the chat instead
+          fullScreenGestureEnabled: false,
+          gestureResponseDistance: { start: 40 },
         }}
       />
       <Stack.Screen

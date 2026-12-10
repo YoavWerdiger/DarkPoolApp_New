@@ -190,6 +190,8 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
     scrollHost: {
       width: '100%',
       flexGrow: 0,
+      // the ScrollView (keyboard-persist host) clipped the send / mic button's edge and its glass press bulge
+      overflow: 'visible',
     },
     scrollContent: {
       flexGrow: 1,

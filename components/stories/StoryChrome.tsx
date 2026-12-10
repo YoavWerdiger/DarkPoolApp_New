@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { GlassBackdrop } from '../ui/GlassBackdrop';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Reanimated, {
   Easing,
@@ -78,7 +77,7 @@ export function ReactionButton({
   isSelected: boolean;
   onPress: () => void;
 }) {
-  const { colors } = useDesignTokens();
+
   // Initialize scale to final value so there's NO entrance animation when
   // the bar first mounts (or when story changes). Only tap interactions
   // (press-in / press-out) animate afterwards.
@@ -116,9 +115,8 @@ export function ReactionButton({
       style={reactStyles.btn}
       pointerEvents="auto"
     >
-      <Reanimated.View style={[reactStyles.btnInner, isSelected && { backgroundColor: colors.background.primary }, style]}>
-        {/* iOS Liquid Glass: an unselected reaction sits on clear glass over the story */}
-        {isSelected ? null : <GlassBackdrop interactive radius={23} tint="rgba(40,40,42,0.5)" />}
+      {/* the emoji alone on the story (no glass disc around each one); the picked one gets a soft halo */}
+      <Reanimated.View style={[reactStyles.btnInner, isSelected && { backgroundColor: 'rgba(255,255,255,0.22)' }, style]}>
         <Text pointerEvents="none" style={reactStyles.emoji}>{emoji}</Text>
       </Reanimated.View>
     </Pressable>

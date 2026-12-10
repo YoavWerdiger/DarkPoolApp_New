@@ -2,10 +2,10 @@ import { SegmentedTabs } from '../../../components/ui/SegmentedTabs';
 import { formatChartPointDate } from '../../../utils/format/date';
 import { getJournalSnapshot, saveJournalSnapshot } from '../../../services/portfolios/journalSnapshotCache';
 import { ROOT_DIR, UI_DIR } from '../../../lib/i18n/direction';
+import { DarkPoolWatermark } from '../../../components/ui/DarkPoolWatermark';
 import i18n from '../../../lib/i18n';
 import React, { useEffect, useState, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import { Image } from 'expo-image';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from '../../../components/ui/DesignTokens';
@@ -43,7 +43,7 @@ import {
 import type { PortfolioAnalyticsResult } from '../../../services/portfolios';
 import { loadTrades } from '../../../services/portfolios/portfolioTradeDerive';
 import UICard from '../../../components/ui/UICard';
-import { LIGHT_CANVAS, amberAlpha } from '../../../components/ui/designTokensStatic';
+import { amberAlpha } from '../../../components/ui/designTokensStatic';
 import { DayDividerPill, SlidingPillGroup } from '../../../components/ui/DayDividerPill';
 import { HapticFeedback } from '../../../utils/hapticFeedback';
 import {
@@ -1001,18 +1001,8 @@ export default function OverviewTab({
           </Text>
         ) : (
           <Animated.View style={styles.chartWrap} entering={CONTENT_FADE}>
-            <View pointerEvents="none" style={[styles.chartWatermark, { height: HERO_CHART_HEIGHT }]}>
-              <Image
-                source={require('../../../assets/badges/rank_mark.png')}
-                style={{
-                  height: HERO_CHART_HEIGHT * 0.86,
-                  aspectRatio: 686 / 512,
-                  tintColor: tokens.colors.text.primary,
-                  opacity: String(tokens.colors.background.primary) === LIGHT_CANVAS ? 0.045 : 0.055,
-                }}
-                contentFit="contain"
-              />
-            </View>
+            {/* the same two-part watermark as the insiders (bull & bear + candle textmark) */}
+            <DarkPoolWatermark height={HERO_CHART_HEIGHT} style={[styles.chartWatermark, { height: HERO_CHART_HEIGHT }]} />
             <PortfolioValueChart
               series={filteredSeries}
               height={HERO_CHART_HEIGHT}

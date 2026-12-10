@@ -192,10 +192,10 @@ function VideoFrameBox({
 /** The bubble's tail — a soft, rounded spur at the bottom outer corner (WhatsApp-like, not sharp). Drawn for the
  *  right side and mirrored for the left. Sits just outside the bubble, in the bubble's own colour. */
 const TAIL_W = 10;
-const TAIL_H = 18;
+const TAIL_H = 24;
 // one smooth hook: a long round sweep from high on the bubble's side out to a fully rounded tip,
 // the bottom edge flush with the bubble's bottom
-const TAIL_PATH = 'M0 0 C0 7.5 2.2 12.6 6.6 15.6 C7.9 16.4 9.4 16.7 9.9 17.3 C10.1 17.7 9.7 18 9 18 L0 18 Z';
+const TAIL_PATH = 'M0 0 C0 11 2.4 18.2 6.6 21.6 C7.9 22.4 9.4 22.7 9.9 23.3 C10.1 23.7 9.7 24 9 24 L0 24 Z';
 /** overlap into the bubble — no seam where the tail meets the (square) corner */
 const TAIL_OVERLAP = 2;
 function BubbleTail({ side, color }: { side: 'right' | 'left'; color: string }) {

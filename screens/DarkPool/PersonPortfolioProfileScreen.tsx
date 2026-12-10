@@ -1447,19 +1447,12 @@ export function PersonPortfolioProfileScreen({
       ? ((investor.profile?.metrics as { value_range?: { low: number; high: number } } | undefined)
           ?.value_range ?? null)
       : null;
+  // one label for every portfolio — «שווי תיק:» (it used to vary: reported positions / holdings / …).
+  // The only exception is a unit-weighted basket, which is an index, not a dollar value.
   const valueLabel =
-    trumpValueRange
-      ? i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s14')
-      : holdingsEngine === 'trump' && trumpUnitWeighted
+    holdingsEngine === 'trump' && trumpUnitWeighted && !trumpValueRange
       ? i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s15')
-      : holdingsEngine === 'form4' || holdingsEngine === 'trump'
-        ? i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s16')
-        : kind === 'insider'
-          ? // מנכ"ל/דירקטור מדווח רק על חברות שבהן הוא מכהן — לא כל התיק הפרטי
-            i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s17')
-          : isCompany
-            ? i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s18')
-            : i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s19');
+      : i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s19');
   const heroValueText = showCongressValue
     ? formatCongressPortfolioHeroValue(portfolioValue)
     : showTrumpValue

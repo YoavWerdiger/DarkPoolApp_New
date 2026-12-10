@@ -5,6 +5,10 @@ import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
  * the code gives both: mine left in Hebrew, and — mirrored — mine right in English.
  */
 const MIRROR_BUBBLES = true;
+/** list padding (~11) = avatar ↔ screen edge; the same gap from the avatar to the tail's tip (tail sticks out ~6) */
+const BUBBLE_EDGE_THEM = 11;
+/** my bubbles: the same distance from the screen edge as theirs incl. the avatar (11 + 26 avatar + 6 + 11 − 11 list pad) */
+const BUBBLE_EDGE_ME = 43;
 import Svg, { Path } from 'react-native-svg';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
@@ -930,6 +934,13 @@ function ChatMessage({
         style={[
           styles.gestureSwipeWrapper,
           centered ? styles.gestureSwipeWrapperCentered : isMe ? styles.gestureSwipeWrapperMe : styles.gestureSwipeWrapperThem,
+          // Outer spacing (the layout is written for Hebrew — mine on the left, theirs on the right by the avatar):
+          // theirs leave room for the tail between bubble and avatar so the avatar sits centred between the screen
+          // edge and the tail's tip; mine keep the same total distance from the edge as theirs (avatar included)
+          !centered && MIRROR_BUBBLES &&
+            (isMe
+              ? { marginLeft: BUBBLE_EDGE_ME, marginRight: 0 }
+              : { marginRight: BUBBLE_EDGE_THEM, marginLeft: 0 }),
           message.message_type === MessageType.AUDIO && styles.gestureSwipeWrapperAudio,
           message.message_type === MessageType.POLL && styles.gestureSwipeWrapperPoll,
           isWideEntityMessage(message) && styles.gestureSwipeWrapperWideEntity,

@@ -67,11 +67,16 @@ export function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       alignSelf: 'stretch',
       gap: APP_LAYOUT.stackGapSmall,
     },
+    // a quiet caption over the figure — the value leads (like a brokerage balance), not the label
     valueLabel: {
       ...darkPoolSectionTitleStyle,
+      fontSize: 15,
+      lineHeight: 20,
+      fontWeight: '500',
+      letterSpacing: 0,
       flexShrink: 1,
       width: undefined,
-      color: tokens.colors.text.primary,
+      color: tokens.colors.text.secondary,
     },
     valueHelpBtn: {
       padding: 2,
@@ -85,11 +90,12 @@ export function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       writingDirection: 'ltr',
       textAlign: 'right',
       marginTop: APP_LAYOUT.cardMetricLabelToValueGap,
-      fontSize: DARK_POOL_TYPE.cardMetricValue.fontSize,
+      // the portfolio value is the screen's headline number
+      fontSize: 38,
       fontVariant: ['tabular-nums'],
-      lineHeight: DARK_POOL_TYPE.cardMetricValue.lineHeight,
-      fontWeight: DARK_POOL_TYPE.cardMetricValue.fontWeight,
-      letterSpacing: DARK_POOL_TYPE.cardMetricValue.letterSpacing,
+      lineHeight: 44,
+      fontWeight: '700',
+      letterSpacing: -0.9,
       color: tokens.colors.text.primary,
     },
     deltaRow: {

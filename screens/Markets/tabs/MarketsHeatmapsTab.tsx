@@ -17,10 +17,10 @@ import {
   type HeatmapKind,
 } from '../embeds/tradingViewEmbeds';
 import { LiveTradingView } from '../components/LiveTradingView';
-import { LiveHeatmap } from '../components/LiveHeatmap';
+import { HeatmapLegend, LiveHeatmap } from '../components/LiveHeatmap';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { HeatmapSymbolSheet } from '../components/HeatmapSymbolSheet';
 import { useLiveHeatmap, type HeatmapRow } from '../../../services/markets/liveHeatmap';
-import { ScrollView, useWindowDimensions } from 'react-native';
 import { MARKETS_LAYOUT, MARKETS_TYPE, UI_CARD_RADIUS } from '../marketsLayout';
 import { HapticFeedback } from '../../../utils/hapticFeedback';
 
@@ -86,12 +86,6 @@ export function MarketsHeatmapsTab() {
   const ownMap = heatmapType === 'sp500';
   const snapshot = useLiveHeatmap(ownMap);
   const [picked, setPicked] = useState<HeatmapRow | null>(null);
-  const onTile = (r: HeatmapRow) => {
-    void HapticFeedback.selection();
-    setPicked(r);
-  };
-  const win = useWindowDimensions();
-  const [fsBox, setFsBox] = useState<{ w: number; h: number } | null>(null);
 
   const hp = MARKETS_LAYOUT.screenPaddingHorizontal;
 
@@ -119,7 +113,7 @@ export function MarketsHeatmapsTab() {
         >
           <View style={{ flex: 1, borderRadius: UI_CARD_RADIUS, overflow: 'hidden', minHeight: 0 }}>
             {ownMap ? (
-              <LiveHeatmap snapshot={snapshot} onPressTicker={onTile} />
+              <LiveHeatmap snapshot={snapshot} onPressTicker={setPicked} />
             ) : (
               // live: a fresh copy cross-fades in every minute (the widget itself loads a snapshot)
               <LiveTradingView html={heatmapHtml} baseKey={`heatmap-${heatmapType}`} />
@@ -143,11 +137,15 @@ export function MarketsHeatmapsTab() {
           </View>
         </UICard>
         {ownMap && snapshot ? (
-          <Text style={{ marginTop: 8, fontSize: 12, color: tokens.colors.text.tertiary, textAlign: 'center', fontVariant: ['tabular-nums'] }}>
-            {i18n.t('auto.screens__Markets__components__LiveHeatmap.asOf', {
-              v0: new Date(snapshot.asOf).toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit', hour12: false }),
-            })}
-          </Text>
+          // legend + freshness, like the widget's footer
+          <View style={{ marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ fontSize: 12, color: tokens.colors.text.tertiary, fontVariant: ['tabular-nums'] }}>
+              {i18n.t('auto.screens__Markets__components__LiveHeatmap.asOf', {
+                v0: new Date(snapshot.asOf).toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit', hour12: false }),
+              })}
+            </Text>
+            <HeatmapLegend />
+          </View>
         ) : null}
       </View>
 
@@ -158,6 +156,7 @@ export function MarketsHeatmapsTab() {
         statusBarTranslucent
         onRequestClose={closeFull}
       >
+        <GestureHandlerRootView style={{ flex: 1 }}>
         {/* only the backdrop and the map fade — the top bar stays fully opaque so its glass renders */}
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tokens.colors.background.primary }, fsFade]} />
         <View style={{ flex: 1, paddingTop: insets.top + 6 }}>
@@ -175,33 +174,16 @@ export function MarketsHeatmapsTab() {
               <HeatmapTabToggle value={heatmapType} onChange={setHeatmapType} compact />
             </View>
           </Animated.View>
-          <Animated.View
-            style={[{ flex: 1, marginBottom: insets.bottom }, fsStyle]}
-            onLayout={(e) => setFsBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-          >
+          <Animated.View style={[{ flex: 1, marginBottom: insets.bottom }, fsStyle]}>
             {fullScreen && ownMap ? (
-              // pinch to zoom (up to ×6) — the smaller tiles get their labels as they grow
-              <ScrollView
-                maximumZoomScale={6}
-                minimumZoomScale={1}
-                bouncesZoom
-                showsHorizontalScrollIndicator={false}
-                showsVerticalScrollIndicator={false}
-                centerContent
-              >
-                <LiveHeatmap
-                  snapshot={snapshot}
-                  onPressTicker={onTile}
-                  dense
-                  size={{ w: fsBox?.w ?? win.width, h: fsBox?.h ?? win.height * 0.8 }}
-                />
-              </ScrollView>
+              <LiveHeatmap snapshot={snapshot} onPressTicker={setPicked} />
             ) : fullScreen ? (
               <LiveTradingView html={fullHtml} baseKey={`heatmap-full-${heatmapType}`} />
             ) : null}
           </Animated.View>
         </View>
         {fullScreen ? <HeatmapSymbolSheet row={picked} onClose={() => setPicked(null)} useModal={false} /> : null}
+        </GestureHandlerRootView>
       </Modal>
       {!fullScreen ? <HeatmapSymbolSheet row={picked} onClose={() => setPicked(null)} /> : null}
     </View>

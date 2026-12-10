@@ -11,7 +11,7 @@ import {
   type StyleProp,
   type ViewStyle,
   type TextStyle,
-  type TextInputProps, TouchableOpacity } from 'react-native';
+  type TextInputProps, TouchableOpacity, Text } from 'react-native';
 import { APP_TYPE } from '../ui/appType';
 import { Ionicons } from '@expo/vector-icons';
 import { LiquidGlassView } from '../ui/liquidGlass';
@@ -44,6 +44,8 @@ export interface ChatComposerBarProps {
   /** נקרא בלחיצה על כפתור השליחה המובנה (מתעלמים ממנו כאשר מסופק `trailing`) */
   onSend?: () => void;
   sendDisabled?: boolean;
+  /** Styled content for the field (e.g. green @tags) — rendered as the input's children instead of `value` */
+  richValue?: React.ReactNode;
   /** תוכן בתוך הגלולה לפני שדה הטקסט (למשל כפתור צירוף) */
   leading?: React.ReactNode;
   /** דריסת כפתור הפעולה החיצוני. אם לא סופק — מוצג כפתור שליחה ברירת מחדל */
@@ -76,6 +78,7 @@ export default function ChatComposerBar({
   leading,
   trailing,
   overlay,
+  richValue,
   containerStyle,
   inputStyle,
   pillStyle,
@@ -110,10 +113,11 @@ export default function ChatComposerBar({
         <TextInput
           ref={inputRef}
           nativeID={nativeID}
-          style={[styles.textInput, inputStyle]}
+          // empty (just sent) → back to one line at once; iOS kept the grown height of a cleared multiline field
+          style={[styles.textInput, inputStyle, !value ? styles.textInputEmpty : null]}
           placeholder={placeholder}
           placeholderTextColor={placeholderTextColor ?? tokens.colors.text.secondary}
-          value={value}
+          {...(richValue !== undefined ? {} : { value })}
           onChangeText={onChangeText}
           onBlur={onBlur}
           multiline={multiline}
@@ -124,7 +128,9 @@ export default function ChatComposerBar({
           showSoftInputOnFocus={showSoftInputOnFocus}
           keyboardAppearance={keyboardAppearance}
           importantForAutofill="no"
-        />
+        >
+          {richValue !== undefined ? <Text>{richValue}</Text> : null}
+        </TextInput>
         {overlay}
           </View>
         </LiquidGlassView>
@@ -138,10 +144,11 @@ export default function ChatComposerBar({
         <TextInput
           ref={inputRef}
           nativeID={nativeID}
-          style={[styles.textInput, inputStyle]}
+          // empty (just sent) → back to one line at once; iOS kept the grown height of a cleared multiline field
+          style={[styles.textInput, inputStyle, !value ? styles.textInputEmpty : null]}
           placeholder={placeholder}
           placeholderTextColor={placeholderTextColor ?? tokens.colors.text.secondary}
-          value={value}
+          {...(richValue !== undefined ? {} : { value })}
           onChangeText={onChangeText}
           onBlur={onBlur}
           multiline={multiline}
@@ -152,7 +159,9 @@ export default function ChatComposerBar({
           showSoftInputOnFocus={showSoftInputOnFocus}
           keyboardAppearance={keyboardAppearance}
           importantForAutofill="no"
-        />
+        >
+          {richValue !== undefined ? <Text>{richValue}</Text> : null}
+        </TextInput>
         {overlay}
       </UICard>
       )}
@@ -229,6 +238,9 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
       color: tokens.colors.text.primary,
       textAlignVertical: 'center',
       textAlign: 'right',
+    },
+    textInputEmpty: {
+      height: 40,
     },
     /** כפתור שליחה עגול חיצוני — סגנון וואטסאפ */
     sendButton: {

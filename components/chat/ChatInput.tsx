@@ -121,6 +121,35 @@ function didTypeAtMentionTrigger(prev: string, next: string): boolean {
   return hasActiveAtQuery(next) && !hasActiveAtQuery(prev);
 }
 
+/** The tag is still in the text, whole — a char deleted from it (or typed into it) and it's plain text again */
+function mentionTagPresent(value: string, tag: string): boolean {
+  const esc = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[\\s\\n])${esc}(?=$|[\\s\\n.,!?:;)\\]])`).test(value);
+}
+
+/** The composer's text with each live tag in green — rendered inside the field itself (no chip strip above it) */
+function renderComposerSegments(value: string, tags: string[], green: string): React.ReactNode {
+  if (!tags.length || !value) return value;
+  const esc = tags.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const re = new RegExp(`(^|[\\s\\n])(${esc})(?=$|[\\s\\n.,!?:;)\\]])`, 'g');
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let k = 0;
+  while ((m = re.exec(value))) {
+    const start = m.index + m[1].length;
+    if (start > last) out.push(value.slice(last, start));
+    out.push(
+      <Text key={`m${k++}`} style={{ color: green, fontWeight: '600' }}>
+        {m[2]}
+      </Text>,
+    );
+    last = start + m[2].length;
+  }
+  if (last < value.length) out.push(value.slice(last));
+  return out;
+}
+
 /** מחליף `@` / `@partial` פעיל ב־tag, או מוסיף בסוף */
 function replaceOrAppendMentionTag(prev: string, tag: string): string {
   const atIdx = getActiveAtIndex(prev);
@@ -545,6 +574,11 @@ function ChatInputImpl({
     const prevText = textRef.current;
     textRef.current = newText;
     setText(newText);
+    // a tag that no longer matches exactly (a char deleted / typed into it) stops being a mention — just text
+    setCommunityMentions((prev) => {
+      const kept = prev.filter((m) => mentionTagPresent(newText, mentionTagOf(m.displayName)));
+      return kept.length === prev.length ? prev : kept;
+    });
 
     // הקלדת `@` (תחילת מילה) → MentionPickerSheet
     if (
@@ -581,13 +615,12 @@ function ChatInputImpl({
     [setText]
   );
 
-  const removeCommunityMention = useCallback((userId: string) => {
-    setCommunityMentions((prev) => prev.filter((m) => m.userId !== userId));
-    void HapticFeedback.selection();
-  }, []);
-
+  // only tags still whole in the text count (the text is the truth)
   const buildMentionsPayload = useCallback((): CommunityMention[] => {
-    return communityMentions.slice(0, MAX_CHAT_MENTIONS);
+    const current = textRef.current;
+    return communityMentions
+      .filter((m) => mentionTagPresent(current, mentionTagOf(m.displayName)))
+      .slice(0, MAX_CHAT_MENTIONS);
   }, [communityMentions]);
 
   const clearComposerMentions = useCallback(() => {
@@ -2702,53 +2735,14 @@ function ChatInputImpl({
             </TouchableOpacity>
           </View>
         ) : null}
-        {communityMentions.length > 0 ? (
-          <View
-            style={{
-              paddingHorizontal: 12,
-              paddingBottom: 6,
-              flexDirection: 'row-reverse',
-              flexWrap: 'wrap',
-              gap: 6,
-            }}
-          >
-            {communityMentions.map((m) => (
-              <TouchableOpacity
-                key={m.userId}
-                onPress={() => removeCommunityMention(m.userId)}
-                style={{
-                  flexDirection: 'row-reverse',
-                  alignItems: 'center',
-                  gap: 4,
-                  paddingHorizontal: 10,
-                  paddingVertical: 5,
-                  borderRadius: 14,
-                  backgroundColor: `${DesignTokens.colors.primary.main}22`,
-                }}
-                accessibilityLabel={i18n.t('auto.components__chat__ChatInput.s28', { v0: m.displayName })}
-              >
-                <Text
-                  style={{
-                    color: DesignTokens.colors.primary.main,
-                    fontSize: 12,
-                    fontWeight: '700',
-                    writingDirection: TEXT_DIR,
-                  }}
-                  numberOfLines={1}
-                >
-                  {mentionTagOf(m.displayName)}
-                </Text>
-                <Ionicons
-                  name="close-circle"
-                  size={14}
-                  color={DesignTokens.colors.primary.main}
-                />
-              </TouchableOpacity>
-            ))}
-          </View>
-        ) : null}
         <ChatComposerBar
           value={text}
+          // tags in green inside the field
+          richValue={
+            communityMentions.length
+              ? renderComposerSegments(text, communityMentions.map((m) => mentionTagOf(m.displayName)), DesignTokens.colors.primary.main)
+              : undefined
+          }
           onChangeText={handleTextChange}
           onBlur={() => {
             stopTyping();

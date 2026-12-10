@@ -1,4 +1,6 @@
 import { AppSearchField } from '../ui/AppSearchField';
+import { GlassBackdrop, glassBg, useGlassBrand } from '../ui/GlassBackdrop';
+import { SoftUI } from '../ui/softUiPalette';
 import { UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import React, { useCallback, useMemo, useState } from 'react';
@@ -81,7 +83,7 @@ export function ReactionPickerContent({
   messageReactions = [],
   title = i18n.t('auto.components__chat__ReactionPicker.s1'),
 }: Pick<ReactionPickerProps, 'onClose' | 'onReaction' | 'messageReactions' | 'title'>) {
-  const sheet = useChatSheetStyles();
+  const greenGlass = useGlassBrand();
   const tokens = useDesignTokens();
   const insets = useSafeAreaInsets();
   const dismiss = useChatSheetDismiss(onClose);
@@ -203,17 +205,14 @@ export function ReactionPickerContent({
                       style={[
                         styles.emojiBtn,
                         { width: emojiBtnWidth },
-                        isSelected && sheet.emojiButtonSelected,
+                        // mine: the brand-green glass of a selection (no border, no ✓)
+                        isSelected && { backgroundColor: glassBg(SoftUI.brand), overflow: 'hidden' },
                       ]}
                       accessibilityLabel={i18n.t('auto.components__chat__ReactionPicker.s6', { v0: emoji })}
                       accessibilityState={{ selected: isSelected }}
                     >
-                      <Text style={styles.emoji}>{emoji}</Text>
-                      {isSelected ? (
-                        <View style={sheet.emojiSelectedBadge}>
-                          <Text style={sheet.emojiSelectedBadgeText}>✓</Text>
-                        </View>
-                      ) : null}
+                      {isSelected ? <GlassBackdrop interactive radius={12} tint={greenGlass} /> : null}
+                      <Text pointerEvents="none" style={styles.emoji}>{emoji}</Text>
                     </TouchableOpacity>
                   );
                 })}

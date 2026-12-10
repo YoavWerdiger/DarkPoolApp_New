@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { GlassBackdrop, glassBg } from '../ui/GlassBackdrop';
 import React from 'react';
 import { Text, StyleSheet, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -39,12 +40,14 @@ export default function ReactionBar({ onReaction, currentReaction, onOpenPicker 
             }}
             style={[
               styles.emojiBtn,
-              isSelected && { backgroundColor: tokens.colors.background.tertiary },
+              // my reaction sits in the theme's glass (not a flat grey disc)
+              isSelected && { backgroundColor: glassBg(tokens.colors.background.tertiary) },
             ]}
             accessibilityLabel={`React ${emoji}`}
             accessibilityState={{ selected: isSelected }}
           >
-            <Text style={styles.emoji}>{emoji}</Text>
+            {isSelected ? <GlassBackdrop interactive radius={20} /> : null}
+            <Text pointerEvents="none" style={styles.emoji}>{emoji}</Text>
           </TouchableOpacity>
         );
       })}
@@ -58,11 +61,12 @@ export default function ReactionBar({ onReaction, currentReaction, onOpenPicker 
             void HapticFeedback.selection();
             onReaction(currentReaction);
           }}
-          style={[styles.emojiBtn, { backgroundColor: tokens.colors.background.tertiary }]}
+          style={[styles.emojiBtn, { backgroundColor: glassBg(tokens.colors.background.tertiary) }]}
           accessibilityLabel={i18n.t('auto.components__chat__ReactionBar.s1', { v0: currentReaction })}
           accessibilityState={{ selected: true }}
         >
-          <Text style={styles.emoji}>{currentReaction}</Text>
+          <GlassBackdrop interactive radius={20} />
+          <Text pointerEvents="none" style={styles.emoji}>{currentReaction}</Text>
         </TouchableOpacity>
       ) : onOpenPicker ? (
         <TouchableOpacity
@@ -76,12 +80,13 @@ export default function ReactionBar({ onReaction, currentReaction, onOpenPicker 
           style={[
             styles.emojiBtn,
             styles.plusBtn,
-            { backgroundColor: tokens.colors.background.tertiary },
+            { backgroundColor: glassBg(tokens.colors.background.tertiary) },
           ]}
           accessibilityLabel={i18n.t('auto.components__chat__ReactionBar.s2')}
           accessibilityRole="button"
         >
-          <Ionicons name="add" size={20} color={tokens.colors.text.secondary} />
+          <GlassBackdrop interactive radius={20} />
+          <Ionicons pointerEvents="none" name="add" size={20} color={tokens.colors.text.secondary} />
         </TouchableOpacity>
       ) : null}
     </View>
@@ -104,6 +109,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 20,
+    overflow: 'hidden',
   },
   plusBtn: {},
   emoji: {

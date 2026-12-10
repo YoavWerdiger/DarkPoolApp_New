@@ -1,4 +1,5 @@
 import i18n from '../../lib/i18n';
+import { UI_DIR } from '../../lib/i18n/direction';
 import { GlassBackdrop, glassBg, useGlassBrand } from '../../components/ui/GlassBackdrop';
 import { SoftUI } from '../../components/ui/softUiPalette';
 import { appLocale } from '../../lib/i18n/locale';
@@ -337,7 +338,8 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>, fill: string) 
       justifyContent: 'center',
     },
     avatarInitial: { fontSize: 38, fontWeight: '600', color: tokens.colors.text.secondary },
-    nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, maxWidth: '100%' },
+    // the name in reading order, badges after it (left of the name in Hebrew / Arabic, right in English)
+    nameRow: { direction: UI_DIR, flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, maxWidth: '100%' },
     name: { ...APP_TYPE.screenTitle, color: tokens.colors.text.primary, flexShrink: 1, textAlign: 'center' },
     meta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
     ctaCell: { alignSelf: 'stretch', marginTop: 24 },

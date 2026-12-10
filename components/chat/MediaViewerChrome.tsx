@@ -1,5 +1,5 @@
 import { ROOT_DIR, dirIcon } from '../../lib/i18n/direction';
-import { GlassBackdrop, glassBg } from '../ui/GlassBackdrop';
+import { GlassBackdrop, mediaGlassBg, useGlassOverMedia } from '../ui/GlassBackdrop';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React from 'react';
@@ -64,6 +64,7 @@ function IconButton({
   size?: number;
 }) {
   const tokens = useDesignTokens();
+  const mediaGlass = useGlassOverMedia();
   return (
     // סגנון רגיל (לא פונקציה) — style כפונקציה ב-Pressable נבלע כאן והעיגול לא צויר
     <TouchableOpacity
@@ -73,11 +74,11 @@ function IconButton({
       }}
       hitSlop={8}
       activeOpacity={0.7}
-      style={[styles.iconBtn, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
+      style={[styles.iconBtn, { backgroundColor: mediaGlassBg(tokens.colors.background.cardSolid) }]}
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <GlassBackdrop interactive radius={22} />
+      <GlassBackdrop interactive radius={22} tint={mediaGlass} />
       <Ionicons pointerEvents="none" name={name} size={size} color={tokens.colors.text.primary} />
     </TouchableOpacity>
   );
@@ -149,6 +150,7 @@ export function MediaViewerChrome({
 }: Props) {
   const captionText = caption?.trim();
   const tokens = useDesignTokens();
+  const mediaGlass = useGlassOverMedia();
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.chromeLayer, chromeStyle]} pointerEvents={pointerEvents}>
@@ -174,8 +176,8 @@ export function MediaViewerChrome({
       {/* שם השולח + שעה (או x/x באלבום) — בגלולה במרכז, בין הכפתורים */}
       {title || timeLabel || counter ? (
         <View style={[styles.titleCenterLayer, { top: paddingTop }]} pointerEvents="none">
-          <View style={[styles.titlePill, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}>
-            <GlassBackdrop radius={22} />
+          <View style={[styles.titlePill, { backgroundColor: mediaGlassBg(tokens.colors.background.cardSolid) }]}>
+            <GlassBackdrop radius={22} tint={mediaGlass} />
             {title ? (
               <Text style={[styles.title, { color: tokens.colors.text.primary }]} numberOfLines={1}>
                 {title}
@@ -203,11 +205,11 @@ export function MediaViewerChrome({
               void HapticFeedback.impactLight();
               onReply();
             }}
-            style={[styles.replyBtn, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
+            style={[styles.replyBtn, { backgroundColor: mediaGlassBg(tokens.colors.background.cardSolid) }]}
             accessibilityRole="button"
             accessibilityLabel={i18n.t('auto.components__chat__MediaViewerChrome.s4')}
           >
-            <GlassBackdrop interactive radius={22} />
+            <GlassBackdrop interactive radius={22} tint={mediaGlass} />
             <Ionicons pointerEvents="none" name="chatbubble-outline" size={18} color={tokens.colors.text.primary} />
             <Text pointerEvents="none" style={[styles.replyBtnText, { color: tokens.colors.text.primary }]}>{i18n.t('auto.components__chat__MediaViewerChrome.s4')}</Text>
           </Pressable>

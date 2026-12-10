@@ -116,6 +116,15 @@ export function glassTintFor(color: ColorValue): string {
  * original colour (a card stays card-coloured, a button keeps its fill) — not a colourless pane.
  * Without the glass module: the colour as is.
  */
+/** Over a photo / video: the theme's neutral glass, lighter (reads as glass on the picture, not a painted disc) */
+export function useGlassOverMedia(): string {
+  return useIsDarkCanvas() ? 'rgba(58,58,60,0.5)' : 'rgba(255,255,255,0.55)';
+}
+/** Fill under a glass button that sits on media — none with Liquid Glass (the glass is the surface) */
+export function mediaGlassBg(fallback: ColorValue): ColorValue {
+  return LiquidGlassView ? 'transparent' : fallback;
+}
+
 export function glassBg(color: ColorValue): ColorValue {
   return LiquidGlassView ? glassTintFor(color) : color;
 }

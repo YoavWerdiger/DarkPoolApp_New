@@ -81,8 +81,8 @@ export function MarketsHeatmapsTab() {
 
   return (
     <View style={{ flex: 1, minHeight: 0 }}>
-      {/* the market's mood — its own section, clearly apart from the map below */}
-      <View style={{ paddingHorizontal: hp, marginBottom: tokens.spacing.xl }}>
+      {/* the market's mood — centred between the page title and the map's tabs (measured: ~33 above, so 32 below) */}
+      <View style={{ paddingHorizontal: hp, marginBottom: 32 }}>
         <FearAndGreedMiniCard />
       </View>
 

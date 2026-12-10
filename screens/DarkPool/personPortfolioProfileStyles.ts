@@ -91,11 +91,11 @@ export function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
       textAlign: 'right',
       marginTop: APP_LAYOUT.cardMetricLabelToValueGap,
       // the portfolio value is the screen's headline number
-      fontSize: 38,
+      fontSize: 32,
       fontVariant: ['tabular-nums'],
-      lineHeight: 44,
+      lineHeight: 38,
       fontWeight: '700',
-      letterSpacing: -0.9,
+      letterSpacing: -0.7,
       color: tokens.colors.text.primary,
     },
     deltaRow: {

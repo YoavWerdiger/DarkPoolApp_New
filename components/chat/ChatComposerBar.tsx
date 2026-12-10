@@ -204,7 +204,8 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
     },
     pillContent: {
       flexDirection: 'row',
-      alignItems: 'center',
+      // + / emoji stay on the last line as the field grows (like the send button) — not drifting to the middle
+      alignItems: 'flex-end',
       paddingHorizontal: tokens.spacing.sm + 1,
       // 3 + 40 + 3 = 46 — אותו גובה כמו כפתור השליחה
       paddingVertical: 3,

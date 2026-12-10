@@ -77,7 +77,7 @@ import {
 import { useFrameCallback, useSharedValue, runOnJS } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { isVideoCompressionAvailable } from '../../lib/videoCompressSafe';
-import { ensureUgcTermsAccepted } from '../moderation/ugcTermsGate';
+import { ensureUgcTermsAccepted, isUgcAccepted, warmUgcAcceptance } from '../moderation/ugcTermsGate';
 import { track } from '../../lib/analytics';
 import type { TextInputInstance } from 'react-native';
 import { createStyles } from './chatInputStyles';
@@ -345,6 +345,10 @@ function ChatInputImpl({
     } as Partial<ChatMessage>;
   }, []);
   const { user } = useAuth();
+  // community-terms acceptance into memory before the first send (no wait on the tap)
+  useEffect(() => {
+    void warmUgcAcceptance(user?.id);
+  }, [user?.id]);
 
   /** על עיגול ירוק: כהה (לא לבן) — בבהיר inverse הוא לבן */
   const micOnGreenColor = isDarkMode
@@ -666,11 +670,14 @@ function ChatInputImpl({
 
   const handleSend = async () => {
     if (sendInFlightRef.current) return;
-    // claim the send before anything async — two calls in the same tap used to slip past the guard together
-    sendInFlightRef.current = true;
-    const accepted = await ensureUgcTermsAccepted().catch(() => false);
-    sendInFlightRef.current = false;
-    if (!accepted) return;
+    // community terms: already accepted (in memory, warmed on open) → no await at all, the tap sends at once
+    if (!isUgcAccepted(user?.id)) {
+      // claim the send before anything async — two calls in the same tap used to slip past the guard together
+      sendInFlightRef.current = true;
+      const accepted = await ensureUgcTermsAccepted(user?.id).catch(() => false);
+      sendInFlightRef.current = false;
+      if (!accepted) return;
+    }
     if (editing?.id && onEditSubmit) {
       const next = text.trim();
       if (!next) return;
@@ -843,7 +850,7 @@ function ChatInputImpl({
       return;
     }
     // כללי הקהילה גם לפני תמונה / וידאו ראשונים (Apple 1.2)
-    if (!(await ensureUgcTermsAccepted())) return;
+    if (!isUgcAccepted(user?.id) && !(await ensureUgcTermsAccepted(user?.id))) return;
 
     const MAX_SIZE: Record<string, number> = {
       image: 10 * 1024 * 1024,
@@ -2152,7 +2159,7 @@ function ChatInputImpl({
 
   // שליחת ההקלטה
   const sendRecordedAudio = async () => {
-    if (!(await ensureUgcTermsAccepted())) return;
+    if (!isUgcAccepted(user?.id) && !(await ensureUgcTermsAccepted(user?.id))) return;
     if (!recordedAudioUri || !user) return;
 
     const tempId = makeLocalId();

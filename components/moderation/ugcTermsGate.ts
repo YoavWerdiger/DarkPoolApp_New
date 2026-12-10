@@ -13,7 +13,38 @@ const storageKey = (uid: string) => `ugc_terms_accepted:${uid}`;
  * לתוכן פוגעני ולמשתמשים פוגעניים (Apple 1.2). נשמר בשרת (users.ugc_terms_accepted_at).
  * מחזיר true אם אפשר להמשיך.
  */
-export async function ensureUgcTermsAccepted(): Promise<boolean> {
+/** Already accepted on this device (memory) — synchronous, so a send never waits on it */
+export function isUgcAccepted(uid: string | null | undefined): boolean {
+  return !!uid && accepted.has(uid);
+}
+
+/**
+ * Load the acceptance into memory ahead of time (chat open) — no dialog. The first send then doesn't wait on
+ * getSession / AsyncStorage / the server (that wait read as «the first tap on send does nothing»).
+ */
+export async function warmUgcAcceptance(uid: string | null | undefined): Promise<void> {
+  if (!uid || accepted.has(uid)) return;
+  try {
+    if ((await AsyncStorage.getItem(storageKey(uid))) === '1') {
+      accepted.add(uid);
+      return;
+    }
+  } catch {
+    /* falls through to the server */
+  }
+  try {
+    if (await hasAcceptedUgcTerms()) {
+      accepted.add(uid);
+      void AsyncStorage.setItem(storageKey(uid), '1').catch(silent('ugcTermsGate'));
+    }
+  } catch {
+    /* the send path will ask again */
+  }
+}
+
+export async function ensureUgcTermsAccepted(uidHint?: string | null): Promise<boolean> {
+  // fast path — no getSession (it can wait on the auth lock / a token refresh)
+  if (uidHint && accepted.has(uidHint)) return true;
   const { data } = await supabase.auth.getSession();
   const uid = data.session?.user.id;
   if (!uid) return false;

@@ -2767,7 +2767,9 @@ function ChatInputImpl({
           placeholderTextColor={DesignTokens.colors.text.secondary}
           editable={!disabled}
           maxLength={10000}
-          numberOfLines={2}
+          // no line cap — iOS now honours numberOfLines on a multiline field (it clipped at ~2–3 lines);
+          // the field's maxHeight (5 lines) is the limit, then it scrolls
+          numberOfLines={undefined}
           containerStyle={{ paddingBottom: inputBottomPadding }}
           leading={
             <TouchableOpacity

@@ -64,7 +64,7 @@ export default function ChatComposerBar({
   placeholderTextColor,
   editable = true,
   multiline = true,
-  numberOfLines = 2,
+  numberOfLines,
   maxLength,
   inputRef,
   nativeID,

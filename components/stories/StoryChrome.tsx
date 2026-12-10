@@ -12,7 +12,6 @@ import Reanimated, {
 import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
 import { PURE_WHITE } from '../ui/designTokensStatic';
-import { useDesignTokens } from '../ui/DesignTokens';
 /* ── Flying reaction emoji (one instance per tap, self-removes) ── */
 export interface FlyingEmoji {
   id: number;

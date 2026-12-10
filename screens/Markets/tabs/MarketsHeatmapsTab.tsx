@@ -2,6 +2,7 @@ import { SegmentedTabs } from '../../../components/ui/SegmentedTabs';
 import i18n from '../../../lib/i18n';
 import React, { useMemo, useState } from 'react';
 import { Modal } from 'react-native';
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayNavBlurButton, DAY_NAV_BUTTON_SIZE, headerExitButtonFill } from '../../../components/ui/DayNavBlurButton';
@@ -50,10 +51,24 @@ export function MarketsHeatmapsTab() {
 
   const heatmapHtml = useMemo(() => getTradingViewHeatmapHTML(heatmapType), [heatmapType]);
   const [fullScreen, setFullScreen] = useState(false);
-  const fullHtml = useMemo(
-    () => (fullScreen ? getTradingViewHeatmapHTML(heatmapType, { pinchZoom: true }) : ''),
-    [fullScreen, heatmapType],
-  );
+  // ready before the open, so the map starts loading with the animation
+  const fullHtml = useMemo(() => getTradingViewHeatmapHTML(heatmapType, { pinchZoom: true }), [heatmapType]);
+  // open / close: a short fade + a slight grow from the map (no native full-screen fade — it flashed black)
+  const fsP = useSharedValue(0);
+  const openFull = () => {
+    setFullScreen(true);
+    fsP.value = 0;
+    fsP.value = withTiming(1, { duration: 260, easing: Easing.out(Easing.cubic) });
+  };
+  const closeFull = () => {
+    fsP.value = withTiming(0, { duration: 200, easing: Easing.in(Easing.cubic) }, (done) => {
+      if (done) runOnJS(setFullScreen)(false);
+    });
+  };
+  const fsStyle = useAnimatedStyle(() => ({
+    opacity: fsP.value,
+    transform: [{ scale: 0.96 + 0.04 * fsP.value }],
+  }));
   const insets = useSafeAreaInsets();
 
   const hp = MARKETS_LAYOUT.screenPaddingHorizontal;
@@ -89,7 +104,7 @@ export function MarketsHeatmapsTab() {
               <DayNavBlurButton
                 onPress={() => {
                   void HapticFeedback.impactLight();
-                  setFullScreen(true);
+                  openFull();
                 }}
                 size={36}
                 glass={false}
@@ -105,15 +120,15 @@ export function MarketsHeatmapsTab() {
 
       <Modal
         visible={fullScreen}
-        animationType="fade"
-        presentationStyle="fullScreen"
+        transparent
+        animationType="none"
         statusBarTranslucent
-        onRequestClose={() => setFullScreen(false)}
+        onRequestClose={closeFull}
       >
-        <View style={{ flex: 1, backgroundColor: tokens.colors.background.primary, paddingTop: insets.top + 6 }}>
+        <Animated.View style={[{ flex: 1, backgroundColor: tokens.colors.background.primary, paddingTop: insets.top + 6 }, fsStyle]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: hp, gap: 10, marginBottom: 10 }}>
             <DayNavBlurButton
-              onPress={() => setFullScreen(false)}
+              onPress={closeFull}
               size={DAY_NAV_BUTTON_SIZE}
               glass={false}
               style={{ backgroundColor: headerExitButtonFill(tokens.colors.background.cardSolid) }}
@@ -130,7 +145,7 @@ export function MarketsHeatmapsTab() {
               <MarketsTradingView html={fullHtml} instanceKey={`heatmap-full-${heatmapType}`} flexFill />
             ) : null}
           </View>
-        </View>
+        </Animated.View>
       </Modal>
     </View>
   );

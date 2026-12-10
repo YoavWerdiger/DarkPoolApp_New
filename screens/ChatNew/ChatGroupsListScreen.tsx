@@ -158,20 +158,19 @@ const GROUP_ICONS: { [key: string]: keyof typeof Ionicons.glyphMap } = {
   'מסחר פניסטוקס - סיכון גבוה': 'warning',
 };
 
-// פורמט זמן יחסי
+// When the last message was sent — like WhatsApp: today the clock time, then «Yesterday», this week the weekday,
+// older a date (the «3ש׳ / 1ד׳» short forms read as noise). Locale-aware (he / en / ar).
 const formatRelativeTime = (dateStr: string): string => {
-  const now = new Date();
   const date = new Date(dateStr);
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMs / 3600000);
-  const diffDays = Math.floor(diffMs / 86400000);
-
-  if (diffMins < 1) return i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s1');
-  if (diffMins < 60) return i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s2', { v0: diffMins });
-  if (diffHours < 24) return i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s3', { v0: diffHours });
-  if (diffDays < 7) return i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s4', { v0: diffDays });
-  return date.toLocaleDateString(appLocale(), { day: 'numeric', month: 'numeric' });
+  if (Number.isNaN(date.getTime())) return '';
+  const now = new Date();
+  const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((startOf(now) - startOf(date)) / 86400000);
+  const locale = appLocale();
+  if (days <= 0) return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false });
+  if (days === 1) return i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.yesterday');
+  if (days < 7) return date.toLocaleDateString(locale, { weekday: 'long' });
+  return date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit' });
 };
 
 export default function ChatGroupsListScreen() {

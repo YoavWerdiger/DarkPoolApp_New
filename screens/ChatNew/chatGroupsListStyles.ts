@@ -281,6 +281,8 @@ export const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => Styl
     ...APP_TYPE.caption,
     color: tokens.colors.text.tertiary,
     marginRight: 10,
+    fontVariant: ['tabular-nums'],
+    writingDirection: TEXT_DIR,
   },
   chatTimeUnread: { color: tokens.colors.text.primary },
   chatRow2: {

@@ -5,10 +5,10 @@ import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
  * the code gives both: mine left in Hebrew, and — mirrored — mine right in English.
  */
 const MIRROR_BUBBLES = true;
-/** list padding (~11) = avatar ↔ screen edge; the same gap from the avatar to the tail's tip (tail sticks out ~6) */
-const BUBBLE_EDGE_THEM = 11;
-/** my bubbles: the same distance from the screen edge as theirs incl. the avatar (11 + 26 avatar + 6 + 11 − 11 list pad) */
-const BUBBLE_EDGE_ME = 43;
+/** theirs: just clear of the avatar — the tail (sticks out ~6) ends a few points before the picture */
+const BUBBLE_EDGE_THEM = 3;
+/** mine: about the same distance from the screen edge as theirs incl. the avatar, but tight (no big empty band) */
+const BUBBLE_EDGE_ME = 30;
 import Svg, { Path } from 'react-native-svg';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';

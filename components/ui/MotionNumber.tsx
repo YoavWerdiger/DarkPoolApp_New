@@ -127,15 +127,19 @@ export function MotionNumber({ scrubValue, scrubActive, value, style, upColor, d
 
   // רוחב ספרה / פסיק / $ / מינוס — נמדד פעם אחת
   const [widths, setWidths] = useState<number[] | null>(null);
+  const widthsSV = useSharedValue<number[]>(MEASURE_CHARS.map(() => 0));
   const measured = useMemo(() => MEASURE_CHARS.map(() => 0), [glyphStyle]);
   const onMeasure = useCallback(
     (i: number) => (e: LayoutChangeEvent) => {
       measured[i] = e.nativeEvent.layout.width;
-      if (measured.every((w) => w > 0)) setWidths([...measured]);
+      if (measured.every((w) => w > 0)) {
+        // the table goes to the UI thread before the slots render (they read it on mount)
+        widthsSV.value = [...measured];
+        setWidths([...measured]);
+      }
     },
-    [measured]
+    [measured, widthsSV]
   );
-  const widthsSV = useSharedValue<number[]>(MEASURE_CHARS.map(() => 0));
   useEffect(() => {
     if (widths) widthsSV.value = widths;
   }, [widths, widthsSV]);
@@ -228,7 +232,9 @@ const Slot = React.memo(function Slot({
    * וכשהסמן נעצר הספרות נוחתות על הערך של הנקודה.
    */
   useAnimatedReaction(
-    () => ({ next: charOf(text.value), idle: p.value >= 1 }),
+    // the width table is read here too: a slot mounted before the table arrived (width 0) gets its real width
+    // as soon as it lands — otherwise an unchanged value stayed clipped to slivers («$ ' ( ( ( (»)
+    () => ({ next: charOf(text.value), idle: p.value >= 1, digitW: widths.value[0] }),
     ({ next, idle }) => {
       if (!idle) return;
       const before = cur.value;

@@ -1,6 +1,5 @@
 import { SegmentedTabs } from '../../../components/ui/SegmentedTabs';
 import i18n from '../../../lib/i18n';
-import { appLocale } from '../../../lib/i18n/locale';
 import { IS_RTL_UI } from '../../../lib/i18n/direction';
 import React, { useMemo, useState } from 'react';
 import { Modal, StyleSheet } from 'react-native';
@@ -8,7 +7,7 @@ import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayNavBlurButton, DAY_NAV_BUTTON_SIZE, headerExitButtonFill } from '../../../components/ui/DayNavBlurButton';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { useDesignTokens } from '../../../components/ui/DesignTokens';
 import UICard from '../../../components/ui/UICard';
 import FearAndGreedMiniCard from '../../../components/News/FearAndGreedMiniCard';
@@ -140,13 +139,8 @@ export function MarketsHeatmapsTab() {
           </View>
         </UICard>
         {ownMap && snapshot ? (
-          // legend + freshness, like the widget's footer
-          <View style={{ marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: 12, color: tokens.colors.text.tertiary, fontVariant: ['tabular-nums'] }}>
-              {i18n.t('auto.screens__Markets__components__LiveHeatmap.asOf', {
-                v0: new Date(snapshot.asOf).toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit', hour12: false }),
-              })}
-            </Text>
+          // the colour scale, centred under the map
+          <View style={{ marginTop: 10, alignItems: 'center' }}>
             <HeatmapLegend />
           </View>
         ) : null}

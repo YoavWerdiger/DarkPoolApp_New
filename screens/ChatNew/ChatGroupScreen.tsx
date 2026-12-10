@@ -1733,33 +1733,33 @@ export default function ChatGroupScreen() {
     }
   };
 
-  const [editModalVisible, setEditModalVisible] = useState(false);
-  const [editModalText, setEditModalText] = useState('');
-  const [editModalMessageId, setEditModalMessageId] = useState('');
+  // Editing happens in the composer (WhatsApp-style), not in a popup
+  const [editing, setEditing] = useState<{ id: string; content: string } | null>(null);
 
   const handleEdit = (message: ChatMessageType) => {
-    setEditModalText(message.content || '');
-    setEditModalMessageId(message.id);
-    setEditModalVisible(true);
+    setReplyTo(undefined);
+    setEditing({ id: message.id, content: message.content || '' });
   };
 
-  const handleEditConfirm = async () => {
-    if (editModalText.trim()) {
+  const handleEditSubmit = useCallback(
+    async (id: string, text: string): Promise<boolean> => {
       try {
-        const result = await editMessage(editModalMessageId, editModalText.trim());
+        const result = await editMessage(id, text);
         if (!result.success) {
           legacyAlert(i18n.t('auto.screens__ChatNew__ChatGroupScreen.s3'), result.error || i18n.t('auto.screens__ChatNew__ChatGroupScreen.s4'));
-          return;
+          return false;
         }
-        void HapticFeedback.impactLight();
+        setEditing(null);
+        return true;
       } catch (e) {
         logger.error('ChatGroupScreen', 'Edit message failed', e);
         legacyAlert(i18n.t('auto.screens__ChatNew__ChatGroupScreen.s3'), i18n.t('auto.screens__ChatNew__ChatGroupScreen.s4'));
-        return;
+        return false;
       }
-    }
-    setEditModalVisible(false);
-  };
+    },
+    [editMessage],
+  );
+  const handleCancelEdit = useCallback(() => setEditing(null), []);
 
   const handleDelete = (message: ChatMessageType, forEveryone: boolean) => {
     const doDelete = async () => {
@@ -2218,6 +2218,9 @@ export default function ChatGroupScreen() {
           onTyping={handleTyping}
           replyTo={replyTo}
           onCancelReply={handleCancelReply}
+          editing={editing}
+          onEditSubmit={handleEditSubmit}
+          onCancelEdit={handleCancelEdit}
         />
       )}
     </View>
@@ -2491,87 +2494,6 @@ export default function ChatGroupScreen() {
         messageTimestamp={seenByMessage?.created_at || ''}
       />
 
-      {/* Edit Message Modal – תואם לעיצוב האפליקציה */}
-      <Modal
-        visible={editModalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setEditModalVisible(false)}
-      >
-        <View style={{
-          flex: 1,
-          justifyContent: 'center',
-          alignItems: 'center',
-          backgroundColor: DesignTokens.colors.background.overlay || blackAlpha(0.75),
-        }}>
-          <View style={{
-            backgroundColor: DesignTokens.colors.background.elevated2 || DesignTokens.colors.background.tertiary,
-            borderRadius: 16,
-            padding: 20,
-            width: '85%',
-            maxWidth: 400,
-            borderWidth: 1,
-            borderColor: DesignTokens.colors.border?.primary || whiteAlpha(0.08),
-          }}>
-            <Text style={{
-              color: DesignTokens.colors.text.primary,
-              fontSize: 18,
-              fontWeight: '700',
-              marginBottom: 12,
-              textAlign: 'right',
-            }}>{i18n.t('auto.screens__ChatNew__ChatGroupScreen.s27')}</Text>
-            <TextInput
-              value={editModalText}
-              onChangeText={setEditModalText}
-              placeholderTextColor={DesignTokens.colors.text.tertiary}
-              style={{
-                backgroundColor: DesignTokens.colors.background.primary,
-                color: DesignTokens.colors.text.primary,
-                borderRadius: 12,
-                padding: 14,
-                fontSize: 16,
-                minHeight: 60,
-                textAlignVertical: 'top',
-                textAlign: 'right',
-                borderWidth: 1,
-                borderColor: DesignTokens.colors.border?.main || whiteAlpha(0.12),
-              }}
-              multiline
-              autoFocus
-            />
-            <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 16, gap: 12 }}>
-              <TouchableOpacity
-                onPress={handleEditConfirm}
-                style={{
-                  backgroundColor: DesignTokens.colors.primary.main,
-                  borderRadius: 12,
-                  paddingHorizontal: 24,
-                  paddingVertical: 12,
-                }}
-              >
-                <Text style={{ color: PURE_WHITE, fontWeight: '700', fontSize: 15 }}>{i18n.t('auto.screens__ChatNew__ChatGroupScreen.s28')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setEditModalVisible(false)}
-                style={{
-                  backgroundColor: (DesignTokens.colors.background as any).surface || whiteAlpha(0.1),
-                  borderRadius: 12,
-                  paddingHorizontal: 24,
-                  paddingVertical: 12,
-                  borderWidth: 1,
-                  borderColor: DesignTokens.colors.border?.primary || whiteAlpha(0.12),
-                }}
-              >
-                <Text style={{
-                  color: DesignTokens.colors.text.secondary,
-                  fontWeight: '600',
-                  fontSize: 15,
-                }}>{i18n.t('auto.screens__ChatNew__ChatGroupScreen.s10')}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </ChatScreenShell>
   );
 }

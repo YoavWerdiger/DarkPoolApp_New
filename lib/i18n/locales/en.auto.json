@@ -4325,7 +4325,8 @@
     "s34": "Record a voice message — a short tap starts recording, holding records until you release to review",
     "s35": "Voice recording isn't available in Expo Go",
     "s36": "Emoji",
-    "s37": "Add emoji"
+    "s37": "Add emoji",
+    "editing": "Edit message"
   },
   "components__chat__AttachmentPicker": {
     "s1": "Choose a file",

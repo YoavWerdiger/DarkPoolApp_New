@@ -302,6 +302,10 @@ interface ChatInputProps {
     mediaUrl?: string;
   };
   onCancelReply?: () => void;
+  /** Editing one of my messages in the composer (WhatsApp-style) — the field holds its text, send = save */
+  editing?: { id: string; content: string } | null;
+  onEditSubmit?: (id: string, text: string) => Promise<boolean>;
+  onCancelEdit?: () => void;
   disabled?: boolean;
 }
 
@@ -312,6 +316,9 @@ function ChatInputImpl({
   onTyping,
   replyTo,
   onCancelReply,
+  editing = null,
+  onEditSubmit,
+  onCancelEdit,
   disabled = false,
 }: ChatInputProps) {
   const DesignTokens = useDesignTokens();
@@ -536,6 +543,16 @@ function ChatInputImpl({
   // כשמסמנים הודעה כ־reply target (swipe ימין / לונג-פרס → השב) המקלדת חייבת
   // לקפוץ מיד. בלי זה הבועה מסומנת אבל המשתמש צריך להקיש שוב על השדה.
   // מפעילים .focus() רק במעבר ל־id חדש כדי לא לגנוב פוקוס בכל re-render.
+  // editing: the composer takes the message's text and focus; leaving edit clears it
+  const editingId = editing?.id;
+  useEffect(() => {
+    if (!editingId) return;
+    const t = editing?.content ?? '';
+    textRef.current = t;
+    setText(t);
+    requestAnimationFrame(() => textInputRef.current?.focus());
+  }, [editingId]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const prevReplyIdRef = useRef<string | undefined>(replyTo?.id);
   useEffect(() => {
     const prevId = prevReplyIdRef.current;
@@ -653,6 +670,19 @@ function ChatInputImpl({
     const accepted = await ensureUgcTermsAccepted().catch(() => false);
     sendInFlightRef.current = false;
     if (!accepted) return;
+    if (editing?.id && onEditSubmit) {
+      const next = text.trim();
+      if (!next) return;
+      sendInFlightRef.current = true;
+      const ok = await onEditSubmit(editing.id, next).catch(() => false);
+      sendInFlightRef.current = false;
+      if (ok) {
+        void HapticFeedback.impactLight();
+        textRef.current = '';
+        setText('');
+      }
+      return;
+    }
     track('message_sent');
     void HapticFeedback.impactLight();
     const messageText = text.trim();
@@ -2523,8 +2553,33 @@ function ChatInputImpl({
 
   return (
     <>
+      {/* Editing — the same strip as a reply: «Edit message» + the original, X cancels */}
+      {editing ? (
+        <View style={styles.replyPreviewContainer}>
+          <TouchableOpacity
+            onPress={() => {
+              void HapticFeedback.selection();
+              textRef.current = '';
+              setText('');
+              onCancelEdit?.();
+            }}
+            style={styles.cancelReply}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+          >
+            <Ionicons name="close" size={20} color={DesignTokens.colors.text.tertiary} />
+          </TouchableOpacity>
+          <View style={styles.replyContent}>
+            <Text style={styles.replyLabel}>{i18n.t('auto.components__chat__ChatInput.editing')}</Text>
+            <Text style={styles.replyText} numberOfLines={1}>
+              {editing.content}
+            </Text>
+          </View>
+          <View style={styles.replyPreviewBar} />
+        </View>
+      ) : null}
       {/* Reply Preview - Simple card ABOVE input area */}
-      {replyTo ? (
+      {replyTo && !editing ? (
         <View style={styles.replyPreviewContainer}>
           {/* X button on the LEFT — in RTL Hebrew it appears at the leading/far end */}
           <TouchableOpacity
@@ -2852,7 +2907,7 @@ function ChatInputImpl({
                   accessibilityLabel={i18n.t('auto.components__chat__ChatInput.s33')}
                 >
                   <Animated.View style={{ transform: [{ scale: sendBtnScale }] }}>
-                    <Ionicons name="arrow-up" size={24} color={PURE_WHITE} />
+                    <Ionicons name={editing ? 'checkmark' : 'arrow-up'} size={24} color={PURE_WHITE} />
                   </Animated.View>
                 </Pressable>
               ) : isExpoAvAvailable ? (
@@ -3000,6 +3055,9 @@ const ChatInput = memo(ChatInputImpl, (prev, next) => {
     prev.onCancelReply === next.onCancelReply &&
     prev.disabled === next.disabled &&
     prev.replyTo?.id === next.replyTo?.id &&
+    prev.editing?.id === next.editing?.id &&
+    prev.onEditSubmit === next.onEditSubmit &&
+    prev.onCancelEdit === next.onCancelEdit &&
     prev.replyTo?.content === next.replyTo?.content &&
     prev.replyTo?.senderName === next.replyTo?.senderName &&
     prev.replyTo?.messageType === next.replyTo?.messageType &&

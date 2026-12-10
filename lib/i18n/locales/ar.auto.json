@@ -926,7 +926,8 @@
     "s53": "ابحث في المحادثات",
     "s54": "اكتب اسم مجموعة أو نصًا من رسالة",
     "prem1": "حصري لمشتركي Premium",
-    "prem2": "Premium"
+    "prem2": "Premium",
+    "you": "أنت"
   },
   "screens__Portfolios__PortfolioDetailScreen": {
     "s1": "خطأ",

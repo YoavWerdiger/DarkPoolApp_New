@@ -1260,8 +1260,13 @@ export default function ChatGroupsListScreen() {
           : '');
       const senderLabel =
         item.last_message_sender_name || item.last_message?.sender_name || '';
+      // my own last message reads «You:» (like WhatsApp), not my name — the list only keeps the sender's name
+      const myNames = [user?.display_name, user?.full_name].map((n) => (n ?? '').trim()).filter(Boolean);
+      const sentByMe = !!senderLabel && myNames.includes(senderLabel.trim());
       const lastMsgPreview = item.last_message
-        ? isUsableChatDisplayName(senderLabel)
+        ? sentByMe
+          ? `${i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.you')}: ${previewBody}`
+          : isUsableChatDisplayName(senderLabel)
           ? `${senderLabel}: ${previewBody}`
           : previewBody || i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s28')
         : i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s28');

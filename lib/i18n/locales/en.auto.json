@@ -1269,7 +1269,8 @@
     "s53": "Search chats",
     "s54": "Type a group name or text from a message",
     "prem1": "Premium members only",
-    "prem2": "Premium"
+    "prem2": "Premium",
+    "you": "You"
   },
   "screens__Portfolios__PortfolioDetailScreen": {
     "s1": "Error",

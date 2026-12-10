@@ -85,6 +85,21 @@ import { whiteAlpha } from '../../components/ui/designTokensStatic';
 
 import { PURE_WHITE, inkAlpha } from '../ui/designTokensStatic';
 const PREVIEW_PLAYER_ID = 'chat-input-preview';
+
+/** The send / mic button's shell — iOS Liquid Glass (green tint, interactive) wrapping the button; else a plain View */
+function SendButtonShell({ style, tint, children }: { style: any; tint: string; children: React.ReactNode }) {
+  if (!LiquidGlassView) return <View style={style}>{children}</View>;
+  return (
+    <LiquidGlassView
+      glassEffectStyle="regular"
+      isInteractive
+      tintColor={tint}
+      style={[style, { backgroundColor: 'transparent', borderRadius: 23 }]}
+    >
+      {children}
+    </LiquidGlassView>
+  );
+}
 const MAX_CHAT_MENTIONS = 10;
 
 function mentionTagOf(displayName: string): string {
@@ -2677,16 +2692,8 @@ function ChatInputImpl({
           )}
         </UICard>
 
-        <View style={[styles.sendBtnOuter, LiquidGlassView ? { backgroundColor: 'transparent' } : null]}>
-          {/* Same green-tinted glass as the send button outside recording */}
-          {LiquidGlassView ? (
-            <LiquidGlassView
-              pointerEvents="none"
-              glassEffectStyle="regular"
-              tintColor={`${SoftUI.brand}${isDarkMode ? '99' : 'E0'}`}
-              style={[StyleSheet.absoluteFill, { borderRadius: 23 }]}
-            />
-          ) : null}
+        {/* Same interactive green glass as the send button outside recording */}
+        <SendButtonShell style={styles.sendBtnOuter} tint={`${SoftUI.brand}${isDarkMode ? '99' : 'E0'}`}>
           {isVoicePreview ? (
             <Pressable
               unstable_pressDelay={0}
@@ -2716,7 +2723,7 @@ function ChatInputImpl({
               <Ionicons name="checkmark" size={28} color={LiquidGlassView ? PURE_WHITE : DesignTokens.colors.text.inverse} />
             </Pressable>
           )}
-        </View>
+        </SendButtonShell>
       </View>
       ) : (
         <>
@@ -2823,16 +2830,9 @@ function ChatInputImpl({
             </>
           }
           trailing={
-            <View style={[styles.sendBtnOuter, LiquidGlassView ? { backgroundColor: 'transparent' } : null]}>
-              {/* iOS Liquid Glass: send / mic as green-tinted glass (translucent tint — glass, not a solid disc) */}
-              {LiquidGlassView ? (
-                <LiquidGlassView
-                  pointerEvents="none"
-                  glassEffectStyle="regular"
-                  tintColor={`${SoftUI.brand}${isDarkMode ? '99' : 'E0'}`}
-                  style={[StyleSheet.absoluteFill, { borderRadius: 23 }]}
-                />
-              ) : null}
+            <SendButtonShell style={styles.sendBtnOuter} tint={`${SoftUI.brand}${isDarkMode ? '99' : 'E0'}`}>
+              {/* iOS Liquid Glass wraps the button (interactive): the touch lands inside the glass, so it plays
+                  iOS's press animation; the button inside still gets the press */}
               {hasText ? (
                 <Pressable
                   unstable_pressDelay={0}
@@ -2889,7 +2889,7 @@ function ChatInputImpl({
                   <Ionicons name="mic-off" size={24} color={DesignTokens.colors.text.inverse} />
                 </View>
               )}
-            </View>
+            </SendButtonShell>
           }
         />
         </>

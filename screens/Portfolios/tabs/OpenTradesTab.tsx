@@ -1,4 +1,7 @@
 import { UI_DIR } from '../../../lib/i18n/direction';
+import { ChatSheetTopoHeader } from '../../../components/chat/ChatBottomSheet';
+import { GlassBackdrop, glassBg, useGlassBrand } from '../../../components/ui/GlassBackdrop';
+import { SoftUI } from '../../../components/ui/softUiPalette';
 import i18n from '../../../lib/i18n';
 import { appLocale } from '../../../lib/i18n/locale';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -123,6 +126,7 @@ export default function OpenTradesTab({
   const [trades, setTrades] = useState<Trade[]>([]);
   const [loading, setLoading] = useState(true);
   const [closingTrade, setClosingTrade] = useState<Trade | null>(null);
+  const greenGlass = useGlassBrand();
   const [exitPriceText, setExitPriceText] = useState('');
   // כמות לסגירה — ברירת מחדל: הכל; פחות = סגירה חלקית (QA 9.2)
   const [closeQtyText, setCloseQtyText] = useState('');
@@ -384,6 +388,10 @@ export default function OpenTradesTab({
           ...appCardMetricLabelStyle,
           textAlign: 'center',
         },
+        sheetTopo: {
+          paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
+          direction: UI_DIR,
+        },
         sheetBody: {
           paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
           paddingTop: APP_LAYOUT.componentGap,
@@ -475,9 +483,9 @@ export default function OpenTradesTab({
           flex: 1,
           height: 40,
           borderRadius: 20,
+          overflow: 'hidden',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: tokens.colors.background.tertiary,
         },
         qtyChipText: {
           ...APP_TYPE.cardSubtitle,
@@ -487,6 +495,8 @@ export default function OpenTradesTab({
         // אותו גובה ורדיוס כמו FloatingLabelField (60 / 26)
         datePill: {
           ...formFieldShellStyle({ tokens, focused: false }),
+          borderWidth: 0,
+          overflow: 'hidden',
           flex: 1,
           flexDirection: 'row',
           justifyContent: 'center',
@@ -639,6 +649,10 @@ export default function OpenTradesTab({
               setCloseSheetH((prev) => (Math.abs(prev - h) < 1 ? prev : h));
             }}
           >
+            <View style={styles.sheetTopo}>
+              {/* the shared sheet header: theme-glass close + title (the separate «Cancel» button is gone) */}
+              <ChatSheetTopoHeader title={i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s28')} onClose={() => setClosingTrade(null)} />
+            </View>
             <View style={styles.sheetBody}>
               <View style={styles.sheetHeader}>
                 <TickerLogo symbol={closingTrade.symbol} size={48} />
@@ -717,14 +731,15 @@ export default function OpenTradesTab({
                     return (
                       <TouchableOpacity
                         key={chip.key}
-                        style={[styles.qtyChip, active && { backgroundColor: tokens.colors.primary.lightCta }]}
+                        style={[styles.qtyChip, { backgroundColor: active ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}
                         activeOpacity={0.8}
                         onPress={() => {
                           void HapticFeedback.selection();
                           setCloseQtyText(val);
                         }}
                       >
-                        <Text style={[styles.qtyChipText, active && { color: tokens.colors.text.inverse }]}>{chip.label}</Text>
+                        <GlassBackdrop interactive tint={active ? greenGlass : undefined} />
+                        <Text pointerEvents="none" style={[styles.qtyChipText, active && { color: '#FFFFFF' }]}>{chip.label}</Text>
                       </TouchableOpacity>
                     );
                   })}
@@ -745,7 +760,7 @@ export default function OpenTradesTab({
                 <FieldGroupLabel>{i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s25')}</FieldGroupLabel>
                 <View style={styles.dateRow}>
                   <TouchableOpacity
-                    style={styles.datePill}
+                    style={[styles.datePill, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
                     activeOpacity={0.8}
                     onPress={() => {
                       void HapticFeedback.impactLight();
@@ -753,13 +768,14 @@ export default function OpenTradesTab({
                       setShowExitDatePicker(true);
                     }}
                   >
-                    <Ionicons name="calendar-outline" size={18} color={tokens.colors.text.tertiary} />
+                    <GlassBackdrop interactive radius={26} />
+                    <Ionicons pointerEvents="none" name="calendar-outline" size={18} color={tokens.colors.text.tertiary} />
                     <Text style={styles.datePillText}>
                       {exitDate.toLocaleDateString(appLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })}
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={styles.datePill}
+                    style={[styles.datePill, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
                     activeOpacity={0.8}
                     onPress={() => {
                       void HapticFeedback.impactLight();
@@ -767,7 +783,8 @@ export default function OpenTradesTab({
                       setShowExitTimePicker(true);
                     }}
                   >
-                    <Ionicons name="time-outline" size={18} color={tokens.colors.text.tertiary} />
+                    <GlassBackdrop interactive radius={26} />
+                    <Ionicons pointerEvents="none" name="time-outline" size={18} color={tokens.colors.text.tertiary} />
                     <Text style={styles.datePillText}>
                       {exitDate.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' })}
                     </Text>
@@ -853,13 +870,6 @@ export default function OpenTradesTab({
                   void HapticFeedback.medium();
                   void handleConfirmClose();
                 }}
-              />
-              <UIButton
-                title={i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s3')}
-                variant="secondary"
-                fullWidth
-                disabled={busy}
-                onPress={() => setClosingTrade(null)}
               />
             </View>
 

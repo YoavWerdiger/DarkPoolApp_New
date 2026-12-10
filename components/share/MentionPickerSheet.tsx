@@ -1,5 +1,6 @@
 import { AppSearchField } from '../ui/AppSearchField';
-import { ROOT_DIR, dirIcon } from '../../lib/i18n/direction';
+import { ChatSheetTopoHeader } from '../chat/ChatBottomSheet';
+import { ROOT_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -11,7 +12,6 @@ import { useDesignTokens } from '../ui/DesignTokens';
 import { APP_LAYOUT } from '../ui/appLayout';
 import { APP_TYPE } from '../ui/appType';
 import BottomSheet from '../ui/BottomSheet/BottomSheet';
-import { DayNavBlurButton, DAY_NAV_BUTTON_SIZE } from '../ui/DayNavBlurButton';
 import { useAuth } from '../../context/AuthContext';
 import { searchUsers } from '../../services/chat/chatSearchService';
 import { supabase } from '../../services/supabase';
@@ -141,27 +141,15 @@ export default function MentionPickerSheet({
       showBrandBackground={false}
       showBrandWatermark={false}
       contentPaddingBottom={0}
-      topCornerRadius={28}
+      // the same sheet as the chat's other pickers (emoji / attach): theme canvas, radius, keyboard-aware
+      backgroundColor={tokens.colors.background.primary}
+      topCornerRadius={tokens.borderRadius.xl}
+      avoidKeyboard
     >
       <View style={styles.container}>
-        <View style={styles.header}>
-          <DayNavBlurButton
-            onPress={onClose}
-            size={DAY_NAV_BUTTON_SIZE}
-            glassIntensity="subtle"
-            style={styles.headerIconButton}
-            accessibilityLabel={i18n.t('auto.components__share__MentionPickerSheet.s4')}
-          >
-            <Ionicons
-              name={dirIcon('chevron-forward')}
-              size={22}
-              color={tokens.colors.text.primary}
-            />
-          </DayNavBlurButton>
-          <View style={styles.headerCenter}>
-            <Text style={[styles.headerTitle, { color: tokens.colors.text.primary }]}>{i18n.t('auto.components__share__MentionPickerSheet.s5')}</Text>
-          </View>
-          <View style={styles.headerSideSpacer} />
+        <View style={styles.headerPad}>
+          {/* shared sheet header: theme-glass close + centred title (animated close) */}
+          <ChatSheetTopoHeader title={i18n.t('auto.components__share__MentionPickerSheet.s5')} onClose={onClose} />
         </View>
 
         <AppSearchField
@@ -255,37 +243,14 @@ export default function MentionPickerSheet({
 function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
   return StyleSheet.create({
     container: { flex: 1, minHeight: 0, direction: ROOT_DIR },
-    header: {
-      flexDirection: 'row-reverse',
-      alignItems: 'center',
+    headerPad: {
       paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
-      paddingBottom: APP_LAYOUT.cardTitleToBodyGap,
-      gap: 10,
-      flexShrink: 0,
     },
-    headerIconButton: {
-      alignSelf: 'center',
-      backgroundColor: tokens.colors.background.primary,
-    },
-    headerCenter: {
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    headerSideSpacer: {
-      width: DAY_NAV_BUTTON_SIZE,
-      height: DAY_NAV_BUTTON_SIZE,
-    },
-    headerTitle: {
-      ...APP_TYPE.screenTitle,
-      textAlign: 'center',
-      writingDirection: TEXT_DIR,
-      width: '100%',
-    },
+    // same spacing as the emoji picker's search
     searchWrap: {
       marginHorizontal: APP_LAYOUT.screenPaddingHorizontal,
-      marginTop: APP_LAYOUT.cardPadding,
-      marginBottom: APP_LAYOUT.cardStackGap,
+      marginTop: APP_LAYOUT.cardTitleToBodyGap,
+      marginBottom: 6,
     },
     center: {
       flex: 1,

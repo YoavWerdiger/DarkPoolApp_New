@@ -3341,7 +3341,9 @@
   "screens__Markets__tabs__MarketsHeatmapsTab": {
     "s1": "נאסד״ק",
     "s2": "קריפטו",
-    "s3": "מפת חום: {{v0}}"
+    "s3": "מפת חום: {{v0}}",
+    "fullscreen": "מסך מלא",
+    "close": "סגירה"
   },
   "screens__Markets__components__MarketsTopMoversCard": {
     "s1": "מה זז היום בשוק"

@@ -3840,7 +3840,9 @@
   "screens__Markets__tabs__MarketsHeatmapsTab": {
     "s1": "Nasdaq",
     "s2": "Crypto",
-    "s3": "Heatmap: {{v0}}"
+    "s3": "Heatmap: {{v0}}",
+    "fullscreen": "Full screen",
+    "close": "Close"
   },
   "screens__Markets__components__MarketsTopMoversCard": {
     "s1": "Today's market movers"

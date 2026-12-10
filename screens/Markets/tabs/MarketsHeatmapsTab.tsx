@@ -1,6 +1,10 @@
 import { SegmentedTabs } from '../../../components/ui/SegmentedTabs';
 import i18n from '../../../lib/i18n';
 import React, { useMemo, useState } from 'react';
+import { Modal } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DayNavBlurButton, DAY_NAV_BUTTON_SIZE, headerExitButtonFill } from '../../../components/ui/DayNavBlurButton';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useDesignTokens } from '../../../components/ui/DesignTokens';
 import UICard from '../../../components/ui/UICard';
@@ -45,6 +49,12 @@ export function MarketsHeatmapsTab() {
   const [heatmapType, setHeatmapType] = useState<HeatmapKind>('sp500');
 
   const heatmapHtml = useMemo(() => getTradingViewHeatmapHTML(heatmapType), [heatmapType]);
+  const [fullScreen, setFullScreen] = useState(false);
+  const fullHtml = useMemo(
+    () => (fullScreen ? getTradingViewHeatmapHTML(heatmapType, { pinchZoom: true }) : ''),
+    [fullScreen, heatmapType],
+  );
+  const insets = useSafeAreaInsets();
 
   const hp = MARKETS_LAYOUT.screenPaddingHorizontal;
 
@@ -74,9 +84,54 @@ export function MarketsHeatmapsTab() {
               instanceKey={`heatmap-${heatmapType}`}
               flexFill
             />
+            {/* open the map full screen — there it can be pinch-zoomed and explored */}
+            <View style={{ position: 'absolute', top: 10, right: 10 }}>
+              <DayNavBlurButton
+                onPress={() => {
+                  void HapticFeedback.impactLight();
+                  setFullScreen(true);
+                }}
+                size={36}
+                glass={false}
+                style={{ backgroundColor: headerExitButtonFill(tokens.colors.background.cardSolid) }}
+                accessibilityLabel={i18n.t('auto.screens__Markets__tabs__MarketsHeatmapsTab.fullscreen')}
+              >
+                <Ionicons name="expand-outline" size={18} color={tokens.colors.text.primary} />
+              </DayNavBlurButton>
+            </View>
           </View>
         </UICard>
       </View>
+
+      <Modal
+        visible={fullScreen}
+        animationType="fade"
+        presentationStyle="fullScreen"
+        statusBarTranslucent
+        onRequestClose={() => setFullScreen(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: tokens.colors.background.primary, paddingTop: insets.top + 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: hp, gap: 10, marginBottom: 10 }}>
+            <DayNavBlurButton
+              onPress={() => setFullScreen(false)}
+              size={DAY_NAV_BUTTON_SIZE}
+              glass={false}
+              style={{ backgroundColor: headerExitButtonFill(tokens.colors.background.cardSolid) }}
+              accessibilityLabel={i18n.t('auto.screens__Markets__tabs__MarketsHeatmapsTab.close')}
+            >
+              <Ionicons name="contract-outline" size={20} color={tokens.colors.text.primary} />
+            </DayNavBlurButton>
+            <View style={{ flex: 1 }}>
+              <HeatmapTabToggle value={heatmapType} onChange={setHeatmapType} />
+            </View>
+          </View>
+          <View style={{ flex: 1, paddingBottom: insets.bottom }}>
+            {fullScreen ? (
+              <MarketsTradingView html={fullHtml} instanceKey={`heatmap-full-${heatmapType}`} flexFill />
+            ) : null}
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

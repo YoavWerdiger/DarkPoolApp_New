@@ -288,7 +288,7 @@ export function usStockHeatmapColorField(now: Date = new Date()): 'premarket_cha
   }
 }
 
-export function getTradingViewHeatmapHTML(type: HeatmapKind) {
+export function getTradingViewHeatmapHTML(type: HeatmapKind, opts: { pinchZoom?: boolean } = {}) {
   let widgetSrc = '';
   let config: Record<string, unknown> = {};
 
@@ -349,7 +349,14 @@ export function getTradingViewHeatmapHTML(type: HeatmapKind) {
     };
   }
 
-  return tvWidgetHtml(widgetSrc, config, 48);
+  const html = tvWidgetHtml(widgetSrc, config, 48);
+  // full screen: free pinch zoom (the in-page map keeps zoom locked so it doesn't fight the page scroll)
+  return opts.pinchZoom
+    ? html.replace(
+        'maximum-scale=1.0, user-scalable=no',
+        'minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes',
+      )
+    : html;
 }
 
 /**

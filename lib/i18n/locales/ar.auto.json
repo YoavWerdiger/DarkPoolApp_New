@@ -3341,7 +3341,9 @@
   "screens__Markets__tabs__MarketsHeatmapsTab": {
     "s1": "ناسداك",
     "s2": "كريبتو",
-    "s3": "الخريطة الحرارية: {{v0}}"
+    "s3": "الخريطة الحرارية: {{v0}}",
+    "fullscreen": "ملء الشاشة",
+    "close": "إغلاق"
   },
   "screens__Markets__components__MarketsTopMoversCard": {
     "s1": "ما الذي يتحرك في السوق اليوم"

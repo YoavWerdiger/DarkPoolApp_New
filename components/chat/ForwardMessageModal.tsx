@@ -50,7 +50,7 @@ export default function ForwardMessageModal({
   const { user } = useAuth();
   const styles = useMemo(() => createStyles(tokens), [tokens]);
   // גובה לפי התוכן — כמו שיט השיתוף
-  const { snapPoint, onContentLayout } = useChatFitContentSnap(0.45, 0.92, 0.12);
+  const { snapPoint, onContentLayout, contentHeight } = useChatFitContentSnap(0.45, 0.92, 0.12);
 
   const [groups, setGroups] = useState<GroupRow[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -114,21 +114,9 @@ export default function ForwardMessageModal({
 
   const windowHeight = Dimensions.get('window').height;
 
-  return (
-    <BottomSheet
-      isOpen={visible}
-      onClose={onClose}
-      snapPoints={[snapPoint]}
-      fitContent
-      enablePanDownToClose={!busy}
-      showHandle
-      useModal
-      showBrandBackground={false}
-      showBrandWatermark={false}
-      edgeToEdge
-      backgroundColor={tokens.colors.background.primary}
-      topCornerRadius={tokens.borderRadius.xl}
-    >
+  // the sheet opens at the content's real height — measured off-screen first (it used to open at an estimate
+  // and then jump to the content's height)
+  const renderBody = (measure: boolean) => (
       <View
         style={[styles.container, { paddingBottom: Math.max(insets.bottom, 16) }]}
         onLayout={onContentLayout}
@@ -203,7 +191,32 @@ export default function ForwardMessageModal({
           />
         </View>
       </View>
+  );
+
+  return (
+    <>
+    {visible && contentHeight == null ? (
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 }}>
+        {renderBody(true)}
+      </View>
+    ) : null}
+    <BottomSheet
+      isOpen={visible && contentHeight != null}
+      onClose={onClose}
+      snapPoints={[snapPoint]}
+      fitContent
+      enablePanDownToClose={!busy}
+      showHandle
+      useModal
+      showBrandBackground={false}
+      showBrandWatermark={false}
+      edgeToEdge
+      backgroundColor={tokens.colors.background.primary}
+      topCornerRadius={tokens.borderRadius.xl}
+    >
+      {renderBody(false)}
     </BottomSheet>
+    </>
   );
 }
 

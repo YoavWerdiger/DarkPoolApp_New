@@ -172,7 +172,8 @@ export function ReactionPickerContent({
           removeClippedSubviews
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          style={{ maxHeight: listMaxHeight }}
+          // a fixed height — the list rendering in batches no longer grows the sheet mid-open
+          style={{ height: listMaxHeight }}
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
             <Text style={[styles.emptyText, { color: tokens.colors.text.tertiary }]}>{i18n.t('auto.components__chat__ReactionPicker.s5')}</Text>

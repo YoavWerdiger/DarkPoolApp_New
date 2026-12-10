@@ -243,7 +243,6 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                   <Text style={styles.statValue}>{stats.followerCount.toLocaleString(appLocale())}</Text>
                   <Text style={styles.statLabel}>{i18n.t(`${K}s14`)}</Text>
                 </View>
-                <View style={[styles.statDivider, { backgroundColor: tokens.colors.border.divider }]} />
                 <View style={styles.stat}>
                   <Text style={styles.statValue}>{stats.followingCount.toLocaleString(appLocale())}</Text>
                   <Text style={styles.statLabel}>{i18n.t(`${K}s15`)}</Text>
@@ -344,11 +343,11 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>, fill: string) 
     rankLine: { flexDirection: 'row-reverse', alignItems: 'center', gap: 6, marginTop: 6 },
     rankLineName: { ...APP_TYPE.cardSubtitle, fontWeight: '600' },
     rankLineMeta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, fontVariant: ['tabular-nums'] },
-    statsRow: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', marginTop: 18, gap: 28 },
+    // like Instagram: two columns, space between them — no divider line
+    statsRow: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', marginTop: 18, gap: 48 },
     stat: { alignItems: 'center', minWidth: 72 },
     statValue: { fontSize: 20, lineHeight: 24, fontWeight: '700', color: tokens.colors.text.primary, fontVariant: ['tabular-nums'] },
     statLabel: { ...APP_TYPE.caption, color: tokens.colors.text.secondary, marginTop: 2 },
-    statDivider: { width: StyleSheet.hairlineWidth, height: 28 },
     followBtn: { height: 54, borderRadius: 27, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
     followText: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
     // Report on the right, block on the left (reading order)

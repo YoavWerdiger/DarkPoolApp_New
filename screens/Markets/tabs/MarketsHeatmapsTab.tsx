@@ -1,7 +1,7 @@
 import { SegmentedTabs } from '../../../components/ui/SegmentedTabs';
 import i18n from '../../../lib/i18n';
 import React, { useMemo, useState } from 'react';
-import { Modal } from 'react-native';
+import { Modal, StyleSheet } from 'react-native';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,9 +27,12 @@ const HEATMAP_TABS: { id: HeatmapKind; label: string }[] = [
 function HeatmapTabToggle({
   value,
   onChange,
+  compact = false,
 }: {
   value: HeatmapKind;
   onChange: (tab: HeatmapKind) => void;
+  /** inside a row (full screen): no own padding, so it sits level with the button beside it */
+  compact?: boolean;
 }) {
   const tokens = useDesignTokens();
   const pad = MARKETS_LAYOUT.screenPaddingHorizontal;
@@ -39,7 +42,7 @@ function HeatmapTabToggle({
       options={HEATMAP_TABS}
       value={value}
       onChange={onChange}
-      style={{ paddingHorizontal: pad, paddingBottom: tokens.spacing.md }}
+      style={compact ? null : { paddingHorizontal: pad, paddingBottom: tokens.spacing.md }}
       accessibilityLabelFor={(tab) => i18n.t('auto.screens__Markets__tabs__MarketsHeatmapsTab.s3', { v0: tab.label })}
     />
   );
@@ -69,6 +72,9 @@ export function MarketsHeatmapsTab() {
     opacity: fsP.value,
     transform: [{ scale: 0.96 + 0.04 * fsP.value }],
   }));
+  const fsFade = useAnimatedStyle(() => ({ opacity: fsP.value }));
+  // the bar slides in (no opacity on the glass)
+  const fsBarStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -12 * (1 - fsP.value) }] }));
   const insets = useSafeAreaInsets();
 
   const hp = MARKETS_LAYOUT.screenPaddingHorizontal;
@@ -125,8 +131,10 @@ export function MarketsHeatmapsTab() {
         statusBarTranslucent
         onRequestClose={closeFull}
       >
-        <Animated.View style={[{ flex: 1, backgroundColor: tokens.colors.background.primary, paddingTop: insets.top + 6 }, fsStyle]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: hp, gap: 10, marginBottom: 10 }}>
+        {/* only the backdrop and the map fade — the top bar stays fully opaque so its glass renders */}
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tokens.colors.background.primary }, fsFade]} />
+        <View style={{ flex: 1, paddingTop: insets.top + 6 }}>
+          <Animated.View style={[styles.fsBar, { paddingHorizontal: hp }, fsBarStyle]}>
             <DayNavBlurButton
               onPress={closeFull}
               size={DAY_NAV_BUTTON_SIZE}
@@ -137,16 +145,20 @@ export function MarketsHeatmapsTab() {
               <Ionicons name="contract-outline" size={20} color={tokens.colors.text.primary} />
             </DayNavBlurButton>
             <View style={{ flex: 1 }}>
-              <HeatmapTabToggle value={heatmapType} onChange={setHeatmapType} />
+              <HeatmapTabToggle value={heatmapType} onChange={setHeatmapType} compact />
             </View>
-          </View>
-          <View style={{ flex: 1, paddingBottom: insets.bottom }}>
+          </Animated.View>
+          <Animated.View style={[{ flex: 1, paddingBottom: insets.bottom }, fsStyle]}>
             {fullScreen ? (
               <MarketsTradingView html={fullHtml} instanceKey={`heatmap-full-${heatmapType}`} flexFill />
             ) : null}
-          </View>
-        </Animated.View>
+          </Animated.View>
+        </View>
       </Modal>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  fsBar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
+});

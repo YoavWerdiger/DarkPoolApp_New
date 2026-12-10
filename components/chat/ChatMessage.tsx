@@ -8,7 +8,7 @@ const MIRROR_BUBBLES = true;
 /** theirs: just clear of the avatar — the tail (sticks out ~6) ends a few points before the picture */
 const BUBBLE_EDGE_THEM = 3;
 /** mine: close to the screen edge — just room for the tail */
-const BUBBLE_EDGE_ME = 8;
+const BUBBLE_EDGE_ME = 10;
 import Svg, { Path } from 'react-native-svg';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
@@ -191,11 +191,11 @@ function VideoFrameBox({
 
 /** The bubble's tail — a soft, rounded spur at the bottom outer corner (WhatsApp-like, not sharp). Drawn for the
  *  right side and mirrored for the left. Sits just outside the bubble, in the bubble's own colour. */
-const TAIL_W = 8;
-const TAIL_H = 17;
-// starts higher on the bubble's side and sweeps out in a deep concave curve to a soft, rounded tip;
-// the bottom edge is flush with the bubble's bottom
-const TAIL_PATH = 'M0 0 C0 6 0.8 10.6 3.4 13.4 C4.9 15 6.4 15.8 7.5 16.2 C8.1 16.4 8 17 7.3 17 L0 17 Z';
+const TAIL_W = 10;
+const TAIL_H = 18;
+// one smooth hook: a long round sweep from high on the bubble's side out to a fully rounded tip,
+// the bottom edge flush with the bubble's bottom
+const TAIL_PATH = 'M0 0 C0 7.5 2.2 12.6 6.6 15.6 C7.9 16.4 9.4 16.7 9.9 17.3 C10.1 17.7 9.7 18 9 18 L0 18 Z';
 /** overlap into the bubble — no seam where the tail meets the (square) corner */
 const TAIL_OVERLAP = 2;
 function BubbleTail({ side, color }: { side: 'right' | 'left'; color: string }) {

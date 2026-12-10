@@ -81,12 +81,13 @@ export function MarketsHeatmapsTab() {
 
   return (
     <View style={{ flex: 1, minHeight: 0 }}>
-      {/* tabs on top, the market's mood under them, then the map */}
-      <HeatmapTabToggle value={heatmapType} onChange={setHeatmapType} />
-
-      <View style={{ paddingHorizontal: hp, marginBottom: tokens.spacing.md }}>
+      {/* the market's mood — its own section, clearly apart from the map below */}
+      <View style={{ paddingHorizontal: hp, marginBottom: tokens.spacing.xl }}>
         <FearAndGreedMiniCard />
       </View>
+
+      {/* the map's own tabs, right above it */}
+      <HeatmapTabToggle value={heatmapType} onChange={setHeatmapType} />
 
       <View style={{ flex: 1, minHeight: 0, paddingHorizontal: hp }}>
         <UICard

@@ -907,7 +907,8 @@ function ChatMessage({
         style={[styles.highlightOverlay, { opacity: highlightOpacity }]}
       />
       {/* Avatar — בהודעה קולית התמונה כבר בתוך הבועה (ליד המיקרופון), אז בצד רק רווח ליישור */}
-      {!isMe && !centered && (showAvatar && message.message_type !== MessageType.AUDIO ? (
+      {/* the sender's photo beside the last bubble in a run — voice notes too (even with the photo inside) */}
+      {!isMe && !centered && (showAvatar ? (
         <TouchableOpacity
           onPress={handleAvatarPress}
           disabled={!onAvatarPress}

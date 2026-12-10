@@ -827,7 +827,7 @@ export const BreakingNewsCard: React.FC<NewsCardProps> = ({ article, onPress, on
               }}
             >
               <GlassBackdrop interactive radius={16} />
-              <Ionicons pointerEvents="none" name="share-outline" size={16} color={DesignTokens.colors.text.secondary} />
+              <Ionicons pointerEvents="none" name="share-outline" size={16} color={DesignTokens.colors.text.primary} />
             </TouchableOpacity>
           </View>
 

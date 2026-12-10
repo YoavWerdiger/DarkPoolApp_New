@@ -2640,6 +2640,7 @@ const TypingIndicatorBubble = React.memo(({
   iconColor: string;
 }) => {
   const anim = useRef(new RNAnimated.Value(0)).current;
+  const typingTokens = useDesignTokens();
   const [mounted, setMounted] = useState(visible);
   // Freeze the last known typers so avatars don't disappear/flip mid-exit.
   const lastTypersRef = useRef(typers);
@@ -2701,7 +2702,8 @@ const TypingIndicatorBubble = React.memo(({
           );
         })}
       </View>
-      <View style={styles.typingBubble}>
+      <View style={[styles.typingBubble, { backgroundColor: glassBg(typingTokens.colors.bubbleOther) }]}>
+        <GlassBackdrop radius={16} />
         <View style={styles.typingDots}>
           <FadingDot delay={0} dotStyle={styles.typingDot} />
           <FadingDot delay={200} dotStyle={styles.typingDot} />

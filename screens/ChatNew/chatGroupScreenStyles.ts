@@ -253,23 +253,15 @@ export const createChatGroupStyles = (tokens: any) => {
     borderWidth: 1.75,
     borderColor: tokens.colors.background.primary,
   },
-  // Solid incoming bubble (bubbleOther). Notch at the bottom-leading corner.
+  // Glass pill (the theme's glass, like the composer / chrome) — the dots sit on it
   typingBubble: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 11,
     minHeight: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.bubbleOther,
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
-    borderBottomRightRadius: 12,
-    borderBottomLeftRadius: 2,
-    shadowColor: isDarkMode ? PURE_BLACK : 'transparent',
-    shadowOffset: isDarkMode ? { width: 0, height: 1 } : { width: 0, height: 0 },
-    shadowOpacity: isDarkMode ? 0.14 : 0,
-    shadowRadius: isDarkMode ? 3 : 0,
-    elevation: isDarkMode ? 2 : 0,
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   typingDots: {
     flexDirection: 'row',

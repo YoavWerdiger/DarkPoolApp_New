@@ -362,18 +362,18 @@ export function getTradingViewHeatmapHTML(type: HeatmapKind, opts: { pinchZoom?:
 /**
  * Advanced Chart לסימבול בודד — רשימת מעקב / פירוט מניה.
  */
-export function getTradingViewSymbolChartHTML(symbol: string) {
+export function getTradingViewSymbolChartHTML(symbol: string, opts: { light?: boolean } = {}) {
   const clean = (symbol || '').replace(/\.US$/i, '').trim().toUpperCase();
   const config = {
     autosize: true,
     symbol: clean,
     interval: 'D',
     timezone: 'Asia/Jerusalem',
-    theme: 'dark',
+    theme: opts.light ? 'light' : 'dark',
     style: '1',
     locale: 'he_IL',
     backgroundColor: 'rgba(10, 14, 10, 0)',
-    gridColor: whiteAlpha(0.06),
+    gridColor: opts.light ? 'rgba(0, 0, 0, 0.06)' : whiteAlpha(0.06),
     enable_publishing: false,
     hide_top_toolbar: true,
     hide_side_toolbar: true,

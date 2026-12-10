@@ -1,15 +1,20 @@
-/** Tap on a heatmap tile: the symbol's chart (TradingView) with its live move today. */
+/** Tap a heatmap stock → its sheet: logo, ticker and sector, today's price and move, and a themed daily chart. */
 import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import BottomSheet from '../../../components/ui/BottomSheet/BottomSheet';
 import { ChatSheetTopoHeader } from '../../../components/chat/ChatBottomSheet';
 import { useDesignTokens } from '../../../components/ui/DesignTokens';
+import { useIsDarkCanvas } from '../../../components/ui/GlassBackdrop';
+import { TickerLogo } from '../../../components/ui/TickerLogo';
+import { SoftUI } from '../../../components/ui/softUiPalette';
 import { UI_DIR } from '../../../lib/i18n/direction';
+import i18n from '../../../lib/i18n';
 import type { HeatmapRow } from '../../../services/markets/liveHeatmap';
 import { getTradingViewSymbolChartHTML } from '../embeds/tradingViewEmbeds';
 import { MarketsTradingView } from './MarketsTradingView';
-import { heatColor } from './heatmapLayout';
 import { sectorLabel } from './LiveHeatmap';
+
+const CHART_H = 300;
 
 export function HeatmapSymbolSheet({
   row,
@@ -21,13 +26,15 @@ export function HeatmapSymbolSheet({
   useModal?: boolean;
 }) {
   const tokens = useDesignTokens();
-  const html = useMemo(() => (row ? getTradingViewSymbolChartHTML(row.t) : ''), [row]);
+  const dark = useIsDarkCanvas();
+  const html = useMemo(() => (row ? getTradingViewSymbolChartHTML(row.t, { light: !dark }) : ''), [row, dark]);
   const up = (row?.c ?? 0) >= 0;
+  const moveColor = up ? SoftUI.brand : SoftUI.negative;
   return (
     <BottomSheet
       isOpen={!!row}
       onClose={onClose}
-      snapPoints={[0.66]}
+      fitContent
       edgeToEdge
       showHandle
       enablePanDownToClose
@@ -38,19 +45,29 @@ export function HeatmapSymbolSheet({
       contentPaddingBottom={0}
     >
       {row ? (
-        <View style={{ flex: 1, paddingHorizontal: 16, direction: UI_DIR }}>
+        <View style={{ paddingHorizontal: 16, paddingBottom: 28, direction: UI_DIR }}>
           <ChatSheetTopoHeader title={row.t} onClose={onClose} />
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, marginTop: 4, marginBottom: 12 }}>
-            <Text style={{ color: tokens.colors.text.primary, fontSize: 24, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
-              ${row.p.toFixed(2)}
-            </Text>
-            <Text style={{ color: up ? heatColor(3) : heatColor(-3), fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
-              {`${up ? '+' : ''}${row.c.toFixed(2)}%`}
-            </Text>
-            <Text style={{ color: tokens.colors.text.secondary, fontSize: 14 }}>{sectorLabel(row.s)}</Text>
+
+          {/* identity + today's move */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, marginBottom: 16 }}>
+            <TickerLogo symbol={row.t} size={44} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={{ color: tokens.colors.text.primary, fontSize: 26, fontWeight: '700', fontVariant: ['tabular-nums'], textAlign: 'left' }}>
+                ${row.p.toFixed(2)}
+              </Text>
+              <Text style={{ color: tokens.colors.text.secondary, fontSize: 13, marginTop: 2, textAlign: 'left' }}>
+                {sectorLabel(row.s)} · {i18n.t('auto.screens__Markets__components__HeatmapSymbolSheet.today')}
+              </Text>
+            </View>
+            <View style={{ paddingHorizontal: 10, height: 30, borderRadius: 15, justifyContent: 'center', backgroundColor: `${moveColor}22` }}>
+              <Text style={{ color: moveColor, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+                {`${up ? '+' : ''}${row.c.toFixed(2)}%`}
+              </Text>
+            </View>
           </View>
-          <View style={{ flex: 1, borderRadius: 14, overflow: 'hidden', marginBottom: 24 }}>
-            <MarketsTradingView html={html} instanceKey={`hm-sym-${row.t}`} flexFill />
+
+          <View style={{ height: CHART_H, borderRadius: 16, overflow: 'hidden', backgroundColor: tokens.colors.background.cardSolid }}>
+            <MarketsTradingView html={html} instanceKey={`hm-sym-${row.t}-${dark ? 'd' : 'l'}`} flexFill />
           </View>
         </View>
       ) : null}

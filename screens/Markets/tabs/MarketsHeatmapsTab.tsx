@@ -113,7 +113,10 @@ export function MarketsHeatmapsTab() {
         >
           <View style={{ flex: 1, borderRadius: UI_CARD_RADIUS, overflow: 'hidden', minHeight: 0 }}>
             {ownMap ? (
-              <LiveHeatmap snapshot={snapshot} onPressTicker={setPicked} />
+              // inset from the card's rounded corners so the corner sector titles aren't clipped
+              <View style={{ flex: 1, padding: 6, backgroundColor: tokens.colors.background.cardSolid }}>
+                <LiveHeatmap snapshot={snapshot} onPressTicker={setPicked} />
+              </View>
             ) : (
               // live: a fresh copy cross-fades in every minute (the widget itself loads a snapshot)
               <LiveTradingView html={heatmapHtml} baseKey={`heatmap-${heatmapType}`} />

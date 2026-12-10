@@ -5822,5 +5822,8 @@
     "realEstate": "נדל״ן",
     "asOf": "עודכן {{v0}} · בזמן אמת",
     "all": "כל השוק"
+  },
+  "screens__Markets__components__HeatmapSymbolSheet": {
+    "today": "היום"
   }
 }

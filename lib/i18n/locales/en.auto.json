@@ -5652,5 +5652,8 @@
     "realEstate": "Real Estate",
     "asOf": "Updated {{v0}} · real-time",
     "all": "All market"
+  },
+  "screens__Markets__components__HeatmapSymbolSheet": {
+    "today": "Today"
   }
 }

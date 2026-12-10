@@ -5652,5 +5652,8 @@
     "realEstate": "العقارات",
     "asOf": "آخر تحديث {{v0}} · مباشر",
     "all": "السوق كله"
+  },
+  "screens__Markets__components__HeatmapSymbolSheet": {
+    "today": "اليوم"
   }
 }

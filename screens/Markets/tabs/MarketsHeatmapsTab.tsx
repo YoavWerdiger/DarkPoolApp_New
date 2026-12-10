@@ -14,7 +14,7 @@ import {
   getTradingViewHeatmapHTML,
   type HeatmapKind,
 } from '../embeds/tradingViewEmbeds';
-import { MarketsTradingView } from '../components/MarketsTradingView';
+import { LiveTradingView } from '../components/LiveTradingView';
 import { MARKETS_LAYOUT, MARKETS_TYPE, UI_CARD_RADIUS } from '../marketsLayout';
 import { HapticFeedback } from '../../../utils/hapticFeedback';
 
@@ -102,11 +102,8 @@ export function MarketsHeatmapsTab() {
           contentContainerStyle={{ flex: 1, minHeight: 0 }}
         >
           <View style={{ flex: 1, borderRadius: UI_CARD_RADIUS, overflow: 'hidden', minHeight: 0 }}>
-            <MarketsTradingView
-              html={heatmapHtml}
-              instanceKey={`heatmap-${heatmapType}`}
-              flexFill
-            />
+            {/* live: a fresh copy cross-fades in every minute (the widget itself loads a snapshot) */}
+            <LiveTradingView html={heatmapHtml} baseKey={`heatmap-${heatmapType}`} />
             {/* open the map full screen — there it can be pinch-zoomed and explored */}
             <View style={{ position: 'absolute', top: 10, right: 10 }}>
               <DayNavBlurButton
@@ -152,7 +149,7 @@ export function MarketsHeatmapsTab() {
           </Animated.View>
           <Animated.View style={[{ flex: 1, paddingBottom: insets.bottom }, fsStyle]}>
             {fullScreen ? (
-              <MarketsTradingView html={fullHtml} instanceKey={`heatmap-full-${heatmapType}`} flexFill />
+              <LiveTradingView html={fullHtml} baseKey={`heatmap-full-${heatmapType}`} />
             ) : null}
           </Animated.View>
         </View>

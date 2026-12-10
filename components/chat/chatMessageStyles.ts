@@ -317,10 +317,10 @@ export const createStyles = (tokens: any) => {
   },
   // ההודעה האחרונה ברצף — פינה תחתונה כמעט ישרה, השפיץ המעוגל (BubbleTail) יוצא ממנה החוצה
   myBubbleTail: {
-    borderBottomRightRadius: 3,
+    borderBottomRightRadius: 0,
   },
   theirBubbleTail: {
-    borderBottomLeftRadius: 3,
+    borderBottomLeftRadius: 0,
   },
   theirBubble: {
     backgroundColor: tokens.colors.bubbleOther,

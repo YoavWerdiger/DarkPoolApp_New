@@ -187,20 +187,24 @@ function VideoFrameBox({
 
 /** The bubble's tail — a soft, rounded spur at the bottom outer corner (WhatsApp-like, not sharp). Drawn for the
  *  right side and mirrored for the left. Sits just outside the bubble, in the bubble's own colour. */
-const TAIL_W = 7;
-const TAIL_H = 12;
-// drawn in a 9×14 box, rendered at TAIL_W × TAIL_H
-const TAIL_PATH = 'M0 0 C0 6.5 2.6 10.8 7.4 13.1 C8.6 13.7 8.4 14 7.2 14 L0 14 Z';
+const TAIL_W = 8;
+const TAIL_H = 13;
+// a concave sweep out to a rounded tip; the bottom edge is flush with the bubble's bottom
+const TAIL_PATH = 'M0 0 C0 5 1.4 8.8 5 11.2 C6.4 12.1 7.6 12.4 7.6 12.8 C7.6 13 7.3 13 6.8 13 L0 13 Z';
+/** overlap into the bubble — no seam where the tail meets the (square) corner */
+const TAIL_OVERLAP = 2;
 function BubbleTail({ side, color }: { side: 'right' | 'left'; color: string }) {
   return (
     <View
       pointerEvents="none"
       style={[
         { position: 'absolute', bottom: 0, width: TAIL_W, height: TAIL_H },
-        side === 'right' ? { right: -TAIL_W + 1 } : { left: -TAIL_W + 1, transform: [{ scaleX: -1 }] },
+        side === 'right'
+          ? { right: -TAIL_W + TAIL_OVERLAP }
+          : { left: -TAIL_W + TAIL_OVERLAP, transform: [{ scaleX: -1 }] },
       ]}
     >
-      <Svg width={TAIL_W} height={TAIL_H} viewBox="0 0 9 14" preserveAspectRatio="none">
+      <Svg width={TAIL_W} height={TAIL_H} viewBox={`0 0 ${TAIL_W} ${TAIL_H}`}>
         <Path d={TAIL_PATH} fill={color} />
       </Svg>
     </View>

@@ -314,13 +314,12 @@ export const createStyles = (tokens: any) => {
     shadowRadius: isDarkMode ? 3 : 0,
     elevation: isDarkMode ? 2 : 0,
   },
-  // ההודעה האחרונה ברצף — פינה תחתונה קצת פחות מעוגלת (בלי שפיץ שבולט לקצה המסך,
-  // כך שכל הבועות באותו מרחק מהקצה)
+  // ההודעה האחרונה ברצף — פינה תחתונה כמעט ישרה, השפיץ המעוגל (BubbleTail) יוצא ממנה החוצה
   myBubbleTail: {
-    borderBottomRightRadius: 6,
+    borderBottomRightRadius: 3,
   },
   theirBubbleTail: {
-    borderBottomLeftRadius: 6,
+    borderBottomLeftRadius: 3,
   },
   theirBubble: {
     backgroundColor: tokens.colors.bubbleOther,

@@ -5,6 +5,7 @@ import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
  * the code gives both: mine left in Hebrew, and — mirrored — mine right in English.
  */
 const MIRROR_BUBBLES = true;
+import Svg, { Path } from 'react-native-svg';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 // ============================================
@@ -182,6 +183,27 @@ function VideoFrameBox({
     if (Math.abs(next - aspect) > 0.02) setAspect(next);
   };
   return <View style={[style, { aspectRatio: aspect }]}>{children(onFrame)}</View>;
+}
+
+/** The bubble's tail — a soft, rounded spur at the bottom outer corner (WhatsApp-like, not sharp). Drawn for the
+ *  right side and mirrored for the left. Sits just outside the bubble, in the bubble's own colour. */
+const TAIL_W = 9;
+const TAIL_H = 14;
+const TAIL_PATH = 'M0 0 C0 6.5 2.6 10.8 7.4 13.1 C8.6 13.7 8.4 14 7.2 14 L0 14 Z';
+function BubbleTail({ side, color }: { side: 'right' | 'left'; color: string }) {
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        { position: 'absolute', bottom: 0, width: TAIL_W, height: TAIL_H },
+        side === 'right' ? { right: -TAIL_W + 1 } : { left: -TAIL_W + 1, transform: [{ scaleX: -1 }] },
+      ]}
+    >
+      <Svg width={TAIL_W} height={TAIL_H} viewBox={`0 0 ${TAIL_W} ${TAIL_H}`}>
+        <Path d={TAIL_PATH} fill={color} />
+      </Svg>
+    </View>
+  );
 }
 
 type ResolvedMessageMedia = {
@@ -848,6 +870,12 @@ function ChatMessage({
             <Text style={[styles.messageText, styles.deletedText, metaColorStyle]}>{label}</Text>
             <Text style={[styles.timeText, metaColorStyle]}>{timeText}</Text>
           </View>
+          {showTail ? (
+            <BubbleTail
+              side={onRight ? 'right' : 'left'}
+              color={isMe ? DesignTokens.colors.bubbleMe : DesignTokens.colors.bubbleOther}
+            />
+          ) : null}
         </View>
       </View>
     );
@@ -1236,6 +1264,12 @@ function ChatMessage({
           </View>
           )}
           </TouchableOpacity>
+          {showTail ? (
+            <BubbleTail
+              side={onRight ? 'right' : 'left'}
+              color={isMe ? DesignTokens.colors.bubbleMe : DesignTokens.colors.bubbleOther}
+            />
+          ) : null}
           </Reanimated.View>
         </GestureDetector>
 

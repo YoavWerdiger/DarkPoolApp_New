@@ -1374,17 +1374,19 @@ export default function ChatGroupsListScreen() {
                   style={[styles.chatPreview, hasUnread && styles.chatPreviewUnread]}
                   numberOfLines={1}
                 >
+                  {/* «sender: content 🖼» — the type icon follows the content (left of it in Hebrew / Arabic, right in English) */}
                   {previewPrefix}
+                  {lastMsgPreview}
                   {item.last_message && getMessageTypeIcon(item.last_message.message_type, item.last_message.content || item.last_message_preview) ? (
                     <>
+                      {' '}
                       <Ionicons
                         name={getMessageTypeIcon(item.last_message.message_type, item.last_message.content || item.last_message_preview) as any}
                         size={13}
                         color={hasUnread ? tokens.colors.text.primary : tokens.colors.text.secondary}
-                      />{' '}
+                      />
                     </>
                   ) : null}
-                  {lastMsgPreview}
                 </Text>
                 {hasUnread ? (
                   <View style={styles.badge}>

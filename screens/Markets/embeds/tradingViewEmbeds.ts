@@ -262,6 +262,32 @@ export function getTradingViewHotListsHTML(tokens: MarketsTokens) {
   );
 }
 
+/**
+ * US session right now (New York time) — the stock heatmap colours by the move that's live: pre-market before the
+ * open, the day's change in the session, after-hours after the close («change» alone ignores extended hours, so
+ * before the open it still showed yesterday).
+ */
+export function usStockHeatmapColorField(now: Date = new Date()): 'premarket_change' | 'change' | 'postmarket_change' {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(now);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+    const wd = get('weekday');
+    if (wd === 'Sat' || wd === 'Sun') return 'change';
+    const mins = (Number(get('hour')) % 24) * 60 + Number(get('minute'));
+    if (mins >= 4 * 60 && mins < 9 * 60 + 30) return 'premarket_change';
+    if (mins >= 16 * 60 && mins < 20 * 60) return 'postmarket_change';
+    return 'change';
+  } catch {
+    return 'change';
+  }
+}
+
 export function getTradingViewHeatmapHTML(type: HeatmapKind) {
   let widgetSrc = '';
   let config: Record<string, unknown> = {};
@@ -288,7 +314,7 @@ export function getTradingViewHeatmapHTML(type: HeatmapKind) {
     config = {
       dataSource: 'NASDAQCOMPOSITE',
       blockSize: 'market_cap_basic',
-      blockColor: 'change',
+      blockColor: usStockHeatmapColorField(),
       grouping: 'sector',
       locale: 'he_IL',
       symbolUrl: '',
@@ -307,7 +333,7 @@ export function getTradingViewHeatmapHTML(type: HeatmapKind) {
     config = {
       dataSource: 'SPX500',
       blockSize: 'market_cap_basic',
-      blockColor: 'change',
+      blockColor: usStockHeatmapColorField(),
       grouping: 'sector',
       locale: 'he_IL',
       symbolUrl: '',

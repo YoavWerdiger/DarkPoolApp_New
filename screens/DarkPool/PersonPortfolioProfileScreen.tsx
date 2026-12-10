@@ -1,4 +1,5 @@
 import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
+import { DarkPoolWatermark } from '../../components/ui/DarkPoolWatermark';
 import { GlassBackdrop, HAS_LIQUID_GLASS, glassBg, useGlassNeutral } from '../../components/ui/GlassBackdrop';
 import { LiquidGlassView } from '../../components/ui/liquidGlass';
 import { formatChartPointDate } from '../../utils/format/date';
@@ -1798,32 +1799,10 @@ export function PersonPortfolioProfileScreen({
             <View style={styles.chartWrap}>
               {/* watermark של DarkPool (השור והדוב) מאחורי הקו — מסכת הלוגו המלאה (אותה של סמל הדרגה, הדוב שלם),
                   בצבע אחיד של הטקסט (כהה בבהיר, בהיר בכהה), שקיפות עדינה לפי ערכת הנושא. */}
-              <View pointerEvents="none" style={[styles.chartWatermark, { height: kind === 'politician' ? 176 : 220 }]}>
-                <Image
-                  source={require('../../assets/badges/rank_mark.png')}
-                  style={[
-                    {
-                      height: (kind === 'politician' ? 176 : 220) * 0.66,
-                      aspectRatio: 686 / 512,
-                      opacity: String(tokens.colors.background.primary) === LIGHT_CANVAS ? 0.045 : 0.055,
-                    },
-                  ]}
-                  contentFit="contain"
-                  tintColor={tokens.colors.text.primary}
-                />
-                {/* the DARKPOOL textmark right under it — same colour and opacity (so a screenshot carries the brand) */}
-                <Image
-                  source={require('../../assets/branding/darkpool-wordmark-candle.png')}
-                  style={{
-                    marginTop: (kind === 'politician' ? 176 : 220) * 0.04,
-                    width: (kind === 'politician' ? 176 : 220) * 0.66 * (686 / 512),
-                    aspectRatio: 971 / 128,
-                    opacity: String(tokens.colors.background.primary) === LIGHT_CANVAS ? 0.045 : 0.055,
-                  }}
-                  contentFit="contain"
-                  tintColor={tokens.colors.text.primary}
-                />
-              </View>
+              <DarkPoolWatermark
+                height={kind === 'politician' ? 176 : 220}
+                style={[styles.chartWatermark, { height: kind === 'politician' ? 176 : 220 }]}
+              />
               <PortfolioValueChart
                 series={chartSeries}
                 height={kind === 'politician' ? 176 : 220}

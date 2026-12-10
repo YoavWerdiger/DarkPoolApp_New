@@ -1,4 +1,5 @@
 import { ROOT_DIR, dirIcon } from '../../lib/i18n/direction';
+import { DarkPoolWatermark } from '../../components/ui/DarkPoolWatermark';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { runAfterInteractions } from '../../utils/runAfterInteractions';
@@ -2232,6 +2233,10 @@ export default function ChatGroupScreen() {
       {/* Offline banner hidden globally per product decision */}
 
       <View style={styles.messagesSection}>
+        {/* the DarkPool watermark (bull & bear + textmark), centred behind the messages — as behind the insiders' chart */}
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
+          <DarkPoolWatermark height={240} />
+        </View>
         <View style={styles.messagesAreaFlex}>
           <RNAnimated.View style={[styles.flatListTransparent, { opacity: listOpacity }]}>
           <ChatKeyboardFollow bottomInset={composerPaddingBottom} style={styles.flatListTransparent}>

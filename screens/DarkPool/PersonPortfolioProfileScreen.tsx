@@ -1868,7 +1868,7 @@ export function PersonPortfolioProfileScreen({
           {/* אחזקות — עוגה כמו ביומן מסחר */}
           {pieHoldings.length > 0 ? (
             <HoldingsPieSection
-              title={kind === 'insider' ? i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s24') : i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s25')}
+              title={i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s25')}
               holdings={pieHoldings}
               // חברה: הלוגו שלה במרכז הפילוח (לא האות הראשונה)
               avatarUrl={isCompany && companyTicker ? brandfetchTickerLogoUri(companyTicker) : portraitUri}
@@ -1901,15 +1901,8 @@ export function PersonPortfolioProfileScreen({
             <>
               <View style={styles.sectionTitleRow}>
                 <Text style={[styles.sectionTitle, styles.sectionTitleInRow]}>
-                  {holdingsEngine === 'congress'
-                    ? i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s26')
-                    : kind === 'insider'
-                      ? i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s27')
-                      : holdingsEngine === 'form4' || holdingsEngine === 'trump'
-                        ? i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s28')
-                        : isCompany
-                          ? i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s29')
-                          : i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s30')}
+                  {/* one title for every portfolio (was «strategic holdings» / «reported positions» / …) */}
+                  {i18n.t('auto.screens__DarkPool__PersonPortfolioProfileScreen.s26')}
                 </Text>
               </View>
               <UICard

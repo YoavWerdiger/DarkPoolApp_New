@@ -1,5 +1,7 @@
 import { SegmentedTabs } from '../../../components/ui/SegmentedTabs';
 import i18n from '../../../lib/i18n';
+import { appLocale } from '../../../lib/i18n/locale';
+import { IS_RTL_UI } from '../../../lib/i18n/direction';
 import React, { useMemo, useState } from 'react';
 import { Modal, StyleSheet } from 'react-native';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -123,7 +125,8 @@ export function MarketsHeatmapsTab() {
               <LiveTradingView html={heatmapHtml} baseKey={`heatmap-${heatmapType}`} />
             )}
             {/* open the map full screen — there it can be pinch-zoomed and explored */}
-            <View style={{ position: 'absolute', top: 10, right: 10 }}>
+            {/* bottom corner at the reading end — clear of the sector titles along the top */}
+            <View style={{ position: 'absolute', bottom: 10, [IS_RTL_UI ? 'left' : 'right']: 10 }}>
               <DayNavBlurButton
                 onPress={() => {
                   void HapticFeedback.impactLight();
@@ -139,6 +142,13 @@ export function MarketsHeatmapsTab() {
             </View>
           </View>
         </UICard>
+        {ownMap && snapshot ? (
+          <Text style={{ marginTop: 8, fontSize: 12, color: tokens.colors.text.tertiary, textAlign: 'center', fontVariant: ['tabular-nums'] }}>
+            {i18n.t('auto.screens__Markets__components__LiveHeatmap.asOf', {
+              v0: new Date(snapshot.asOf).toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit', hour12: false }),
+            })}
+          </Text>
+        ) : null}
       </View>
 
       <Modal

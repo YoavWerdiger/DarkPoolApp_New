@@ -56,11 +56,16 @@ Deno.serve(async (req) => {
   }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   const universe = 'us_top500'
+  // the app sends the asOf it already has — an unchanged map (nights, weekends) answers in a few bytes
+  let since: number | null = null
+  try { since = Number((await req.json())?.since) || null } catch { /* no body */ }
+  const reply = (data: any) =>
+    new Response(JSON.stringify(since && data?.asOf === since ? { same: true, asOf: since } : data), { headers: cors })
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   try {
     const { data: snap } = await sb.from('market_heatmap_snapshot').select('data, fetched_at').eq('universe', universe).maybeSingle()
     const age = snap ? Date.now() - new Date(snap.fetched_at).getTime() : Infinity
-    if (snap && age < MAX_AGE_MS) return new Response(JSON.stringify(snap.data), { headers: cors })
+    if (snap && age < MAX_AGE_MS) return reply(snap.data)
 
     // claim the refresh so parallel viewers don't all hit UW
     if (snap) {
@@ -70,17 +75,17 @@ Deno.serve(async (req) => {
         .eq('universe', universe)
         .eq('fetched_at', snap.fetched_at)
         .select('universe')
-      if (!claimed?.length) return new Response(JSON.stringify(snap.data), { headers: cors })
+      if (!claimed?.length) return reply(snap.data)
     }
     try {
       const { rows, quoteTime } = await fetchFromUw()
       if (rows.length < 50) throw new Error(`only ${rows.length} rows`)
       const payload = { asOf: quoteTime ?? Date.now(), rows }
       await sb.from('market_heatmap_snapshot').upsert({ universe, data: payload, fetched_at: new Date().toISOString() })
-      return new Response(JSON.stringify(payload), { headers: cors })
+      return reply(payload)
     } catch (e) {
       console.error('[market-heatmap]', e)
-      if (snap) return new Response(JSON.stringify(snap.data), { headers: cors })
+      if (snap) return reply(snap.data)
       throw e
     }
   } catch (e) {

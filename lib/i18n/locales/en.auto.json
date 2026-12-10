@@ -5650,6 +5650,7 @@
     "materials": "Materials",
     "utilities": "Utilities",
     "realEstate": "Real Estate",
-    "asOf": "Updated {{v0}}"
+    "asOf": "Updated {{v0}} · real-time",
+    "all": "All market"
   }
 }

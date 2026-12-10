@@ -11,8 +11,8 @@ const REFRESH_MS = 60_000;
 let cache: HeatmapSnapshot | null = null;
 
 export async function fetchLiveHeatmap(): Promise<HeatmapSnapshot | null> {
-  const { data, error } = await supabase.functions.invoke('market-heatmap', { body: {} });
-  if (error || !data || !Array.isArray((data as HeatmapSnapshot).rows)) return cache;
+  const { data, error } = await supabase.functions.invoke('market-heatmap', { body: { since: cache?.asOf ?? null } });
+  if (error || !data || !Array.isArray((data as HeatmapSnapshot).rows)) return cache; // incl. { same: true }
   cache = data as HeatmapSnapshot;
   return cache;
 }

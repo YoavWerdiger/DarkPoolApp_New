@@ -78,14 +78,16 @@ const STOPS: Array<[number, [number, number, number]]> = [
   [3, [48, 204, 90]],
 ];
 
-export function heatColor(pct: number): string {
+export function heatColor(pct: number, neutral?: [number, number, number]): string {
   const v = Math.max(-3, Math.min(3, pct));
   for (let i = 1; i < STOPS.length; i++) {
     const [b, cb] = STOPS[i];
     if (v <= b) {
-      const [a, ca] = STOPS[i - 1];
+      const [a, ca0] = STOPS[i - 1];
+      const ca = a === 0 && neutral ? neutral : ca0;
+      const cbN = b === 0 && neutral ? neutral : cb;
       const k = (v - a) / (b - a);
-      const c = ca.map((x, j) => Math.round(x + (cb[j] - x) * k));
+      const c = ca.map((x, j) => Math.round(x + (cbN[j] - x) * k));
       return `rgb(${c[0]},${c[1]},${c[2]})`;
     }
   }

@@ -1,5 +1,5 @@
 /** סגנונות של ChatGroupScreen.tsx — הועברו מקובץ המסך (פריט 52, פיצול קבצים ענקיים). */
-import { ROOT_DIR } from '../../lib/i18n/direction';
+import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import { FlatList, StyleSheet } from 'react-native';
 import UICard from '../../components/ui/UICard';
@@ -219,7 +219,9 @@ export const createChatGroupStyles = (tokens: any) => {
   },
 
   /* ── Typing indicator (mid size between original and shrunk) ── */
+  // on the other side's side, like their bubbles: right in Hebrew / Arabic, left in English
   typingIndicatorContainer: {
+    direction: UI_DIR,
     flexDirection: 'row',
     alignItems: 'flex-end',
     paddingTop: 5,

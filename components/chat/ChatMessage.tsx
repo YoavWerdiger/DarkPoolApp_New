@@ -79,6 +79,8 @@ import StaticDesignTokens from '../../components/ui/DesignTokens';
 
 import { formatClock as formatDuration } from '../../utils/format/date';
 /** יחס תמונה בבועה — טווח רחב (פנורמי עד 2:1, אנכי עד 0.6) */
+/** an image / video's width in a regular bubble (chatMessageStyles mediaImage / mediaVideo maxWidth) */
+const BUBBLE_MEDIA_W = 220;
 const clampBubbleAspect = (a: number) => Math.min(2, Math.max(0.6, a || 0.9));
 /** יחס שנמדד בטעינה (הודעות ישנות בלי media_width/height) — נשמר כדי שהבועה לא «תקפוץ» בגלילה חוזרת */
 const bubbleAspectCache = new Map<string, number>();
@@ -157,6 +159,29 @@ function BubbleImage({
       }}
     />
   );
+}
+
+/** A video bubble sized by its real frame — the poster's own width/height (stored dims can be missing, or
+ *  pre-rotation for a portrait clip, which cropped the picture to the 0.9 default) */
+function VideoFrameBox({
+  cacheKey,
+  initialAspect,
+  style,
+  children,
+}: {
+  cacheKey: string;
+  initialAspect: number;
+  style: any;
+  children: (onFrame: (w?: number, h?: number) => void) => React.ReactNode;
+}) {
+  const [aspect, setAspect] = React.useState(bubbleAspectCache.get(cacheKey) ?? initialAspect);
+  const onFrame = (w?: number, h?: number) => {
+    if (!w || !h) return;
+    const next = clampBubbleAspect(w / h);
+    bubbleAspectCache.set(cacheKey, next);
+    if (Math.abs(next - aspect) > 0.02) setAspect(next);
+  };
+  return <View style={[style, { aspectRatio: aspect }]}>{children(onFrame)}</View>;
 }
 
 type ResolvedMessageMedia = {
@@ -1119,6 +1144,13 @@ function ChatMessage({
               styles.messageText,
               isMe ? styles.myMessageText : styles.theirMessageText,
               message.media_url && styles.messageTextWithMedia,
+              // a caption wraps to the picture's width (like WhatsApp) — a long caption used to widen the bubble
+              // and leave the 220-wide image / video stranded in a corner
+              message.media_url &&
+                !centered &&
+                (message.message_type === MessageType.IMAGE || message.message_type === MessageType.VIDEO) && {
+                  maxWidth: BUBBLE_MEDIA_W,
+                },
               boldText && styles.messageTextBold,
               textDirectionStyle(displayContent)
             ];
@@ -1391,12 +1423,14 @@ function renderMediaContent(
 
       return (
         <TouchableOpacity onPress={onMediaPress} activeOpacity={0.9}>
-          <View style={[styles.mediaVideo, wideStyle, { aspectRatio: videoAspect }]}>
+          <VideoFrameBox cacheKey={`v:${message.id}`} initialAspect={videoAspect} style={[styles.mediaVideo, wideStyle]}>
+          {(onFrame) => (<>
             {videoThumbOk ? (
               <Image
                 source={{ uri: thumbUri }}
                 style={styles.mediaVideoFrame}
                 contentFit="cover"
+                onLoad={(e) => onFrame(e?.source?.width, e?.source?.height)}
                 onError={() => onVideoThumbError?.()}
               />
             ) : (
@@ -1438,7 +1472,8 @@ function renderMediaContent(
               )}
               {timeOverlayNode}
             </LinearGradient>
-          </View>
+          </>)}
+          </VideoFrameBox>
         </TouchableOpacity>
       );
     }

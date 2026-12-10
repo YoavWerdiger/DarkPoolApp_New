@@ -14,6 +14,7 @@ import { IS_RTL_UI } from '../../../lib/i18n/direction';
 import { useDesignTokens } from '../../../components/ui/DesignTokens';
 import { useIsDarkCanvas } from '../../../components/ui/GlassBackdrop';
 import { TickerLogo } from '../../../components/ui/TickerLogo';
+import { Image as ExpoImage } from 'expo-image';
 import { HapticFeedback } from '../../../utils/hapticFeedback';
 import type { HeatmapRow, HeatmapSnapshot } from '../../../services/markets/liveHeatmap';
 import { heatColor, squarify, type Rect } from './heatmapLayout';
@@ -36,6 +37,7 @@ const SECTOR_KEYS: Record<string, string> = {
   'Basic Materials': 'materials',
   Utilities: 'utilities',
   'Real Estate': 'realEstate',
+  Crypto: 'crypto',
 };
 
 export function sectorLabel(s: string): string {
@@ -44,6 +46,28 @@ export function sectorLabel(s: string): string {
 }
 
 const pctText = (c: number) => `${c > 0 ? '+' : ''}${c.toFixed(2)}%`;
+
+/** $1,234.56 · $12.34 · $0.004321 (coins under a dollar keep their digits) */
+export function fmtPrice(p: number): string {
+  if (p >= 1000) return `$${p.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`;
+  if (p >= 1) return `$${p.toFixed(2)}`;
+  return `$${p.toPrecision(4)}`;
+}
+
+/** the coin's own image when the feed has one (crypto), else the company logo */
+export function MapLogo({ row, size }: { row: HeatmapRow; size: number }) {
+  if (row.i) {
+    return (
+      <ExpoImage
+        source={{ uri: row.i }}
+        style={{ width: size, height: size, borderRadius: size / 2 }}
+        contentFit="cover"
+        cachePolicy="memory-disk"
+      />
+    );
+  }
+  return <TickerLogo symbol={row.t} size={size} />;
+}
 
 type Tile = { row: HeatmapRow; rect: Rect };
 type Sector = { name: string; rect: Rect; header: boolean; tiles: Tile[]; change: number };
@@ -58,8 +82,9 @@ function layout(rows: HeatmapRow[], W: number, H: number): Sector[] {
     bySector.set(r.s, list);
   }
   const groups = [...bySector.entries()].map(([name, list]) => ({ name, list, sum: list.reduce((a, r) => a + r.m, 0) }));
+  const single = groups.length === 1; // crypto: one group, no sector titles
   return squarify(groups, (g) => g.sum, { x: 0, y: 0, w: W, h: H }).map(({ item, rect }) => {
-    const header = rect.h > 40 && rect.w > 48;
+    const header = !single && rect.h > 40 && rect.w > 48;
     const top = header ? HEADER : 0;
     const inner = { x: rect.x + SECTOR_GAP / 2, y: rect.y + top, w: rect.w - SECTOR_GAP, h: rect.h - top - SECTOR_GAP };
     const tiles = squarify(item.list, (r) => r.m, inner).map(({ item: row, rect: tr }) => ({ row, rect: flip(tr) }));
@@ -105,7 +130,7 @@ const TileView = memo(function TileView({
     >
       {showLogo ? (
         <View style={{ marginBottom: 4 }}>
-          <TickerLogo symbol={row.t} size={logoSize} />
+          <MapLogo row={row} size={logoSize} />
         </View>
       ) : null}
       {showLabel ? (
@@ -288,15 +313,18 @@ export function LiveHeatmap({
       flyTo(s.value, tx.value + e.velocityX * 0.12, ty.value + e.velocityY * 0.12);
     });
 
+  // taps fail as soon as the finger travels — a drag never opens a tooltip
   const doubleTap = Gesture.Tap()
     .numberOfTaps(2)
     .maxDuration(260)
+    .maxDistance(10)
     .onEnd((e, ok) => {
       if (ok) runOnJS(zoomAt)(e.x, e.y, s.value > 1.02);
     });
 
   const singleTap = Gesture.Tap()
     .maxDuration(260)
+    .maxDistance(6)
     .onEnd((e, ok) => {
       if (ok) runOnJS(hit)(e.x, e.y, s.value, tx.value, ty.value);
     });
@@ -398,7 +426,7 @@ function TipCard({
         }}
         style={styles.tipInner}
       >
-        <TickerLogo symbol={tip.row.t} size={34} />
+        <MapLogo row={tip.row} size={34} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={styles.tipRow}>
             <Text style={[styles.tipTicker, { color: tokens.colors.text.primary }]}>{tip.row.t}</Text>
@@ -408,7 +436,7 @@ function TipCard({
             <Text numberOfLines={1} style={[styles.tipSub, { color: tokens.colors.text.secondary, flexShrink: 1 }]}>
               {sectorLabel(tip.row.s)}
             </Text>
-            <Text style={[styles.tipPrice, { color: tokens.colors.text.primary }]}>${tip.row.p.toFixed(2)}</Text>
+            <Text style={[styles.tipPrice, { color: tokens.colors.text.primary }]}>{fmtPrice(tip.row.p)}</Text>
           </View>
         </View>
         <Ionicons name={IS_RTL_UI ? 'chevron-back' : 'chevron-forward'} size={16} color={tokens.colors.text.tertiary} />

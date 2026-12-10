@@ -1,7 +1,7 @@
 import { SegmentedTabs } from '../../../components/ui/SegmentedTabs';
 import i18n from '../../../lib/i18n';
 import { IS_RTL_UI } from '../../../lib/i18n/direction';
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Modal, StyleSheet } from 'react-native';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,16 +12,16 @@ import { useDesignTokens } from '../../../components/ui/DesignTokens';
 import UICard from '../../../components/ui/UICard';
 import FearAndGreedMiniCard from '../../../components/News/FearAndGreedMiniCard';
 import {
-  getTradingViewHeatmapHTML,
   type HeatmapKind,
 } from '../embeds/tradingViewEmbeds';
-import { LiveTradingView } from '../components/LiveTradingView';
 import { HeatmapLegend, LiveHeatmap } from '../components/LiveHeatmap';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { HeatmapSymbolSheet } from '../components/HeatmapSymbolSheet';
-import { useLiveHeatmap, type HeatmapRow } from '../../../services/markets/liveHeatmap';
+import { useLiveHeatmap, type HeatmapRow, type HeatmapUniverse } from '../../../services/markets/liveHeatmap';
 import { MARKETS_LAYOUT, MARKETS_TYPE, UI_CARD_RADIUS } from '../marketsLayout';
 import { HapticFeedback } from '../../../utils/hapticFeedback';
+
+const UNIVERSE: Record<HeatmapKind, HeatmapUniverse> = { sp500: 'us_top500', nasdaq: 'ndx', crypto: 'crypto' };
 
 const HEATMAP_TABS: { id: HeatmapKind; label: string }[] = [
   { id: 'sp500', label: 'S&P 500' },
@@ -57,10 +57,8 @@ export function MarketsHeatmapsTab() {
   const tokens = useDesignTokens();
   const [heatmapType, setHeatmapType] = useState<HeatmapKind>('sp500');
 
-  const heatmapHtml = useMemo(() => getTradingViewHeatmapHTML(heatmapType), [heatmapType]);
   const [fullScreen, setFullScreen] = useState(false);
   // ready before the open, so the map starts loading with the animation
-  const fullHtml = useMemo(() => getTradingViewHeatmapHTML(heatmapType, { pinchZoom: true }), [heatmapType]);
   // open / close: a short fade + a slight grow from the map (no native full-screen fade — it flashed black)
   const fsP = useSharedValue(0);
   const openFull = () => {
@@ -82,8 +80,8 @@ export function MarketsHeatmapsTab() {
   const fsBarStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -12 * (1 - fsP.value) }] }));
   const insets = useSafeAreaInsets();
   // S&P: our own map from live UW quotes (the free widget lags); Nasdaq / crypto stay on TradingView
-  const ownMap = heatmapType === 'sp500';
-  const snapshot = useLiveHeatmap(ownMap);
+  // our own live maps: S&P (US top 500 via UW), Nasdaq-100 (UW), top-100 crypto (CoinGecko)
+  const snapshot = useLiveHeatmap(UNIVERSE[heatmapType]);
   const [picked, setPicked] = useState<HeatmapRow | null>(null);
 
   const hp = MARKETS_LAYOUT.screenPaddingHorizontal;
@@ -111,15 +109,10 @@ export function MarketsHeatmapsTab() {
           contentContainerStyle={{ flex: 1, minHeight: 0 }}
         >
           <View style={{ flex: 1, borderRadius: UI_CARD_RADIUS, overflow: 'hidden', minHeight: 0 }}>
-            {ownMap ? (
-              // inset from the card's rounded corners so the corner sector titles aren't clipped
-              <View style={{ flex: 1, padding: 6, backgroundColor: tokens.colors.background.cardSolid }}>
-                <LiveHeatmap snapshot={snapshot} onPressTicker={setPicked} />
-              </View>
-            ) : (
-              // live: a fresh copy cross-fades in every minute (the widget itself loads a snapshot)
-              <LiveTradingView html={heatmapHtml} baseKey={`heatmap-${heatmapType}`} />
-            )}
+            {/* inset from the card's rounded corners so the corner sector titles aren't clipped */}
+            <View style={{ flex: 1, padding: 6, backgroundColor: tokens.colors.background.cardSolid }}>
+              <LiveHeatmap key={heatmapType} snapshot={snapshot} onPressTicker={setPicked} />
+            </View>
             {/* open the map full screen — there it can be pinch-zoomed and explored */}
             {/* bottom corner at the reading end — clear of the sector titles along the top */}
             <View style={{ position: 'absolute', bottom: 10, [IS_RTL_UI ? 'left' : 'right']: 10 }}>
@@ -138,7 +131,7 @@ export function MarketsHeatmapsTab() {
             </View>
           </View>
         </UICard>
-        {ownMap && snapshot ? (
+        {snapshot ? (
           // the colour scale, centred under the map
           <View style={{ marginTop: 10, alignItems: 'center' }}>
             <HeatmapLegend />
@@ -172,11 +165,7 @@ export function MarketsHeatmapsTab() {
             </View>
           </Animated.View>
           <Animated.View style={[{ flex: 1, marginBottom: insets.bottom }, fsStyle]}>
-            {fullScreen && ownMap ? (
-              <LiveHeatmap snapshot={snapshot} onPressTicker={setPicked} />
-            ) : fullScreen ? (
-              <LiveTradingView html={fullHtml} baseKey={`heatmap-full-${heatmapType}`} />
-            ) : null}
+            {fullScreen ? <LiveHeatmap key={heatmapType} snapshot={snapshot} onPressTicker={setPicked} /> : null}
           </Animated.View>
         </View>
         {fullScreen ? <HeatmapSymbolSheet row={picked} onClose={() => setPicked(null)} useModal={false} /> : null}

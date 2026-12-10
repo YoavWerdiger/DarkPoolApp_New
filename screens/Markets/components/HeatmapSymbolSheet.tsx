@@ -5,14 +5,13 @@ import BottomSheet from '../../../components/ui/BottomSheet/BottomSheet';
 import { ChatSheetTopoHeader } from '../../../components/chat/ChatBottomSheet';
 import { useDesignTokens } from '../../../components/ui/DesignTokens';
 import { useIsDarkCanvas } from '../../../components/ui/GlassBackdrop';
-import { TickerLogo } from '../../../components/ui/TickerLogo';
 import { SoftUI } from '../../../components/ui/softUiPalette';
 import { UI_DIR } from '../../../lib/i18n/direction';
 import i18n from '../../../lib/i18n';
 import type { HeatmapRow } from '../../../services/markets/liveHeatmap';
 import { getTradingViewSymbolChartHTML } from '../embeds/tradingViewEmbeds';
 import { MarketsTradingView } from './MarketsTradingView';
-import { sectorLabel } from './LiveHeatmap';
+import { MapLogo, fmtPrice, sectorLabel } from './LiveHeatmap';
 
 const CHART_H = 300;
 
@@ -27,7 +26,7 @@ export function HeatmapSymbolSheet({
 }) {
   const tokens = useDesignTokens();
   const dark = useIsDarkCanvas();
-  const html = useMemo(() => (row ? getTradingViewSymbolChartHTML(row.t, { light: !dark }) : ''), [row, dark]);
+  const html = useMemo(() => (row ? getTradingViewSymbolChartHTML(row.v ?? row.t, { light: !dark }) : ''), [row, dark]);
   const up = (row?.c ?? 0) >= 0;
   const moveColor = up ? SoftUI.brand : SoftUI.negative;
   return (
@@ -50,13 +49,13 @@ export function HeatmapSymbolSheet({
 
           {/* identity + today's move */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, marginBottom: 16 }}>
-            <TickerLogo symbol={row.t} size={44} />
+            <MapLogo row={row} size={44} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={{ color: tokens.colors.text.primary, fontSize: 26, fontWeight: '700', fontVariant: ['tabular-nums'], textAlign: 'left' }}>
-                ${row.p.toFixed(2)}
+                {fmtPrice(row.p)}
               </Text>
               <Text style={{ color: tokens.colors.text.secondary, fontSize: 13, marginTop: 2, textAlign: 'left' }}>
-                {sectorLabel(row.s)} · {i18n.t('auto.screens__Markets__components__HeatmapSymbolSheet.today')}
+                {sectorLabel(row.s)} · {i18n.t(`auto.screens__Markets__components__HeatmapSymbolSheet.${row.s === 'Crypto' ? 'h24' : 'today'}`)}
               </Text>
             </View>
             <View style={{ paddingHorizontal: 10, height: 30, borderRadius: 15, justifyContent: 'center', backgroundColor: `${moveColor}22` }}>

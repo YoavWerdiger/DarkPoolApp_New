@@ -5651,9 +5651,11 @@
     "utilities": "المرافق",
     "realEstate": "العقارات",
     "asOf": "آخر تحديث {{v0}} · مباشر",
-    "all": "السوق كله"
+    "all": "السوق كله",
+    "crypto": "العملات المشفرة"
   },
   "screens__Markets__components__HeatmapSymbolSheet": {
-    "today": "اليوم"
+    "today": "اليوم",
+    "h24": "24 ساعة"
   }
 }

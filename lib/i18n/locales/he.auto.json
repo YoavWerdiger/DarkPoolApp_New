@@ -5821,9 +5821,11 @@
     "utilities": "תשתיות",
     "realEstate": "נדל״ן",
     "asOf": "עודכן {{v0}} · בזמן אמת",
-    "all": "כל השוק"
+    "all": "כל השוק",
+    "crypto": "קריפטו"
   },
   "screens__Markets__components__HeatmapSymbolSheet": {
-    "today": "היום"
+    "today": "היום",
+    "h24": "24 שעות"
   }
 }

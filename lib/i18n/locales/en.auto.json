@@ -5651,9 +5651,11 @@
     "utilities": "Utilities",
     "realEstate": "Real Estate",
     "asOf": "Updated {{v0}} · real-time",
-    "all": "All market"
+    "all": "All market",
+    "crypto": "Crypto"
   },
   "screens__Markets__components__HeatmapSymbolSheet": {
-    "today": "Today"
+    "today": "Today",
+    "h24": "24h"
   }
 }

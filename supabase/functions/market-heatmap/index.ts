@@ -8,16 +8,54 @@ const TOP_N = 500
 /** second share class of a company already on the map (one company, one tile) */
 const DUAL_CLASS = new Set(['GOOG', 'BRK.A', 'FOX', 'NWS', 'UHAL.B', 'LEN.B', 'HEI.A', 'BF.A', 'ZG', 'LBRDA', 'BIO.B'])
 
-type Row = { t: string; n: string; s: string; m: number; p: number; c: number }
+type Row = { t: string; n: string; s: string; m: number; p: number; c: number; i?: string; v?: string }
+
+/** Nasdaq-100 members (reviewed each December — update this list then) */
+const NDX = ('AAPL MSFT NVDA AMZN GOOGL META AVGO TSLA COST NFLX ASML AMD PLTR TMUS CSCO AZN LIN INTU PEP ISRG BKNG TXN QCOM ' +
+  'AMGN ADBE AMAT SHOP HON GILD MU PANW ADP LRCX CMCSA KLAC APP INTC MELI ADI VRTX CRWD SBUX MSTR CEG DASH ORLY CTAS MAR ' +
+  'PDD ABNB SNPS CDNS MDLZ FTNT REGN ADSK CSX PYPL WDAY MNST ROP AXON AEP NXPI CHTR PCAR FAST TRI IDXX ARM ZS PAYX KDP ' +
+  'DDOG CPRT TEAM EA ROST BKR CCEP XEL EXC TTWO VRSK FANG CTSH GEHC KHC ODFL LULU CSGP DXCM ON BIIB CDW GFS TTD MCHP WBD MDB').split(' ')
+
+/** stablecoins would be giant grey tiles that never move — left off the crypto map */
+const STABLE = new Set(['usdt', 'usdc', 'dai', 'usde', 'fdusd', 'tusd', 'usdd', 'pyusd', 'usds', 'busd', 'usd1', 'rlusd', 'usdtb', 'bsc-usd', 'susde', 'usdf', 'usdg'])
+
+async function fetchCrypto(): Promise<{ rows: Row[]; quoteTime: number | null }> {
+  const res = await fetch(
+    'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=120&page=1&price_change_percentage=24h',
+    { headers: { Accept: 'application/json', 'User-Agent': 'DarkPool/1.0' } },
+  )
+  if (!res.ok) throw new Error(`coingecko HTTP ${res.status}`)
+  const list: any[] = await res.json()
+  const rows: Row[] = []
+  let quoteTime: number | null = null
+  for (const c of list) {
+    const sym = String(c?.symbol ?? '').toLowerCase()
+    if (!/^[a-z0-9]{2,10}$/.test(sym) || STABLE.has(sym) || /usd|eur/.test(sym) && Math.abs(Number(c?.price_change_percentage_24h ?? 0)) < 0.5) continue
+    // wrapped / staked copies of a coin already on the map
+    if (/^(w|st|we|cb|ws|jito|r)?(btc|eth|sol)$/.test(sym) && !['btc', 'eth', 'sol'].includes(sym)) continue
+    const m = num(c?.market_cap)
+    const p = num(c?.current_price)
+    const ch = num(c?.price_change_percentage_24h)
+    if (!m || !p || ch == null) continue
+    const t = sym.toUpperCase()
+    const at = Date.parse(c?.last_updated ?? '')
+    if (Number.isFinite(at) && (!quoteTime || at > quoteTime)) quoteTime = at
+    rows.push({ t, n: String(c?.name ?? t), s: 'Crypto', m, p, c: Math.round(ch * 100) / 100, i: c?.image, v: `CRYPTO:${t}USD` })
+    if (rows.length >= 100) break
+  }
+  return { rows, quoteTime }
+}
 
 function num(v: unknown): number | null {
   const n = typeof v === 'number' ? v : parseFloat(String(v ?? ''))
   return Number.isFinite(n) ? n : null
 }
 
-async function fetchFromUw(): Promise<{ rows: Row[]; quoteTime: number | null }> {
+async function fetchFromUw(tickers?: string[]): Promise<{ rows: Row[]; quoteTime: number | null }> {
   const key = Deno.env.get('UNUSUAL_WHALES_API_KEY') ?? ''
-  const url = 'https://api.unusualwhales.com/api/screener/stocks?order=marketcap&order_direction=desc&limit=700'
+  const url = tickers
+    ? `https://api.unusualwhales.com/api/screener/stocks?ticker=${tickers.join(',')}&order=marketcap&order_direction=desc&limit=500`
+    : 'https://api.unusualwhales.com/api/screener/stocks?order=marketcap&order_direction=desc&limit=700'
   const res = await fetch(url, { headers: uwHeaders(key) })
   if (!res.ok) throw new Error(`uw screener HTTP ${res.status}`)
   const j = await res.json()
@@ -55,10 +93,11 @@ Deno.serve(async (req) => {
     'Content-Type': 'application/json',
   }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
-  const universe = 'us_top500'
+  let body: any = {}
+  try { body = await req.json() } catch { /* no body */ }
+  const universe = ['us_top500', 'ndx', 'crypto'].includes(body?.universe) ? body.universe : 'us_top500'
   // the app sends the asOf it already has — an unchanged map (nights, weekends) answers in a few bytes
-  let since: number | null = null
-  try { since = Number((await req.json())?.since) || null } catch { /* no body */ }
+  const since: number | null = Number(body?.since) || null
   const reply = (data: any) =>
     new Response(JSON.stringify(since && data?.asOf === since ? { same: true, asOf: since } : data), { headers: cors })
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
@@ -78,8 +117,9 @@ Deno.serve(async (req) => {
       if (!claimed?.length) return reply(snap.data)
     }
     try {
-      const { rows, quoteTime } = await fetchFromUw()
-      if (rows.length < 50) throw new Error(`only ${rows.length} rows`)
+      const { rows, quoteTime } =
+        universe === 'crypto' ? await fetchCrypto() : await fetchFromUw(universe === 'ndx' ? NDX : undefined)
+      if (rows.length < 40) throw new Error(`only ${rows.length} rows`)
       const payload = { asOf: quoteTime ?? Date.now(), rows }
       await sb.from('market_heatmap_snapshot').upsert({ universe, data: payload, fetched_at: new Date().toISOString() })
       return reply(payload)

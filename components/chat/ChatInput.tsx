@@ -92,7 +92,8 @@ function SendButtonShell({ style, tint, children }: { style: any; tint: string; 
   return (
     <LiquidGlassView
       glassEffectStyle="regular"
-      isInteractive
+      // not interactive: the interactive glass's own gesture can swallow the first tap («had to press send twice»)
+      isInteractive={false}
       tintColor={tint}
       style={[style, { backgroundColor: 'transparent', borderRadius: 23 }]}
     >

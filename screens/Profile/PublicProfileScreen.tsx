@@ -1,4 +1,6 @@
 import i18n from '../../lib/i18n';
+import { GlassBackdrop, glassBg, useGlassBrand } from '../../components/ui/GlassBackdrop';
+import { SoftUI } from '../../components/ui/softUiPalette';
 import { appLocale } from '../../lib/i18n/locale';
 /**
  * Tapping a member opens a short sheet over the current screen (not a page):
@@ -6,7 +8,7 @@ import { appLocale } from '../../lib/i18n/locale';
  * Others get the follow CTA with report / block side by side under it; your own sheet offers «עריכת פרופיל».
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
@@ -14,10 +16,9 @@ import { useTheme } from '../../context/ThemeContext';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { APP_LAYOUT } from '../../components/ui/appLayout';
 import { APP_TYPE } from '../../components/ui/appType';
-import BottomSheet from '../../components/ui/BottomSheet/BottomSheet';
+import BottomSheet, { BOTTOM_SHEET_EDGE_HANDLE_HEIGHT } from '../../components/ui/BottomSheet/BottomSheet';
 import UIButton from '../../components/ui/UIButton';
 import { SkeletonBox } from '../../components/ui/SkeletonLoader';
-import { ChevronLeft } from '../../components/ui/icons';
 import { UserBadges, badgeSizeForLineHeight } from '../../components/ui/badges/UserBadges';
 import { RankMarkIcon } from '../../components/ui/badges/RankMarkIcon';
 import { RankSheet } from '../../components/ui/badges/RankSheet';
@@ -61,12 +62,14 @@ export default function PublicProfileScreen({ route, navigation }: any) {
   const { user } = useAuth();
   // Like the join-group sheet: the sheet is the page colour, and the buttons and rank card sit on it in card colour (white in light)
   const fill = tokens.colors.background.cardSolid;
+  const greenGlass = useGlassBrand();
   const styles = useMemo(() => createStyles(tokens, fill), [tokens, fill]);
   const isSelf = !!user && user.id === userId;
   const blockedUsers = useBlockedUsers();
   const isBlocked = !isSelf && blockedUsers.has(userId);
 
   const [open, setOpen] = useState(true);
+  const [bodyH, setBodyH] = useState<number | null>(null);
   const [profile, setProfile] = useState<PublicUserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [rankOpen, setRankOpen] = useState(false);
@@ -121,11 +124,6 @@ export default function PublicProfileScreen({ route, navigation }: any) {
 
   const name = profile?.displayName ?? '';
 
-  const sinceYear = (() => {
-    const d = profile?.memberSince ? new Date(profile.memberSince) : null;
-    return d && !Number.isNaN(d.getTime()) ? String(d.getFullYear()) : null;
-  })();
-
   const toggleFollow = useCallback(async () => {
     if (followBusy || isSelf) return;
     const next = !following;
@@ -165,6 +163,8 @@ export default function PublicProfileScreen({ route, navigation }: any) {
       <BottomSheet
         isOpen={open}
         onClose={() => closeThen()}
+        // opens at the content's real height (a default height cut off report / block)
+        snapPoints={[Math.min(0.92, ((bodyH ?? 420) + BOTTOM_SHEET_EDGE_HANDLE_HEIGHT) / Dimensions.get('window').height)]}
         fitContent
         showHandle
         enablePanDownToClose
@@ -173,7 +173,13 @@ export default function PublicProfileScreen({ route, navigation }: any) {
         showBrandBackground={false}
         backgroundColor={tokens.colors.background.primary}
       >
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+        <View
+          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}
+          onLayout={(e) => {
+            const h = Math.ceil(e.nativeEvent.layout.height);
+            if (h !== bodyH) setBodyH(h);
+          }}
+        >
 
           {loading && !profile ? (
             // Same shape as the loaded sheet, so nothing jumps when the profile arrives
@@ -222,62 +228,47 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                 </Text>
                 <UserBadges userId={userId} size={badgeSizeForLineHeight(APP_TYPE.screenTitle.lineHeight)} />
               </View>
-              {/* One line of facts — the numbers carry it (big, bold), the words sit small and muted beside them */}
-              <Text style={styles.factsLine}>
-                <Text style={styles.factsValue}>{stats.followerCount.toLocaleString(appLocale())}</Text> {i18n.t(`${K}s14`)}
-                {'      '}
-                <Text style={styles.factsValue}>{stats.followingCount.toLocaleString(appLocale())}</Text> {i18n.t(`${K}s15`)}
-                {sinceYear ? (
-                  <>
-                    {'      '}
-                    {i18n.t(`${K}since`)} <Text style={styles.factsValue}>{sinceYear}</Text>
-                  </>
-                ) : null}
-              </Text>
-
-              {/* Rank strip — the one piece of colour: the rank in its metal, tenure, and the road to the next */}
+              {/* rank — one quiet line under the name (tap → the ranks) */}
               {progress && metalColor ? (
-                <TouchableOpacity
-                  onPress={openRanks}
-                  activeOpacity={0.8}
-                  style={styles.rankStrip}
-                  accessibilityRole="button"
-                >
-                  <View style={styles.rankStripTop}>
-                    <View style={styles.rankName}>
-                      <RankMarkIcon metal={progress.rank.metal} size={22} />
-                      <Text style={[styles.rankNameText, { color: metalColor }]}>{RANK_NAMES[progress.rank.metal]}</Text>
-                    </View>
-                    <View style={styles.rankTenureRow}>
-                      <Text style={styles.rankTenure}>{formatPaidTenure(badges?.paidDays ?? 0)}</Text>
-                      {/* Says the card opens the ranks */}
-                      <ChevronLeft size={18} color={tokens.colors.text.tertiary} strokeWidth={2} />
-                    </View>
-                  </View>
-                  <View style={[styles.rankTrack, { backgroundColor: tokens.colors.border.divider }]}>
-                    <View style={[styles.rankFill, { backgroundColor: metalColor, width: `${Math.round(progress.progress * 100)}%` }]} />
-                  </View>
-                  <Text style={styles.rankNext}>
-                    {progress.next && progress.daysToNext != null
-                      ? i18n.t(`${K}s22`, { v0: progress.daysToNext, v1: RANK_NAMES[progress.next.metal] })
-                      : i18n.t(`${K}s23`)}
-                  </Text>
+                <TouchableOpacity onPress={openRanks} activeOpacity={0.7} style={styles.rankLine} accessibilityRole="button">
+                  <RankMarkIcon metal={progress.rank.metal} size={18} />
+                  <Text style={[styles.rankLineName, { color: metalColor }]}>{RANK_NAMES[progress.rank.metal]}</Text>
+                  <Text style={styles.rankLineMeta}>· {formatPaidTenure(badges?.paidDays ?? 0)}</Text>
                 </TouchableOpacity>
               ) : null}
+
+              {/* followers / following — number over label, like Instagram */}
+              <View style={styles.statsRow}>
+                <View style={styles.stat}>
+                  <Text style={styles.statValue}>{stats.followerCount.toLocaleString(appLocale())}</Text>
+                  <Text style={styles.statLabel}>{i18n.t(`${K}s14`)}</Text>
+                </View>
+                <View style={[styles.statDivider, { backgroundColor: tokens.colors.border.divider }]} />
+                <View style={styles.stat}>
+                  <Text style={styles.statValue}>{stats.followingCount.toLocaleString(appLocale())}</Text>
+                  <Text style={styles.statLabel}>{i18n.t(`${K}s15`)}</Text>
+                </View>
+              </View>
 
               {/* The one action, anchored at the bottom of the sheet like every CTA */}
               {!isSelf ? (
                 <View style={styles.ctaCell}>
-                  <UIButton
-                    title={following ? i18n.t(`${K}s17`) : i18n.t(`${K}s18`)}
-                    variant="primary"
-                    size="lg"
-                    fullWidth
-                    loading={followBusy}
-                    // Always the app's CTA — the label tells the state («מעקב» / «במעקב»)
-                    style={styles.cta}
+                  {/* glass: brand-green to follow, the theme's neutral once following */}
+                  <Pressable
                     onPress={() => void toggleFollow()}
-                  />
+                    disabled={followBusy}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: following, busy: followBusy }}
+                    style={[
+                      styles.followBtn,
+                      { backgroundColor: following ? glassBg(fill) : glassBg(SoftUI.brand) },
+                    ]}
+                  >
+                    <GlassBackdrop interactive radius={999} tint={following ? undefined : greenGlass} />
+                    <Text pointerEvents="none" style={[styles.followText, { color: following ? tokens.colors.text.primary : '#FFFFFF' }]}>
+                      {following ? i18n.t(`${K}s17`) : i18n.t(`${K}s18`)}
+                    </Text>
+                  </Pressable>
                 </View>
               ) : null}
               {!isSelf && userId ? (
@@ -350,22 +341,20 @@ function createStyles(tokens: ReturnType<typeof useDesignTokens>, fill: string) 
     meta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, marginTop: 4, textAlign: 'center' },
     ctaCell: { alignSelf: 'stretch', marginTop: 24 },
     cta: { borderRadius: 999 },
-    factsLine: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, textAlign: 'center', marginTop: 10 },
-    factsValue: { ...APP_TYPE.cardTitle, color: tokens.colors.text.primary, fontVariant: ['tabular-nums'] },
+    rankLine: { flexDirection: 'row-reverse', alignItems: 'center', gap: 6, marginTop: 6 },
+    rankLineName: { ...APP_TYPE.cardSubtitle, fontWeight: '600' },
+    rankLineMeta: { ...APP_TYPE.cardSubtitle, color: tokens.colors.text.secondary, fontVariant: ['tabular-nums'] },
+    statsRow: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', marginTop: 18, gap: 28 },
+    stat: { alignItems: 'center', minWidth: 72 },
+    statValue: { fontSize: 20, lineHeight: 24, fontWeight: '700', color: tokens.colors.text.primary, fontVariant: ['tabular-nums'] },
+    statLabel: { ...APP_TYPE.caption, color: tokens.colors.text.secondary, marginTop: 2 },
+    statDivider: { width: StyleSheet.hairlineWidth, height: 28 },
+    followBtn: { height: 54, borderRadius: 27, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+    followText: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
     // Report on the right, block on the left (reading order)
     modRow: { flexDirection: 'row-reverse', alignSelf: 'stretch', gap: 12, marginTop: 12 },
     // UIButton puts flex on its inner face, so each one gets its own flex:1 cell to share the row
     modCell: { flex: 1 },
     modBtn: { borderRadius: 999, backgroundColor: fill },
-    rankStrip: { alignSelf: 'stretch', backgroundColor: fill, borderRadius: 24, padding: APP_LAYOUT.cardPadding, marginTop: 20, gap: 12 },
-    rankStripTop: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
-    rankName: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
-    rankNameText: { ...APP_TYPE.cardTitle },
-    rankTenureRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 2 },
-    rankTenure: { ...APP_TYPE.cardBody, color: tokens.colors.text.secondary, fontVariant: ['tabular-nums'] },
-    // Fills from the right, in reading direction
-    rankTrack: { height: 6, borderRadius: 3, overflow: 'hidden', flexDirection: 'row-reverse' },
-    rankFill: { height: '100%', borderRadius: 3 },
-    rankNext: { ...APP_TYPE.caption, color: tokens.colors.text.secondary, textAlign: 'right', fontVariant: ['tabular-nums'] },
   });
 }

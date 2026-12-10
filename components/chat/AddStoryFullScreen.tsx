@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import { ensureGalleryAccess } from '../../utils/galleryPermission';
 import { LiquidGlassView as StoryGlassView } from '../ui/liquidGlass';
 import { ROOT_DIR, dirIcon } from '../../lib/i18n/direction';
 import { getStoredLanguage, isRtlLanguage } from '../../lib/i18n/language';
@@ -20,7 +21,6 @@ import { HapticFeedback } from '../../utils/hapticFeedback';
 import { Image as ExpoImage } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
-import { getGalleryPermission, requestGalleryPermission } from '../../utils/galleryPermission';
 import {
   peekMediaRecents,
   prefetchMediaRecents,
@@ -659,14 +659,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
     try {
       // אנדרואיד: Photo Picker של המערכת לא צריך הרשאה (ואין לנו READ_MEDIA_* במניפסט)
       if (Platform.OS !== 'android') {
-        const perm = await requestGalleryPermission();
-        const status = perm.status;
-        logger.debug('AddStoryFullScreen', `openGallery permission=${status} access=${perm.accessPrivileges ?? '-'}`);
-        // «גישה מוגבלת» (iOS: רק תמונות נבחרות) — גם היא אישור; קודם נחשבה סירוב והבקשה חזרה
-        if (status !== 'granted' && perm.accessPrivileges !== 'limited') {
-          legacyAlert(i18n.t('auto.components__chat__AddStoryFullScreen.s9'), i18n.t('auto.components__chat__AddStoryFullScreen.s10'));
-          return;
-        }
+        // limited («selected photos») counts as yes; denied → the «Open Settings» dialog
+        if (!(await ensureGalleryAccess())) return;
       }
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images', 'videos'],

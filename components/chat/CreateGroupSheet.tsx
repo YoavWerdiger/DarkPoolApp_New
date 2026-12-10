@@ -13,7 +13,7 @@ import { View, Text, TextInput, StyleSheet, Pressable, Keyboard } from 'react-na
 import { Image } from 'expo-image';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import * as ImagePicker from 'expo-image-picker';
-import { getGalleryPermission, requestGalleryPermission } from '../../utils/galleryPermission';
+import { getGalleryPermission, requestGalleryPermission, ensureGalleryAccess } from '../../utils/galleryPermission';
 import { mediaService } from '../../services/mediaService';
 import { SHEET_CLOSE_MS } from '../ui/BottomSheet/sheetMotion';
 import { Ionicons } from '@expo/vector-icons';
@@ -85,11 +85,8 @@ export default function CreateGroupSheet({ visible, onClose, onCreated }: Create
 
   const pickImage = async () => {
     void HapticFeedback.selection();
-    const { status } = await requestGalleryPermission();
-    if (status !== 'granted') {
-      legacyAlert(i18n.t('auto.components__chat__CreateGroupSheet.s3'), i18n.t('auto.components__chat__CreateGroupSheet.s4'));
-      return;
-    }
+    // denied → the «Open Settings» dialog (iOS won't ask again by itself)
+    if (!(await ensureGalleryAccess())) return;
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,

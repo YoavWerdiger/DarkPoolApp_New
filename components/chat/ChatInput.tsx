@@ -19,7 +19,8 @@ import { useDesignTokens } from '../ui/DesignTokens';
 import UICard from '../ui/UICard';
 import { CHROME_UICARD, chromeSurfaceCardStyle } from '../ui/chromeControl';
 import * as ImagePicker from 'expo-image-picker';
-import { getGalleryPermission, requestGalleryPermission } from '../../utils/galleryPermission';
+import { ensureGalleryAccess } from '../../utils/galleryPermission';
+import { promptPermissionSettings } from '../../lib/cameraSession';
 import { Image as ExpoImage } from 'expo-image';
 import AttachMenuSheet from './AttachMenuSheet';
 import { ChatAttachCameraSheet } from './ChatAttachCameraSheet';
@@ -1241,15 +1242,8 @@ function ChatInputImpl({
 
   const handlePickImage = async () => {
     try {
-      const { status: currentStatus } = await getGalleryPermission();
-
-      if (currentStatus !== 'granted') {
-        const { status } = await requestGalleryPermission();
-        if (status !== 'granted') {
-          legacyAlert(i18n.t('auto.components__chat__ChatInput.s8'), i18n.t('auto.components__chat__ChatInput.s9'));
-          return;
-        }
-      }
+      // denied → the «Open Settings» dialog (iOS won't ask again by itself)
+      if (!(await ensureGalleryAccess())) return;
 
       // ⚡ quality 0.8 = החזרה מהירה מהמערכת + תמונה יפה
       let result;
@@ -1535,8 +1529,9 @@ function ChatInputImpl({
       const { status } = await Audio.requestPermissionsAsync();
 
       if (status !== 'granted') {
-        legacyAlert(i18n.t('auto.components__chat__ChatInput.s8'), i18n.t('auto.components__chat__ChatInput.s14'));
+        // the microphone is blocked — offer Settings instead of a dead-end alert
         isStartingRecordingRef.current = false;
+        void promptPermissionSettings('microphone');
         return;
       }
 
@@ -2373,15 +2368,8 @@ function ChatInputImpl({
 
   const handlePickVideo = async () => {
     try {
-      const { status: currentStatus } = await getGalleryPermission();
-
-      if (currentStatus !== 'granted') {
-        const { status } = await requestGalleryPermission();
-        if (status !== 'granted') {
-          legacyAlert(i18n.t('auto.components__chat__ChatInput.s8'), i18n.t('auto.components__chat__ChatInput.s9'));
-          return;
-        }
-      }
+      // denied → the «Open Settings» dialog (iOS won't ask again by itself)
+      if (!(await ensureGalleryAccess())) return;
 
       let result;
       try {

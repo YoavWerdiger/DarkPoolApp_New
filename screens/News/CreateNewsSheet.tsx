@@ -1,4 +1,5 @@
 import { UI_DIR, dirIcon } from '../../lib/i18n/direction';
+import { promptPermissionSettings } from '../../lib/cameraSession';
 import { FloatingLabelField } from '../../components/ui/FloatingLabelField';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
@@ -119,12 +120,9 @@ export default function CreateNewsSheet({ visible, onClose, onCreated, editArtic
       const allowed = permission.granted || permission.accessPrivileges === 'limited';
 
       if (!allowed) {
-        if (!permission.canAskAgain) {
-          setErrorMessage(i18n.t('auto.screens__News__CreateNewsSheet.s1'));
-          await Linking.openSettings().catch(silent('CreateNewsSheet'));
-        } else {
-          setErrorMessage(i18n.t('auto.screens__News__CreateNewsSheet.s2'));
-        }
+        // the same «Open Settings» dialog as everywhere else (it used to jump to Settings without asking)
+        setErrorMessage(i18n.t('auto.screens__News__CreateNewsSheet.s2'));
+        await promptPermissionSettings('photos');
         return;
       }
 

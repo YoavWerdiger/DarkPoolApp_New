@@ -5,7 +5,8 @@
  * After every zoom the map re-renders at that scale, so labels stay sharp and smaller tiles get theirs.
  */
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../../components/ui/AppSpinner';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
@@ -351,7 +352,7 @@ export function LiveHeatmap({
     >
       {!snapshot || !box ? (
         <View style={styles.loading}>
-          <ActivityIndicator color={tokens.colors.text.secondary} />
+          <ActivityIndicator size="large" color={tokens.colors.primary.main} />
         </View>
       ) : (
         <>

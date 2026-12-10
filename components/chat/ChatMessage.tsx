@@ -187,8 +187,9 @@ function VideoFrameBox({
 
 /** The bubble's tail — a soft, rounded spur at the bottom outer corner (WhatsApp-like, not sharp). Drawn for the
  *  right side and mirrored for the left. Sits just outside the bubble, in the bubble's own colour. */
-const TAIL_W = 9;
-const TAIL_H = 14;
+const TAIL_W = 7;
+const TAIL_H = 12;
+// drawn in a 9×14 box, rendered at TAIL_W × TAIL_H
 const TAIL_PATH = 'M0 0 C0 6.5 2.6 10.8 7.4 13.1 C8.6 13.7 8.4 14 7.2 14 L0 14 Z';
 function BubbleTail({ side, color }: { side: 'right' | 'left'; color: string }) {
   return (
@@ -199,7 +200,7 @@ function BubbleTail({ side, color }: { side: 'right' | 'left'; color: string }) 
         side === 'right' ? { right: -TAIL_W + 1 } : { left: -TAIL_W + 1, transform: [{ scaleX: -1 }] },
       ]}
     >
-      <Svg width={TAIL_W} height={TAIL_H} viewBox={`0 0 ${TAIL_W} ${TAIL_H}`}>
+      <Svg width={TAIL_W} height={TAIL_H} viewBox="0 0 9 14" preserveAspectRatio="none">
         <Path d={TAIL_PATH} fill={color} />
       </Svg>
     </View>

@@ -8,7 +8,8 @@ import MessageReactions from './MessageReactions';
 import { APP_TYPE, appPhysicalRightText } from '../ui/appType';
 import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
 
-export const BUBBLE_TAIL_W = 8;
+/** room beside every bubble for the tail (so a run stays aligned and the tail clears the avatar) */
+export const BUBBLE_TAIL_W = 12;
 
 export const createStyles = (tokens: any) => {
   const isDarkMode = (tokens.colors.background.primary as string) !== LIGHT_CANVAS;

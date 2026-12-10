@@ -1,6 +1,6 @@
 import { AppSearchField } from '../ui/AppSearchField';
 import { ChatSheetTopoHeader } from '../chat/ChatBottomSheet';
-import { ROOT_DIR } from '../../lib/i18n/direction';
+import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -243,8 +243,10 @@ export default function MentionPickerSheet({
 function createStyles(tokens: ReturnType<typeof useDesignTokens>) {
   return StyleSheet.create({
     container: { flex: 1, minHeight: 0, direction: ROOT_DIR },
+    // the shared header lays out in the UI direction (back chevron on the reading side), like the emoji sheet
     headerPad: {
       paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
+      direction: UI_DIR,
     },
     // same spacing as the emoji picker's search
     searchWrap: {

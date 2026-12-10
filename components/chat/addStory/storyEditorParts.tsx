@@ -1,4 +1,5 @@
 import { BlurView } from 'expo-blur';
+import { GlassBackdrop, glassBg } from '../../ui/GlassBackdrop';
 import { GLASS_NEUTRAL_DARK } from '../../ui/GlassBackdrop';
 import { LiquidGlassView } from '../../ui/liquidGlass';
 /** חלקי עורך הסטורי — הועברו מ-AddStoryFullScreen.tsx (פריט 52, פיצול קבצים ענקיים). */
@@ -216,8 +217,12 @@ export interface DrawPath {
 }
 
 /* ─────────────── Draggable Text Component ─────────────── */
-export const DELETE_Y_ACTIVATE = SH - 220; // start giving visual feedback here
-export const DELETE_Y_TRIGGER = SH - 130;  // release below this = delete
+// The delete zone is the whole bottom band around the trash — entering it counts (not only landing on the icon)
+/** extra touch area around a text / emoji overlay (each side) */
+const OVERLAY_TOUCH_SLOP = 36;
+
+export const DELETE_Y_ACTIVATE = SH - 300; // start giving visual feedback here
+export const DELETE_Y_TRIGGER = SH - 200;  // finger inside this band = over the trash; release = delete
 
 export function DraggableText({
   item,
@@ -283,6 +288,7 @@ export function DraggableText({
   const panGesture = Gesture.Pan()
     // a tap never turns into a drag (and never pops the trash up)
     .minDistance(8)
+    .hitSlop(OVERLAY_TOUCH_SLOP)
     .onStart(() => {
       'worklet';
       isDragging.value = 1;
@@ -342,7 +348,9 @@ export function DraggableText({
       runOnJS(notifyDragEnd)(absY);
     });
 
+  // pinch starts anywhere in a wide band around the text — no need to land both fingers on the letters
   const pinchGesture = Gesture.Pinch()
+    .hitSlop(OVERLAY_TOUCH_SLOP)
     .onUpdate((e) => {
       scale.value = Math.max(0.5, Math.min(3, savedScale.value * e.scale));
     })
@@ -354,6 +362,7 @@ export function DraggableText({
   const opensEditor = item.type !== 'emoji';
   const tapGesture = Gesture.Tap()
     .maxDuration(260)
+    .hitSlop(OVERLAY_TOUCH_SLOP)
     .onEnd(() => {
       // text only — an emoji sticker has nothing to edit
       if (opensEditor) runOnJS(onDoubleTap)(item.id);
@@ -921,10 +930,8 @@ export function TrashZone({
   useEffect(() => {
     if (hovering) {
       // Loop-ish pulse using two-step timing
-      pulse.value = withTiming(1.28, { duration: 220 }, () => {
-        'worklet';
-        pulse.value = withTiming(1.12, { duration: 240 });
-      });
+      // a single, calm grow — the colour change carries the state
+      pulse.value = withSpring(1.15, { damping: 14, stiffness: 260 });
     } else {
       pulse.value = withSpring(1, { damping: 18, stiffness: 220 });
     }
@@ -947,15 +954,6 @@ export function TrashZone({
     };
   });
 
-  // Radial glow that intensifies when hovering
-  const glowStyle = useAnimatedStyle(() => {
-    'worklet';
-    const spread = hovering ? 1.9 : 1.2;
-    return {
-      opacity: appear.value * (hovering ? 0.65 : 0.22),
-      transform: [{ scale: pulse.value * spread }],
-    };
-  });
 
   // דעיכה כהה מתחתית המסך בזמן גרירה; מעל הפח — גוון אדום עדין
   const fadeStyle = useAnimatedStyle(() => ({ opacity: appear.value }));
@@ -974,13 +972,13 @@ export function TrashZone({
       style={[trashStyles.zone, { bottom: bottomOffset }, wrapStyle]}
     >
       <View style={trashStyles.stack}>
-        <Reanimated.View style={[trashStyles.glow, glowStyle]} />
-
+        {/* glass — neutral, red glass once the item is over it */}
         <Reanimated.View style={[
           trashStyles.circle,
-          hovering && trashStyles.circleActive,
+          { backgroundColor: hovering ? glassBg(recordRedAlpha(0.95)) : glassBg(blackAlpha(0.72)) },
           bgStyle,
         ]}>
+          <GlassBackdrop radius={999} tint={hovering ? recordRedAlpha(0.6) : GLASS_NEUTRAL_DARK} />
           <Ionicons
             name={hovering ? 'trash' : 'trash-outline'}
             size={hovering ? 30 : 24}
@@ -1027,19 +1025,12 @@ export const trashStyles = StyleSheet.create({
     backgroundColor: M.record,
   },
   circle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: blackAlpha(0.72),
-    borderWidth: 2,
-    borderColor: whiteAlpha(0.4),
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  circleActive: {
-    backgroundColor: recordRedAlpha(0.95),
-    borderColor: M.text,
-    borderWidth: 3,
   },
   hint: {
     color: whiteAlpha(0.85),

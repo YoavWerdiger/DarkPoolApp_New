@@ -5637,5 +5637,19 @@
     "goal_smart_money": "Follow the smart money",
     "goal_improve": "Improve my results",
     "goal_income": "Build an income from trading"
+  },
+  "screens__Markets__components__LiveHeatmap": {
+    "tech": "Technology",
+    "fin": "Financials",
+    "health": "Healthcare",
+    "cyclical": "Consumer Cyclical",
+    "defensive": "Consumer Defensive",
+    "comm": "Communication",
+    "industrials": "Industrials",
+    "energy": "Energy",
+    "materials": "Materials",
+    "utilities": "Utilities",
+    "realEstate": "Real Estate",
+    "asOf": "Updated {{v0}}"
   }
 }

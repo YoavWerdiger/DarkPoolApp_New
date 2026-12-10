@@ -5637,5 +5637,19 @@
     "goal_smart_money": "تتبّع الأموال الذكية",
     "goal_improve": "تحسين نتائجي",
     "goal_income": "بناء دخل من التداول"
+  },
+  "screens__Markets__components__LiveHeatmap": {
+    "tech": "التكنولوجيا",
+    "fin": "المالية",
+    "health": "الرعاية الصحية",
+    "cyclical": "السلع الدورية",
+    "defensive": "السلع الأساسية",
+    "comm": "الاتصالات",
+    "industrials": "الصناعة",
+    "energy": "الطاقة",
+    "materials": "المواد الأساسية",
+    "utilities": "المرافق",
+    "realEstate": "العقارات",
+    "asOf": "آخر تحديث {{v0}}"
   }
 }

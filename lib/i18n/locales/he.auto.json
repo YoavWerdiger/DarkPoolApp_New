@@ -5807,5 +5807,19 @@
     "goal_smart_money": "לעקוב אחרי הכסף החכם",
     "goal_improve": "לשפר את התוצאות שלי",
     "goal_income": "לבנות הכנסה מהמסחר"
+  },
+  "screens__Markets__components__LiveHeatmap": {
+    "tech": "טכנולוגיה",
+    "fin": "פיננסים",
+    "health": "בריאות",
+    "cyclical": "צריכה מחזורית",
+    "defensive": "צריכה בסיסית",
+    "comm": "תקשורת",
+    "industrials": "תעשייה",
+    "energy": "אנרגיה",
+    "materials": "חומרי גלם",
+    "utilities": "תשתיות",
+    "realEstate": "נדל״ן",
+    "asOf": "עודכן {{v0}}"
   }
 }

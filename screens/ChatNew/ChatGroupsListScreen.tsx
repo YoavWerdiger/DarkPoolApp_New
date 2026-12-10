@@ -1263,12 +1263,16 @@ export default function ChatGroupsListScreen() {
       // my own last message reads «You:» (like WhatsApp), not my name — the list only keeps the sender's name
       const myNames = [user?.display_name, user?.full_name].map((n) => (n ?? '').trim()).filter(Boolean);
       const sentByMe = !!senderLabel && myNames.includes(senderLabel.trim());
-      const lastMsgPreview = item.last_message
+      // «sender: » · [type icon] · content — the icon belongs to the content, after the sender's name
+      const previewPrefix = item.last_message
         ? sentByMe
-          ? `${i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.you')}: ${previewBody}`
+          ? `${i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.you')}: `
           : isUsableChatDisplayName(senderLabel)
-          ? `${senderLabel}: ${previewBody}`
-          : previewBody || i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s28')
+            ? `${senderLabel}: `
+            : ''
+        : '';
+      const lastMsgPreview = item.last_message
+        ? previewBody || (previewPrefix ? '' : i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s28'))
         : i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s28');
 
       const timeLabel = item.last_message_at
@@ -1371,6 +1375,7 @@ export default function ChatGroupsListScreen() {
                   style={[styles.chatPreview, hasUnread && styles.chatPreviewUnread]}
                   numberOfLines={1}
                 >
+                  {previewPrefix}
                   {item.last_message && getMessageTypeIcon(item.last_message.message_type, item.last_message.content || item.last_message_preview) ? (
                     <>
                       <Ionicons

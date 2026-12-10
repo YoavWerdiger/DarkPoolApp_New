@@ -12,6 +12,7 @@ import { TEXT_DIR } from '../../lib/i18n/language';
 import { appLocale } from '../../lib/i18n/locale';
 import { useDesignTokens } from '../ui/DesignTokens';
 import { PREMIUM_GOLD } from '../ui/designTokensStatic';
+import { SoftUI } from '../ui/softUiPalette';
 import { APP_TYPE } from '../ui/appType';
 import { UI_CARD_RADIUS } from '../ui/appLayout';
 import { HapticFeedback } from '../../utils/hapticFeedback';
@@ -27,6 +28,9 @@ const T = (k: string, v?: Record<string, unknown>) => i18n.t(`auto.components__s
 const P = (k: string) => i18n.t(`auto.components__subscription__PlanPicker.${k}`);
 
 const PERIOD_NAME: Record<string, string> = { monthly: P('s14'), quarterly: P('s15'), yearly: P('s16') };
+/** «limited» — an amber that still reads on the white card */
+const LIMITED_AMBER = '#C98A1E';
+
 /** Feature comparison — free value: true / false / a short word (e.g. «limited») */
 const COMPARE: { label: string; free: boolean | string }[] = [
   { label: P('s9'), free: false },
@@ -177,17 +181,18 @@ export default function PlanRows({
             <Text style={[styles.tLabel, { color: ink }]} numberOfLines={1}>
               {f.label}
             </Text>
+            {/* included = green ✓ · not included = red ✗ · partial = an amber word */}
             <View style={styles.tCol}>
               {f.free === true ? (
-                <Ionicons name="checkmark" size={18} color={ink2} />
+                <Ionicons name="checkmark-circle" size={22} color={SoftUI.brand} />
               ) : typeof f.free === 'string' ? (
-                <Text style={[styles.tWord, { color: ink2 }]}>{f.free}</Text>
+                <Text style={[styles.tWord, { color: LIMITED_AMBER }]}>{f.free}</Text>
               ) : (
-                <Text style={[styles.tDash, { color: tokens.colors.text.tertiary }]}>—</Text>
+                <Ionicons name="close-circle" size={22} color={SoftUI.negative} />
               )}
             </View>
             <View style={styles.tCol}>
-              <Ionicons name="checkmark" size={18} color={PREMIUM_GOLD} />
+              <Ionicons name="checkmark-circle" size={22} color={SoftUI.brand} />
             </View>
           </View>
         ))}
@@ -250,5 +255,4 @@ const styles = StyleSheet.create({
   tLabel: { flex: 1, ...APP_TYPE.cardBody, textAlign: 'right', writingDirection: TEXT_DIR },
   tCol: { width: 72, alignItems: 'center', justifyContent: 'center' },
   tWord: { fontSize: 12, fontWeight: '600', writingDirection: TEXT_DIR },
-  tDash: { fontSize: 15 },
 });

@@ -1,8 +1,8 @@
 import { ROOT_DIR } from '../../lib/i18n/direction';
-import { GlassBackdrop, glassBg, HAS_LIQUID_GLASS } from '../ui/GlassBackdrop';
+import { GlassBackdrop, glassBg, HAS_LIQUID_GLASS, useGlassOverMedia, useIsDarkCanvas } from '../ui/GlassBackdrop';
+import { useDesignTokens } from '../ui/DesignTokens';
 
 /** The camera is always on black — dark glass in both themes (the light theme's white glass hid the white icons) */
-const CAMERA_GLASS = 'rgba(40,40,42,0.5)';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 /**
@@ -91,6 +91,10 @@ function shotToMediaFile(shot: ChatAttachCameraResult): MediaFile {
 
 export function ChatAttachCameraSheet({ visible, onClose, onCapture, onCommit, initialCaption }: Props) {
   const insets = useSafeAreaInsets();
+  // same glass as the story camera: the theme's glass, and an icon colour that reads on it
+  const cameraGlass = useGlassOverMedia();
+  const themeTokens = useDesignTokens();
+  const chromeInk = useIsDarkCanvas() ? M.text : themeTokens.colors.text.primary;
   const [permission, requestPermission] = useCameraPermissions();
   const [micPermission, requestMicPermission] = useMicrophonePermissions();
   const [facing, setFacing] = useState<CameraType>('back');
@@ -421,8 +425,8 @@ export function ChatAttachCameraSheet({ visible, onClose, onCapture, onCommit, i
             style={styles.circleBtn}
             accessibilityRole="button"
             accessibilityLabel={i18n.t('auto.components__chat__ChatAttachCameraSheet.s4')}
-          ><GlassBackdrop interactive tint={CAMERA_GLASS} />
-            <Ionicons pointerEvents="none" name="close" size={26} color={M.text} />
+          ><GlassBackdrop interactive tint={cameraGlass} />
+            <Ionicons pointerEvents="none" name="close" size={26} color={chromeInk} />
           </Pressable>
           <Pressable
             onPress={() => {
@@ -432,8 +436,8 @@ export function ChatAttachCameraSheet({ visible, onClose, onCapture, onCommit, i
             style={styles.circleBtn}
             accessibilityRole="button"
             accessibilityLabel={flashOn ? i18n.t('auto.components__chat__ChatAttachCameraSheet.s5') : i18n.t('auto.components__chat__ChatAttachCameraSheet.s6')}
-          ><GlassBackdrop interactive tint={CAMERA_GLASS} />
-            <Ionicons pointerEvents="none" name={flashOn ? 'flash' : 'flash-off'} size={22} color={M.text} />
+          ><GlassBackdrop interactive tint={cameraGlass} />
+            <Ionicons pointerEvents="none" name={flashOn ? 'flash' : 'flash-off'} size={22} color={chromeInk} />
           </Pressable>
         </View>
 
@@ -445,8 +449,8 @@ export function ChatAttachCameraSheet({ visible, onClose, onCapture, onCommit, i
                 style={styles.circleBtn}
                 accessibilityRole="button"
                 accessibilityLabel={i18n.t('auto.components__chat__ChatAttachCameraSheet.s7')}
-              ><GlassBackdrop interactive tint={CAMERA_GLASS} />
-                <Ionicons pointerEvents="none" name="images" size={22} color={M.text} />
+              ><GlassBackdrop interactive tint={cameraGlass} />
+                <Ionicons pointerEvents="none" name="images" size={22} color={chromeInk} />
               </Pressable>
             </View>
 
@@ -480,8 +484,8 @@ export function ChatAttachCameraSheet({ visible, onClose, onCapture, onCommit, i
                 style={styles.circleBtn}
                 accessibilityRole="button"
                 accessibilityLabel={i18n.t('auto.components__chat__ChatAttachCameraSheet.s11')}
-              ><GlassBackdrop interactive tint={CAMERA_GLASS} />
-                <Ionicons pointerEvents="none" name="camera-reverse-outline" size={26} color={M.text} />
+              ><GlassBackdrop interactive tint={cameraGlass} />
+                <Ionicons pointerEvents="none" name="camera-reverse-outline" size={26} color={chromeInk} />
               </Pressable>
             </View>
           </View>

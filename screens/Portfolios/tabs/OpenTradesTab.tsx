@@ -226,6 +226,13 @@ export default function OpenTradesTab({
     [priceMap]
   );
 
+  // the exit price starts at the market price — also when the quote lands after the sheet opened
+  useEffect(() => {
+    if (!closingTrade || exitPriceText) return;
+    const live = priceMap[closingTrade.symbol];
+    if (live) setExitPriceText(live.toFixed(2));
+  }, [closingTrade, priceMap]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleEditTrade = useCallback(
     (trade: Trade) => {
       void HapticFeedback.impactLight();
@@ -448,7 +455,6 @@ export default function OpenTradesTab({
           overflow: 'hidden',
         },
         marketChipText: { fontSize: 13, fontWeight: '600', color: tokens.colors.text.primary },
-        marketChipSolo: { flex: 0, alignSelf: 'flex-start', paddingHorizontal: 16 },
         resultRow: {
           flexDirection: 'row',
           alignItems: 'center',
@@ -691,7 +697,6 @@ export default function OpenTradesTab({
             <View style={styles.sheetBody}>
               {(() => {
                 const t = closingTrade;
-                const live = priceMap[t.symbol];
                 const typedQty = parseFormattedNumber(closeQtyText.replace(/,/g, ''));
                 const qty = Number.isFinite(typedQty) && typedQty > 0 ? Math.min(typedQty, t.quantity) : t.quantity;
                 const px = parseFormattedNumber(exitPriceText);
@@ -757,19 +762,6 @@ export default function OpenTradesTab({
                           ltr
                         />
                       </View>
-                      {live ? (
-                        <TouchableOpacity
-                          style={[styles.qtyChip, styles.marketChipSolo, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
-                          activeOpacity={0.8}
-                          onPress={() => {
-                            void HapticFeedback.selection();
-                            setExitPriceText(live.toFixed(2));
-                          }}
-                        >
-                          <GlassBackdrop interactive />
-                          <Text pointerEvents="none" style={styles.qtyChipText}>{T('useMarket', { v0: formatCurrency(live, t.currency) })}</Text>
-                        </TouchableOpacity>
-                      ) : null}
                     </View>
 
               <View style={styles.sheetInputBlock}>

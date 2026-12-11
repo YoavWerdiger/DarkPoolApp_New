@@ -448,7 +448,7 @@ export default function OpenTradesTab({
           overflow: 'hidden',
         },
         marketChipText: { fontSize: 13, fontWeight: '600', color: tokens.colors.text.primary },
-        inlineRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+        marketChipSolo: { flex: 0, alignSelf: 'flex-start', paddingHorizontal: 16 },
         resultRow: {
           flexDirection: 'row',
           alignItems: 'center',
@@ -534,9 +534,11 @@ export default function OpenTradesTab({
           flexDirection: 'row',
           justifyContent: 'center',
           gap: 8,
+          // a full capsule (height = 2 × radius)
           borderRadius: 26,
           paddingHorizontal: 18,
-          minHeight: 60,
+          minHeight: 52,
+          height: 52,
         },
         datePillText: {
           ...formFieldInputStyle(tokens),
@@ -705,16 +707,11 @@ export default function OpenTradesTab({
                     {/* minimal: who · how much · at what price · when → the result */}
                     <View style={styles.sheetHeader}>
                       <TickerLogo symbol={t.symbol} size={36} />
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={styles.sheetTitle}>{t.symbol}</Text>
-                        <Text style={styles.sheetSub}>
-                          {`${fmtQty(t.quantity)} · ${formatCurrency(t.entry_price, t.currency)}${live ? `  →  ${formatCurrency(live, t.currency)}` : ''}`}
-                        </Text>
-                      </View>
+                      <Text style={styles.sheetTitle}>{t.symbol}</Text>
                     </View>
 
-                    <View style={styles.inlineRow}>
-                      <View style={{ flex: 1 }}>
+                    <View style={styles.sheetInputBlock}>
+                      <View>
                         <FloatingLabelField
                           label={i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s32')}
                           hint={fmtQty(t.quantity)}
@@ -724,6 +721,7 @@ export default function OpenTradesTab({
                           ltr
                         />
                       </View>
+                      <View style={styles.qtyRow}>
                       {[
                         { key: 'half', label: i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s34'), qty: t.quantity / 2 },
                         { key: 'all', label: i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s33'), qty: t.quantity },
@@ -745,10 +743,11 @@ export default function OpenTradesTab({
                           </TouchableOpacity>
                         );
                       })}
+                      </View>
                     </View>
 
-                    <View style={styles.inlineRow}>
-                      <View style={{ flex: 1 }}>
+                    <View style={styles.sheetInputBlock}>
+                      <View>
                         <FloatingLabelField
                           label={`${i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s24')} (${t.currency === 'USD' ? '$' : t.currency === 'ILS' ? '₪' : t.currency})`}
                           hint="0.00"
@@ -760,7 +759,7 @@ export default function OpenTradesTab({
                       </View>
                       {live ? (
                         <TouchableOpacity
-                          style={[styles.qtyChip, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
+                          style={[styles.qtyChip, styles.marketChipSolo, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
                           activeOpacity={0.8}
                           onPress={() => {
                             void HapticFeedback.selection();
@@ -768,7 +767,7 @@ export default function OpenTradesTab({
                           }}
                         >
                           <GlassBackdrop interactive />
-                          <Text pointerEvents="none" style={styles.qtyChipText}>{T('market')}</Text>
+                          <Text pointerEvents="none" style={styles.qtyChipText}>{T('useMarket', { v0: formatCurrency(live, t.currency) })}</Text>
                         </TouchableOpacity>
                       ) : null}
                     </View>

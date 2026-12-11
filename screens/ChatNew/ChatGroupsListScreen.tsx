@@ -1942,10 +1942,12 @@ export default function ChatGroupsListScreen() {
                   : { paddingTop: 4, paddingBottom: 20 + tabBarScrollInset }
               }
               keyboardShouldPersistTaps="handled"
-              initialNumToRender={12}
+              initialNumToRender={16}
               maxToRenderPerBatch={10}
-              windowSize={7}
-              removeClippedSubviews={true}
+              windowSize={9}
+              // off: on iOS a row detached by clipping comes back with a dead swipe (RNGH) — the groups further down
+              // couldn't be swiped to mute / pin. The list is a few dozen rows; nothing to gain from clipping
+              removeClippedSubviews={false}
               viewabilityConfig={viewabilityConfig}
               onViewableItemsChanged={onViewableItemsChanged}
             />

@@ -73,6 +73,7 @@ import {
 import { formatThousandsInput, parseFormattedNumber } from '../../../utils/numberInput';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { APP_TYPE } from '../../../components/ui/appType';
+import { TickerLogo } from '../components/TickerLogo';
 import { FloatingLabelField } from '../../../components/ui/FloatingLabelField';
 import { useScreenActiveRef } from '../../../hooks/useScreenActiveRef';
 import StaticDesignTokens from '../../../components/ui/DesignTokens';
@@ -691,7 +692,7 @@ export default function OpenTradesTab({
           >
             <View style={styles.sheetTopo}>
               {/* the shared sheet header: theme-glass close + title (the separate «Cancel» button is gone) */}
-              <ChatSheetTopoHeader title={`${T('sheetTitle')} · ${closingTrade.symbol}`} onClose={() => setClosingTrade(null)} />
+              <ChatSheetTopoHeader title={T('sheetTitle')} onClose={() => setClosingTrade(null)} />
             </View>
             <View style={styles.sheetBody}>
               {(() => {
@@ -708,7 +709,12 @@ export default function OpenTradesTab({
                 const fmtQty = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(4).replace(/0+$/, ''));
                 return (
                   <>
-                    {/* minimal: how much · at what price · when → the result (the ticker is in the title) */}
+                    {/* minimal: the position · how much · at what price · when → the result */}
+                    <View style={styles.sheetHeader}>
+                      <TickerLogo symbol={t.symbol} size={36} />
+                      <Text style={styles.sheetTitle}>{t.symbol}</Text>
+                    </View>
+
                     <View style={styles.sheetInputBlock}>
                       <View>
                         <FloatingLabelField

@@ -282,7 +282,8 @@ export function useWatchlist() {
     const unsub = realtimeQuotes.on((symbol, price) => {
       pendingRef.current[symbol] = price;
       if (flushTimerRef.current || liveUpdatesPausedRef.current) return;
-      flushTimerRef.current = setTimeout(flushPending, 250);
+      // ~1/s: live enough, and the list isn't re-rendered four times a second under the finger
+      flushTimerRef.current = setTimeout(flushPending, 1000);
     });
     return () => {
       release();

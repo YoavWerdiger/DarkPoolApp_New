@@ -17,7 +17,7 @@ import ReorderableList, {
   useReorderableDrag,
   type ReorderableListReorderEvent,
 } from 'react-native-reorderable-list';
-import { runOnJS, useAnimatedScrollHandler } from 'react-native-reanimated';
+import { runOnJS, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
@@ -118,9 +118,15 @@ export default function WatchlistScreen() {
   const refreshRing = useRefreshRing();
   // ReorderableList מקבל רק onScroll של reanimated
   const setRingPull = refreshRing.setPull;
+  // only cross to JS while pulling past the top (and once on the way back) — not on every scroll frame
+  const ringPulling = useSharedValue(false);
   const ringScrollHandler = useAnimatedScrollHandler({
     onScroll: (e) => {
-      runOnJS(setRingPull)(e.contentOffset.y + (e.contentInset?.top ?? 0));
+      const y = e.contentOffset.y + (e.contentInset?.top ?? 0);
+      if (y < 0 || ringPulling.value) {
+        ringPulling.value = y < 0;
+        runOnJS(setRingPull)(y);
+      }
     },
   });
   const navigation = useNavigation();

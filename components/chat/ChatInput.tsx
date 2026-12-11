@@ -2448,6 +2448,32 @@ function ChatInputImpl({
     return Gesture.Exclusive(longPress, tap);
   }, [invokeHoldStart, invokeHoldEnd, invokeMicTap]);
 
+  // Send — the same native (RNGH) path as the mic: a JS <Pressable> in the glass pill next to the focused
+  // input could lose the first touch («had to press send twice»). Fires on touch-down, like iMessage.
+  const sendLatestRef = useRef<() => void>(() => {});
+  sendLatestRef.current = () => {
+    if (disabledRef.current || isUploadingRef.current) return;
+    armKeepComposerFocus();
+    void HapticFeedback.impactLight();
+    Animated.sequence([
+      Animated.timing(sendBtnScale, { toValue: 0.82, duration: 70, useNativeDriver: true }),
+      Animated.spring(sendBtnScale, { toValue: 1, tension: 200, friction: 8, useNativeDriver: true }),
+    ]).start();
+    void handleSend();
+  };
+  const invokeSend = useCallback(() => sendLatestRef.current(), []);
+  const sendGesture = useMemo(
+    () =>
+      Gesture.Tap()
+        .maxDuration(2000)
+        .maxDistance(40)
+        .onBegin(() => {
+          'worklet';
+          runOnJS(invokeSend)();
+        }),
+    [invokeSend],
+  );
+
   // ============================================
   // Show Attachment Options
   // ============================================
@@ -2897,27 +2923,22 @@ function ChatInputImpl({
               {/* iOS Liquid Glass wraps the button (interactive): the touch lands inside the glass, so it plays
                   iOS's press animation; the button inside still gets the press */}
               {hasText ? (
-                <Pressable
-                  unstable_pressDelay={0}
-                  onPressIn={() => {
-                    armKeepComposerFocus();
-                    void HapticFeedback.impactLight();
-                    Animated.sequence([
-                      Animated.timing(sendBtnScale, { toValue: 0.82, duration: 70, useNativeDriver: true }),
-                      Animated.spring(sendBtnScale, { toValue: 1, tension: 200, friction: 8, useNativeDriver: true }),
-                    ]).start();
-                    void handleSend();
-                  }}
-                  // one send per tap — onPressIn already sent (a second call on release raced the first)
-                  style={styles.sendBtnTouchable}
-                  disabled={disabled || isUploading}
-                  accessibilityRole="button"
-                  accessibilityLabel={i18n.t('auto.components__chat__ChatInput.s33')}
-                >
-                  <Animated.View style={{ transform: [{ scale: sendBtnScale }] }}>
-                    <Ionicons name={editing ? 'checkmark' : 'arrow-up'} size={24} color={PURE_WHITE} />
-                  </Animated.View>
-                </Pressable>
+                <GestureDetector gesture={sendGesture}>
+                  <View
+                    style={[styles.sendBtnTouchable, (disabled || isUploading) ? { opacity: 0.5 } : null]}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    collapsable={false}
+                    accessible
+                    accessibilityRole="button"
+                    accessibilityLabel={i18n.t('auto.components__chat__ChatInput.s33')}
+                    accessibilityState={{ disabled: disabled || isUploading }}
+                    onAccessibilityTap={invokeSend}
+                  >
+                    <Animated.View style={{ transform: [{ scale: sendBtnScale }] }}>
+                      <Ionicons name={editing ? 'checkmark' : 'arrow-up'} size={24} color={PURE_WHITE} />
+                    </Animated.View>
+                  </View>
+                </GestureDetector>
               ) : isExpoAvAvailable ? (
                 // Native RNGH gesture (see recordGesture above). Wrapping View
                 // uses collapsable={false} + zIndex/elevation so Android never

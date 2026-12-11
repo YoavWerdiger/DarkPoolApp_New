@@ -86,7 +86,7 @@ type Props = {
 
 /** שיט גבוה (גרף + נתונים + התראות). fitContent + snap = מעוגן לתחתית. */
 const SHEET_SNAP = 0.92;
-const CHART_HEIGHT = 240;
+const CHART_HEIGHT = 480; // ×2 — the chart is the point of this sheet
 
 type Chip = { key: string; label: string };
 type PriceSide = 'above' | 'below';

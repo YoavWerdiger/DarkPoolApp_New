@@ -40,7 +40,7 @@ import { SESSION_ACCENT } from './sessionPillColors';
 type IonName = React.ComponentProps<typeof Ionicons>['name'];
 
 const SHEET_SNAP = 0.92;
-const CHART_HEIGHT = 280;
+const CHART_HEIGHT = 560; // ×2 — the chart is the point of this sheet
 
 type Props = {
   visible: boolean;

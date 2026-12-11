@@ -710,7 +710,7 @@ export default function OpenTradesTab({
                 return (
                   <>
                     {/* minimal: the position · how much · at what price · when → the result */}
-                    <View style={styles.sheetHeader}>
+                    <View style={[styles.sheetHeader, { justifyContent: 'center', marginTop: 12 }]}>
                       <TickerLogo symbol={t.symbol} size={36} />
                       <Text style={styles.sheetTitle}>{t.symbol}</Text>
                     </View>

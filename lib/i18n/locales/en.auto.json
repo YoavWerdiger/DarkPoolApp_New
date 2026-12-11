@@ -2384,7 +2384,21 @@
     "s33": "All",
     "s34": "Half",
     "s35": "Quantity must be more than 0 and up to {{v0}}",
-    "s36": "Partial close: {{v0}} remain open"
+    "s36": "Partial close: {{v0}} remain open",
+    "stepQty": "How much to close",
+    "stepPrice": "At what price",
+    "stepWhen": "When",
+    "statQty": "Quantity",
+    "statEntry": "Entry",
+    "statNow": "Now",
+    "remainOpen": "{{v0}} units stay open",
+    "closesAll": "Closes the whole position",
+    "useMarket": "Market price {{v0}}",
+    "resultEmpty": "Enter an exit price to see the result",
+    "expectedGain": "Expected profit",
+    "expectedLoss": "Expected loss",
+    "ctaAll": "Close the whole position",
+    "ctaPart": "Close {{v0}} units"
   },
   "screens__Portfolios__components__PortfolioScreenHeader": {
     "s1": "Back"

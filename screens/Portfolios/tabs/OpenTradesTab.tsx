@@ -78,6 +78,8 @@ import { FloatingLabelField, FieldGroupLabel } from '../../../components/ui/Floa
 import { useScreenActiveRef } from '../../../hooks/useScreenActiveRef';
 import StaticDesignTokens from '../../../components/ui/DesignTokens';
 
+const T = (k: string, v?: Record<string, unknown>) => i18n.t(`auto.screens__Portfolios__tabs__OpenTradesTab.${k}`, v);
+
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 /** גובה תוכן שיט הסגירה האחרון — הפתיחה הבאה עולה ישר בגובה הנכון */
 let lastCloseSheetHeight = 0;
@@ -425,6 +427,37 @@ export default function OpenTradesTab({
         sheetInputBlock: {
           gap: APP_LAYOUT.stackGapSmall,
         },
+        posCard: {
+          backgroundColor: tokens.colors.background.cardSolid,
+          borderRadius: UI_CARD_RADIUS,
+          padding: APP_LAYOUT.cardPadding,
+          gap: 14,
+        },
+        posStats: { flexDirection: 'row', justifyContent: 'space-between' },
+        posStat: { flex: 1, gap: 2 },
+        posStatLabel: { fontSize: 12, color: tokens.colors.text.secondary, textAlign: 'left' },
+        posStatValue: { fontSize: 16, fontWeight: '600', color: tokens.colors.text.primary, fontVariant: ['tabular-nums'], textAlign: 'left' },
+        marketChip: {
+          alignSelf: 'flex-start',
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 6,
+          height: 32,
+          paddingHorizontal: 12,
+          borderRadius: 16,
+          overflow: 'hidden',
+        },
+        marketChipText: { fontSize: 13, fontWeight: '600', color: tokens.colors.text.primary },
+        resultCard: {
+          backgroundColor: tokens.colors.background.cardSolid,
+          borderRadius: UI_CARD_RADIUS,
+          padding: APP_LAYOUT.cardPadding,
+          gap: 4,
+          alignItems: 'center',
+        },
+        resultLabel: { fontSize: 13, color: tokens.colors.text.secondary },
+        resultValue: { fontSize: 22, fontWeight: '700', fontVariant: ['tabular-nums'], writingDirection: 'ltr' },
+        resultFormula: { fontSize: 12, color: tokens.colors.text.tertiary, fontVariant: ['tabular-nums'], writingDirection: 'ltr' },
         sheetLabel: {
           ...appFormFieldLabelStyle,
           color: tokens.colors.text.secondary,
@@ -654,106 +687,128 @@ export default function OpenTradesTab({
               <ChatSheetTopoHeader title={i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s28')} onClose={() => setClosingTrade(null)} />
             </View>
             <View style={styles.sheetBody}>
-              <View style={styles.sheetHeader}>
-                <TickerLogo symbol={closingTrade.symbol} size={48} />
-                <View style={styles.sheetHeaderText}>
-                  <View style={styles.sheetHeaderRow}>
-                    <Text style={styles.sheetTitle}>{closingTrade.symbol}</Text>
-                    <View
-                      style={[
-                        styles.dirPill,
-                        {
-                          borderColor:
-                            closingTrade.direction === 'long'
-                              ? `${tokens.colors.primary.main}66`
-                              : `${tokens.colors.text.danger}66`,
-                          backgroundColor:
-                            closingTrade.direction === 'long'
-                              ? `${tokens.colors.primary.main}1F`
-                              : `${tokens.colors.text.danger}1F`,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.dirPillText,
-                          {
-                            color:
-                              closingTrade.direction === 'long'
-                                ? tokens.colors.primary.main
-                                : tokens.colors.text.danger,
-                          },
-                        ]}
-                      >
-                        {closingTrade.direction === 'long' ? i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s21') : i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s22')}
+              {(() => {
+                const t = closingTrade;
+                const live = priceMap[t.symbol];
+                const typedQty = parseFormattedNumber(closeQtyText.replace(/,/g, ''));
+                const qty = Number.isFinite(typedQty) && typedQty > 0 ? Math.min(typedQty, t.quantity) : t.quantity;
+                const px = parseFormattedNumber(exitPriceText);
+                const hasPx = !!px && px > 0;
+                const pnl = hasPx
+                  ? (t.direction === 'long' ? px - t.entry_price : t.entry_price - px) * qty * t.leverage
+                  : 0;
+                const pnlPct = hasPx && t.entry_price > 0 ? (pnl / (t.entry_price * qty)) * 100 : 0;
+                const pnlColor = pnl > 0 ? tokens.colors.primary.main : pnl < 0 ? tokens.colors.text.danger : tokens.colors.text.secondary;
+                const remaining = +(t.quantity - qty).toFixed(6);
+                const fmtQty = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(4).replace(/0+$/, ''));
+                const isLong = t.direction === 'long';
+                return (
+                  <>
+                    {/* the position as it stands — what you hold, what you paid, where it is now */}
+                    <View style={styles.posCard}>
+                      <View style={styles.sheetHeader}>
+                        <TickerLogo symbol={t.symbol} size={40} />
+                        <Text style={styles.sheetTitle}>{t.symbol}</Text>
+                        <View
+                          style={[
+                            styles.dirPill,
+                            {
+                              borderColor: isLong ? `${tokens.colors.primary.main}66` : `${tokens.colors.text.danger}66`,
+                              backgroundColor: isLong ? `${tokens.colors.primary.main}1F` : `${tokens.colors.text.danger}1F`,
+                            },
+                          ]}
+                        >
+                          <Text style={[styles.dirPillText, { color: isLong ? tokens.colors.primary.main : tokens.colors.text.danger }]}>
+                            {isLong ? i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s21') : i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s22')}
+                          </Text>
+                        </View>
+                      </View>
+                      <View style={styles.posStats}>
+                        <View style={styles.posStat}>
+                          <Text style={styles.posStatLabel}>{T('statQty')}</Text>
+                          <Text style={styles.posStatValue}>{fmtQty(t.quantity)}</Text>
+                        </View>
+                        <View style={styles.posStat}>
+                          <Text style={styles.posStatLabel}>{T('statEntry')}</Text>
+                          <Text style={styles.posStatValue}>{formatCurrency(t.entry_price, t.currency)}</Text>
+                        </View>
+                        <View style={styles.posStat}>
+                          <Text style={styles.posStatLabel}>{T('statNow')}</Text>
+                          <Text style={styles.posStatValue}>{live ? formatCurrency(live, t.currency) : '—'}</Text>
+                        </View>
+                      </View>
+                    </View>
+
+                    {/* 1 · how much */}
+                    <View style={styles.sheetInputBlock}>
+                      <FieldGroupLabel>{`1 · ${T('stepQty')}`}</FieldGroupLabel>
+                      <View style={styles.qtyRow}>
+                        {[
+                          { key: 'half', label: i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s34'), qty: t.quantity / 2 },
+                          { key: 'all', label: i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s33'), qty: t.quantity },
+                        ].map((chip) => {
+                          const val = fmtQty(chip.qty);
+                          const active = closeQtyText === val;
+                          return (
+                            <TouchableOpacity
+                              key={chip.key}
+                              style={[styles.qtyChip, { backgroundColor: active ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}
+                              activeOpacity={0.8}
+                              onPress={() => {
+                                void HapticFeedback.selection();
+                                setCloseQtyText(val);
+                              }}
+                            >
+                              <GlassBackdrop interactive tint={active ? greenGlass : undefined} />
+                              <Text pointerEvents="none" style={[styles.qtyChipText, active && { color: '#FFFFFF' }]}>{chip.label}</Text>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+                      <FloatingLabelField
+                        label={i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s32')}
+                        hint={fmtQty(t.quantity)}
+                        value={closeQtyText}
+                        onChangeText={(v) => setCloseQtyText(formatThousandsInput(v))}
+                        keyboardType="decimal-pad"
+                        ltr
+                      />
+                      <Text style={styles.qtyHint}>
+                        {remaining > 0 ? T('remainOpen', { v0: fmtQty(remaining) }) : T('closesAll')}
                       </Text>
                     </View>
-                  </View>
-                  <Text style={styles.sheetSub}>{i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s23', { v0: closingTrade.quantity, v1: ' ', v2: formatCurrency(
-                      closingTrade.entry_price,
-                      closingTrade.currency
-                    ) })}
-                  </Text>
-                </View>
-              </View>
 
-              {/* שדות בטופו של הטפסים — תווית צפה בתוך השדה */}
-              {/* the currency belongs to the label — as a lone «$» at the far edge it read as a stray mark */}
-              <FloatingLabelField
-                label={`${i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s24')} (${closingTrade.currency === 'USD' ? '$' : closingTrade.currency === 'ILS' ? '₪' : closingTrade.currency})`}
-                hint="0.00"
-                value={exitPriceText}
-                onChangeText={(v) => setExitPriceText(formatThousandsInput(v))}
-                keyboardType="decimal-pad"
-                ltr
-              />
-
-              <View style={styles.sheetInputBlock}>
-                <FloatingLabelField
-                  label={i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s32')}
-                  hint={String(closingTrade.quantity)}
-                  value={closeQtyText}
-                  onChangeText={(v) => setCloseQtyText(formatThousandsInput(v))}
-                  keyboardType="decimal-pad"
-                  ltr
-                />
-                <View style={styles.qtyRow}>
-                  {[
-                    { key: 'half', label: i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s34'), qty: closingTrade.quantity / 2 },
-                    { key: 'all', label: i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s33'), qty: closingTrade.quantity },
-                  ].map((chip) => {
-                    const val = Number.isInteger(chip.qty) ? String(chip.qty) : chip.qty.toFixed(4).replace(/0+$/, '');
-                    const active = closeQtyText === val;
-                    return (
-                      <TouchableOpacity
-                        key={chip.key}
-                        style={[styles.qtyChip, { backgroundColor: active ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}
-                        activeOpacity={0.8}
-                        onPress={() => {
-                          void HapticFeedback.selection();
-                          setCloseQtyText(val);
-                        }}
-                      >
-                        <GlassBackdrop interactive tint={active ? greenGlass : undefined} />
-                        <Text pointerEvents="none" style={[styles.qtyChipText, active && { color: '#FFFFFF' }]}>{chip.label}</Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-                {(() => {
-                  const q = parseFormattedNumber(closeQtyText.replace(/,/g, ''));
-                  if (!Number.isFinite(q) || q <= 0 || q >= closingTrade.quantity) return null;
-                  const remaining = +(closingTrade.quantity - q).toFixed(6);
-                  return (
-                    <Text style={styles.qtyHint}>
-                      {i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s36', { v0: remaining })}
-                    </Text>
-                  );
-                })()}
-              </View>
+                    {/* 2 · at what price — one tap for the market price */}
+                    <View style={styles.sheetInputBlock}>
+                      <FieldGroupLabel>{`2 · ${T('stepPrice')}`}</FieldGroupLabel>
+                      <FloatingLabelField
+                        label={`${i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s24')} (${t.currency === 'USD' ? '$' : t.currency === 'ILS' ? '₪' : t.currency})`}
+                        hint="0.00"
+                        value={exitPriceText}
+                        onChangeText={(v) => setExitPriceText(formatThousandsInput(v))}
+                        keyboardType="decimal-pad"
+                        ltr
+                      />
+                      {live ? (
+                        <TouchableOpacity
+                          style={[styles.marketChip, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
+                          activeOpacity={0.8}
+                          onPress={() => {
+                            void HapticFeedback.selection();
+                            setExitPriceText(live.toFixed(2));
+                          }}
+                        >
+                          <GlassBackdrop interactive radius={16} />
+                          <Ionicons pointerEvents="none" name="flash-outline" size={14} color={tokens.colors.text.secondary} />
+                          <Text pointerEvents="none" style={styles.marketChipText}>
+                            {T('useMarket', { v0: formatCurrency(live, t.currency) })}
+                          </Text>
+                        </TouchableOpacity>
+                      ) : null}
+                    </View>
 
               <View style={styles.sheetInputBlock}>
-                <FieldGroupLabel>{i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s25')}</FieldGroupLabel>
+                <FieldGroupLabel>{`3 · ${T('stepWhen')}`}</FieldGroupLabel>
                 <View style={styles.dateRow}>
                   <TouchableOpacity
                     style={[styles.datePill, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}
@@ -821,43 +876,41 @@ export default function OpenTradesTab({
                 )}
               </View>
 
-              {(() => {
-                const px = parseFormattedNumber(exitPriceText);
-                if (!px || px <= 0) return null;
-                const typedQty = parseFormattedNumber(closeQtyText.replace(/,/g, ''));
-                const qty =
-                  Number.isFinite(typedQty) && typedQty > 0
-                    ? Math.min(typedQty, closingTrade.quantity)
-                    : closingTrade.quantity;
-                const pnl =
-                  closingTrade.direction === 'long'
-                    ? (px - closingTrade.entry_price) * qty * closingTrade.leverage
-                    : (closingTrade.entry_price - px) * qty * closingTrade.leverage;
-                const pnlPct =
-                  closingTrade.entry_price > 0
-                    ? (pnl / (closingTrade.entry_price * qty)) * 100
-                    : 0;
-                const c =
-                  pnl > 0
-                    ? tokens.colors.primary.main
-                    : pnl < 0
-                      ? tokens.colors.text.danger
-                      : tokens.colors.text.secondary;
-                return (
-                  <View style={styles.pnlPreview}>
-                    <Text style={styles.pnlPreviewLabel}>{i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s26')}</Text>
-                    <Text style={[styles.pnlPreviewValue, { color: c }]}>
-                      {formatCurrency(pnl, closingTrade.currency)} (
-                      {formatPercent(pnlPct)})
-                    </Text>
-                  </View>
+
+                    {/* the outcome, before you commit */}
+                    <View style={styles.resultCard}>
+                      <Text style={styles.resultLabel}>
+                        {!hasPx ? T('resultEmpty') : pnl >= 0 ? T('expectedGain') : T('expectedLoss')}
+                      </Text>
+                      {hasPx ? (
+                        <>
+                          <Text style={[styles.resultValue, { color: pnlColor }]}>
+                            {formatCurrency(pnl, t.currency)}  ·  {formatPercent(pnlPct)}
+                          </Text>
+                          <Text style={styles.resultFormula}>
+                            {`${fmtQty(qty)} × (${formatCurrency(isLong ? px : t.entry_price, t.currency)} − ${formatCurrency(isLong ? t.entry_price : px, t.currency)})${t.leverage > 1 ? ` × ${t.leverage}` : ''}`}
+                          </Text>
+                        </>
+                      ) : null}
+                    </View>
+                  </>
                 );
               })()}
             </View>
 
             <View style={styles.sheetActions}>
               <UIButton
-                title={busy ? i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s27') : i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s28')}
+                title={
+                  busy
+                    ? i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s27')
+                    : (() => {
+                        const q = parseFormattedNumber(closeQtyText.replace(/,/g, ''));
+                        const n = Number.isFinite(q) && q > 0 ? Math.min(q, closingTrade.quantity) : closingTrade.quantity;
+                        return n >= closingTrade.quantity
+                          ? T('ctaAll')
+                          : T('ctaPart', { v0: Number.isInteger(n) ? n : +n.toFixed(4) });
+                      })()
+                }
                 variant="primary"
                 fullWidth
                 loading={busy}

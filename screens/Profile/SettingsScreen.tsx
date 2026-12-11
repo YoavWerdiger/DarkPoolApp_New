@@ -16,6 +16,7 @@ import {
   Eraser,
   Info,
   Moon,
+  SunMoon,
   type LucideIcon,
 } from '../../components/ui/icons';
 import { ChevronLeft } from '../../lib/i18n/dirIcons';
@@ -62,7 +63,7 @@ interface SettingItem {
 
 export default function SettingsScreen({ navigation }: any) {
   const { user } = useAuth();
-  const { theme, isDarkMode, toggleTheme } = useTheme();
+  const { theme, isDarkMode, toggleTheme, themeAuto, setThemeAuto } = useTheme();
   const DesignTokens = useDesignTokens();
   const [biometricAuth, setBiometricAuth] = useState(false);
   const { t } = useTranslation();
@@ -179,6 +180,19 @@ export default function SettingsScreen({ navigation }: any) {
     {
       title: t('settings.appearance'),
       items: [
+        {
+          // default for everyone: dark at night (19:00–07:00), light by day; off = keep one mode
+          id: 'themeAuto',
+          title: t('settings.themeAuto'),
+          icon: SunMoon,
+          type: 'switch' as const,
+          value: themeAuto,
+          onToggle: (value: boolean) => {
+            if (value === themeAuto) return;
+            void HapticFeedback.selection();
+            setThemeAuto(value);
+          },
+        },
         {
           id: 'darkMode',
           title: t('settings.darkMode'),

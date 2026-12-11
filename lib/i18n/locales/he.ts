@@ -37,6 +37,7 @@ const he = {
     title: 'הגדרות',
     appearance: 'מראה',
     darkMode: 'מצב כהה',
+    themeAuto: 'מצב כהה/בהיר לפי שעות היום',
     language: 'שפה',
     interfaceLanguage: 'שפת ממשק',
     languageName: 'עברית',

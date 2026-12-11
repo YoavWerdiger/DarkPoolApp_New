@@ -50,6 +50,7 @@ const ar: ArabicTranslation<Translation> = {
     title: 'الإعدادات',
     appearance: 'المظهر',
     darkMode: 'الوضع الداكن',
+    themeAuto: 'داكن/فاتح حسب وقت اليوم',
     language: 'اللغة',
     interfaceLanguage: 'لغة التطبيق',
     languageName: 'العربية',

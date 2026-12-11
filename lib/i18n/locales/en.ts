@@ -38,6 +38,7 @@ const en: DeepPartial<Translation> = {
     title: 'Settings',
     appearance: 'Appearance',
     darkMode: 'Dark mode',
+    themeAuto: 'Dark/light by time of day',
     language: 'Language',
     interfaceLanguage: 'App language',
     languageName: 'English',

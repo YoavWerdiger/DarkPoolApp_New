@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Image, StyleSheet, View, Appearance, type ViewInstance } from 'react-native';
+import { AppState, Image, StyleSheet, View, Appearance, type ViewInstance } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { captureRef } from 'react-native-view-shot';
 import Animated, {
@@ -15,9 +15,19 @@ import { LIGHT_CANVAS, LIGHT_CARD, LIGHT_TEXT_PRIMARY, PURE_WHITE } from '../com
 /** הצלבה בין שני מראות — בלי לוח צבע אטום. */
 const THEME_BLEND_MS = 260;
 
+/** automatic mode: dark from 19:00 to 07:00 (device time), light during the day */
+export function isNightHour(d: Date = new Date()): boolean {
+  const h = d.getHours();
+  return h >= 19 || h < 7;
+}
+
 interface ThemeContextType {
   isDarkMode: boolean;
+  /** manual switch — also turns the automatic mode off */
   toggleTheme: () => void;
+  /** dark / light follows the time of day (default for everyone) */
+  themeAuto: boolean;
+  setThemeAuto: (auto: boolean) => void;
   backgroundImage: string;
   theme: {
     background: string;
@@ -71,7 +81,8 @@ export const useTheme = () => {
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // ברירת מחדל מהתקנה: לייט. המשתמש יכול לעבור לדארק בהגדרות (נשמר ב-appSettings)
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => isNightHour());
+  const [themeAuto, setThemeAutoState] = useState(true);
   /**
    * הערכה השמורה נטענת מ-AsyncStorage — עד אז לא מרנדרים את האפליקציה,
    * אחרת היא מצוירת שנייה בדארק (ברירת המחדל) ואז «קופצת» ללייט.
@@ -110,7 +121,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const saved = await AsyncStorage.getItem('appSettings');
       if (saved && !ignoreHydrate.current) {
         const parsedSettings = JSON.parse(saved);
-        setIsDarkMode(parsedSettings.darkMode ?? false);
+        // only a user who picked a mode by hand keeps it; everyone else follows the time of day
+        if (parsedSettings.themeMode === 'manual') {
+          setThemeAutoState(false);
+          setIsDarkMode(parsedSettings.darkMode ?? false);
+        } else {
+          setIsDarkMode(isNightHour());
+        }
       }
     } catch (error) {
     } finally {
@@ -172,22 +189,23 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setBlendEpoch((epoch) => epoch + 1);
   }, [clearLoadFail]);
 
-  const toggleTheme = useCallback(() => {
+  const switchTo = useCallback((next: boolean, manual: boolean | null) => {
     if (toggleLock.current) return;
-    toggleLock.current = true;
+    if (next === isDarkMode && manual == null) return;
     ignoreHydrate.current = true;
-
-    const next = !isDarkMode;
-    pendingNext.current = next;
 
     void (async () => {
       try {
         const saved = await AsyncStorage.getItem('appSettings');
         const settings = saved ? JSON.parse(saved) : {};
-        await AsyncStorage.setItem('appSettings', JSON.stringify({ ...settings, darkMode: next }));
+        const patch = manual == null ? {} : { themeMode: manual ? 'manual' : 'auto', darkMode: next };
+        await AsyncStorage.setItem('appSettings', JSON.stringify({ ...settings, ...patch }));
       } catch (error) {
       }
     })();
+    if (next === isDarkMode) return;
+    toggleLock.current = true;
+    pendingNext.current = next;
 
     void (async () => {
       let uri: string | null = null;
@@ -216,6 +234,35 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     })();
   }, [clearLoadFail, failOpen, isDarkMode, overlayOpacity]);
 
+  const toggleTheme = useCallback(() => {
+    setThemeAutoState(false);
+    switchTo(!isDarkMode, true);
+  }, [isDarkMode, switchTo]);
+
+  const setThemeAuto = useCallback(
+    (auto: boolean) => {
+      setThemeAutoState(auto);
+      switchTo(auto ? isNightHour() : isDarkMode, !auto);
+    },
+    [isDarkMode, switchTo],
+  );
+
+  // automatic mode: follow the clock — checked every minute and when the app comes back
+  useEffect(() => {
+    if (!hydrated || !themeAuto) return;
+    const check = () => {
+      const night = isNightHour();
+      if (night !== isDarkMode) switchTo(night, null);
+    };
+    check();
+    const t = setInterval(check, 60_000);
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && check());
+    return () => {
+      clearInterval(t);
+      sub.remove();
+    };
+  }, [hydrated, themeAuto, isDarkMode, switchTo]);
+
   const overlayStyle = useAnimatedStyle(() => ({
     opacity: overlayOpacity.value,
   }));
@@ -237,7 +284,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [isDarkMode, hydrated]);
 
   return (
-    <ThemeContext.Provider value={{ isDarkMode, toggleTheme, backgroundImage, theme }}>
+    <ThemeContext.Provider value={{ isDarkMode, toggleTheme, themeAuto, setThemeAuto, backgroundImage, theme }}>
       <View ref={shellRef} collapsable={false} style={[styles.shell, { backgroundColor: theme.background }]}>
         {hydrated ? children : null}
         {overlayUri ? (

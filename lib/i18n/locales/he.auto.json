@@ -1247,7 +1247,9 @@
     "qaAdd": "הוספה",
     "online": "{{v0}} מחוברים",
     "admin": "מנהל",
-    "you": "את/ה"
+    "you": "את/ה",
+    "onlyAdmins": "רק מנהלים שולחים הודעות",
+    "onlyAdminsSub": "חברי הקבוצה יכולים לקרוא בלבד — כך הודעות חשובות לא נבלעות"
   },
   "screens__Portfolios__tabs__TransactionsTab": {
     "s1": "מחיקת טרנזקציה",

@@ -1,6 +1,7 @@
 import { ROOT_DIR } from '../../lib/i18n/direction';
 import { SoftUI } from '../../components/ui/softUiPalette';
 import { GlassBackdrop, glassBg, useGlassBrand } from '../../components/ui/GlassBackdrop';
+import { AppSwitch } from '../../components/ui/AppSwitch';
 import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 // ============================================
@@ -165,6 +166,24 @@ export default function ChatGroupInfoScreen() {
   }, [groupMediaItems]);
 
   const isAdmin = currentGroup?.is_admin || false;
+
+  // admins: «only admins can send» — members read, admins post (so nothing important gets buried)
+  const [onlyAdmins, setOnlyAdmins] = useState(!!(currentGroup as any)?.settings?.onlyAdminsCanSend);
+  useEffect(() => {
+    setOnlyAdmins(!!(currentGroup as any)?.settings?.onlyAdminsCanSend);
+  }, [(currentGroup as any)?.settings?.onlyAdminsCanSend]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggleOnlyAdmins = async (next: boolean) => {
+    if (!user?.id) return;
+    void HapticFeedback.selection();
+    setOnlyAdmins(next);
+    const { error } = await chatGroupService.updateChatGroup(groupId, { settings: { onlyAdminsCanSend: next } }, user.id);
+    if (error) {
+      setOnlyAdmins(!next);
+      legacyAlert(i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s3'), error.message);
+      return;
+    }
+    void refreshCurrentGroupDetails();
+  };
   // מחיקת קבוצה (QA 7.1) — למנהלי הקהילה, כמו במסך האדמין (admin-api)
   const { isAdmin: isAppAdmin } = useIsAdmin();
 
@@ -650,6 +669,24 @@ export default function ChatGroupInfoScreen() {
           </View>
           ) : null}
 
+          {isAdmin ? (
+            <View style={styles.sectionBlock}>
+              <UICard variant="soft" padding="none" style={styles.sectionSurface}>
+                <View style={styles.adminOnlyRow}>
+                  <AppSwitch value={onlyAdmins} onValueChange={(v) => void toggleOnlyAdmins(v)} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={[styles.adminOnlyTitle, { color: DesignTokens.colors.text.primary }]}>
+                      {i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.onlyAdmins')}
+                    </Text>
+                    <Text style={[styles.adminOnlySub, { color: DesignTokens.colors.text.secondary }]}>
+                      {i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.onlyAdminsSub')}
+                    </Text>
+                  </View>
+                </View>
+              </UICard>
+            </View>
+          ) : null}
+
           <View style={styles.sectionBlock}>
             {renderSectionHeader(
               i18n.t('auto.screens__ChatNew__ChatGroupInfoScreen.s37'),
@@ -812,6 +849,16 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) => StyleSheet.
   sectionBlock: {
     marginBottom: APP_LAYOUT.cardStackGap,
   },
+  adminOnlyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    direction: 'ltr',
+  },
+  adminOnlyTitle: { ...settingsHebrewText, ...settingsRowType },
+  adminOnlySub: { ...settingsHebrewText, ...settingsCaptionType, marginTop: 2 },
   sectionSurface: {
     borderRadius: UI_CARD_RADIUS,
     overflow: 'hidden',

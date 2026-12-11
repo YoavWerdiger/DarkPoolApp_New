@@ -1247,7 +1247,9 @@
     "qaAdd": "إضافة",
     "online": "{{v0}} متصلون",
     "admin": "مشرف",
-    "you": "أنت"
+    "you": "أنت",
+    "onlyAdmins": "المشرفون فقط يرسلون",
+    "onlyAdminsSub": "يمكن للأعضاء القراءة فقط — حتى لا تضيع الرسائل المهمة"
   },
   "screens__Portfolios__tabs__TransactionsTab": {
     "s1": "حذف المعاملة",

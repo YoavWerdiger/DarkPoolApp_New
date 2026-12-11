@@ -2073,7 +2073,9 @@
     "qaAdd": "Add",
     "online": "{{v0}} online",
     "admin": "Admin",
-    "you": "You"
+    "you": "You",
+    "onlyAdmins": "Only admins can send",
+    "onlyAdminsSub": "Members can only read — important messages don't get buried"
   },
   "screens__Portfolios__tabs__TransactionsTab": {
     "s1": "Delete transaction",

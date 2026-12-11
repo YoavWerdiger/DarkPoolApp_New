@@ -135,7 +135,8 @@ function mapSubscriptionRow(
     cardLast4: data.card_last4_digits ?? null,
     cardBrand: data.card_brand ?? null,
     hasPaymentToken: Boolean(data.cardcom_token),
-    planPrice: planRow?.price ?? catalog?.price ?? null,
+    // numeric column → PostgREST sends a string («1789.90»)
+    planPrice: planRow?.price != null ? Number(planRow.price) : catalog?.price ?? null,
     planPeriod: planRow?.period ?? catalog?.period ?? null,
   };
 }

@@ -18,7 +18,7 @@ import { StopSlider } from '../../components/onboarding/StopSlider';
 import { PortfolioCurve } from '../../components/onboarding/PortfolioCurve';
 import { ExpandingTiles } from '../../components/onboarding/ExpandingTiles';
 import { ExperienceStairs } from '../../components/onboarding/ExperienceStairs';
-import { GoalPath, MarketHeatmap, ReferralOrbit, StyleScenario } from '../../components/onboarding/PlayfulPickers';
+import { GoalPath, MarketHeatmap, ReferralOrbit, StyleRange } from '../../components/onboarding/PlayfulPickers';
 import { VerticalStopSlider } from '../../components/onboarding/VerticalStopSlider';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import type { OnboardingStepKey } from '../../constants/onboardingFlow';
@@ -171,7 +171,7 @@ const RegistrationIntroQuestionScreen = ({ navigation, config }: Props) => {
         <>
           {/* one small interaction per question (scenario / heatmap / path / orbit) */}
           {displayMode === 'styleCards' ? (
-            <StyleScenario options={config.options} selected={selected} onToggle={handleOptionPress} />
+            <StyleRange options={config.options} selected={selected} onToggle={handleOptionPress} />
           ) : displayMode === 'marketCards' ? (
             <MarketHeatmap options={config.options} selected={selected} onToggle={handleOptionPress} />
           ) : displayMode === 'goalCards' ? (

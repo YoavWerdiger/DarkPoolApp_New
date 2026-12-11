@@ -5655,7 +5655,15 @@
     "cat_eu": "أوروبا",
     "goal_smart_money": "تتبّع الأموال الذكية",
     "goal_improve": "تحسين نتائجي",
-    "goal_income": "بناء دخل من التداول"
+    "goal_income": "بناء دخل من التداول",
+    "ax_min": "دقائق",
+    "ax_hr": "ساعات",
+    "ax_day": "أيام",
+    "ax_wk": "أسابيع",
+    "ax_mo": "أشهر",
+    "ax_yr": "سنوات",
+    "rg_hint": "اسحب الطرفين — كم من الوقت تحتفظ بالصفقة؟",
+    "rg_options": "أتداول الخيارات أيضاً"
   },
   "screens__Markets__components__LiveHeatmap": {
     "tech": "التكنولوجيا",

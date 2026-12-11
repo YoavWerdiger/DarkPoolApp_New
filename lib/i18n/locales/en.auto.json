@@ -5655,7 +5655,15 @@
     "cat_eu": "Europe",
     "goal_smart_money": "Follow the smart money",
     "goal_improve": "Improve my results",
-    "goal_income": "Build an income from trading"
+    "goal_income": "Build an income from trading",
+    "ax_min": "Minutes",
+    "ax_hr": "Hours",
+    "ax_day": "Days",
+    "ax_wk": "Weeks",
+    "ax_mo": "Months",
+    "ax_yr": "Years",
+    "rg_hint": "Drag the ends — how long do you hold a trade?",
+    "rg_options": "I also trade options"
   },
   "screens__Markets__components__LiveHeatmap": {
     "tech": "Technology",

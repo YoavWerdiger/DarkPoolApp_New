@@ -8,8 +8,10 @@
  */
 import React, { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
+  runOnJS,
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
@@ -83,6 +85,293 @@ function ScenarioAnswer({ option, selected, onPress }: { option: PickerOption; s
         </View>
       </Animated.View>
     </Pressable>
+  );
+}
+
+/** each goal its own colour, tied to what it means — learning blue, ideas gold, smart money green, community purple, results orange, income teal */
+const GOAL_COLORS: Record<string, string> = {
+  learn: '#64B5F6',
+  ideas: '#E0B030',
+  smart_money: '#34C759',
+  community: '#AF52DE',
+  improve: '#FF9F0A',
+  income: '#2DD4BF',
+};
+
+/* ── Trading style: how long you hold — a time axis, each style a span on it ── */
+/** spans on a 0–6 axis: minutes · hours · days · weeks · months · years */
+const HORIZON: Record<string, { a: number; b: number; icon: IconName; spark: string }> = {
+  day_trading: { a: 0, b: 2, icon: 'flash-outline', spark: 'M0 14 L12 8 L22 12 L34 5 L46 10 L58 4 L70 9 L84 3 L100 6' },
+  swing: { a: 2, b: 4, icon: 'pulse-outline', spark: 'M0 15 L16 11 L30 13 L48 7 L62 9 L80 4 L100 3' },
+  long_term: { a: 4, b: 6, icon: 'trending-up-outline', spark: 'M0 17 L20 15 L40 13 L55 14 L75 8 L100 2' },
+  options: { a: 0, b: 6, icon: 'shield-half-outline', spark: 'M0 12 L14 9 L28 13 L42 7 L56 11 L70 6 L84 9 L100 4' },
+};
+const AXIS = ['ax_min', 'ax_hr', 'ax_day', 'ax_wk', 'ax_mo', 'ax_yr'];
+const SPARK_LEN = 130;
+
+function HorizonRow({ option, on, w, onPress }: { option: PickerOption; on: boolean; w: number; onPress: () => void }) {
+  const tokens = useDesignTokens();
+  const h = HORIZON[option.value] ?? HORIZON.options;
+  const draw = useSharedValue(on ? 1 : 0);
+  useEffect(() => {
+    draw.value = on ? withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) }) : withTiming(0, { duration: 180 });
+  }, [on, draw]);
+  // pathLength normalises the dash to the line however wide the bar is; hidden entirely until picked
+  const lineProps = useAnimatedProps(() => ({ strokeDashoffset: SPARK_LEN * (1 - draw.value), strokeOpacity: draw.value > 0.01 ? 1 : 0 }));
+  const dotStyle = useAnimatedStyle(() => ({ opacity: draw.value, transform: [{ scale: 0.6 + 0.4 * draw.value }] }));
+  const unit = w / 6;
+  const left = IS_RTL_UI ? w - h.b * unit : h.a * unit;
+  const width = (h.b - h.a) * unit;
+  const isOptions = option.value === 'options';
+  const ink = tokens.colors.text.primary;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={option.label} style={styles.hzRow}>
+      <View style={styles.hzHead}>
+        <Ionicons name={h.icon} size={16} color={on ? SoftUI.brand : tokens.colors.text.secondary} />
+        <Text style={[styles.hzName, { color: ink, fontWeight: on ? '700' : '600' }]}>{option.label}</Text>
+        {option.description ? (
+          <Text style={[styles.hzDesc, { color: tokens.colors.text.secondary }]} numberOfLines={1}>
+            {option.description}
+          </Text>
+        ) : null}
+      </View>
+      <View style={[styles.hzTrack, { direction: 'ltr' }]}>
+        <View style={[styles.hzRail, { backgroundColor: `${ink}14` }]} />
+        <View
+          style={[
+            styles.hzBar,
+            { left, width },
+            on
+              ? { backgroundColor: glassBg(SoftUI.brand) }
+              : isOptions
+                ? { borderWidth: 1.5, borderStyle: 'dashed', borderColor: `${ink}40` }
+                : { backgroundColor: `${ink}1F` },
+          ]}
+        >
+          {on ? <GlassBackdrop radius={14} tint={`${SoftUI.brand}CC`} /> : null}
+          {/* picked: the trade plays out along its span — entry, a price path, exit */}
+          {/* time runs right→left in Hebrew / Arabic — the trade draws from the right */}
+          <Svg width={width} height={28} viewBox="0 0 100 20" preserveAspectRatio="none" style={[StyleSheet.absoluteFill, IS_RTL_UI && { transform: [{ scaleX: -1 }] }]}>
+            <AnimatedPath
+              d={h.spark}
+              stroke="#FFFFFF"
+              strokeWidth={2}
+              vectorEffect="non-scaling-stroke"
+              fill="none"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              strokeDasharray={`${SPARK_LEN} ${SPARK_LEN}`}
+              animatedProps={lineProps}
+            />
+          </Svg>
+          <Animated.View style={[styles.hzDot, IS_RTL_UI ? { right: 5 } : { left: 5 }, dotStyle]} />
+          <Animated.View style={[styles.hzDot, IS_RTL_UI ? { left: 5 } : { right: 5 }, dotStyle]} />
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+/* ── Trading style as a drag: stretch a range along the holding-time axis — the styles it covers light up ── */
+const SPANS = [
+  { value: 'day_trading', a: 0, b: 2 },
+  { value: 'swing', a: 2, b: 4 },
+  { value: 'long_term', a: 4, b: 6 },
+];
+const THUMB = 30;
+
+export function StyleRange({ options, selected, onToggle }: MultiProps) {
+  const tokens = useDesignTokens();
+  const [w, onLayout] = useWidth();
+  const unit = w / 6;
+  // range in axis units (0 = minutes … 6 = years); from the saved answer, else day trading
+  const initLo = (() => {
+    const on = SPANS.filter((sp) => selected.includes(sp.value));
+    return on.length ? Math.min(...on.map((sp) => sp.a)) : 0;
+  })();
+  const initHi = (() => {
+    const on = SPANS.filter((sp) => selected.includes(sp.value));
+    return on.length ? Math.max(...on.map((sp) => sp.b)) : 2;
+  })();
+  const lo = useSharedValue(initLo);
+  const hi = useSharedValue(initHi);
+  const lo0 = useSharedValue(initLo);
+  const hi0 = useSharedValue(initHi);
+  const [range, setRange] = useState<[number, number]>([initLo, initHi]);
+  const selectedRef = React.useRef(selected);
+  selectedRef.current = selected;
+
+  // the styles a range covers → toggle the difference into the answer
+  const commit = React.useCallback(
+    (l: number, h: number) => {
+      setRange([l, h]);
+      const want = SPANS.filter((sp) => Math.min(h, sp.b) - Math.max(l, sp.a) > 0.25).map((sp) => sp.value);
+      for (const sp of SPANS) {
+        const has = selectedRef.current.includes(sp.value);
+        if (has !== want.includes(sp.value)) onToggle(sp.value);
+      }
+    },
+    [onToggle],
+  );
+  const tick = React.useCallback(() => void HapticFeedback.selection(), []);
+  const live = React.useCallback((l: number, h: number) => setRange([l, h]), []);
+
+  // in Hebrew / Arabic time runs right → left
+  const dir = IS_RTL_UI ? -1 : 1;
+  const mkPan = (which: 'lo' | 'hi') =>
+    Gesture.Pan()
+      .hitSlop(16)
+      .onBegin(() => {
+        lo0.value = lo.value;
+        hi0.value = hi.value;
+      })
+      .onUpdate((e) => {
+        if (!(unit > 0)) return;
+        const du = (e.translationX * dir) / unit;
+        if (which === 'lo') {
+          const nv = Math.max(0, Math.min(hi.value - 1, lo0.value + du));
+          if (Math.round(nv) !== Math.round(lo.value)) runOnJS(tick)();
+          lo.value = nv;
+        } else {
+          const nv = Math.min(6, Math.max(lo.value + 1, hi0.value + du));
+          if (Math.round(nv) !== Math.round(hi.value)) runOnJS(tick)();
+          hi.value = nv;
+        }
+        runOnJS(live)(lo.value, hi.value);
+      })
+      .onEnd(() => {
+        lo.value = withSpring(Math.round(lo.value), SPRING);
+        hi.value = withSpring(Math.round(hi.value), SPRING);
+        runOnJS(commit)(Math.round(lo.value), Math.round(hi.value));
+      });
+  const panLo = mkPan('lo');
+  const panHi = mkPan('hi');
+
+  const xOf = (u: number) => {
+    'worklet';
+    return IS_RTL_UI ? w - u * unit : u * unit;
+  };
+  const fillStyle = useAnimatedStyle(() => {
+    const a = xOf(lo.value);
+    const b = xOf(hi.value);
+    return { left: Math.min(a, b), width: Math.abs(b - a) };
+  }, [w]);
+  const loStyle = useAnimatedStyle(() => ({ transform: [{ translateX: xOf(lo.value) - THUMB / 2 }] }), [w]);
+  const hiStyle = useAnimatedStyle(() => ({ transform: [{ translateX: xOf(hi.value) - THUMB / 2 }] }), [w]);
+
+  const ink = tokens.colors.text.primary;
+  const optOpt = options.find((o) => o.value === 'options');
+  const optOn = selected.includes('options');
+  return (
+    <View style={{ gap: 14 }}>
+      <View style={[styles.hzCard, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}>
+        <GlassBackdrop radius={22} />
+        <Text style={[styles.rgHint, { color: tokens.colors.text.secondary }]}>{G('rg_hint')}</Text>
+        <View onLayout={onLayout} style={{ width: '100%' }}>
+          {w > 0 ? (
+            <>
+              <View style={[styles.hzAxis, { flexDirection: 'row', direction: 'ltr' }]}>
+                {(IS_RTL_UI ? [...AXIS].reverse() : AXIS).map((k) => (
+                  <Text key={k} style={[styles.hzAxisText, { width: unit, color: tokens.colors.text.tertiary }]} numberOfLines={1}>
+                    {G(k)}
+                  </Text>
+                ))}
+              </View>
+              <View style={[styles.rgTrack, { direction: 'ltr' }]}>
+                <View style={[styles.rgRail, { backgroundColor: `${ink}1A` }]} />
+                {/* ticks */}
+                {Array.from({ length: 7 }, (_, i) => (
+                  <View key={i} style={[styles.rgTick, { left: (IS_RTL_UI ? w - i * unit : i * unit) - 1, backgroundColor: `${ink}33` }]} />
+                ))}
+                <Animated.View style={[styles.rgFill, fillStyle]} />
+                <GestureDetector gesture={panLo}>
+                  <Animated.View style={[styles.rgThumb, loStyle]} />
+                </GestureDetector>
+                <GestureDetector gesture={panHi}>
+                  <Animated.View style={[styles.rgThumb, hiStyle]} />
+                </GestureDetector>
+              </View>
+            </>
+          ) : null}
+        </View>
+        {/* the styles the range covers */}
+        <View style={styles.rgStyles}>
+          {(IS_RTL_UI ? [...SPANS].reverse() : SPANS).map((sp) => {
+            const o = options.find((x) => x.value === sp.value);
+            const on = Math.min(range[1], sp.b) - Math.max(range[0], sp.a) > 0.25;
+            const h = HORIZON[sp.value];
+            return (
+              <View key={sp.value} style={[styles.rgStyle, { backgroundColor: on ? glassBg(SoftUI.brand) : `${ink}0D` }]}>
+                <Ionicons name={h.icon} size={16} color={on ? '#FFFFFF' : tokens.colors.text.secondary} />
+                <Text style={[styles.rgStyleName, { color: on ? '#FFFFFF' : tokens.colors.text.secondary }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                  {o?.label ?? sp.value}
+                </Text>
+                <Text style={[styles.rgStyleDesc, { color: on ? 'rgba(255,255,255,0.8)' : tokens.colors.text.tertiary }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                  {o?.description ?? ''}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      </View>
+      {/* options aren't a holding time — a separate yes / no */}
+      {optOpt ? (
+        <Pressable
+          onPress={() => {
+            void HapticFeedback.selection();
+            onToggle('options');
+          }}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: optOn }}
+          style={[styles.rgOptRow, { backgroundColor: optOn ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}
+        >
+          <GlassBackdrop interactive radius={18} tint={optOn ? `${SoftUI.brand}CC` : undefined} />
+          <Ionicons pointerEvents="none" name="shield-half-outline" size={20} color={optOn ? '#FFFFFF' : ink} />
+          <View pointerEvents="none" style={{ flex: 1 }}>
+            <Text style={[styles.answerTitle, { color: optOn ? '#FFFFFF' : ink }]}>{G('rg_options')}</Text>
+            <Text style={[styles.answerTag, { color: optOn ? 'rgba(255,255,255,0.8)' : tokens.colors.text.secondary }]}>{optOpt.description}</Text>
+          </View>
+          <Ionicons pointerEvents="none" name={optOn ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={optOn ? '#FFFFFF' : tokens.colors.text.tertiary} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** «How long do you hold a position?» — tap your styles; each one lights up across the time it holds (multi-select) */
+export function StyleHorizon({ options, selected, onToggle }: MultiProps) {
+  const tokens = useDesignTokens();
+  const [w, onLayout] = useWidth();
+  return (
+    <View style={[styles.hzCard, { backgroundColor: glassBg(tokens.colors.background.cardSolid) }]}>
+      <GlassBackdrop radius={22} />
+      <View onLayout={onLayout} style={{ width: '100%' }}>
+        {w > 0 ? (
+          <>
+            {/* the time axis */}
+            <View style={[styles.hzAxis, { flexDirection: 'row', direction: 'ltr' }]}>
+              {(IS_RTL_UI ? [...AXIS].reverse() : AXIS).map((k) => (
+                <Text key={k} style={[styles.hzAxisText, { width: w / 6, color: tokens.colors.text.tertiary }]} numberOfLines={1}>
+                  {G(k)}
+                </Text>
+              ))}
+            </View>
+            {options.map((o) => (
+              <HorizonRow
+                key={o.value}
+                option={o}
+                w={w}
+                on={selected.includes(o.value)}
+                onPress={() => {
+                  void HapticFeedback.selection();
+                  onToggle(o.value);
+                }}
+              />
+            ))}
+          </>
+        ) : null}
+      </View>
+    </View>
   );
 }
 
@@ -356,8 +645,9 @@ export function GoalPath({ options, selected, onToggle }: MultiProps) {
                 accessibilityState={{ checked: on }}
                 accessibilityLabel={o.label}
               >
-                <View style={[styles.stationDisc, { backgroundColor: on ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}>
-                  <GlassBackdrop interactive radius={999} tint={on ? green : undefined} />
+                {/* a neutral station until picked — then the disc takes its goal's colour */}
+                <View style={[styles.stationDisc, { backgroundColor: on ? glassBg(GOAL_COLORS[o.value] ?? SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}>
+                  <GlassBackdrop interactive radius={999} tint={on ? `${GOAL_COLORS[o.value] ?? SoftUI.brand}CC` : undefined} />
                   <Ionicons pointerEvents="none" name={o.icon ?? 'ellipse-outline'} size={20} color={on ? '#FFFFFF' : tokens.colors.text.primary} />
                 </View>
                 <View pointerEvents="none" style={[styles.stationLabelBox, labelOnLeft ? { right: ST + 12 } : { left: ST + 12 }, { width: Math.max(110, (labelOnLeft ? p.x : w - p.x) - ST / 2 - 14) }]}>
@@ -569,6 +859,29 @@ export function ReferralOrbit({ options, selected, onToggle }: MultiProps) {
 }
 
 const styles = StyleSheet.create({
+  rgHint: { fontSize: 13, textAlign: 'center', marginBottom: 10 },
+  rgTrack: { height: 40, justifyContent: 'center', marginTop: 2 },
+  rgRail: { position: 'absolute', left: 0, right: 0, height: 6, borderRadius: 3 },
+  rgTick: { position: 'absolute', width: 2, height: 12, borderRadius: 1 },
+  rgFill: { position: 'absolute', height: 6, borderRadius: 3, backgroundColor: SoftUI.brand },
+  rgThumb: { position: 'absolute', left: 0, width: THUMB, height: THUMB, borderRadius: THUMB / 2, backgroundColor: '#FFFFFF', borderWidth: 3, borderColor: SoftUI.brand, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
+  // physical order, aligned with the axis above (minutes on the right in Hebrew / Arabic)
+  rgStyles: { flexDirection: 'row', direction: 'ltr', gap: 8, marginTop: 14 },
+  rgStyle: { flex: 1, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 6, alignItems: 'center', gap: 3, overflow: 'hidden' },
+  rgStyleName: { fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  rgStyleDesc: { fontSize: 11, textAlign: 'center' },
+  rgOptRow: { flexDirection: IS_RTL_UI ? 'row-reverse' : 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, overflow: 'hidden' },
+  hzCard: { borderRadius: 22, padding: 14, paddingTop: 10, overflow: 'hidden', gap: 2 },
+  hzAxis: { marginBottom: 6 },
+  hzAxisText: { fontSize: 11, fontWeight: '600', textAlign: 'center' },
+  hzRow: { paddingVertical: 8, gap: 6 },
+  hzHead: { flexDirection: IS_RTL_UI ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 },
+  hzName: { fontSize: 15 },
+  hzDesc: { fontSize: 12, flexShrink: 1 },
+  hzTrack: { height: 28, justifyContent: 'center' },
+  hzRail: { position: 'absolute', left: 0, right: 0, height: 2, borderRadius: 1 },
+  hzBar: { position: 'absolute', height: 28, borderRadius: 14, overflow: 'hidden' },
+  hzDot: { position: 'absolute', top: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFFFFF' },
   ltr: { direction: 'ltr', width: '100%', marginTop: 8 },
   center: { alignItems: 'center', justifyContent: 'center' },
   pill: {

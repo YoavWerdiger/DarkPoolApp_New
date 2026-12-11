@@ -5825,7 +5825,15 @@
     "cat_eu": "אירופה",
     "goal_smart_money": "לעקוב אחרי הכסף החכם",
     "goal_improve": "לשפר את התוצאות שלי",
-    "goal_income": "לבנות הכנסה מהמסחר"
+    "goal_income": "לבנות הכנסה מהמסחר",
+    "ax_min": "דקות",
+    "ax_hr": "שעות",
+    "ax_day": "ימים",
+    "ax_wk": "שבועות",
+    "ax_mo": "חודשים",
+    "ax_yr": "שנים",
+    "rg_hint": "גרור את הקצוות — כמה זמן אתה מחזיק עסקה?",
+    "rg_options": "אני סוחר גם באופציות"
   },
   "screens__Markets__components__LiveHeatmap": {
     "tech": "טכנולוגיה",

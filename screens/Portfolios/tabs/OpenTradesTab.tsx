@@ -712,7 +712,8 @@ export default function OpenTradesTab({
                     {/* minimal: the position · how much · at what price · when → the result */}
                     <View style={[styles.sheetHeader, { justifyContent: 'center', marginTop: 12 }]}>
                       <TickerLogo symbol={t.symbol} size={36} />
-                      <Text style={styles.sheetTitle}>{t.symbol}</Text>
+                      {/* the section-title style is full-width — here it sizes to the ticker so the pair centres */}
+                      <Text style={[styles.sheetTitle, { width: 'auto', alignSelf: 'auto' }]}>{t.symbol}</Text>
                     </View>
 
                     <View style={styles.sheetInputBlock}>

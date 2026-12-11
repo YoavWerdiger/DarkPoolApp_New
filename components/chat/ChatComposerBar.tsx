@@ -226,8 +226,8 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
     textInput: {
       flex: 1,
       minHeight: 40,
-      // up to 5 lines, then it scrolls (9 + 5 × 22 + 9 = 128)
-      maxHeight: 128,
+      // long messages: up to 8 lines, then it scrolls (9 + 8 × 22 + 9 = 194)
+      maxHeight: 194,
       paddingHorizontal: tokens.spacing.md - 2,
       // iOS מתעלם מ-textAlignVertical: שורה אחת חייבת למלא בדיוק את minHeight (9 + 22 + 9 = 40),
       // אחרת הטקסט נצמד למעלה והרווח העודף נאסף למטה

@@ -28,7 +28,7 @@ export type ChatListSwipeAction = {
   onPress: () => void;
 };
 
-const ACTION_W = 76;
+const ACTION_W = 82;
 // קפיצה עדינה בפתיחה (מעט overshoot), סגירה חלקה — מעט מהיר יותר (stiffness גבוה, mass נמוך)
 const SPRING_OPEN = { damping: 18, stiffness: 320, mass: 0.6 };
 const SPRING_CLOSE = { damping: 26, stiffness: 420, mass: 0.6 };
@@ -63,7 +63,8 @@ function SwipeActionButton({
     >
       <Animated.View style={[styles.actionInner, anim]}>
         <View style={styles.iconCompact}>{action.icon}</View>
-        <Text style={[styles.actionLabel, { color: action.color }]} numberOfLines={1}>
+        {/* long labels («ביטול השתקה») shrink to fit the block instead of spilling over */}
+        <Text style={[styles.actionLabel, { color: action.color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
           {action.label}
         </Text>
       </Animated.View>
@@ -253,6 +254,8 @@ const styles = StyleSheet.create({
   actionInner: {
     alignItems: 'center',
     gap: 4,
+    width: '100%',
+    paddingHorizontal: 6,
   },
   iconCompact: {
     height: 24,
@@ -260,7 +263,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actionLabel: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '500',
+    textAlign: 'center',
   },
 });

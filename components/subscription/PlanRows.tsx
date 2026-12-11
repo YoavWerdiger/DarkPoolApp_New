@@ -54,7 +54,8 @@ function money(n: number, currency: string | null): string {
       /* falls through to ₪ */
     }
   }
-  return `₪${Math.round(n).toLocaleString(appLocale())}`;
+  const cents = Math.round(n * 100) % 100 !== 0;
+  return `₪${n.toLocaleString(appLocale(), { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 })}`;
 }
 
 export type PricedPlan = DisplayPlan & {
@@ -83,7 +84,7 @@ export function usePricedPlans(): PricedPlan[] {
         return {
           ...p,
           billed: storeAll && store[p.id]?.displayPrice ? store[p.id]!.displayPrice! : money(total, currency),
-          perMonth: money(total / months, currency),
+          perMonth: money(Math.round(total / months), currency),
           savePct: months > 1 && full > total ? Math.round((1 - total / full) * 100) : 0,
         };
       })

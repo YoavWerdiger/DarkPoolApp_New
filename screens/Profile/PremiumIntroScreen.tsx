@@ -110,7 +110,7 @@ const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 const TEXT_START: 'left' | 'right' = IS_RTL_UI ? 'right' : 'left';
 const ROW = IS_RTL_UI ? 'row-reverse' : 'row';
 
-/** Cheapest monthly equivalent across the paid plans (yearly ₪1,620 → ₪135 a month) */
+/** Cheapest monthly equivalent across the paid plans (yearly ₪1,789.90 → ₪149 a month) */
 const FROM_PER_MONTH = Math.round(
   Math.min(
     SUBSCRIPTION_PLANS.monthly.price,

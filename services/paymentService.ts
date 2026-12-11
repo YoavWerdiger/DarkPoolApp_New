@@ -55,7 +55,7 @@ export const SUBSCRIPTION_PLANS = {
     id: 'monthly',
     name: i18n.t('auto.services__paymentService.s14'),
     description: i18n.t('auto.services__paymentService.s15'),
-    price: 249,
+    price: 299,
     period: 'monthly',
     features: [
       i18n.t('auto.services__paymentService.s7'),
@@ -81,7 +81,7 @@ export const SUBSCRIPTION_PLANS = {
     id: 'quarterly',
     name: i18n.t('auto.services__paymentService.s16'),
     description: i18n.t('auto.services__paymentService.s17'),
-    price: 450,
+    price: 539,
     period: 'quarterly',
     features: [
       i18n.t('auto.services__paymentService.s7'),
@@ -107,7 +107,7 @@ export const SUBSCRIPTION_PLANS = {
     id: 'yearly',
     name: i18n.t('auto.services__paymentService.s19'),
     description: i18n.t('auto.services__paymentService.s20'),
-    price: 1620,
+    price: 1789.9,
     period: 'yearly',
     features: [
       i18n.t('auto.services__paymentService.s7'),

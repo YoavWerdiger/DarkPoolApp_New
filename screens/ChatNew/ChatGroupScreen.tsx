@@ -1880,6 +1880,7 @@ export default function ChatGroupScreen() {
       label: string;
       onPress: () => void;
       flip?: boolean;
+      instant?: boolean;
     }) => (
       // אותו מילוי כמו פיל שם הקבוצה שבאמצע (chromeSurfaceFill) — בדארק navChrome בהיר מ-cardSolid
       <DayNavBlurButton
@@ -1889,6 +1890,7 @@ export default function ChatGroupScreen() {
         // iOS Liquid Glass: transparent → the button draws the glass material (elsewhere the pill's fill)
         style={{ backgroundColor: glassBg(chromeSurfaceFill(DesignTokens)) }}
         accessibilityLabel={opts.label}
+        instant={opts.instant}
       >
         <View style={opts.flip ? styles.headerBackIconFlip : undefined}>
           <Ionicons name={opts.icon} size={20} color={DesignTokens.colors.text.primary} />
@@ -1931,6 +1933,8 @@ export default function ChatGroupScreen() {
             label: i18n.t('auto.screens__ChatNew__ChatGroupScreen.s18'),
             onPress: handleBack,
             flip: true,
+            // leave at once — the glass press animation made exiting the group feel slow
+            instant: true,
           })}
         </View>
       {HAS_LIQUID_GLASS ? (

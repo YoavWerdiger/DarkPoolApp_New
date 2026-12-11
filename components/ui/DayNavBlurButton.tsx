@@ -53,6 +53,8 @@ type Props = {
    */
   glass?: boolean;
   accessibilityLabel?: string;
+  /** fire on touch-down with no glass press animation — for a back button that should leave at once */
+  instant?: boolean;
 };
 
 /**
@@ -69,6 +71,7 @@ export function DayNavBlurButton({
   overMedia = false,
   glass = false,
   accessibilityLabel,
+  instant = false,
 }: Props) {
   const tokens = useDesignTokens();
   const { isDarkMode } = useTheme();
@@ -147,8 +150,8 @@ export function DayNavBlurButton({
 
     return (
       <Pressable
-        style={({ pressed }) => [pressed && styles.pressed]}
-        onPress={handlePress}
+        style={({ pressed }) => [pressed && !instant && styles.pressed]}
+        {...{ [instant ? 'onPressIn' : 'onPress']: handlePress }}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
       >
@@ -161,14 +164,15 @@ export function DayNavBlurButton({
   if (liquid && LiquidGlassView) {
     return (
       <Pressable
-        onPress={
-          disabled || !onPress
-            ? undefined
-            : () => {
-                void HapticFeedback.navigate();
-                onPress();
-              }
-        }
+        {...{
+          [instant ? 'onPressIn' : 'onPress']:
+            disabled || !onPress
+              ? undefined
+              : () => {
+                  void HapticFeedback.navigate();
+                  onPress();
+                },
+        }}
         disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
@@ -177,7 +181,7 @@ export function DayNavBlurButton({
         <LiquidGlassView
           // one glass everywhere — over a photo too (the theme's neutral / the green brand tint)
           glassEffectStyle="regular"
-          isInteractive
+          isInteractive={!instant}
           tintColor={glassTint}
           style={[dim, styles.innerContent, { borderRadius: r }]}
         >

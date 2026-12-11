@@ -222,7 +222,10 @@ export interface DrawPath {
 /* ─────────────── Draggable Text Component ─────────────── */
 // The delete zone is the whole bottom band around the trash — entering it counts (not only landing on the icon)
 /** extra touch area around a text / emoji overlay (each side) */
-const OVERLAY_TOUCH_SLOP = 36;
+const OVERLAY_TOUCH_SLOP = 48;
+/** an invisible frame around every text / sticker — a short word is still easy to pinch and drag */
+const OVERLAY_MIN_W = 220;
+const OVERLAY_MIN_H = 150;
 
 export const DELETE_Y_ACTIVATE = SH - 300; // start giving visual feedback here
 export const DELETE_Y_TRIGGER = SH - 200;  // finger inside this band = over the trash; release = delete
@@ -416,7 +419,7 @@ export function DraggableText({
 
   return (
     <GestureDetector gesture={composed}>
-      <Reanimated.View style={[dragStyles.container, { top: canvasH / 2 - 60 }, animStyle]}>
+      <Reanimated.View style={[dragStyles.container, { top: canvasH / 2 - 60 - (OVERLAY_MIN_H - 44) / 2 }, animStyle]}>
         <View style={[
           dragStyles.textPill,
           {
@@ -449,6 +452,10 @@ export const dragStyles = StyleSheet.create({
     position: 'absolute',
     alignSelf: 'center',
     zIndex: 15,
+    minWidth: OVERLAY_MIN_W,
+    minHeight: OVERLAY_MIN_H,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   textPill: {
     maxWidth: SW * 0.85,

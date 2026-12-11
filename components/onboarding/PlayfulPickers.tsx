@@ -179,6 +179,44 @@ const SPANS = [
   { value: 'long_term', a: 4, b: 6 },
 ];
 const THUMB = 30;
+/** each style's character as a price path (0–100 × 0–40): choppy intraday, swings, a slow climb */
+const CARD_SPARK: Record<string, string> = {
+  day_trading: 'M0 26 L6 18 L10 28 L15 14 L20 24 L25 10 L30 22 L35 16 L40 30 L45 12 L50 20 L55 8 L60 24 L65 14 L70 26 L75 12 L80 20 L85 6 L90 18 L95 10 L100 14',
+  swing: 'M0 30 C10 30 14 12 24 12 C34 12 38 28 48 28 C58 28 62 8 72 8 C82 8 86 22 100 16',
+  long_term: 'M0 36 C14 34 22 33 32 30 C42 27 48 29 56 24 C66 18 72 20 80 13 C88 7 94 6 100 3',
+};
+const CARD_SPARK_LEN = 1400; // longer than any card line in screen px (non-scaling stroke)
+
+function StyleCardChart({ kind, on }: { kind: string; on: boolean }) {
+  const tokens = useDesignTokens();
+  const draw = useSharedValue(on ? 1 : 0);
+  useEffect(() => {
+    draw.value = on ? withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }) : withTiming(0, { duration: 200 });
+  }, [on, draw]);
+  const lineProps = useAnimatedProps(() => ({ strokeDashoffset: CARD_SPARK_LEN * (1 - draw.value) }));
+  const areaProps = useAnimatedProps(() => ({ fillOpacity: 0.18 * draw.value }));
+  const d = CARD_SPARK[kind] ?? CARD_SPARK.swing;
+  return (
+    <View pointerEvents="none" style={styles.rvChart}>
+      {/* the faint resting line */}
+      <Svg width="100%" height="100%" viewBox="0 0 100 40" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
+        <Path d={d} stroke={on ? 'rgba(255,255,255,0.2)' : `${tokens.colors.text.primary}2E`} strokeWidth={1.5} vectorEffect="non-scaling-stroke" fill="none" strokeLinejoin="round" />
+        <AnimatedPath d={`${d} L100 40 L0 40 Z`} fill="#FFFFFF" animatedProps={areaProps} />
+        <AnimatedPath
+          d={d}
+          stroke="#FFFFFF"
+          strokeWidth={2.2}
+          vectorEffect="non-scaling-stroke"
+          fill="none"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          strokeDasharray={`${CARD_SPARK_LEN} ${CARD_SPARK_LEN}`}
+          animatedProps={lineProps}
+        />
+      </Svg>
+    </View>
+  );
+}
 
 export function StyleRange({ options, selected, onToggle }: MultiProps) {
   const tokens = useDesignTokens();
@@ -284,10 +322,14 @@ export function StyleRange({ options, selected, onToggle }: MultiProps) {
             ]}
           >
             <GlassBackdrop radius={16} tint={on ? `${SoftUI.brand}CC` : undefined} />
-            <Ionicons name={h.icon} size={20} color={on ? '#FFFFFF' : tokens.colors.text.secondary} />
-            <Text style={[styles.rvName, { color: on ? '#FFFFFF' : ink }]} numberOfLines={1}>
-              {o?.label ?? sp.value}
-            </Text>
+            {/* the style's character, drawn across the card */}
+            <StyleCardChart kind={sp.value} on={on} />
+            <View style={styles.rvCardHead}>
+              <Ionicons name={h.icon} size={18} color={on ? '#FFFFFF' : tokens.colors.text.secondary} />
+              <Text style={[styles.rvName, { color: on ? '#FFFFFF' : ink }]} numberOfLines={1}>
+                {o?.label ?? sp.value}
+              </Text>
+            </View>
             <Text style={[styles.rvDesc, { color: on ? 'rgba(255,255,255,0.82)' : tokens.colors.text.secondary }]} numberOfLines={1}>
               {o?.description ?? ''}
             </Text>
@@ -832,9 +874,11 @@ const styles = StyleSheet.create({
   rvTick: { position: 'absolute', width: 14, height: 2, borderRadius: 1 },
   rvFill: { position: 'absolute', width: 6, borderRadius: 3, backgroundColor: SoftUI.brand },
   rvThumb: { position: 'absolute', top: 0, width: THUMB, height: THUMB, borderRadius: THUMB / 2, backgroundColor: '#FFFFFF', borderWidth: 3, borderColor: SoftUI.brand, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
-  rvCard: { position: 'absolute', left: 0, right: 0, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 8 },
+  rvCard: { position: 'absolute', left: 0, right: 0, borderRadius: 16, overflow: 'hidden', justifyContent: 'flex-start', gap: 2, paddingHorizontal: 14, paddingTop: 12 },
+  rvCardHead: { flexDirection: IS_RTL_UI ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 },
+  rvChart: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '58%' },
   rvName: { fontSize: 15, fontWeight: '700' },
-  rvDesc: { fontSize: 12 },
+  rvDesc: { fontSize: 12, textAlign: IS_RTL_UI ? 'right' : 'left' },
   rgHint: { fontSize: 13, textAlign: 'center', marginBottom: 10 },
   rgTrack: { height: 40, justifyContent: 'center', marginTop: 2 },
   rgRail: { position: 'absolute', left: 0, right: 0, height: 6, borderRadius: 3 },

@@ -423,8 +423,9 @@ export default function BillingScreen({ navigation }: any) {
           line={showSubscriptionCard ? priceLabel || null : null}
           meta={heroLine}
           status={{
-            label: showSubscriptionCard ? statusLabel : i18n.t('auto.screens__Profile__BillingScreen.free'),
-            color: isPaidActive ? '#3DDC84' : isInactivePaid ? tokens.colors.warning.main : 'rgba(255,255,255,0.45)',
+            // a free account is active too (the plan name already says «free») — same green as a paid one
+            label: showSubscriptionCard ? statusLabel : i18n.t('auto.screens__Profile__BillingScreen.s34'),
+            color: isPaidActive || !showSubscriptionCard ? '#3DDC84' : isInactivePaid ? tokens.colors.warning.main : 'rgba(255,255,255,0.45)',
           }}
         />
 

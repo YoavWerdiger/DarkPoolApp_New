@@ -698,18 +698,14 @@ export default function OpenTradesTab({
               </View>
 
               {/* שדות בטופו של הטפסים — תווית צפה בתוך השדה */}
+              {/* the currency belongs to the label — as a lone «$» at the far edge it read as a stray mark */}
               <FloatingLabelField
-                label={i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s24')}
+                label={`${i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s24')} (${closingTrade.currency === 'USD' ? '$' : closingTrade.currency === 'ILS' ? '₪' : closingTrade.currency})`}
                 hint="0.00"
                 value={exitPriceText}
                 onChangeText={(v) => setExitPriceText(formatThousandsInput(v))}
                 keyboardType="decimal-pad"
                 ltr
-                trailing={
-                  <Text style={styles.sheetInputPrefix}>
-                    {closingTrade.currency === 'USD' ? '$' : closingTrade.currency}
-                  </Text>
-                }
               />
 
               <View style={styles.sheetInputBlock}>

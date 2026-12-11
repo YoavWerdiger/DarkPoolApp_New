@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import { GlassBackdrop, glassBg } from '../../ui/GlassBackdrop';
-import { GLASS_NEUTRAL_DARK } from '../../ui/GlassBackdrop';
+import { GLASS_NEUTRAL_DARK, useGlassOverMedia, useIsDarkCanvas } from '../../ui/GlassBackdrop';
 import { LiquidGlassView } from '../../ui/liquidGlass';
 /** חלקי עורך הסטורי — הועברו מ-AddStoryFullScreen.tsx (פריט 52, פיצול קבצים ענקיים). */
 import i18n from '../../../lib/i18n';
@@ -93,13 +93,16 @@ export const DRAW_STROKE_WIDTHS = [3, 6, 10, 16];
  * Glass behind the story chrome (round buttons, switchers): a live blur of the picture under it,
  * like the system camera's controls. Dark material — the controls sit on a photo, in either theme.
  */
-export function GlassFill() {
-  // iOS Liquid Glass (clear — over the photo / camera); elsewhere the dark blur as before
+export function GlassFill({ themed = false }: { themed?: boolean }) {
+  // the editing stage (before sending) follows the theme; the live camera stays dark
+  const overMedia = useGlassOverMedia();
+  const dark = useIsDarkCanvas();
+  // iOS Liquid Glass (clear — over the photo / camera); elsewhere the blur
   if (LiquidGlassView) {
     return (
       <LiquidGlassView
         glassEffectStyle="regular"
-        tintColor={GLASS_NEUTRAL_DARK}
+        tintColor={themed ? overMedia : GLASS_NEUTRAL_DARK}
         style={[StyleSheet.absoluteFill, { borderRadius: 999 }]}
         pointerEvents="none"
       />
@@ -108,7 +111,7 @@ export function GlassFill() {
   return (
     <BlurView
       intensity={40}
-      tint="systemUltraThinMaterialDark"
+      tint={themed && !dark ? 'systemUltraThinMaterialLight' : 'systemUltraThinMaterialDark'}
       style={StyleSheet.absoluteFill}
       pointerEvents="none"
     />

@@ -1,3 +1,4 @@
+import { LiquidGlassView } from '../../ui/liquidGlass';
 /** סגנונות של AddStoryFullScreen.tsx — הועברו מקובץ המסך (פריט 52, פיצול קבצים ענקיים). */
 import { ROOT_DIR } from '../../../lib/i18n/direction';
 import { StyleSheet } from 'react-native';
@@ -6,7 +7,8 @@ import StaticDesignTokens from '../../../components/ui/DesignTokens';
 import { blackAlpha, whiteAlpha } from '../../../components/ui/designTokensStatic';
 
 import { recordRedAlpha } from '../../ui/designTokensStatic';
-const GLASS_TINT = whiteAlpha(0.06);
+// with Liquid Glass the glass is the surface — no painted layer under it
+const GLASS_TINT = LiquidGlassView ? 'transparent' : whiteAlpha(0.06);
 
 export const s = StyleSheet.create({
   fullFlex: { flex: 1 },

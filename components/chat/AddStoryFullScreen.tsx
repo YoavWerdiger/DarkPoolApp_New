@@ -14,6 +14,7 @@ import { enterCameraAudioSession, ensurePermissionOrSettings, exitCameraAudioSes
 import { publishStoryOptimistic } from '../../lib/pendingStories';
 import { InlineAppDialog } from '../ui/InlineAppDialog';
 import { useDesignTokens } from '../ui/DesignTokens';
+import { useIsDarkCanvas } from '../ui/GlassBackdrop';
 import { APP_TYPE } from '../ui/appType';
 import { stableCameraPreviewFrame } from '../../lib/cameraFrame';
 import { InAppGalleryPanel, type InAppGalleryPick } from './InAppGalleryPanel';
@@ -110,6 +111,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
   const [phase, setPhase] = useState<ScreenPhase>('capture');
   const cameraFrame = stableCameraPreviewFrame();
   const tokens = useDesignTokens();
+  // the edit stage's chrome follows the theme: white on dark glass, ink on light glass
+  const chromeInk = useIsDarkCanvas() ? M.text : tokens.colors.text.primary;
   const [facing, setFacing] = useState<CameraType>('back');
   const [flash, setFlash] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -1366,14 +1369,14 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
       {!drawMode && !showTextEditor && !showEmojiPicker && (
         <View style={[s.previewTopBar, s.chromeLayer, { paddingTop: insets.top + 10 }]} pointerEvents="box-none">
           <View style={s.previewTools}>
-            <TouchableOpacity style={s.topIconBtn} onPress={() => setDrawMode(true)} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s18')}><GlassFill />
-              <Brush size={22} color={M.text} strokeWidth={2} />
+            <TouchableOpacity style={s.topIconBtn} onPress={() => setDrawMode(true)} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s18')}><GlassFill themed />
+              <Brush size={22} color={chromeInk} strokeWidth={2} />
             </TouchableOpacity>
-            <TouchableOpacity style={s.topIconBtn} onPress={() => setShowEmojiPicker(true)} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s19')}><GlassFill />
-              <Smile size={22} color={M.text} strokeWidth={2} />
+            <TouchableOpacity style={s.topIconBtn} onPress={() => setShowEmojiPicker(true)} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s19')}><GlassFill themed />
+              <Smile size={22} color={chromeInk} strokeWidth={2} />
             </TouchableOpacity>
-            <TouchableOpacity style={s.topIconBtn} onPress={() => openTextEditor()} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s20')}><GlassFill />
-              <Type size={22} color={M.text} strokeWidth={2} />
+            <TouchableOpacity style={s.topIconBtn} onPress={() => openTextEditor()} activeOpacity={0.75} accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s20')}><GlassFill themed />
+              <Type size={22} color={chromeInk} strokeWidth={2} />
             </TouchableOpacity>
           </View>
           <TouchableOpacity
@@ -1382,8 +1385,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={i18n.t('auto.components__chat__AddStoryFullScreen.s21')}
-          ><GlassFill />
-            <Ionicons name={dirIcon('chevron-forward')} size={26} color={M.text} />
+          ><GlassFill themed />
+            <Ionicons name={dirIcon('chevron-forward')} size={26} color={chromeInk} />
           </TouchableOpacity>
         </View>
       )}
@@ -1398,8 +1401,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               activeOpacity={0.7}
             >
               {/* Liquid Glass like the undo / clear buttons next to it */}
-              <GlassFill />
-              <Text style={s.drawDoneText}>{i18n.t('auto.components__chat__AddStoryFullScreen.s1')}</Text>
+              <GlassFill themed />
+              <Text style={[s.drawDoneText, { color: chromeInk }]}>{i18n.t('auto.components__chat__AddStoryFullScreen.s1')}</Text>
             </TouchableOpacity>
 
             <View style={{ flex: 1 }} />
@@ -1409,8 +1412,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               onPress={undoLastDraw}
               disabled={drawPaths.length === 0}
               activeOpacity={0.7}
-            ><GlassFill />
-              <Undo2 size={20} color={M.text} strokeWidth={2} />
+            ><GlassFill themed />
+              <Undo2 size={20} color={chromeInk} strokeWidth={2} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -1418,8 +1421,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               onPress={clearDrawing}
               disabled={drawPaths.length === 0}
               activeOpacity={0.7}
-            ><GlassFill />
-              <Trash2 size={20} color={M.text} strokeWidth={2} />
+            ><GlassFill themed />
+              <Trash2 size={20} color={chromeInk} strokeWidth={2} />
             </TouchableOpacity>
           </View>
 

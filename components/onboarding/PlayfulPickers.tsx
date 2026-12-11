@@ -52,16 +52,12 @@ const SCENARIO: Record<string, { key: string; icon: IconName }> = {
   long_term: { key: 'scn_long', icon: 'leaf-outline' },
   options: { key: 'scn_options', icon: 'shield-half-outline' },
 };
-/** one colour per choice (the stairs' palette and on) — tints the icon / title, fills the card once picked */
-const ACCENTS = ['#64B5F6', '#34C759', '#E0B030', '#AF52DE', '#FF9F0A', '#2DD4BF', '#FF6B6B'];
-export const accentAt = (i: number) => ACCENTS[i % ACCENTS.length];
-const accentGlass = (c: string) => `${c}CC`;
-
 /** the open: a steady morning, then the 2% gap down */
 const DROP = 'M0 16 L12 14 L22 17 L32 12 L42 15 L50 13 L56 34 L62 30 L70 38 L78 33 L86 40 L94 36 L100 39';
 
-function ScenarioAnswer({ option, selected, onPress, accent }: { option: PickerOption; selected: boolean; onPress: () => void; accent: string }) {
+function ScenarioAnswer({ option, selected, onPress }: { option: PickerOption; selected: boolean; onPress: () => void }) {
   const tokens = useDesignTokens();
+  const green = useGlassBrand();
   const scale = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const meta = SCENARIO[option.value];
@@ -75,9 +71,9 @@ function ScenarioAnswer({ option, selected, onPress, accent }: { option: PickerO
       accessibilityState={{ checked: selected }}
       accessibilityLabel={option.label}
     >
-      <Animated.View style={[styles.answer, { backgroundColor: selected ? glassBg(accent) : glassBg(tokens.colors.background.cardSolid) }, style]}>
-        <GlassBackdrop interactive radius={18} tint={selected ? accentGlass(accent) : undefined} />
-        <Ionicons pointerEvents="none" name={meta?.icon ?? 'ellipse-outline'} size={20} color={selected ? ink : accent} />
+      <Animated.View style={[styles.answer, { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }, style]}>
+        <GlassBackdrop interactive radius={18} tint={selected ? green : undefined} />
+        <Ionicons pointerEvents="none" name={meta?.icon ?? 'ellipse-outline'} size={20} color={ink} />
         <View pointerEvents="none" style={styles.answerText}>
           <Text style={[styles.answerTitle, { color: ink }]}>{meta ? G(meta.key) : option.label}</Text>
           {/* the style it maps to — small, so the answer reads first */}
@@ -116,10 +112,9 @@ export function StyleScenario({ options, selected, onToggle }: MultiProps) {
         </View>
         <Text style={[styles.scnQ, { color: tokens.colors.text.primary }]}>{G('scn_question')}</Text>
       </View>
-      {options.map((o, i) => (
+      {options.map((o) => (
         <ScenarioAnswer
           key={o.value}
-          accent={accentAt(i)}
           option={o}
           selected={selected.includes(o.value)}
           onPress={() => {
@@ -148,8 +143,7 @@ const HEAT_TILES: { id: string; x: number; y: number; w: number; h: number; tick
   { id: 'forex', x: 0.56, y: 0.62, w: 0.44, h: 0.38, tickers: 'USD/ILS · EUR/USD' },
 ];
 
-function HeatTile({ title, tickers, selected, box, onPress, children, accent }: {
-  accent: string;
+function HeatTile({ title, tickers, selected, box, onPress, children }: {
   title: string;
   tickers: string;
   selected: boolean;
@@ -158,6 +152,7 @@ function HeatTile({ title, tickers, selected, box, onPress, children, accent }: 
   children?: React.ReactNode;
 }) {
   const tokens = useDesignTokens();
+  const green = useGlassBrand();
   const big = box.width * box.height > 26000;
   const ink = selected ? '#FFFFFF' : tokens.colors.text.primary;
   return (
@@ -168,9 +163,8 @@ function HeatTile({ title, tickers, selected, box, onPress, children, accent }: 
       accessibilityState={{ checked: selected }}
       accessibilityLabel={title}
     >
-      {/* each asset class its own colour: a soft wash before, the full colour once picked */}
-      <View style={[styles.heatTile, { backgroundColor: selected ? glassBg(accent) : glassBg(`${accent}2E`) }]}>
-        <GlassBackdrop interactive radius={14} tint={selected ? accentGlass(accent) : `${accent}33`} />
+      <View style={[styles.heatTile, { backgroundColor: selected ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}>
+        <GlassBackdrop interactive radius={14} tint={selected ? green : undefined} />
         {/* a heatmap cell: the asset class + a few of its tickers */}
         <View pointerEvents="box-none" style={styles.heatBody}>
           <Text pointerEvents="none" style={[styles.heatTitle, big ? styles.heatTitleL : styles.heatTitleM, { color: ink }]} numberOfLines={1}>
@@ -215,7 +209,6 @@ export function MarketHeatmap({ options, selected, onToggle }: MultiProps) {
               return (
                 <HeatTile
                   key={t.id}
-                  accent={accentAt(HEAT_TILES.indexOf(t))}
                   title={G('cat_stocks')}
                   tickers={t.tickers}
                   selected={on}
@@ -242,7 +235,7 @@ export function MarketHeatmap({ options, selected, onToggle }: MultiProps) {
                           accessibilityState={{ checked: subOn }}
                           accessibilityLabel={label(sub.value)}
                         >
-                          <Text style={[styles.subChipText, { color: subOn ? accentAt(0) : on ? '#FFFFFF' : tokens.colors.text.primary }]}>
+                          <Text style={[styles.subChipText, { color: subOn ? SoftUI.brand : on ? '#FFFFFF' : tokens.colors.text.primary }]}>
                             {G(sub.key)}
                           </Text>
                         </Pressable>
@@ -255,7 +248,6 @@ export function MarketHeatmap({ options, selected, onToggle }: MultiProps) {
             return (
               <HeatTile
                 key={t.id}
-                accent={accentAt(HEAT_TILES.indexOf(t))}
                 title={label(t.id)}
                 tickers={t.tickers}
                 selected={selected.includes(t.id)}
@@ -364,9 +356,9 @@ export function GoalPath({ options, selected, onToggle }: MultiProps) {
                 accessibilityState={{ checked: on }}
                 accessibilityLabel={o.label}
               >
-                <View style={[styles.stationDisc, { backgroundColor: on ? glassBg(accentAt(i)) : glassBg(tokens.colors.background.cardSolid) }]}>
-                  <GlassBackdrop interactive radius={999} tint={on ? accentGlass(accentAt(i)) : undefined} />
-                  <Ionicons pointerEvents="none" name={o.icon ?? 'ellipse-outline'} size={20} color={on ? '#FFFFFF' : accentAt(i)} />
+                <View style={[styles.stationDisc, { backgroundColor: on ? glassBg(SoftUI.brand) : glassBg(tokens.colors.background.cardSolid) }]}>
+                  <GlassBackdrop interactive radius={999} tint={on ? green : undefined} />
+                  <Ionicons pointerEvents="none" name={o.icon ?? 'ellipse-outline'} size={20} color={on ? '#FFFFFF' : tokens.colors.text.primary} />
                 </View>
                 <View pointerEvents="none" style={[styles.stationLabelBox, labelOnLeft ? { right: ST + 12 } : { left: ST + 12 }, { width: Math.max(110, (labelOnLeft ? p.x : w - p.x) - ST / 2 - 14) }]}>
                   <Text

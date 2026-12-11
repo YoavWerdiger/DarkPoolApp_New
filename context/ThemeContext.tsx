@@ -28,6 +28,8 @@ interface ThemeContextType {
   /** dark / light follows the time of day (default for everyone) */
   themeAuto: boolean;
   setThemeAuto: (auto: boolean) => void;
+  /** one call for the settings picker: by the time of day / always light / always dark */
+  setThemeMode: (mode: 'auto' | 'light' | 'dark') => void;
   backgroundImage: string;
   theme: {
     background: string;
@@ -247,6 +249,18 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [isDarkMode, switchTo],
   );
 
+  const setThemeMode = useCallback(
+    (mode: 'auto' | 'light' | 'dark') => {
+      if (mode === 'auto') {
+        setThemeAuto(true);
+        return;
+      }
+      setThemeAutoState(false);
+      switchTo(mode === 'dark', true);
+    },
+    [setThemeAuto, switchTo],
+  );
+
   // automatic mode: follow the clock — checked every minute and when the app comes back
   useEffect(() => {
     if (!hydrated || !themeAuto) return;
@@ -284,7 +298,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [isDarkMode, hydrated]);
 
   return (
-    <ThemeContext.Provider value={{ isDarkMode, toggleTheme, themeAuto, setThemeAuto, backgroundImage, theme }}>
+    <ThemeContext.Provider value={{ isDarkMode, toggleTheme, themeAuto, setThemeAuto, setThemeMode, backgroundImage, theme }}>
       <View ref={shellRef} collapsable={false} style={[styles.shell, { backgroundColor: theme.background }]}>
         {hydrated ? children : null}
         {overlayUri ? (

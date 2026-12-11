@@ -8,6 +8,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { AppSwitch } from '../../components/ui/AppSwitch';
+import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
 import { SkeletonBox } from '../../components/ui/SkeletonLoader';
 import {
   Languages,
@@ -15,8 +16,6 @@ import {
   ScanFace,
   Eraser,
   Info,
-  Moon,
-  SunMoon,
   type LucideIcon,
 } from '../../components/ui/icons';
 import { ChevronLeft } from '../../lib/i18n/dirIcons';
@@ -63,7 +62,7 @@ interface SettingItem {
 
 export default function SettingsScreen({ navigation }: any) {
   const { user } = useAuth();
-  const { theme, isDarkMode, toggleTheme, themeAuto, setThemeAuto } = useTheme();
+  const { theme, isDarkMode, themeAuto, setThemeMode } = useTheme();
   const DesignTokens = useDesignTokens();
   const [biometricAuth, setBiometricAuth] = useState(false);
   const { t } = useTranslation();
@@ -177,36 +176,6 @@ export default function SettingsScreen({ navigation }: any) {
   };
 
   const settingSections = [
-    {
-      title: t('settings.appearance'),
-      items: [
-        {
-          // default for everyone: dark at night (19:00–07:00), light by day; off = keep one mode
-          id: 'themeAuto',
-          title: t('settings.themeAuto'),
-          icon: SunMoon,
-          type: 'switch' as const,
-          value: themeAuto,
-          onToggle: (value: boolean) => {
-            if (value === themeAuto) return;
-            void HapticFeedback.selection();
-            setThemeAuto(value);
-          },
-        },
-        {
-          id: 'darkMode',
-          title: t('settings.darkMode'),
-          icon: Moon,
-          type: 'switch' as const,
-          value: isDarkMode,
-          onToggle: (value: boolean) => {
-            if (value === isDarkMode) return;
-            void HapticFeedback.selection();
-            void toggleTheme();
-          },
-        },
-      ],
-    },
     // בורר השפה רק כשיש יותר משפה אחת (אנגלית / ערבית מוסתרות בבילד לחנות עד שייבדקו)
     ...(APP_LANGUAGES.length > 1
       ? [
@@ -290,6 +259,26 @@ export default function SettingsScreen({ navigation }: any) {
 
         <ScrollView style={styles.root} showsVerticalScrollIndicator={false}>
           <View style={styles.scroll}>
+            {/* appearance: one picker — by the time of day / light / dark (same gap below as the cards) */}
+            <View style={{ marginBottom: DesignTokens.layout.cardStackGap }}>
+              <SettingsSectionTitle title={t('settings.appearance')} />
+              <SegmentedTabs
+                options={[
+                  { id: 'auto', label: t('settings.themeAutoShort') },
+                  { id: 'light', label: t('settings.themeLight') },
+                  { id: 'dark', label: t('settings.themeDark') },
+                ]}
+                value={themeAuto ? 'auto' : isDarkMode ? 'dark' : 'light'}
+                onChange={(m) => {
+                  void HapticFeedback.selection();
+                  setThemeMode(m as 'auto' | 'light' | 'dark');
+                }}
+              />
+              {themeAuto ? (
+                <Text style={[styles.themeHint, { color: DesignTokens.colors.text.secondary }]}>{t('settings.themeAutoHint')}</Text>
+              ) : null}
+            </View>
+
             {settingSections.map((section) => (
               <View key={section.title}>
                 <SettingsSectionTitle title={section.title} />
@@ -386,6 +375,7 @@ const styles = StyleSheet.create({
     paddingTop: APP_LAYOUT.sectionHeaderToContent - 4,
     paddingBottom: 48,
   },
+  themeHint: { fontSize: 13, textAlign: 'center', marginTop: 8 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

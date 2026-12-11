@@ -69,7 +69,7 @@ import { formatCongressDeltaUsd } from '../../DarkPool/utils/investorHoldings';
 import { toDataIsland } from '../../DarkPool/utils/bidi';
 import { AnimatedNumber } from '../../../components/ui/AnimatedNumber';
 import { APP_LAYOUT } from '../../../components/ui/appLayout';
-import { appendOpenPositionSession, appendWeightedIntraday } from '../../DarkPool/utils/sessionSnapshots';
+import { appendOpenPositionSession, appendWeightedIntraday, buildJournalIntraday } from '../../DarkPool/utils/sessionSnapshots';
 import { fetchIntradayCloses, intradaySpecForPeriod } from '../../DarkPool/utils/congressBasketPrices';
 import { MotionNumber } from '../../../components/ui/MotionNumber';
 import {
@@ -228,17 +228,50 @@ export default function OverviewTab({
   }, [portfolio.id, portfolio.source, chartRefreshKey]);
 
   useEffect(() => {
-    if (!chartSeries.length || !openTrades.length) {
+    // the manual journal's line is the invested part (open_value) — rebuilt exactly from its trades
+    const manualJournal =
+      portfolio.source !== 'colmex_pro' &&
+      (chartSeries[chartSeries.length - 1] as { open_value?: number } | undefined)?.open_value != null;
+    const spanDays = period === '1M' ? 32 : period === '1W' ? 8 : 2;
+    const windowStart = Date.now() - spanDays * 86400000;
+    const tsOf = (d?: string | null) => (d ? Date.parse(d.length <= 10 ? `${d}T00:00:00` : d) : NaN);
+    const inWindow = manualJournal
+      ? [...openTrades, ...closedTrades.filter((t) => tsOf(t.exit_date) >= windowStart)]
+      : openTrades;
+    if (!chartSeries.length || !inWindow.length) {
       setSessionSeries(null);
       return;
     }
     let cancel = false;
-    const symbols = Array.from(new Set(openTrades.map((t) => t.symbol.toUpperCase()))).slice(0, 20);
-    // סנאפשוטים לפי הטווח (כמו באינסיידרים): 1D ו-1W — 5 דק׳, 1M — 30 דק׳
+    const symbols = Array.from(new Set(inWindow.map((t) => t.symbol.toUpperCase()))).slice(0, 20);
+    // סנאפשוטים לפי הטווח: 1D — 5 דק׳, 1W — 2 דק׳, 1M — 15 דק׳
     const spec = intradaySpecForPeriod(period);
     void (async () => {
       const hourly = await fetchIntradayCloses(symbols, spec);
       if (cancel) return;
+      if (manualJournal) {
+        // real quantities × the price at each snapshot, only while each position was actually held
+        const all = [...openTrades, ...closedTrades];
+        const next = buildJournalIntraday(
+          chartSeries,
+          all
+            .filter((t) => Number.isFinite(tsOf(t.entry_date)))
+            .map((t) => ({
+              symbol: t.symbol,
+              direction: t.direction,
+              entryTs: tsOf(t.entry_date),
+              exitTs: String(t.status).toUpperCase() === 'CLOSED' && t.exit_date ? tsOf(t.exit_date) : null,
+              entryPrice: Number(t.entry_price),
+              quantity: Number(t.quantity),
+              leverage: t.leverage ?? 1,
+              realized: Number(t.profit_loss ?? 0),
+            })),
+          hourly,
+          (ms) => toLocalDateKey(new Date(ms)),
+        );
+        setSessionSeries(next.length > chartSeries.length ? next : null);
+        return;
+      }
       if (spec.range !== '1d') {
         // כמה ימים: מסלול משוקלל לפי הפוזיציות הפתוחות + מזומן, משורשר לנקודה היומית של כל יום
         const stamps = Array.from(new Set(Object.values(hourly).flat().map((b) => b.date))).sort();
@@ -276,7 +309,7 @@ export default function OverviewTab({
     return () => {
       cancel = true;
     };
-  }, [chartSeries, openTrades, openTradeQuotes, period, portfolio.available_cash]);
+  }, [chartSeries, openTrades, closedTrades, openTradeQuotes, period, portfolio.available_cash, portfolio.source]);
 
   const screenActiveRef = useScreenActiveRef();
   // טוען סטטיסטיקות מסחר (סגורות) + פוזיציות פתוחות (לחישוב ערך תיק חי)

@@ -228,3 +228,77 @@ export function appendOpenPositionSession<T extends { date: string; value: numbe
   if (tail.length < 2) return series;
   return [...history, ...tail];
 }
+
+/** a journal trade as the intraday rebuild needs it (times in ms) */
+export type JournalSessionTrade = {
+  symbol: string;
+  direction: 'long' | 'short' | string;
+  entryTs: number;
+  /** null while still open */
+  exitTs: number | null;
+  entryPrice: number;
+  quantity: number;
+  leverage: number;
+  /** realized P&L, counted from exitTs on */
+  realized: number;
+};
+
+/**
+ * The manual journal's intraday / weekly / monthly points, computed exactly like its daily line —
+ * not a weighted % path off today's positions (the insiders' approximation):
+ *   value(t) = realized P&L of trades closed by t + Σ trades open at t (cost + unrealized at the price at t)
+ * so a position opened or closed inside the window counts only while it was actually held, at its real size.
+ * Each replaced day keeps its capital flow on its first point (returns stay flow-adjusted).
+ */
+export function buildJournalIntraday<
+  T extends { date: string; value: number; external_flow?: number; open_value?: number },
+>(series: T[], trades: JournalSessionTrade[], barsBySymbol: Record<string, SessionBar[]>, dayKey: (ms: number) => string): T[] {
+  if (!series.length || !trades.length) return series;
+  const bars = new Map<string, SessionBar[]>();
+  for (const [sym, list] of Object.entries(barsBySymbol)) {
+    const clean = list.filter((b) => b.close > 0 && /T\d{2}:/.test(b.date)).sort((a, b) => a.date.localeCompare(b.date));
+    if (clean.length) bars.set(sym.toUpperCase(), clean);
+  }
+  if (!bars.size) return series;
+  const stamps = Array.from(new Set(Array.from(bars.values()).flatMap((l) => l.map((b) => b.date)))).sort();
+  if (stamps.length < 2) return series;
+
+  const firstDay = dayKey(Date.parse(stamps[0]));
+  const flowByDay = new Map<string, number>();
+  for (const p of series) if (p.date.slice(0, 10) >= firstDay) flowByDay.set(p.date.slice(0, 10), (flowByDay.get(p.date.slice(0, 10)) ?? 0) + (p.external_flow ?? 0));
+
+  const cursor = new Map<string, number>(); // index of the last bar ≤ t per symbol
+  const lastPx = new Map<string, number>();
+  const template = series[series.length - 1];
+  const out: T[] = [];
+  const seenDay = new Set<string>();
+  for (const stamp of stamps) {
+    const t = Date.parse(stamp);
+    for (const [sym, list] of bars) {
+      let i = cursor.get(sym) ?? -1;
+      while (i + 1 < list.length && list[i + 1].date <= stamp) i++;
+      cursor.set(sym, i);
+      if (i >= 0) lastPx.set(sym, list[i].close);
+    }
+    let realized = 0;
+    let open = 0;
+    for (const tr of trades) {
+      if (tr.exitTs != null && tr.exitTs <= t) {
+        realized += tr.realized;
+        continue;
+      }
+      if (tr.entryTs > t) continue;
+      const cost = tr.entryPrice * tr.quantity;
+      const px = lastPx.get(tr.symbol.toUpperCase()) ?? bars.get(tr.symbol.toUpperCase())?.[0]?.close ?? null;
+      const unrealized =
+        px == null ? 0 : (tr.direction === 'short' ? tr.entryPrice - px : px - tr.entryPrice) * tr.quantity * (tr.leverage || 1);
+      open += cost + unrealized;
+    }
+    const day = dayKey(t);
+    const flow = seenDay.has(day) ? 0 : flowByDay.get(day) ?? 0;
+    seenDay.add(day);
+    out.push({ ...template, date: stamp, value: open + realized, open_value: open, external_flow: flow });
+  }
+  const before = series.filter((p) => p.date.slice(0, 10) < firstDay);
+  return [...before, ...out];
+}

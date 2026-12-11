@@ -27,8 +27,8 @@ const FLAG_GAP = 10;
 const SPRING = { damping: 22, stiffness: 150, mass: 0.8, overshootClamping: true };
 
 /** צבע לכל רמה: 1 — צבע הערכה, 2 — תכלת, 3 — ירוק, 4 — זהב (null = צבע הטקסט של הערכה) */
-// a colour per level (back by request): 1 the theme's CTA colour · 2 light blue · 3 green · 4 gold
-const LEVEL_COLORS: (string | null)[] = [null, '#64B5F6', '#34C759', '#FFB800'];
+// a colour per level, as a month ago (back by request): 1 the theme's CTA colour · 2 light blue · 3 green · 4 deep gold
+const LEVEL_COLORS: (string | null)[] = [null, '#64B5F6', '#34C759', '#E0B030'];
 /** טקסט על רמה צבעונית — כהה (קריא על תכלת/ירוק/זהב בשתי הערכות) */
 const ON_LEVEL_TEXT = '#111111';
 

@@ -928,6 +928,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                   ref={cameraRef}
                   style={StyleSheet.absoluteFill}
                   facing={facing}
+                  // story selfie = exactly what the preview showed (like Instagram) — not flipped after capture
+                  mirror={facing === 'front'}
                   // iOS: תמיד 'video' (גם תמונה עובדת, בלי קפיצה בהקלטה).
                   // Android: ב-'video' ImageCapture לא מחובר ו-takePictureAsync נכשל תמיד —
                   // 'picture' כברירת מחדל ו-'video' רק לפני הקלטה (useCaptureCameraMode).

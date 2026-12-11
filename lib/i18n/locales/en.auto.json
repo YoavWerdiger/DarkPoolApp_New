@@ -2398,7 +2398,8 @@
     "expectedGain": "Expected profit",
     "expectedLoss": "Expected loss",
     "ctaAll": "Close the whole position",
-    "ctaPart": "Close {{v0}} units"
+    "ctaPart": "Close {{v0}} units",
+    "market": "Market"
   },
   "screens__Portfolios__components__PortfolioScreenHeader": {
     "s1": "Back"

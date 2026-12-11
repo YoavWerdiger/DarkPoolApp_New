@@ -1572,7 +1572,8 @@
     "expectedGain": "ربح متوقع",
     "expectedLoss": "خسارة متوقعة",
     "ctaAll": "إغلاق المركز بالكامل",
-    "ctaPart": "إغلاق {{v0}} وحدات"
+    "ctaPart": "إغلاق {{v0}} وحدات",
+    "market": "السوق"
   },
   "screens__Portfolios__components__PortfolioScreenHeader": {
     "s1": "رجوع"

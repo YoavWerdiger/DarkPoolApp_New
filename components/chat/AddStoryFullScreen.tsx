@@ -1058,8 +1058,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                 logger.debug('AddStoryFullScreen', 'close press (camera chrome)');
                 onClose();
               }}
-            ><GlassFill />
-              <X size={24} color={M.text} strokeWidth={2} />
+            ><GlassFill themed />
+              <X size={24} color={chromeInk} strokeWidth={2} />
             </TouchableOpacity>
             <View style={{ flex: 1 }} />
             {!permission?.granted ? (
@@ -1069,8 +1069,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               <TouchableOpacity
                 style={s.topIconBtn}
                 onPress={() => setFlash(!flash)}
-              ><GlassFill />
-                {flash ? <Zap size={22} color={M.text} strokeWidth={2} /> : <ZapOff size={22} color={M.text} strokeWidth={2} />}
+              ><GlassFill themed />
+                {flash ? <Zap size={22} color={chromeInk} strokeWidth={2} /> : <ZapOff size={22} color={chromeInk} strokeWidth={2} />}
               </TouchableOpacity>
             )}
           </View>
@@ -1122,7 +1122,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                       style={[s.lensChip, active && s.lensChipActive]}
                       accessibilityRole="button"
                       accessibilityState={{ selected: active }}
-                    ><GlassFill />
+                    ><GlassFill themed />
                       <Text style={[s.lensText, active && s.lensTextActive]}>
                         {k === 'ultra' ? (active ? '0.5×' : '.5') : active ? '1×' : '1'}
                       </Text>
@@ -1136,7 +1136,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
             {!isRecording ? (
               <View style={s.kindRow} pointerEvents="box-none">
                 <View style={s.kindTrack}>
-                <GlassFill />
+                <GlassFill themed />
                 {(['photo', 'video'] as const).map((k) => (
                   <TouchableOpacity
                     key={k}
@@ -1168,7 +1168,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                 {recentPhotos.length > 0 ? (
                   <ExpoImage source={{ uri: recentPhotos[0].uri }} style={s.galleryBtnImg} />
                 ) : (
-                  <Images size={24} color={M.text} strokeWidth={2} />
+                  <Images size={24} color={chromeInk} strokeWidth={2} />
                 )}
               </TouchableOpacity>
 
@@ -1207,8 +1207,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                   setFacing((f) => (f === 'back' ? 'front' : 'back'));
                 }}
                 activeOpacity={0.7}
-              ><GlassFill />
-                <SwitchCamera size={26} color={M.text} strokeWidth={2} />
+              ><GlassFill themed />
+                <SwitchCamera size={26} color={chromeInk} strokeWidth={2} />
               </TouchableOpacity>
             </View>
           </View>
@@ -1238,8 +1238,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               logger.debug('AddStoryFullScreen', 'close press (text chrome)');
               onClose();
             }}
-          ><GlassFill />
-            <X size={24} color={M.text} strokeWidth={2} />
+          ><GlassFill themed />
+            <X size={24} color={chromeInk} strokeWidth={2} />
           </TouchableOpacity>
           <View style={{ flex: 1 }} />
           <TouchableOpacity
@@ -1441,7 +1441,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                   ]}
                   activeOpacity={0.7}
                 >
-                  <GlassFill />
+                  <GlassFill themed />
                   <View style={{
                     width: w * 1.3,
                     height: w * 1.3,
@@ -1560,7 +1560,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               style={[s.modeSwitcherOverlay, s.chromeLayer, { bottom: insets.bottom + 14 }]}
               pointerEvents="box-none"
             >
-              <View style={s.modeSwitcherTrack}><GlassFill />
+              <View style={s.modeSwitcherTrack}><GlassFill themed />
                 <Reanimated.View style={[s.modeSwitcherHighlight, indicatorAnimStyle]} />
                 <TouchableOpacity
                   style={s.modePill}
@@ -1570,7 +1570,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                   }}
                   activeOpacity={0.7}
                 >
-                  <Reanimated.Text style={[s.modePillText, cameraPillOpacity]}>{i18n.t('auto.components__chat__AddStoryFullScreen.s22')}</Reanimated.Text>
+                  <Reanimated.Text style={[s.modePillText, { color: chromeInk, textShadowRadius: 0 }, cameraPillOpacity]}>{i18n.t('auto.components__chat__AddStoryFullScreen.s22')}</Reanimated.Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={s.modePill}
@@ -1580,7 +1580,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                   }}
                   activeOpacity={0.7}
                 >
-                  <Reanimated.Text style={[s.modePillText, textPillOpacity]}>{i18n.t('auto.components__chat__AddStoryFullScreen.s20')}</Reanimated.Text>
+                  <Reanimated.Text style={[s.modePillText, { color: chromeInk, textShadowRadius: 0 }, textPillOpacity]}>{i18n.t('auto.components__chat__AddStoryFullScreen.s20')}</Reanimated.Text>
                 </TouchableOpacity>
               </View>
             </View>

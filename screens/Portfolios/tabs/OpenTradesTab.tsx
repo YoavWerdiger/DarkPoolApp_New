@@ -539,6 +539,7 @@ export default function OpenTradesTab({
           flex: 1,
           flexDirection: 'row',
           justifyContent: 'center',
+          alignItems: 'center',
           gap: 8,
           // a full capsule (height = 2 × radius)
           borderRadius: 26,
@@ -548,6 +549,8 @@ export default function OpenTradesTab({
         },
         datePillText: {
           ...formFieldInputStyle(tokens),
+          // the field style is flex:1 — here icon + date size to content and centre together
+          flex: 0,
           color: tokens.colors.text.primary,
           textAlign: 'center',
           writingDirection: 'ltr',

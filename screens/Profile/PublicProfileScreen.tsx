@@ -8,7 +8,7 @@ import { appLocale } from '../../lib/i18n/locale';
  * photo (in the rank ring when they have a rank), name and badges, rank and tenure, member since.
  * Others get the follow CTA with report / block side by side under it; your own sheet offers «עריכת פרופיל».
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useRef, useCallback, useEffect, useMemo, useState } from 'react';
 import { Dimensions, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -112,11 +112,16 @@ export default function PublicProfileScreen({ route, navigation }: any) {
   }, [userId, isSelf]);
 
   // The sheet slides down first, then the transparent route pops (optionally to somewhere else)
+  // once only — the sheet's own onClose (pan / backdrop) and a button could both fire; a second goBack
+  // mid-dismiss left the transparent route half-popped and the screen underneath frozen
+  const closingRef = useRef(false);
   const closeThen = useCallback(
     (after?: () => void) => {
+      if (closingRef.current) return;
+      closingRef.current = true;
       setOpen(false);
       setTimeout(() => {
-        if (navigation.canGoBack()) navigation.goBack();
+        if (navigation.isFocused() && navigation.canGoBack()) navigation.goBack();
         after?.();
       }, CLOSE_MS);
     },

@@ -490,7 +490,7 @@ function AppContent() {
                     // backdrop + sheet and pops itself after the close animation
                     options={{
                       presentation: 'transparentModal',
-                      animation: 'none',
+                      animation: 'fade',
                       contentStyle: { backgroundColor: 'transparent' },
                       headerShown: false,
                     }}
@@ -508,7 +508,8 @@ function AppContent() {
                 component={PublicProfileScreen}
                 options={{
                   presentation: 'transparentModal',
-                  animation: 'none',
+                  // 'fade' like StoryViewer — with 'none' the dismissed transparent modal could stay over the screen (frozen touches)
+                  animation: 'fade',
                   headerShown: false,
                   gestureEnabled: false,
                   contentStyle: { backgroundColor: 'transparent' },

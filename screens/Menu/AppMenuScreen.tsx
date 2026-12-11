@@ -3,7 +3,7 @@
  * Profile card on top, the tools that aren't tabs as a 3×2 grid of tiles (big icon in a circle + name, like a
  * control center — fast to scan). A native form sheet sized to its content, on the app canvas.
  */
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useRef, useCallback, useMemo, useState } from 'react';
 import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -64,11 +64,15 @@ export default function AppMenuScreen() {
   // The route is a transparent modal; the sheet slides down, then the route pops.
   const [open, setOpen] = useState(true);
   const [menuH, setMenuH] = useState<number | null>(null);
+  // once only — two closes (pan + a row) meant two goBacks and a half-popped transparent route (frozen screen)
+  const closingRef = useRef(false);
   const closeThen = useCallback(
     (after?: () => void) => {
+      if (closingRef.current) return;
+      closingRef.current = true;
       setOpen(false);
       setTimeout(() => {
-        if (navigation.canGoBack()) navigation.goBack();
+        if (navigation.isFocused() && navigation.canGoBack()) navigation.goBack();
         if (after) requestAnimationFrame(after);
       }, 260);
     },

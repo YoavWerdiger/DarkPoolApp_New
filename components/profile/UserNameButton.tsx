@@ -42,7 +42,8 @@ export default function UserNameButton({
       hitSlop={4}
       accessibilityRole="button"
       accessibilityLabel={i18n.t('auto.components__profile__UserNameButton.s1', { v0: name })}
-      style={({ pressed }) => (pressed ? { opacity: 0.85 } : undefined)}
+      // shrinks in a row (name · badges · Follow) — a long name truncates instead of pushing Follow over the next button
+      style={({ pressed }) => [{ flexShrink: 1, minWidth: 0 }, pressed ? { opacity: 0.85 } : null]}
     >
       <Text style={style} numberOfLines={numberOfLines}>
         {name}

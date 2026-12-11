@@ -1573,7 +1573,8 @@
     "expectedLoss": "خسارة متوقعة",
     "ctaAll": "إغلاق المركز بالكامل",
     "ctaPart": "إغلاق {{v0}} وحدات",
-    "market": "السوق"
+    "market": "السوق",
+    "sheetTitle": "إغلاق المركز"
   },
   "screens__Portfolios__components__PortfolioScreenHeader": {
     "s1": "رجوع"

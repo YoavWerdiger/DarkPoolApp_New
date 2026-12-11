@@ -1573,7 +1573,8 @@
     "expectedLoss": "הפסד צפוי",
     "ctaAll": "סגירת כל הפוזיציה",
     "ctaPart": "סגירת {{v0}} יח׳",
-    "market": "שוק"
+    "market": "שוק",
+    "sheetTitle": "סגירת פוזיציה"
   },
   "screens__Portfolios__components__PortfolioScreenHeader": {
     "s1": "חזרה"

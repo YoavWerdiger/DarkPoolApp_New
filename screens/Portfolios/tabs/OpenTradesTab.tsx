@@ -61,7 +61,6 @@ import type {
   PortfolioHolding,
 } from '../portfolioTypes';
 import { formatCurrency, formatPercent } from '../utils/format';
-import { TickerLogo } from '../components/TickerLogo';
 import { PositionCard } from '../components/PositionCard';
 import { HapticFeedback } from '../../../utils/hapticFeedback';
 import {
@@ -403,8 +402,9 @@ export default function OpenTradesTab({
         },
         sheetBody: {
           paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
-          paddingTop: APP_LAYOUT.componentGap,
-          gap: APP_LAYOUT.componentGap,
+          paddingTop: 8,
+          // one rhythm: 20 between sections, 10 inside a section
+          gap: 20,
           direction: UI_DIR,
         },
         sheetHeader: {
@@ -432,7 +432,7 @@ export default function OpenTradesTab({
           color: tokens.colors.text.tertiary,
         },
         sheetInputBlock: {
-          gap: APP_LAYOUT.stackGapSmall,
+          gap: 10,
         },
         posCard: {
           backgroundColor: tokens.colors.background.cardSolid,
@@ -459,7 +459,6 @@ export default function OpenTradesTab({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          paddingVertical: 4,
         },
         resultLabel: { fontSize: 13, color: tokens.colors.text.secondary },
         resultValue: { fontSize: 18, fontWeight: '700', fontVariant: ['tabular-nums'], writingDirection: 'ltr' },
@@ -512,7 +511,7 @@ export default function OpenTradesTab({
         sheetActions: {
           gap: APP_LAYOUT.stackGapSmall,
           paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
-          paddingTop: APP_LAYOUT.componentGap,
+          paddingTop: 20,
         },
         dateRow: {
           flexDirection: 'row',
@@ -692,7 +691,7 @@ export default function OpenTradesTab({
           >
             <View style={styles.sheetTopo}>
               {/* the shared sheet header: theme-glass close + title (the separate «Cancel» button is gone) */}
-              <ChatSheetTopoHeader title={i18n.t('auto.screens__Portfolios__tabs__OpenTradesTab.s28')} onClose={() => setClosingTrade(null)} />
+              <ChatSheetTopoHeader title={`${T('sheetTitle')} · ${closingTrade.symbol}`} onClose={() => setClosingTrade(null)} />
             </View>
             <View style={styles.sheetBody}>
               {(() => {
@@ -709,12 +708,7 @@ export default function OpenTradesTab({
                 const fmtQty = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(4).replace(/0+$/, ''));
                 return (
                   <>
-                    {/* minimal: who · how much · at what price · when → the result */}
-                    <View style={styles.sheetHeader}>
-                      <TickerLogo symbol={t.symbol} size={36} />
-                      <Text style={styles.sheetTitle}>{t.symbol}</Text>
-                    </View>
-
+                    {/* minimal: how much · at what price · when → the result (the ticker is in the title) */}
                     <View style={styles.sheetInputBlock}>
                       <View>
                         <FloatingLabelField

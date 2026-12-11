@@ -1,6 +1,6 @@
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
 import { usePremiumAccess } from '../../hooks/usePremiumAccess';
-import { GlassBackdrop, useGlassGold } from '../../components/ui/GlassBackdrop';
+import { GLASS_NEUTRAL_DARK, GlassBackdrop, useGlassGold, useIsDarkCanvas } from '../../components/ui/GlassBackdrop';
 import { AppSearchField } from '../../components/ui/AppSearchField';
 import { CollapsingTitleBar, LargeTitle, useCollapsingBarTop } from '../../components/ui/CollapsingTitleBar';
 import { DarkPoolWordmark } from '../../components/ui/DarkPoolBrandMark';
@@ -177,6 +177,7 @@ export default function ChatGroupsListScreen() {
   const refreshRing = useRefreshRing();
   const tokens = useDesignTokens();
   const tabBarInset = useTabBarInset();
+  const isDarkCanvas = useIsDarkCanvas();
   const goldGlass = useGlassGold();
   const tabBarContainerInset = useTabBarContainerInset();
   const tabBarScrollInset = useTabBarScrollInset();
@@ -1296,7 +1297,8 @@ export default function ChatGroupsListScreen() {
                 icon: rowPinned
                   ? <PinOff size={22} strokeWidth={SWIPE_ICON_STROKE} color="#FFFFFF" />
                   : <Pin size={22} strokeWidth={SWIPE_ICON_STROKE} color="#FFFFFF" />,
-                backgroundColor: SWIPE_PIN_BG,
+                // the app's brand green / neutral grey (per theme)
+                backgroundColor: tokens.colors.primary.main,
                 color: '#FFFFFF',
                 onPress: () => { void toggleGroupPin(item); },
               },
@@ -1306,7 +1308,7 @@ export default function ChatGroupsListScreen() {
                 icon: rowMuted
                   ? <Bell size={22} strokeWidth={SWIPE_ICON_STROKE} color="#FFFFFF" />
                   : <BellOff size={22} strokeWidth={SWIPE_ICON_STROKE} color="#FFFFFF" />,
-                backgroundColor: SWIPE_MUTE_BG,
+                backgroundColor: isDarkCanvas ? GLASS_NEUTRAL_DARK : tokens.colors.text.tertiary,
                 color: '#FFFFFF',
                 onPress: () => { void toggleGroupMute(item); },
               },
@@ -1409,7 +1411,7 @@ export default function ChatGroupsListScreen() {
         </View>
       );
     },
-    [styles, tokens, handleGroupPress, handleGroupLongPress, pinnedMap, prepareChatOpen, imageErrorCount, isDarkMode, isRowMuted, toggleGroupPin, toggleGroupMute]
+    [styles, tokens, handleGroupPress, handleGroupLongPress, pinnedMap, prepareChatOpen, imageErrorCount, isDarkMode, isRowMuted, toggleGroupPin, toggleGroupMute, isDarkCanvas]
   );
 
   const renderJoinableGroup = useCallback(
@@ -2032,8 +2034,5 @@ export default function ChatGroupsListScreen() {
 // ============================================
 
 /** אייקוני ההחלקה — אותה ספרייה ואותו עובי קו (נעיצה / השתקה) */
-/** swipe blocks: pin in the brand green, mute in iOS grey */
-const SWIPE_PIN_BG = '#1FA84A';
-const SWIPE_MUTE_BG = '#636366';
 const SWIPE_ICON_STROKE = 1.9;
 

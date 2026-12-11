@@ -21,15 +21,14 @@ export type ChatListSwipeAction = {
   key: string;
   label: string;
   icon: React.ReactNode;
-  /** רקע העיגול */
+  /** the action's full-height block (WhatsApp style) */
   backgroundColor: string;
-  /** צבע התווית מתחת לעיגול */
+  /** icon + label colour on the block */
   color: string;
   onPress: () => void;
 };
 
 const ACTION_W = 76;
-const CIRCLE = 44;
 // קפיצה עדינה בפתיחה (מעט overshoot), סגירה חלקה — מעט מהיר יותר (stiffness גבוה, mass נמוך)
 const SPRING_OPEN = { damping: 18, stiffness: 320, mass: 0.6 };
 const SPRING_CLOSE = { damping: 26, stiffness: 420, mass: 0.6 };
@@ -48,30 +47,22 @@ function SwipeActionButton({
   tx: SharedValue<number>;
   onPress: () => void;
 }) {
-  const compact = action.backgroundColor === 'transparent';
-  const start = offset + index * ACTION_W * 0.55;
+  // the block is there as the row slides; its icon + label fade up as it opens
+  const start = offset + index * ACTION_W * 0.4;
   const end = start + ACTION_W;
   const anim = useAnimatedStyle(() => {
     const p = interpolate(tx.value, [start, end], [0, 1], Extrapolation.CLAMP);
-    return {
-      opacity: p,
-      transform: [
-        { scale: interpolate(p, [0, 1], [0.55, 1]) },
-        { translateX: interpolate(p, [0, 1], [-10, 0]) },
-      ],
-    };
+    return { opacity: p, transform: [{ scale: interpolate(p, [0, 1], [0.8, 1]) }] };
   });
   return (
     <Pressable
       onPress={onPress}
-      style={styles.action}
+      style={[styles.action, { backgroundColor: action.backgroundColor }]}
       accessibilityRole="button"
       accessibilityLabel={action.label}
-      hitSlop={4}
     >
-      <Animated.View style={[styles.actionInner, compact && styles.actionInnerCompact, anim]}>
-        {/* רקע שקוף (אייקון ישר על רקע צבעוני) — בלי עיגול 44, כדי שאייקון + תווית ייכנסו בגובה שורה נמוכה */}
-        <View style={compact ? styles.iconCompact : [styles.circle, { backgroundColor: action.backgroundColor }]}>{action.icon}</View>
+      <Animated.View style={[styles.actionInner, anim]}>
+        <View style={styles.iconCompact}>{action.icon}</View>
         <Text style={[styles.actionLabel, { color: action.color }]} numberOfLines={1}>
           {action.label}
         </Text>
@@ -261,26 +252,15 @@ const styles = StyleSheet.create({
   },
   actionInner: {
     alignItems: 'center',
-    gap: 5,
-  },
-  actionInnerCompact: {
-    gap: 3,
+    gap: 4,
   },
   iconCompact: {
     height: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  circle: {
-    width: CIRCLE,
-    height: CIRCLE,
-    borderRadius: CIRCLE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   actionLabel: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '500',
-    letterSpacing: 0.1,
   },
 });

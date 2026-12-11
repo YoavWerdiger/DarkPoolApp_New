@@ -1288,29 +1288,26 @@ export default function ChatGroupsListScreen() {
           <ChatListSwipeRow
             enabled={swipeEnabled}
             debugName={__DEV__ ? `${item.name} member=${item.is_member} enabled=${swipeEnabled}` : undefined}
-            revealBackgroundColor={tokens.colors.background.cardSolid}
-            revealInset={HP}
+            // WhatsApp-style: full-height colour blocks from the edge, white icon + label
             actions={[
               {
                 key: 'pin',
                 label: rowPinned ? i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s21') : i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s31'),
-                // עיגול ניטרלי ואייקון באותו צבע כמו ההשתקה
                 icon: rowPinned
-                  ? <PinOff size={20} strokeWidth={SWIPE_ICON_STROKE} color={tokens.colors.text.primary} />
-                  : <Pin size={20} strokeWidth={SWIPE_ICON_STROKE} color={tokens.colors.text.primary} />,
-                backgroundColor: tokens.colors.background.primary,
-                color: tokens.colors.text.primary,
+                  ? <PinOff size={22} strokeWidth={SWIPE_ICON_STROKE} color="#FFFFFF" />
+                  : <Pin size={22} strokeWidth={SWIPE_ICON_STROKE} color="#FFFFFF" />,
+                backgroundColor: SWIPE_PIN_BG,
+                color: '#FFFFFF',
                 onPress: () => { void toggleGroupPin(item); },
               },
               {
                 key: 'mute',
                 label: rowMuted ? i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s32') : i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s33'),
                 icon: rowMuted
-                  ? <Bell size={20} strokeWidth={SWIPE_ICON_STROKE} color={tokens.colors.text.primary} />
-                  : <BellOff size={20} strokeWidth={SWIPE_ICON_STROKE} color={tokens.colors.text.primary} />,
-                // על רקע כרטיס — עיגול ברקע המסך כדי שיבלוט
-                backgroundColor: tokens.colors.background.primary,
-                color: tokens.colors.text.primary,
+                  ? <Bell size={22} strokeWidth={SWIPE_ICON_STROKE} color="#FFFFFF" />
+                  : <BellOff size={22} strokeWidth={SWIPE_ICON_STROKE} color="#FFFFFF" />,
+                backgroundColor: SWIPE_MUTE_BG,
+                color: '#FFFFFF',
                 onPress: () => { void toggleGroupMute(item); },
               },
             ]}
@@ -2035,5 +2032,8 @@ export default function ChatGroupsListScreen() {
 // ============================================
 
 /** אייקוני ההחלקה — אותה ספרייה ואותו עובי קו (נעיצה / השתקה) */
+/** swipe blocks: pin in the brand green, mute in iOS grey */
+const SWIPE_PIN_BG = '#1FA84A';
+const SWIPE_MUTE_BG = '#636366';
 const SWIPE_ICON_STROKE = 1.9;
 

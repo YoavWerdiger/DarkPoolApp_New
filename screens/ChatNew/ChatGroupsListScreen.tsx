@@ -79,7 +79,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { maybeAskForPushPermission } from '../../components/notifications/pushPrimer';
 import type { ScrollViewInstance, TextInputInstance } from 'react-native';
 import { silent } from '../../utils/silentError';
-import { createStyles, HP } from './chatGroupsListStyles';
+import { createStyles } from './chatGroupsListStyles';
 
 import { PURE_WHITE, lossRedAlpha } from '../../components/ui/designTokensStatic';
 // RTL is configured once inside the component via useEffect (not at module level)
@@ -940,26 +940,6 @@ export default function ChatGroupsListScreen() {
     [user?.id, isRowMuted]
   );
 
-  /** לחיצה ארוכה על קבוצה שלי — נעיצה למעלה / ביטול נעיצה */
-  const handleGroupLongPress = useCallback(
-    async (group: GroupWithMembership) => {
-      if (!user?.id || !group.is_member || isAnnouncementGroup(group.name, group.id)) return;
-      void HapticFeedback.impactLight();
-      const isPinned = !!pinnedMap[group.id];
-      const choice = await showAppDialog({
-        title: chatGroupDisplayName(group.name),
-        message: isPinned ? i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s19') : i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s20'),
-        type: 'info',
-        buttons: [
-          { text: isPinned ? i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s21') : i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s22'), style: 'default' },
-          { text: i18n.t('auto.screens__ChatNew__ChatGroupsListScreen.s23'), style: 'cancel' },
-        ],
-      });
-      if (choice !== 0) return;
-      await toggleGroupPin(group);
-    },
-    [user?.id, pinnedMap, toggleGroupPin]
-  );
 
   const handleGroupPress = useCallback((group: GroupWithMembership) => {
     setSearchSheetVisible(false);
@@ -1317,8 +1297,6 @@ export default function ChatGroupsListScreen() {
           <TouchableOpacity
             style={styles.chatRow}
             onPress={() => handleGroupPress(item)}
-            onLongPress={() => { void handleGroupLongPress(item); }}
-            delayLongPress={350}
             onPressIn={() => {
               if (item.is_member) prepareChatOpen(item);
             }}
@@ -1411,7 +1389,7 @@ export default function ChatGroupsListScreen() {
         </View>
       );
     },
-    [styles, tokens, handleGroupPress, handleGroupLongPress, pinnedMap, prepareChatOpen, imageErrorCount, isDarkMode, isRowMuted, toggleGroupPin, toggleGroupMute, isDarkCanvas]
+    [styles, tokens, handleGroupPress, pinnedMap, prepareChatOpen, imageErrorCount, isDarkMode, isRowMuted, toggleGroupPin, toggleGroupMute, isDarkCanvas]
   );
 
   const renderJoinableGroup = useCallback(

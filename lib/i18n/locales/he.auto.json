@@ -5718,7 +5718,8 @@
     "included": "מה כלול",
     "free": "חינמי",
     "limited": "מוגבל",
-    "journalFull": "יומן מסחר"
+    "journalFull": "יומן מסחר",
+    "cancelAnytime": "ניתן לבטל בכל עת"
   },
   "constants__onboardingQuestionnaire": {
     "exp_first_steps": "עושה צעדים ראשונים",

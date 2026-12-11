@@ -17,7 +17,7 @@ import { APP_TYPE } from '../ui/appType';
 import { UI_CARD_RADIUS } from '../ui/appLayout';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { IAP_ENABLED } from '../../lib/iapProducts';
-import { useStorePrices } from '../../hooks/useStorePrices';
+import { useStorePriceState } from '../../hooks/useStorePrices';
 import { getSelectablePlans, type DisplayPlan } from './PlanPicker';
 
 const MONTHS: Record<string, number> = { monthly: 1, quarterly: 3, yearly: 12 };
@@ -67,8 +67,10 @@ export type PricedPlan = DisplayPlan & {
 
 /** Plans with the figures to show — one currency for all of them (the store's when it priced every plan) */
 export function usePricedPlans(): PricedPlan[] {
-  const store = useStorePrices();
+  const { prices: store, ready } = useStorePriceState();
   return useMemo(() => {
+    // until the store answers (≤2.5s) show no figures — never one currency then another
+    if (!ready) return [];
     const plans = getSelectablePlans('upgrade').filter((p) => MONTHS[p.period]);
     const storeAll = IAP_ENABLED && plans.every((p) => store[p.id]?.price && store[p.id]?.currency);
     const currency = storeAll ? store[plans[0].id]!.currency! : null;
@@ -83,13 +85,13 @@ export function usePricedPlans(): PricedPlan[] {
         const full = monthlyAmount * months;
         return {
           ...p,
-          billed: storeAll && store[p.id]?.displayPrice ? store[p.id]!.displayPrice! : money(total, currency),
+          billed: storeAll && currency !== 'ILS' && store[p.id]?.displayPrice ? store[p.id]!.displayPrice! : money(total, currency),
           perMonth: money(Math.round(total / months), currency),
           savePct: months > 1 && full > total ? Math.round((1 - total / full) * 100) : 0,
         };
       })
       .sort((a, b) => ORDER.indexOf(a.period) - ORDER.indexOf(b.period));
-  }, [store]);
+  }, [store, ready]);
 }
 
 export function periodUnit(period: string): string {
@@ -115,6 +117,12 @@ export default function PlanRows({
   return (
     <View>
       <View style={styles.rows} accessibilityRole="radiogroup">
+        {/* while the store prices load: quiet placeholders of the same size, so nothing jumps */}
+        {plans.length === 0
+          ? [0, 1, 2].map((i) => (
+              <View key={i} style={[styles.row, styles.rowPlaceholder, { backgroundColor: tokens.colors.background.cardSolid, borderColor: hairline }]} />
+            ))
+          : null}
         {plans.map((p) => {
           const selected = p.id === selectedPlanId;
           const current = p.id === currentPlanId;
@@ -154,9 +162,9 @@ export default function PlanRows({
                     <Text style={styles.badgeGold}>{T('save', { v0: p.savePct })}</Text>
                   ) : null}
                 </View>
-                {p.period !== 'monthly' ? (
-                  <Text style={[styles.perMonth, { color: ink2 }]}>{T('perMonth', { v0: p.perMonth })}</Text>
-                ) : null}
+                <Text style={[styles.perMonth, { color: ink2 }]}>
+                  {p.period === 'monthly' ? T('cancelAnytime') : T('perMonth', { v0: p.perMonth })}
+                </Text>
               </View>
 
               <View style={styles.priceCol}>
@@ -203,6 +211,7 @@ export default function PlanRows({
 }
 
 const styles = StyleSheet.create({
+  rowPlaceholder: { minHeight: 76, borderWidth: StyleSheet.hairlineWidth, opacity: 0.6 },
   rows: { gap: 10 },
   row: {
     flexDirection: 'row-reverse',

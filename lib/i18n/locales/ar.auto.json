@@ -5548,7 +5548,8 @@
     "included": "ما الذي يشمله",
     "free": "مجاني",
     "limited": "محدود",
-    "journalFull": "دفتر التداول"
+    "journalFull": "دفتر التداول",
+    "cancelAnytime": "يمكن الإلغاء في أي وقت"
   },
   "constants__onboardingQuestionnaire": {
     "exp_first_steps": "أخطو خطواتي الأولى",

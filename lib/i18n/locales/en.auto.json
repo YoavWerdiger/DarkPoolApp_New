@@ -5548,7 +5548,8 @@
     "included": "What's included",
     "free": "Free",
     "limited": "Limited",
-    "journalFull": "Trading journal"
+    "journalFull": "Trading journal",
+    "cancelAnytime": "Cancel anytime"
   },
   "constants__onboardingQuestionnaire": {
     "exp_first_steps": "Taking first steps",

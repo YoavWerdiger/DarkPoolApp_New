@@ -14,6 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesignTokens } from '../ui/DesignTokens';
+import { GlassBackdrop, HAS_LIQUID_GLASS, glassBg } from '../ui/GlassBackdrop';
 import { APP_LAYOUT } from '../ui/appLayout';
 import { APP_TYPE } from '../ui/appType';
 import { HapticFeedback } from '../../utils/hapticFeedback';
@@ -92,11 +93,14 @@ function Step({
         style={[
           styles.step,
           {
-            backgroundColor: reached ? fill : tokens.colors.background.cardSolid,
-            borderColor: reached ? 'transparent' : tokens.colors.border.divider,
+            // Liquid Glass: the step is glass, tinted in its level's colour once reached
+            backgroundColor: reached ? glassBg(fill) : glassBg(tokens.colors.background.cardSolid),
+            borderColor: HAS_LIQUID_GLASS ? 'transparent' : reached ? 'transparent' : tokens.colors.border.divider,
+            overflow: 'hidden',
           },
         ]}
       >
+        <GlassBackdrop interactive radius={14} tint={reached ? `${fill}D9` : undefined} />
         <Text style={[styles.stepNum, { color: fg }]}>{index + 1}</Text>
         <Text style={[styles.stepLabel, { color: fg }]} numberOfLines={2}>
           {shortLabel}
@@ -195,7 +199,8 @@ export function ExperienceStairs({ options, value, onChange }: Props) {
 
         {stepW > 0 ? (
           <Animated.View pointerEvents="none" style={[styles.marker, markerStyle]}>
-            <View style={[styles.markerDot, { backgroundColor: LEVEL_COLORS[index] ?? tokens.colors.text.primary }]}>
+            <View style={[styles.markerDot, { backgroundColor: glassBg(LEVEL_COLORS[index] ?? tokens.colors.text.primary), overflow: 'hidden' }]}>
+              <GlassBackdrop radius={999} tint={`${LEVEL_COLORS[index] ?? tokens.colors.text.primary}D9`} />
               <Ionicons
                 name="flag"
                 size={20}

@@ -223,6 +223,13 @@ const OVERLAY_TOUCH_SLOP = 36;
 
 export const DELETE_Y_ACTIVATE = SH - 300; // start giving visual feedback here
 export const DELETE_Y_TRIGGER = SH - 200;  // finger inside this band = over the trash; release = delete
+/** the trash circle's centre (bottom-centre, above the safe area) — the drop is judged by the finger's distance to it */
+export const TRASH_CX = SW / 2;
+export const trashCenterY = (bottomInset: number) => SH - (bottomInset + 24 + 22 + 44);
+/** finger within this radius of the trash centre = over it; release = delete */
+const TRASH_HIT_R = 72;
+/** feedback ramps in from this distance */
+const TRASH_NEAR_R = 220;
 
 export function DraggableText({
   item,
@@ -230,6 +237,7 @@ export function DraggableText({
   onDragStateChange,
   onRequestDelete,
   onCommitPosition,
+  trashY,
   canvasH = SH,
   canvasTop = 0,
 }: {
@@ -241,7 +249,10 @@ export function DraggableText({
   onDragStateChange?: (dragging: boolean, y: number, hovering: boolean) => void;
   onRequestDelete?: (id: string) => void;
   onCommitPosition?: (id: string, x: number, y: number, scale: number) => void;
+  /** screen Y of the trash centre (from the safe-area inset) */
+  trashY?: number;
 }) {
+  const TRASH_Y = trashY ?? trashCenterY(34);
   const translateX = useSharedValue(item.x);
   const translateY = useSharedValue(item.y);
   const scale = useSharedValue(item.scale);
@@ -255,6 +266,7 @@ export function DraggableText({
   const wasHovering = useSharedValue(0);
   // Where the finger is — the trash is judged by the finger, not by the overlay's centre
   const fingerY = useSharedValue(0);
+  const fingerX = useSharedValue(0);
 
   const triggerHapticImpact = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(silent('AddStoryFullScreen'));
@@ -275,19 +287,19 @@ export function DraggableText({
   };
   const notifyDragEnd = (absY: number) => {
     onDragStateChange?.(false, absY, false);
-    const shouldDelete = absY >= DELETE_Y_TRIGGER;
-    if (shouldDelete && onRequestDelete) {
-      triggerHapticSuccess();
-      // Let the shrink-to-0 animation play, then actually remove the item
-      setTimeout(() => onRequestDelete(item.id), 180);
-    } else if (onCommitPosition) {
-      onCommitPosition(item.id, savedTranslateX.value, savedTranslateY.value, scale.value);
-    }
+    onCommitPosition?.(item.id, savedTranslateX.value, savedTranslateY.value, scale.value);
+  };
+  const notifyDeleted = () => {
+    onDragStateChange?.(false, TRASH_Y, false);
+    triggerHapticSuccess();
+    // let the drop-into-the-trash animation play, then remove the item
+    if (onRequestDelete) setTimeout(() => onRequestDelete(item.id), 180);
   };
 
   const panGesture = Gesture.Pan()
     // a tap never turns into a drag (and never pops the trash up)
     .minDistance(8)
+    .averageTouches(true)
     .hitSlop(OVERLAY_TOUCH_SLOP)
     .onStart(() => {
       'worklet';
@@ -302,13 +314,14 @@ export function DraggableText({
       translateY.value = savedTranslateY.value + e.translationY;
 
       fingerY.value = e.absoluteY;
+      fingerX.value = e.absoluteX;
       const absY = e.absoluteY;
-      // Ramp from 0 (safe) → 1 (fully over trash)
-      const raw = (absY - DELETE_Y_ACTIVATE) / (DELETE_Y_TRIGGER - DELETE_Y_ACTIVATE);
-      const clamped = Math.max(0, Math.min(1, raw));
+      // by the finger's distance to the trash circle (not a wide band across the bottom)
+      const dist = Math.hypot(e.absoluteX - TRASH_CX, e.absoluteY - TRASH_Y);
+      const clamped = Math.max(0, Math.min(1, (TRASH_NEAR_R - dist) / (TRASH_NEAR_R - TRASH_HIT_R)));
       deleteProgress.value = clamped;
 
-      const hovering = absY >= DELETE_Y_TRIGGER;
+      const hovering = dist <= TRASH_HIT_R;
       if (hovering && wasHovering.value === 0) {
         wasHovering.value = 1;
         runOnJS(triggerHapticSelection)();
@@ -322,10 +335,13 @@ export function DraggableText({
       'worklet';
       isDragging.value = 0;
       const absY = fingerY.value;
-      const willDelete = absY >= DELETE_Y_TRIGGER;
+      const willDelete = Math.hypot(fingerX.value - TRASH_CX, absY - TRASH_Y) <= TRASH_HIT_R;
       if (willDelete) {
-        // Shrink to nothing before removal
+        // into the trash: drop toward it and shrink to nothing, then remove
+        translateY.value = withTiming(translateY.value + 40, { duration: 180 });
         scale.value = withTiming(0, { duration: 180 });
+        runOnJS(notifyDeleted)();
+        return;
       } else {
         deleteProgress.value = withSpring(0, { damping: 20, stiffness: 200 });
         // שחרור מחוץ לחלון (למשל ליד הפח בלי למחוק) → חוזר פנימה. באנדרואיד מגע מחוץ
@@ -339,22 +355,23 @@ export function DraggableText({
         if (cx !== translateX.value) translateX.value = withSpring(cx, { damping: 18, stiffness: 180 });
         savedTranslateX.value = cx;
         savedTranslateY.value = cy;
-        // not over the trash (finger above the line) — keep it
-        runOnJS(notifyDragEnd)(Math.min(absY, DELETE_Y_TRIGGER - 1));
+        // not over the trash — keep it
+        runOnJS(notifyDragEnd)(absY);
         return;
       }
-      savedTranslateX.value = translateX.value;
-      savedTranslateY.value = translateY.value;
-      runOnJS(notifyDragEnd)(absY);
     });
 
   // pinch starts anywhere in a wide band around the text — no need to land both fingers on the letters
   const pinchGesture = Gesture.Pinch()
     .hitSlop(OVERLAY_TOUCH_SLOP)
-    .onUpdate((e) => {
-      scale.value = Math.max(0.5, Math.min(3, savedScale.value * e.scale));
+    // start from the size on screen now (an interrupted pinch used to jump back)
+    .onStart(() => {
+      savedScale.value = scale.value;
     })
-    .onEnd(() => {
+    .onUpdate((e) => {
+      scale.value = Math.max(0.4, Math.min(4, savedScale.value * e.scale));
+    })
+    .onFinalize(() => {
       savedScale.value = scale.value;
     });
 

@@ -91,6 +91,7 @@ import {
   AddStoryFullScreenProps,
   ScreenMode,
   ScreenPhase,
+  trashCenterY,
 } from './addStory/storyEditorParts';
 import { s } from './addStory/addStoryStyles';
 import { blackAlpha, whiteAlpha } from '../../components/ui/designTokensStatic';
@@ -1353,6 +1354,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
             onDragStateChange={(dragging, absY, hovering) => handleOverlayDragChange(item.id, dragging, absY, hovering)}
             onRequestDelete={handleOverlayDelete}
             onCommitPosition={handleOverlayCommitPosition}
+            trashY={trashCenterY(insets.bottom)}
             canvasH={cameraFrame.height}
             canvasTop={cameraFrame.top}
           />

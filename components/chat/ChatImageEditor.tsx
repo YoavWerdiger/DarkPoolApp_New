@@ -60,7 +60,9 @@ export default function ChatImageEditor(props: Props) {
 function EditorBody({ uri: initialUri, width: w0, height: h0, initialTool, onDone, onCancel }: Props) {
   const insets = useSafeAreaInsets();
   const [uri, setUri] = useState(initialUri);
-  const [size, setSize] = useState<{ w: number; h: number } | null>(w0 && h0 ? { w: w0, h: h0 } : null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  void w0;
+  void h0;
   const [stage, setStage] = useState<{ w: number; h: number } | null>(null);
   const [overlays, setOverlays] = useState<TextOverlayItem[]>([]);
   const [paths, setPaths] = useState<DrawPath[]>([]);
@@ -75,11 +77,24 @@ function EditorBody({ uri: initialUri, width: w0, height: h0, initialTool, onDon
   const [busy, setBusy] = useState(false);
   const canvasRef = useRef<ViewInstance>(null);
 
-  // real pixel size (for the burned-in output and the crop math)
+  // normalise once: bake the EXIF rotation into the pixels and read the real size — the picker's width/height
+  // can be the unrotated sensor size, and then the crop landed somewhere else than the frame on screen
   useEffect(() => {
-    if (size) return;
-    RNImage.getSize(uri, (w, h) => setSize({ w, h }), () => setSize({ w: 1080, h: 1440 }));
-  }, [uri, size]);
+    let alive = true;
+    void (async () => {
+      try {
+        const r = await ImageManipulator.manipulateAsync(initialUri, [], { compress: 1, format: ImageManipulator.SaveFormat.JPEG });
+        if (!alive) return;
+        setUri(r.uri);
+        setSize({ w: r.width, h: r.height });
+      } catch {
+        RNImage.getSize(initialUri, (w, h) => alive && setSize({ w, h }), () => alive && setSize({ w: 1080, h: 1440 }));
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [initialUri]);
 
   // the picture fitted (contain) into the stage between the bars
   const rect = useMemo(() => {
@@ -447,8 +462,9 @@ function CropBox({
       </View>
       {/* in the bottom bar's band, under the stage */}
       <View style={[styles.cropBar, { bottom: -BOTTOM_BAR + 28 }]}>
-        <TouchableOpacity onPress={onCancel} style={styles.cropTextBtn}>
-          <Text style={styles.cropText}>{T('cancel')}</Text>
+        <TouchableOpacity onPress={onCancel} style={styles.donePill} activeOpacity={0.8}>
+          <GlassFill />
+          <Text style={styles.donePillText}>{T('cancel')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
@@ -462,8 +478,10 @@ function CropBox({
           <RotateCcw size={21} color={M.text} strokeWidth={2} />
           {rotate ? <Text style={styles.rotateBadge}>{360 - rotate}°</Text> : null}
         </TouchableOpacity>
-        <TouchableOpacity onPress={commit} disabled={busy} style={styles.cropTextBtn}>
-          {busy ? <ActivityIndicator color={M.text} /> : <Text style={[styles.cropText, { fontWeight: '700' }]}>{T('done')}</Text>}
+        {/* glass pills like every other control in the editor */}
+        <TouchableOpacity onPress={commit} disabled={busy} style={styles.donePill} activeOpacity={0.8}>
+          <GlassFill />
+          {busy ? <ActivityIndicator color={M.text} /> : <Text style={[styles.donePillText, { fontWeight: '700' }]}>{T('done')}</Text>}
         </TouchableOpacity>
       </View>
     </>
@@ -496,6 +514,7 @@ const styles = StyleSheet.create({
   },
   donePill: {
     height: 40,
+    minWidth: 76,
     paddingHorizontal: 18,
     borderRadius: 20,
     alignItems: 'center',
@@ -549,7 +568,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  cropTextBtn: { minWidth: 72, height: 44, alignItems: 'center', justifyContent: 'center' },
-  cropText: { color: M.text, fontSize: 16 },
   rotateBadge: { position: 'absolute', bottom: -16, color: M.text, fontSize: 11 },
 });

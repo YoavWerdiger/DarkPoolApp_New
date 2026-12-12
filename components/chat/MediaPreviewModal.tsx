@@ -239,9 +239,13 @@ function MediaPreviewBody({
     }
   }, [visible, embedded, resetZoomImmediate, modalOpacityAnim, modalScaleAnim]);
 
+  // reset only when a different set of files comes in — a parent re-render hands a new array with the same
+  // files, and resetting on that threw away every edit (crop / sticker / drawing / HD) right after it was made
+  const mediaFilesKey = mediaFiles.map((f) => f.id).join('|');
   useEffect(() => {
     setLocalFiles(mediaFiles);
-  }, [mediaFiles]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mediaFilesKey]);
 
   // פריים ראשון לפריוויו וידאו (מקומי — אמין ב-iOS)
   useEffect(() => {

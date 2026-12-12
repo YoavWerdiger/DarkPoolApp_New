@@ -44,6 +44,16 @@ const HEB_DAYS = [i18n.t('auto.screens__Portfolios__tabs__CalendarTab.s13'), i18
 
 const TINT_ALPHA = '65';
 
+/** a day's P&L that fits a calendar cell: colour carries the sign (minus kept for losses), 35k / 1.2M */
+function compactDayPnl(pnl: number): string {
+  const a = Math.abs(pnl);
+  const sign = pnl < 0 ? '−' : '';
+  if (a >= 1_000_000) return `${sign}${(a / 1_000_000).toFixed(a >= 10_000_000 ? 0 : 1)}M`;
+  if (a >= 10_000) return `${sign}${Math.round(a / 1000)}k`;
+  if (a >= 1000) return `${sign}${(a / 1000).toFixed(1)}k`;
+  return `${sign}${Math.round(a)}`;
+}
+
 export default function CalendarTab({ portfolioId, currency, refreshKey }: Props) {
   const tokens = useDesignTokens();
   const { width: windowWidth } = useWindowDimensions();
@@ -474,11 +484,9 @@ export default function CalendarTab({ portfolioId, currency, refreshKey }: Props
                         ]}
                         numberOfLines={1}
                         adjustsFontSizeToFit
-                        minimumFontScale={0.7}
+                        minimumFontScale={0.6}
                       >
-                        {Math.abs(pnl) >= 1000
-                          ? `${pnl > 0 ? '+' : ''}${(pnl / 1000).toFixed(1)}k`
-                          : `${pnl > 0 ? '+' : ''}${pnl.toFixed(0)}`}
+                        {compactDayPnl(pnl)}
                       </Text>
                     ) : null}
                   </TouchableOpacity>

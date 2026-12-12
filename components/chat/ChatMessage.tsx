@@ -470,6 +470,9 @@ function ChatMessage({
       url: m.id === message.id ? resolvedMedia.main || m.media_url || m.local_media_uri || '' : m.media_url!,
       type: m.message_type === MessageType.VIDEO ? 'video' : 'image',
       caption: m.content?.trim() || undefined,
+      // a video's poster — shown while swiping to it and until its first frame (no black / ratio jump)
+      previewUrl:
+        m.message_type === MessageType.VIDEO ? getCachedChatMediaDisplayUri(m.media_thumbnail_url) || undefined : undefined,
     });
     let list = (chatActions?.getMessagesSnapshot() ?? [])
       .filter(isMedia)

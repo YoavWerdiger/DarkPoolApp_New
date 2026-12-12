@@ -144,6 +144,8 @@ export default function MediaGalleryViewer({
   const mediaGlass = useGlassOverMedia();
   const insets = useSafeAreaInsets();
   const [chromeVisible, setChromeVisible] = useState(true);
+  /** the video whose first frame is on screen — its poster can go */
+  const [videoReadyId, setVideoReadyId] = useState<string | null>(null);
   const chromeOpacity = useSharedValue(1);
   const videoRef = useRef<VideoHandle>(null);
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
@@ -428,6 +430,10 @@ export default function MediaGalleryViewer({
     if (item.type === 'video') {
       return (
         <View style={[StyleSheet.absoluteFill, styles.videoPage]}>
+          {/* the poster in the video's own ratio until the first frame is drawn — no black flash / ratio jump */}
+          {item.previewUrl && videoReadyId !== item.id ? (
+            <Image source={{ uri: item.previewUrl }} style={StyleSheet.absoluteFill} contentFit="contain" transition={0} pointerEvents="none" />
+          ) : null}
           {!isDisplayableMediaUri(uri) && !videoError && (
             <View style={styles.loadingContainer} pointerEvents="none">
               <ActivityIndicator size="large" color={COLORS.primary} />
@@ -466,6 +472,7 @@ export default function MediaGalleryViewer({
                   setIsPlaying(status.isPlaying);
                 }
               }}
+              onReadyForDisplay={() => setVideoReadyId(item.id)}
               onLoad={() => {
                 (videoRef.current as any)?.setStatusAsync?.({ progressUpdateIntervalMillis: 100 });
               }}
@@ -514,7 +521,11 @@ export default function MediaGalleryViewer({
                         : off === 0
                           ? renderCurrent(item)
                           : (
+                            // a neighbouring video: its poster in its real ratio (was a black square)
                             <View style={[StyleSheet.absoluteFill, styles.videoPage, styles.neighborVideo]}>
+                              {item.previewUrl ? (
+                                <Image source={{ uri: item.previewUrl }} style={StyleSheet.absoluteFill} contentFit="contain" transition={0} />
+                              ) : null}
                               <Ionicons name="play-circle" size={64} color={whiteAlpha(0.7)} />
                             </View>
                           )}
@@ -584,8 +595,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // pure black like the image pages — a video page was a shade lighter, a visible step on every swipe
   videoPage: {
-    backgroundColor: M.base,
+    backgroundColor: '#000000',
   },
   container: {
     flex: 1,

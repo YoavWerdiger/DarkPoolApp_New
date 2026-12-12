@@ -206,7 +206,8 @@ export default function GroupMediaGalleryScreen() {
           ? new Date(item.createdAt).toLocaleString(appLocale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
           : undefined,
         // התמונה הממוזערת מהרשת — מוצגת מיד עד שהמלאה נטענת
-        previewUrl: item.type === 'image' ? signedThumbs[item.id] : undefined,
+        // (a video's poster too — the viewer shows it while swiping and until the first frame)
+        previewUrl: signedThumbs[item.id] || undefined,
       })),
     [items, signedThumbs]
   );

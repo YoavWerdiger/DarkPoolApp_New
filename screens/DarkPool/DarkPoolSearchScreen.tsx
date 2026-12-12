@@ -17,6 +17,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import BottomSheet from '../../components/ui/BottomSheet/BottomSheet';
+import { DAY_NAV_BUTTON_SIZE, DRAWER_MENU_BUTTON_SIZE, DayNavBlurButton, headerExitButtonFill } from '../../components/ui/DayNavBlurButton';
 import { useNavigation } from '@react-navigation/native';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -389,7 +391,37 @@ export default function DarkPoolSearchScreen() {
   const showResults = query.trim().length > 0;
 
   // Collapsing large title (community pattern)
-  const collapse = useCollapsingPage(i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s1'));
+  const [searchOpen, setSearchOpen] = useState(false);
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false);
+    setTimeout(() => setQuery(''), 360);
+  }, []);
+  // a result: close the sheet, then open the ticker
+  const openFromSheet = useCallback(
+    (raw: string, name?: string | null) => {
+      setSearchOpen(false);
+      setTimeout(() => {
+        setQuery('');
+        openTicker(raw, name);
+      }, 300);
+    },
+    [openTicker],
+  );
+  const collapse = useCollapsingPage(i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s1'), {
+    actions: (
+      <DayNavBlurButton
+        onPress={() => {
+          void HapticFeedback.selection();
+          setSearchOpen(true);
+        }}
+        glassIntensity="subtle"
+        size={DRAWER_MENU_BUTTON_SIZE}
+        accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s3')}
+      >
+        <Ionicons name="search" size={20} color={tokens.colors.text.primary} />
+      </DayNavBlurButton>
+    ),
+  });
 
   return (
     <ScreenChrome rtl>
@@ -407,51 +439,6 @@ export default function DarkPoolSearchScreen() {
           <View style={{ marginHorizontal: -APP_LAYOUT.screenPaddingHorizontal, marginTop: APP_LAYOUT.stackGapSmall, marginBottom: APP_LAYOUT.componentGap }}>
             <DarkPoolSectionTabs />
           </View>
-          <AppSearchField
-            style={styles.searchField}
-            value={query}
-            onChangeText={setQuery}
-            onClear={() => {
-              void HapticFeedback.selection();
-              setQuery('');
-            }}
-            onSubmitEditing={() => openTicker(results[0]?.symbol ?? query, results[0]?.description)}
-            placeholder={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s2')}
-            keyboardAppearance={(tokens.colors.background.primary as string) === LIGHT_CANVAS ? 'light' : 'dark'}
-            autoCapitalize="characters"
-            accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s3')}
-          />
-
-          {showResults ? (
-            searching && results.length === 0 ? (
-              <UICard {...CHROME_UICARD} style={styles.card}>
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <ListItemSkeleton key={i} showAvatar />
-                ))}
-              </UICard>
-            ) : results.length === 0 ? (
-              <EmptyState
-                compact
-                icon="search-outline"
-                title={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s15')}
-                subtitle={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s16')}
-              />
-            ) : (
-              <UICard {...CHROME_UICARD} style={styles.card}>
-                {results.map((r, i) =>
-                  renderTickerRow(
-                    r.symbol,
-                    r.display_symbol || r.symbol,
-                    r.description,
-                    null,
-                    () => openTicker(r.symbol, r.description),
-                    i === results.length - 1,
-                  ),
-                )}
-              </UICard>
-            )
-          ) : (
-            <>
               <View style={styles.section}>
                 <DarkPoolSectionHeader title={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s6')} />
                 {hotLoading ? (
@@ -524,11 +511,84 @@ export default function DarkPoolSearchScreen() {
                   subtitle={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s14')}
                 />
               )}
-            </>
-          )}
         </ScrollView>
       </SafeAreaView>
       {collapse.bar}
+
+      {/* search lives in a sheet (from the header button) — the page keeps trending + recents */}
+      <BottomSheet
+        isOpen={searchOpen}
+        onClose={closeSearch}
+        snapPoints={[0.9]}
+        edgeToEdge
+        showHandle
+        enablePanDownToClose
+        showBrandBackground={false}
+        backgroundColor={tokens.colors.background.primary}
+        topCornerRadius={tokens.borderRadius.xl}
+        contentPaddingBottom={0}
+      >
+        <View style={{ flex: 1, direction: UI_DIR, paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal, paddingTop: 4 }}>
+          <View style={{ direction: UI_DIR, flexDirection: 'row', alignItems: 'center', gap: APP_LAYOUT.stackGapSmall, marginTop: APP_LAYOUT.stackGapSmall, marginBottom: APP_LAYOUT.stackGapSmall }}>
+            <DayNavBlurButton
+              onPress={closeSearch}
+              size={DAY_NAV_BUTTON_SIZE}
+              glass={false}
+              style={{ backgroundColor: headerExitButtonFill(tokens.colors.background.cardSolid) }}
+              accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s3')}
+            >
+              <Ionicons name="close" size={20} color={tokens.colors.text.primary} />
+            </DayNavBlurButton>
+          <AppSearchField
+            style={{ flex: 1, minWidth: 0 }}
+            value={query}
+            onChangeText={setQuery}
+            onClear={() => {
+              void HapticFeedback.selection();
+              setQuery('');
+            }}
+            onSubmitEditing={() => openFromSheet(results[0]?.symbol ?? query, results[0]?.description)}
+            placeholder={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s2')}
+            keyboardAppearance={(tokens.colors.background.primary as string) === LIGHT_CANVAS ? 'light' : 'dark'}
+            autoCapitalize="characters"
+            autoFocus
+            accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s3')}
+          />
+
+          </View>
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 48 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
+            {showResults ? (
+            searching && results.length === 0 ? (
+              <UICard {...CHROME_UICARD} style={styles.card}>
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <ListItemSkeleton key={i} showAvatar />
+                ))}
+              </UICard>
+            ) : results.length === 0 ? (
+              <EmptyState
+                compact
+                icon="search-outline"
+                title={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s15')}
+                subtitle={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s16')}
+              />
+            ) : (
+              <UICard {...CHROME_UICARD} style={styles.card}>
+                {results.map((r, i) =>
+                  renderTickerRow(
+                    r.symbol,
+                    r.display_symbol || r.symbol,
+                    r.description,
+                    null,
+                    () => openFromSheet(r.symbol, r.description),
+                    i === results.length - 1,
+                  ),
+                )}
+              </UICard>
+            )
+            ) : null}
+          </ScrollView>
+        </View>
+      </BottomSheet>
     </ScreenChrome>
   );
 }

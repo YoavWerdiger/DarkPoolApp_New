@@ -1694,7 +1694,11 @@
     "since": "Since",
     "nextIn": "{{v1}} · in {{v0}} days",
     "top": "The highest",
-    "none": "Not yet"
+    "none": "Not yet",
+    "rankWhite": "White",
+    "rankPurple": "Purple",
+    "rankRed": "Red",
+    "rankGreen": "Green"
   },
   "components__ui__WeekDayStrip": {
     "s1": "Sun",

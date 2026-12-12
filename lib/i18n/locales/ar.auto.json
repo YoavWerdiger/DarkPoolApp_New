@@ -3151,7 +3151,11 @@
     "since": "منذ",
     "nextIn": "{{v1}} · بعد {{v0}} يومًا",
     "top": "الأعلى",
-    "none": "ليس بعد"
+    "none": "ليس بعد",
+    "rankWhite": "أبيض",
+    "rankPurple": "بنفسجي",
+    "rankRed": "أحمر",
+    "rankGreen": "أخضر"
   },
   "screens__Onboarding__OnboardingInterestsScreen": {
     "s1": "الأسهم",

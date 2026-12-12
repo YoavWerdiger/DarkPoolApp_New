@@ -44,12 +44,11 @@ const K = 'auto.screens__Profile__PublicProfileScreen.';
 /** שמות הדרגות — לפי צבע המתכת (העליונה בירוק המותג) */
 const RANK_NAMES: Record<RankMetal, string> = {
   gray: i18n.t(`${K}s1`),
-  silver: i18n.t(`${K}s2`),
+  white: i18n.t(`${K}rankWhite`),
+  purple: i18n.t(`${K}rankPurple`),
+  red: i18n.t(`${K}rankRed`),
+  green: i18n.t(`${K}rankGreen`),
   gold: i18n.t(`${K}s3`),
-  platinum: i18n.t(`${K}s4`),
-  sapphire: i18n.t(`${K}s5`),
-  diamond: i18n.t(`${K}s6`),
-  brand: 'DarkPool',
 };
 
 /** Sheet close animation length — the transparent route pops after it */

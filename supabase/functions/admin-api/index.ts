@@ -353,8 +353,9 @@ async function setPremium(supabase: SupabaseClient, adminId: string, body: Recor
   const { data: target } = await supabase.from('users').select('id, subscription_role').eq('id', userId).maybeSingle();
   if (!target) return json({ error: 'User not found' }, 404);
   const currentRole = String(target.subscription_role || '').toLowerCase();
-  if (ADMIN_ROLES.has(currentRole)) return json({ error: 'Cannot change admin subscription via this action' }, 400);
-  const nextRole = grant ? 'premium_user' : 'free_user';
+  // an admin keeps their role — granting / revoking only touches the plan and the subscription row
+  const isAdminTarget = ADMIN_ROLES.has(currentRole);
+  const nextRole = isAdminTarget ? currentRole : grant ? 'premium_user' : 'free_user';
   const now = new Date().toISOString();
   const { data, error } = await supabase
     .from('users')

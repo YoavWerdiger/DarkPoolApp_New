@@ -3151,7 +3151,11 @@
     "since": "מאז",
     "nextIn": "{{v1}} · עוד {{v0}} ימים",
     "top": "הגבוהה ביותר",
-    "none": "עדיין אין"
+    "none": "עדיין אין",
+    "rankWhite": "לבן",
+    "rankPurple": "סגול",
+    "rankRed": "אדום",
+    "rankGreen": "ירוק"
   },
   "screens__Onboarding__OnboardingInterestsScreen": {
     "s1": "מניות",

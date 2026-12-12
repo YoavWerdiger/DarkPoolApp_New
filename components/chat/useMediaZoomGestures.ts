@@ -306,8 +306,10 @@ export function useMediaZoomGestures(options: UseMediaZoomGesturesOptions = {}) 
   const doubleTapGesture = Gesture.Tap()
     .numberOfTaps(2)
     .maxDuration(280)
-    .onEnd((event) => {
+    .maxDistance(10)
+    .onEnd((event, success) => {
       'worklet';
+      if (!success) return;
       if (scale.value > 1.05) {
         resetZoomWorklet();
         return;
@@ -323,8 +325,12 @@ export function useMediaZoomGestures(options: UseMediaZoomGesturesOptions = {}) 
     ? Gesture.Tap()
         .numberOfTaps(1)
         .maxDuration(250)
-        .onEnd(() => {
+        // a quick flick between items is shorter than 250ms — without a distance cap it counted as a tap
+        // and toggled the chrome (buttons / sender pill hid and came back on every swipe)
+        .maxDistance(10)
+        .onEnd((_e, success) => {
           'worklet';
+          if (!success) return;
           runOnJS(onSingleTap)();
         })
     : null;

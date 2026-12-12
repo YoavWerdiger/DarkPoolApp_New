@@ -9,7 +9,7 @@
   assets/launch/launch-dots.json        — שלוש נקודות טעינה בלופ (1 שנ')
 
 הקבצים ניתנים לפתיחה ב-LottieFiles / After Effects (Bodymovin) לעריכה ידנית.
-גיאומטריה: קומפוזיציה 300×600, האמבלם 200×200 במרכז (150,300) = בדיוק ה-splash הנייטיב.
+גיאומטריה: קומפוזיציה 340×600; הפריים הראשון — האמבלם 200×200 במרכז = בדיוק ה-splash הנייטיב; הסופי — יחסי הלוגו המקורי.
 """
 import base64
 import io
@@ -22,14 +22,19 @@ ROOT = Path(__file__).resolve().parent.parent
 LAUNCH = ROOT / 'assets' / 'launch'
 
 FPS = 60
-COMP_W, COMP_H = 300, 600
+COMP_W, COMP_H = 340, 600
 CX, CY = COMP_W / 2, COMP_H / 2
 
-EMBLEM = 200
+# the first frame = the native splash: the emblem 200×200 in the middle
+EMBLEM_START = 200
 EMBLEM_TOP, EMBLEM_BOTTOM = 0.243, 0.825
-WM_W = 236
-TAG_W = 180
-GAP_EMBLEM, GAP_TAG = 20, 11
+# the final lockup follows the brand logo's proportions (measured from the master artwork):
+# the emblem's visible width ≈ 0.334 of DARKPOOL, the tagline ≈ 0.79 of it and set tight under it
+WM_W = 320
+EMBLEM_VISIBLE_W = 0.805  # visible share of the emblem asset's width
+EMBLEM = round(0.334 * WM_W / EMBLEM_VISIBLE_W)
+TAG_W = round(0.791 * WM_W)
+GAP_EMBLEM, GAP_TAG = 4, 0
 LIGHT_TEXT = (0x1E, 0x1A, 0x24)
 
 # Apple-like ease (cubic-bezier .2,0,0,1 / out .4,0,.2,1)
@@ -81,7 +86,7 @@ def static(v):
     return {'a': 0, 'k': v}
 
 
-def image_layer(ind, name, ref, w, h, display_w, opacity, position, op):
+def image_layer(ind, name, ref, w, h, display_w, opacity, position, op, scale_kf=None):
     scale = display_w / w * 100
     return {
         'ddd': 0, 'ind': ind, 'ty': 2, 'nm': name, 'refId': ref, 'sr': 1,
@@ -90,7 +95,7 @@ def image_layer(ind, name, ref, w, h, display_w, opacity, position, op):
             'r': static(0),
             'p': position,
             'a': static([w / 2, h / 2, 0]),
-            's': static([scale, scale, 100]),
+            's': scale_kf if scale_kf is not None else static([scale, scale, 100]),
         },
         'ao': 0, 'ip': 0, 'op': op, 'st': 0, 'bm': 0,
     }
@@ -104,12 +109,14 @@ def build_logo(tag_img: Image.Image) -> dict:
     tag_h = TAG_W * tag_img.height / tag_img.width
 
     # מרכוז אופטי של ה-lockup כולו → האמבלם עולה פעם אחת בעדינות
+    # DARKPOOL's top edge is the candle wick (5/158 of the asset) — the gap is measured to it
+    wm_top_pad = 5 / 158 * wm_h
     vis_top = CY - (0.5 - EMBLEM_TOP) * EMBLEM
     vis_bottom = CY + (EMBLEM_BOTTOM - 0.5) * EMBLEM
-    lock_h = (vis_bottom - vis_top) + GAP_EMBLEM + wm_h + GAP_TAG + tag_h
+    lock_h = (vis_bottom - vis_top) + GAP_EMBLEM + (wm_h - wm_top_pad) + GAP_TAG + tag_h
     lift = (vis_top + lock_h / 2) - CY + 10  # 10 = הרמה אופטית
     em_y_end = CY - lift
-    wm_cy = em_y_end + (EMBLEM_BOTTOM - 0.5) * EMBLEM + GAP_EMBLEM + wm_h / 2
+    wm_cy = em_y_end + (EMBLEM_BOTTOM - 0.5) * EMBLEM + GAP_EMBLEM - wm_top_pad + wm_h / 2
     tag_cy = wm_cy + wm_h / 2 + GAP_TAG + tag_h / 2
 
     assets = [
@@ -123,6 +130,8 @@ def build_logo(tag_img: Image.Image) -> dict:
             static(100),
             kf([(6, [CX, CY, 0]), (48, [CX, em_y_end, 0])], dims=3),
             op,
+            # starts at the native splash size, settles at the logo's proportion
+            scale_kf=kf([(6, [EMBLEM_START / em.width * 100] * 2 + [100]), (48, [EMBLEM / em.width * 100] * 2 + [100])], dims=3),
         ),
         image_layer(
             2, 'Wordmark', 'wordmark', wm.width, wm.height, WM_W,

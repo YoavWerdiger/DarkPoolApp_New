@@ -28,10 +28,10 @@ import { PURE_BLACK, LIGHT_CANVAS } from './ui/designTokensStatic';
  */
 const SPLASH_BG = LIGHT_CANVAS;
 const SPLASH_BG_DARK = PURE_BLACK;
-const COMP_W = 300;
+const COMP_W = 340;
 const COMP_H = 600;
-/** מרכז פס ההתקדמות ביחס למרכז המסך (תחתית הסלוגן בקומפוזיציה 387 → +40) */
-const BAR_DY = 127;
+/** מרכז פס ההתקדמות ביחס למרכז המסך (תחתית הסלוגן בקומפוזיציה 362.6 → +40) */
+const BAR_DY = 103;
 const BAR_W = 132;
 const BAR_H = 3;
 /** עד שהאפליקציה מוכנה הפס «זוחל» עד כאן; ההשלמה ל-100% רק ב-ready */

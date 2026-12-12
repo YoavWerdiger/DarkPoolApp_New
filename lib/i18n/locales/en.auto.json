@@ -5691,5 +5691,10 @@
   "screens__Markets__components__HeatmapSymbolSheet": {
     "today": "Today",
     "h24": "24h"
+  },
+  "screens__Tweets__TweetsSearchSheet": {
+    "title": "Search posts",
+    "placeholder": "Search a word, a ticker...",
+    "empty": "No posts found"
   }
 }

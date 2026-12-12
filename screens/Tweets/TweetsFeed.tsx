@@ -207,6 +207,7 @@ function PostCard({
                   borderRadius: 17,
                   alignItems: 'center',
                   justifyContent: 'center',
+                  flexShrink: 0,
                   backgroundColor: glassBg(tokens.colors.background.primary),
                 }}
               >
@@ -231,15 +232,19 @@ function PostCard({
                 }
                 hitSlop={8}
                 accessibilityLabel="אפשרויות: דיווח או חסימה"
+                // glass, like the trash beside it — fixed size, never squeezed
                 style={{
                   width: 34,
                   height: 34,
                   borderRadius: 17,
                   alignItems: 'center',
                   justifyContent: 'center',
+                  flexShrink: 0,
+                  backgroundColor: glassBg(tokens.colors.background.primary),
                 }}
               >
-                <Ionicons name="ellipsis-horizontal" size={18} color={tokens.colors.text.secondary} />
+                <GlassBackdrop interactive />
+                <Ionicons pointerEvents="none" name="ellipsis-horizontal" size={18} color={tokens.colors.text.secondary} />
               </TouchableOpacity>
             ) : null}
           </View>

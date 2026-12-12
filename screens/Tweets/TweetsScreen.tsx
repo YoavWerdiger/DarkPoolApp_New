@@ -1,10 +1,13 @@
 import i18n from '../../lib/i18n';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { StyleSheet, TouchableOpacity } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { NewsScreenShell } from '../News/NewsScreenShell';
 import TweetsFeed, { type TweetsFeedHandle } from './TweetsFeed';
+import TweetsSearchSheet from './TweetsSearchSheet';
+import PostRepliesSheet from './PostRepliesSheet';
+import type { CommunityPost } from '../../types/tweets.types';
 import CreateCommunityPostSheet from './CreateCommunityPostSheet';
 import { DRAWER_MENU_BUTTON_SIZE, DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
@@ -74,6 +77,10 @@ export default function TweetsScreen() {
     [DesignTokens]
   );
 
+  // search: a sheet; a result opens the post with its replies (after the search sheet has closed)
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [openPost, setOpenPost] = useState<CommunityPost | null>(null);
+
   const createButton = (
     // the shared round button: green brand → green-tinted Liquid Glass, like the + in the journal / news
     <DayNavBlurButton
@@ -85,9 +92,21 @@ export default function TweetsScreen() {
       <Ionicons name="add" size={26} color="#FFFFFF" />
     </DayNavBlurButton>
   );
+  const headerButtons = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <DayNavBlurButton
+        onPress={() => setSearchOpen(true)}
+        size={DRAWER_MENU_BUTTON_SIZE}
+        accessibilityLabel={i18n.t('auto.screens__Tweets__TweetsSearchSheet.title')}
+      >
+        <Ionicons name="search" size={22} color={DesignTokens.colors.text.primary} />
+      </DayNavBlurButton>
+      {createButton}
+    </View>
+  );
 
   return (
-    <NewsScreenShell title={i18n.t('auto.screens__Tweets__TweetsScreen.s2')} headerRight={createButton}>
+    <NewsScreenShell title={i18n.t('auto.screens__Tweets__TweetsScreen.s2')} headerRight={headerButtons}>
       <TweetsFeed handleRef={feedRef} />
       <CreateCommunityPostSheet
         visible={createOpen}
@@ -95,6 +114,15 @@ export default function TweetsScreen() {
         onCreated={handleCreated}
         initialAttachment={composeAttachment}
       />
+      <TweetsSearchSheet
+        visible={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onOpenPost={(post) => {
+          setSearchOpen(false);
+          setTimeout(() => setOpenPost(post), 380);
+        }}
+      />
+      <PostRepliesSheet visible={!!openPost} post={openPost} onClose={() => setOpenPost(null)} />
     </NewsScreenShell>
   );
 }

@@ -219,6 +219,21 @@ export async function fetchCommunityPostsByUser(
   return ((data ?? []) as unknown as PostRow[]).map((row) => mapRow(row, uid));
 }
 
+/** search posts by their text (newest first) — the tweets search sheet */
+export async function searchCommunityPosts(query: string, limit = 30): Promise<CommunityPost[]> {
+  const q = query.trim().replace(/[%_,()]/g, ' ').trim();
+  if (q.length < 2) return [];
+  const uid = await currentUserId();
+  const { data, error } = await supabase
+    .from('community_posts')
+    .select(POST_SELECT)
+    .ilike('body', `%${q}%`)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return ((data ?? []) as unknown as PostRow[]).map((row) => mapRow(row, uid));
+}
+
 export async function fetchFollowedUserIds(): Promise<string[]> {
   const uid = await currentUserId();
   if (!uid) return [];

@@ -5861,5 +5861,10 @@
   "screens__Markets__components__HeatmapSymbolSheet": {
     "today": "היום",
     "h24": "24 שעות"
+  },
+  "screens__Tweets__TweetsSearchSheet": {
+    "title": "חיפוש בציוצים",
+    "placeholder": "חיפוש לפי מילה, טיקר...",
+    "empty": "לא נמצאו ציוצים"
   }
 }

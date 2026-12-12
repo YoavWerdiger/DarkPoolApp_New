@@ -5691,5 +5691,10 @@
   "screens__Markets__components__HeatmapSymbolSheet": {
     "today": "اليوم",
     "h24": "24 ساعة"
+  },
+  "screens__Tweets__TweetsSearchSheet": {
+    "title": "البحث في المنشورات",
+    "placeholder": "ابحث عن كلمة أو سهم...",
+    "empty": "لا توجد منشورات"
   }
 }

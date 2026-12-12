@@ -28,6 +28,8 @@ export const COLLAPSING_TOP_GAP = 24;
 export const LARGE_TITLE_HEIGHT = COLLAPSING_BAR_HEIGHT;
 /** Once collapsed, the bar tucks up by this much (the gap isn't needed over a scrolled list) */
 const COLLAPSE_LIFT = 16;
+/** space under the bar's buttons, so they sit centred between the status bar and the bar's edge (like WhatsApp) */
+const COLLAPSED_BOTTOM_PAD = 8;
 
 /** Space the list header leaves above the large title (it lines up with the bar's buttons) */
 export function useCollapsingBarTop(): number {
@@ -119,7 +121,9 @@ export function CollapsingTitleBar({
         styles.bar,
         {
           paddingTop: insets.top + COLLAPSING_TOP_GAP,
-          height: insets.top + COLLAPSING_TOP_GAP + COLLAPSING_BAR_HEIGHT,
+          // room under the buttons too — collapsed they sat on the bottom edge (13 above, 5 below); now 13 / 13
+          paddingBottom: COLLAPSED_BOTTOM_PAD,
+          height: insets.top + COLLAPSING_TOP_GAP + COLLAPSING_BAR_HEIGHT + COLLAPSED_BOTTOM_PAD,
           transform: [{ translateY: lift }],
         },
       ]}

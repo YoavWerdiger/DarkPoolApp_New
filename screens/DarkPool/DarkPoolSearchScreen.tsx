@@ -6,7 +6,7 @@ import i18n from '../../lib/i18n';
  * שדה חיפוש (Finnhub, אותו מנוע כמו בתיקים) · מסילת «חם אצל אינסיידרים» · אחרונים.
  */
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Keyboard,
   Pressable,
@@ -17,30 +17,25 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import BottomSheet from '../../components/ui/BottomSheet/BottomSheet';
-import { DAY_NAV_BUTTON_SIZE, DRAWER_MENU_BUTTON_SIZE, DayNavBlurButton, headerExitButtonFill } from '../../components/ui/DayNavBlurButton';
+import { WatchlistAddSheet } from '../Watchlist/components/WatchlistAddSheet';
+
+const NO_SYMBOLS: ReadonlySet<string> = new Set();
+import { DRAWER_MENU_BUTTON_SIZE, DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
 import { useNavigation } from '@react-navigation/native';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ScreenChrome } from '../../components/ui/ScreenChrome';
 import { DarkPoolSectionTabs } from './components/DarkPoolSectionTabs';
-import { AppSearchField } from '../../components/ui/AppSearchField';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { MainDrawerScreenHeader } from '../../components/ui/MainDrawerScreenHeader';
 import UICard from '../../components/ui/UICard';
 import { CHROME_UICARD } from '../../components/ui/chromeControl';
 import { APP_LAYOUT, UI_CARD_RADIUS } from '../../components/ui/appLayout';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
-import { LIGHT_CANVAS } from '../../components/ui/designTokensStatic';
-import { ListItemSkeleton } from '../../components/ui/SkeletonLoader';
 import { useDarkPoolTabBarHeight } from '../../hooks/useDarkPoolTabBarHeight';
 import { useCongressFeed } from '../../hooks/useCongressFeed';
 import { useDarkPoolInsiderFeed } from '../../hooks/useDarkPoolInsiderFeed';
-import {
-  getQuotes,
-  searchSymbols,
-  type SymbolSearchResult,
-} from '../../services/portfolios/portfolioPriceFeed';
+import { getQuotes } from '../../services/portfolios/portfolioPriceFeed';
 import type { PriceQuote } from '../Portfolios/portfolioTypes';
 import { TickerLogo } from '../Portfolios/components/TickerLogo';
 import { DARK_POOL_FEED_LIMIT } from '../../types/darkpool.types';
@@ -105,11 +100,7 @@ export default function DarkPoolSearchScreen() {
   const stackNav = useDarkPoolStackNav();
   const bottomPad = useDarkPoolTabBarHeight();
 
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<SymbolSearchResult[]>([]);
-  const [searching, setSearching] = useState(false);
   const [recents, setRecents] = useState<Recent[]>([]);
-  const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // אותם קאשים כמו בפיד — בלי בקשות כפולות
   const congress = useCongressFeed(DARK_POOL_FEED_LIMIT, true);
@@ -128,29 +119,6 @@ export default function DarkPoolSearchScreen() {
     enabled: recentSymbols.length > 0,
     staleTime: 30_000,
   });
-
-  useEffect(() => {
-    if (debounce.current) clearTimeout(debounce.current);
-    const q = query.trim();
-    if (!q) {
-      setResults([]);
-      setSearching(false);
-      return;
-    }
-    setSearching(true);
-    debounce.current = setTimeout(async () => {
-      try {
-        setResults(await searchSymbols(q));
-      } catch {
-        setResults([]);
-      } finally {
-        setSearching(false);
-      }
-    }, 300);
-    return () => {
-      if (debounce.current) clearTimeout(debounce.current);
-    };
-  }, [query]);
 
   const hot = useMemo<HotTicker[]>(() => {
     const cutoff = Date.now() - HOT_DAYS * 86_400_000;
@@ -388,22 +356,14 @@ export default function DarkPoolSearchScreen() {
     );
   };
 
-  const showResults = query.trim().length > 0;
 
   // Collapsing large title (community pattern)
   const [searchOpen, setSearchOpen] = useState(false);
-  const closeSearch = useCallback(() => {
-    setSearchOpen(false);
-    setTimeout(() => setQuery(''), 360);
-  }, []);
   // a result: close the sheet, then open the ticker
   const openFromSheet = useCallback(
     (raw: string, name?: string | null) => {
       setSearchOpen(false);
-      setTimeout(() => {
-        setQuery('');
-        openTicker(raw, name);
-      }, 300);
+      setTimeout(() => openTicker(raw, name), 300);
     },
     [openTicker],
   );
@@ -515,80 +475,16 @@ export default function DarkPoolSearchScreen() {
       </SafeAreaView>
       {collapse.bar}
 
-      {/* search lives in a sheet (from the header button) — the page keeps trending + recents */}
-      <BottomSheet
-        isOpen={searchOpen}
-        onClose={closeSearch}
-        snapPoints={[0.9]}
-        edgeToEdge
-        showHandle
-        enablePanDownToClose
-        showBrandBackground={false}
-        backgroundColor={tokens.colors.background.primary}
-        topCornerRadius={tokens.borderRadius.xl}
-        contentPaddingBottom={0}
-      >
-        <View style={{ flex: 1, direction: UI_DIR, paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal, paddingTop: 4 }}>
-          <View style={{ direction: UI_DIR, flexDirection: 'row', alignItems: 'center', gap: APP_LAYOUT.stackGapSmall, marginTop: APP_LAYOUT.stackGapSmall, marginBottom: APP_LAYOUT.stackGapSmall }}>
-            <DayNavBlurButton
-              onPress={closeSearch}
-              size={DAY_NAV_BUTTON_SIZE}
-              glass={false}
-              style={{ backgroundColor: headerExitButtonFill(tokens.colors.background.cardSolid) }}
-              accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s3')}
-            >
-              <Ionicons name="close" size={20} color={tokens.colors.text.primary} />
-            </DayNavBlurButton>
-          <AppSearchField
-            style={{ flex: 1, minWidth: 0 }}
-            value={query}
-            onChangeText={setQuery}
-            onClear={() => {
-              void HapticFeedback.selection();
-              setQuery('');
-            }}
-            onSubmitEditing={() => openFromSheet(results[0]?.symbol ?? query, results[0]?.description)}
-            placeholder={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s2')}
-            keyboardAppearance={(tokens.colors.background.primary as string) === LIGHT_CANVAS ? 'light' : 'dark'}
-            autoCapitalize="characters"
-            autoFocus
-            accessibilityLabel={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s3')}
-          />
-
-          </View>
-          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 48 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
-            {showResults ? (
-            searching && results.length === 0 ? (
-              <UICard {...CHROME_UICARD} style={styles.card}>
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <ListItemSkeleton key={i} showAvatar />
-                ))}
-              </UICard>
-            ) : results.length === 0 ? (
-              <EmptyState
-                compact
-                icon="search-outline"
-                title={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s15')}
-                subtitle={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s16')}
-              />
-            ) : (
-              <UICard {...CHROME_UICARD} style={styles.card}>
-                {results.map((r, i) =>
-                  renderTickerRow(
-                    r.symbol,
-                    r.display_symbol || r.symbol,
-                    r.description,
-                    null,
-                    () => openFromSheet(r.symbol, r.description),
-                    i === results.length - 1,
-                  ),
-                )}
-              </UICard>
-            )
-            ) : null}
-          </ScrollView>
-        </View>
-      </BottomSheet>
+      {/* the same ticker sheet as the watchlist's «add»: popular stocks and sectors straight away, market-wide
+          search; picking one opens its insiders page */}
+      <WatchlistAddSheet
+        visible={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        existingSymbols={NO_SYMBOLS}
+        onAdd={() => {}}
+        title={i18n.t('auto.screens__DarkPool__DarkPoolSearchScreen.s3')}
+        onSelect={(row) => openFromSheet(row.symbol, row.name)}
+      />
     </ScreenChrome>
   );
 }

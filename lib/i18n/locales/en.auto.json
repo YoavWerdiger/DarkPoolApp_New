@@ -1610,7 +1610,10 @@
     "reauthApple": "Verify with Apple",
     "verified": "Verified",
     "holdLocked": "Verify your identity to delete",
-    "reauthMismatch": "That was a different account. Sign in with the account you want to delete."
+    "reauthMismatch": "That was a different account. Sign in with the account you want to delete.",
+    "impactProfile": "Your name, email, phone and photo are permanently deleted",
+    "impactBilling": "An active subscription is cancelled and future charges stop",
+    "impactCommunity": "You leave every group; your messages show as «Deleted user»"
   },
   "screens__Profile__SubscriptionPlansScreen": {
     "s1": "Payments coming soon",

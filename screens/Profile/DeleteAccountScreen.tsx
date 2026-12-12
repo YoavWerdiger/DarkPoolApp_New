@@ -2,6 +2,7 @@ import i18n from '../../lib/i18n';
 import { PASSWORD_KEYBOARD, sanitizePassword } from '../../utils/passwordInput';
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, ScrollView, TextInput, View, Pressable, Animated, Easing, StyleSheet } from 'react-native';
+import { CreditCard, UserX, Users, type LucideIcon } from 'lucide-react-native';
 import { Ionicons } from '@expo/vector-icons';
 // edge-to-edge (SDK 58): adjustResize לא מקטין את החלון באנדרואיד — KAV של keyboard-controller עובד בשתי הפלטפורמות
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -113,10 +114,11 @@ export default function DeleteAccountScreen({ navigation }: any) {
             <Text style={[body, styles.heroSub]}>{t('heroSub')}</Text>
           </View>
 
-          <SettingsGlassCard style={{ padding: APP_LAYOUT.cardPadding, gap: 14 }}>
-            <ImpactRow icon="person-outline" title={t('s26')} text={t('s27')} />
-            <ImpactRow icon="card-outline" title={t('s28')} text={t('s29')} />
-            <ImpactRow icon="chatbubbles-outline" title={t('s30')} text={t('s31')} />
+          {/* what happens — settings-card rows: icon, one sentence, divider */}
+          <SettingsGlassCard>
+            <ImpactRow icon={UserX} text={t('impactProfile')} />
+            <ImpactRow icon={CreditCard} text={t('impactBilling')} />
+            <ImpactRow icon={Users} text={t('impactCommunity')} last />
           </SettingsGlassCard>
 
           {/* prove it's you — the hold stays locked until then */}
@@ -184,17 +186,17 @@ export default function DeleteAccountScreen({ navigation }: any) {
   );
 }
 
-function ImpactRow({ icon, title, text }: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string }) {
-  const { colors } = useDesignTokens();
+function ImpactRow({ icon: Icon, text, last = false }: { icon: LucideIcon; text: string; last?: boolean }) {
+  const { colors, layout } = useDesignTokens();
   return (
-    <View style={{ flexDirection: 'row-reverse', gap: 12, alignItems: 'flex-start' }}>
-      <View style={[styles.iconWrap, { backgroundColor: colors.background.tertiary }]}>
-        <Ionicons name={icon} size={18} color={colors.text.primary} />
+    <View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 15, paddingHorizontal: layout.cardPadding }}>
+        <Text style={{ ...settingsHebrewText, ...settingsBodyType, flex: 1, minWidth: 0, color: colors.text.primary }}>{text}</Text>
+        <View style={{ marginLeft: 12, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon size={20} color={colors.text.primary} strokeWidth={2} />
+        </View>
       </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ ...settingsHebrewText, ...settingsRowType, fontSize: 15, color: colors.text.primary }}>{title}</Text>
-        <Text style={{ ...settingsHebrewText, ...settingsBodyType, fontSize: 13, color: colors.text.secondary }}>{text}</Text>
-      </View>
+      {last ? null : <View style={{ height: 1, backgroundColor: colors.border.divider, marginHorizontal: layout.cardPadding }} />}
     </View>
   );
 }

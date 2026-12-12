@@ -5,7 +5,7 @@ import i18n from '../../lib/i18n';
 // ============================================
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Dimensions } from 'react-native';
+import { View, StyleSheet, FlatList, TouchableOpacity, Dimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,9 +30,9 @@ import {
 import { isolateNumericRuns } from '../DarkPool/utils/bidi';
 import { logger } from '../../utils/logger';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
 import StaticDesignTokens from '../../components/ui/DesignTokens';
 
-import { brandGreenAlpha } from '../../components/ui/designTokensStatic';
 /** כרום מעל מדיה — טוקנים קבועים (פריט 44) */
 const M = StaticDesignTokens.colors.onMedia;
 
@@ -51,7 +51,7 @@ interface GalleryMediaItem {
 
 const PAGE_SIZE = 60;
 const NUM_COLUMNS = 3;
-const GRID_GAP = 3;
+const GRID_GAP = 6;
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function GroupMediaGalleryScreen() {
@@ -228,24 +228,6 @@ export default function GroupMediaGalleryScreen() {
     void loadPage(page + 1, true);
   };
 
-  const renderFilterChip = (key: MediaFilter, label: string) => {
-    const active = filter === key;
-    return (
-      <TouchableOpacity
-        key={key}
-        style={[styles.filterPill, active && styles.filterPillActive]}
-        onPress={() => {
-          if (filter === key) return;
-          void HapticFeedback.selection();
-          setFilter(key);
-        }}
-        activeOpacity={0.75}
-      >
-        <Text style={[styles.filterPillText, active && styles.filterPillTextActive]}>{label}</Text>
-      </TouchableOpacity>
-    );
-  };
-
   const renderItem = ({ item, index }: { item: GalleryMediaItem; index: number }) => (
     <TouchableOpacity
       style={[styles.gridItem, { width: cellSize, height: cellSize }]}
@@ -327,10 +309,17 @@ export default function GroupMediaGalleryScreen() {
         <ChatSubScreenHeader title={i18n.t('auto.screens__ChatNew__GroupMediaGalleryScreen.s5')} onBack={handleBack} />
 
         <View style={styles.rtlRoot}>
+          {/* the app's glass segmented bar (settings, tweets) instead of loose pills with a green chip */}
           <View style={styles.filterRow}>
-            {renderFilterChip('all', i18n.t('auto.screens__ChatNew__GroupMediaGalleryScreen.s6'))}
-            {renderFilterChip('image', i18n.t('auto.screens__ChatNew__GroupMediaGalleryScreen.s7'))}
-            {renderFilterChip('video', i18n.t('auto.screens__ChatNew__GroupMediaGalleryScreen.s8'))}
+            <SegmentedTabs
+              options={[
+                { id: 'all' as MediaFilter, label: i18n.t('auto.screens__ChatNew__GroupMediaGalleryScreen.s6') },
+                { id: 'image' as MediaFilter, label: i18n.t('auto.screens__ChatNew__GroupMediaGalleryScreen.s7') },
+                { id: 'video' as MediaFilter, label: i18n.t('auto.screens__ChatNew__GroupMediaGalleryScreen.s8') },
+              ]}
+              value={filter}
+              onChange={(k) => setFilter(k)}
+            />
           </View>
           <View style={styles.body}>{renderGalleryBody()}</View>
         </View>
@@ -353,30 +342,9 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
       ...chatRtlRoot,
     },
     filterRow: {
-      ...chatRtlRow,
-      alignItems: 'center',
-      gap: 8,
       paddingHorizontal: APP_LAYOUT.screenPaddingHorizontal,
       paddingTop: APP_LAYOUT.stackGapSmall,
       paddingBottom: APP_LAYOUT.cardTitleToBodyGap,
-    },
-    // כמו פילטרי רשימת הצ׳אטים
-    filterPill: {
-      backgroundColor: tokens.colors.background.tertiary,
-      borderRadius: 20,
-      paddingHorizontal: 16,
-      paddingVertical: 7,
-    },
-    filterPillActive: {
-      backgroundColor: brandGreenAlpha(0.12),
-    },
-    filterPillText: {
-      ...chatRtlText,
-      ...APP_TYPE.caption,
-      color: tokens.colors.text.secondary,
-    },
-    filterPillTextActive: {
-      color: tokens.colors.primary.main,
     },
     body: {
       flex: 1,
@@ -431,7 +399,7 @@ const createStyles = (tokens: ReturnType<typeof useDesignTokens>) =>
       marginBottom: GRID_GAP,
     },
     gridItem: {
-      borderRadius: 10,
+      borderRadius: 14,
       overflow: 'hidden',
       position: 'relative',
       backgroundColor: tokens.colors.background.tertiary,

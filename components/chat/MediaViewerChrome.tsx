@@ -4,7 +4,6 @@ import i18n from '../../lib/i18n';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import React from 'react';
 import { View, Text, Pressable, StyleSheet, TouchableOpacity } from 'react-native';
-import { Image as ExpoImage } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, {
   Easing,
@@ -84,29 +83,18 @@ function IconButton({
   );
 }
 
-/** רקע: אותה תמונה במסך מלא, מטושטשת וחשוכה מאוד. */
+/**
+ * The stage behind the media: plain black where there's no picture (a 16:9 chart gets black bars, like the
+ * system Photos). It used to be the same image blurred — it lagged a beat behind every swipe and then snapped.
+ */
 export function MediaBlurBackdrop({
-  uri,
   style,
 }: {
+  /** kept for callers; the backdrop no longer draws the image */
   uri?: string | null;
   style?: AnimatedStyle<ViewStyle>;
 }) {
-  return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
-      <View style={[StyleSheet.absoluteFill, styles.blurFallback]} />
-      {uri ? (
-        <ExpoImage
-          source={{ uri }}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-          blurRadius={80}
-          transition={0}
-        />
-      ) : null}
-      <View style={[StyleSheet.absoluteFill, styles.blurDim]} />
-    </Animated.View>
-  );
+  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.mediaStage, style]} />;
 }
 
 /** החשכה על התמונה כשהמקלדת פתוחה. התמונה עצמה לא זזה. */
@@ -224,12 +212,8 @@ const styles = StyleSheet.create({
     zIndex: 20,
     elevation: 20,
   },
-  blurFallback: {
-    backgroundColor: M.base,
-  },
-  blurDim: {
-    // הטשטוש צריך להיראות — רק החשכה קלה לקריאות הכפתורים
-    backgroundColor: blackAlpha(0.35),
+  mediaStage: {
+    backgroundColor: '#000000',
   },
   keyboardDim: {
     backgroundColor: StaticDesignTokens.colors.onMedia.scrimMedium,

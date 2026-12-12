@@ -4,10 +4,10 @@ import i18n from '../../../lib/i18n';
  * paid_days = null → מעולם לא שילם → אין דרגה.
  */
 
-export type RankMetal = 'gray' | 'white' | 'purple' | 'red' | 'green' | 'gold';
+export type RankMetal = 'white' | 'purple' | 'red' | 'green' | 'gold';
 
 export type UserRank = {
-  level: 1 | 2 | 3 | 4 | 5 | 6;
+  level: 1 | 2 | 3 | 4 | 5;
   metal: RankMetal;
   /** ימים מינימליים לדרגה */
   minDays: number;
@@ -17,13 +17,13 @@ export type UserRank = {
 
 export const USER_RANK_LADDER: readonly UserRank[] = [
   // the client's ladder (Dec 2026): white → purple → red → green → gold at a year and a half
-  { level: 1, metal: 'gray', minDays: 0, rangeLabel: 'חודש ראשון' },
-  { level: 2, metal: 'white', minDays: 30, rangeLabel: '1–3 חודשים' },
-  { level: 3, metal: 'purple', minDays: 90, rangeLabel: '3–6 חודשים' },
-  { level: 4, metal: 'red', minDays: 180, rangeLabel: 'חצי שנה עד שנה' },
-  { level: 5, metal: 'green', minDays: 365, rangeLabel: 'שנה עד שנה וחצי' },
+  // no separate «first month» tier — white from day one
+  { level: 1, metal: 'white', minDays: 0, rangeLabel: 'עד 3 חודשים' },
+  { level: 2, metal: 'purple', minDays: 90, rangeLabel: '3–6 חודשים' },
+  { level: 3, metal: 'red', minDays: 180, rangeLabel: 'חצי שנה עד שנה' },
+  { level: 4, metal: 'green', minDays: 365, rangeLabel: 'שנה עד שנה וחצי' },
   // the top tier
-  { level: 6, metal: 'gold', minDays: 545, rangeLabel: 'שנה וחצי ומעלה' },
+  { level: 5, metal: 'gold', minDays: 545, rangeLabel: 'שנה וחצי ומעלה' },
 ] as const;
 
 export function rankForPaidDays(days: number | null | undefined): UserRank | null {
@@ -79,7 +79,8 @@ export const RANK_METAL_COLORS: Record<
   white: { dark: '#F4F4F6', light: '#A3A8B4' },
   purple: { dark: '#B57BFF', light: '#7A3FD8' },
   red: { dark: '#FF5A5F', light: '#D92D20' },
-  gold: { dark: '#FFC53D', light: '#B98300' },
+  // metallic gold (the onboarding stairs' gold), not lemon yellow
+  gold: { dark: '#E0B030', light: '#B8860B' },
 };
 
 /** הצבע הראשי של הדרגה (פס התקדמות וכו׳) */
@@ -88,7 +89,6 @@ export function rankColor(
   isDarkMode: boolean,
   tokens: { grayToken: string; brandGreen: string }
 ): string {
-  if (metal === 'gray') return tokens.grayToken;
   if (metal === 'green') return tokens.brandGreen;
   return isDarkMode ? RANK_METAL_COLORS[metal].dark : RANK_METAL_COLORS[metal].light;
 }

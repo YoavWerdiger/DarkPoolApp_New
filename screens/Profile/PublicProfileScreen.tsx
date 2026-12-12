@@ -43,7 +43,6 @@ const K = 'auto.screens__Profile__PublicProfileScreen.';
 
 /** שמות הדרגות — לפי צבע המתכת (העליונה בירוק המותג) */
 const RANK_NAMES: Record<RankMetal, string> = {
-  gray: i18n.t(`${K}s1`),
   white: i18n.t(`${K}rankWhite`),
   purple: i18n.t(`${K}rankPurple`),
   red: i18n.t(`${K}rankRed`),

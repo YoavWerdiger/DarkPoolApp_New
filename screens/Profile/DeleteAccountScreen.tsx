@@ -10,12 +10,14 @@ import { ChatSubScreenHeader } from '../../components/chat/ChatScreenShell';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { useAuth } from '../../context/AuthContext';
 import { deleteOwnAccount } from '../../services/supportService';
+import { supabase } from '../../services/supabase';
+import { AuthService } from '../../services/authService';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { legacyAlert } from '../../utils/appDialog';
 import { SettingsGlassCard } from '../../components/profile/ProfileSettingsUI';
 import { settingsHebrewText, settingsRowType, settingsBodyType } from '../../components/profile/settingsType';
 import { APP_LAYOUT } from '../../components/ui/appLayout';
-import { formFieldInputStyle, formFieldLabelStyle, formFieldShellStyle } from '../../components/ui/formControl';
+import { formFieldInputStyle, formFieldShellStyle } from '../../components/ui/formControl';
 import { PasswordVisibilityToggle } from '../../components/ui/PasswordVisibilityToggle';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 
@@ -40,6 +42,35 @@ export default function DeleteAccountScreen({ navigation }: any) {
   const [showPassword, setShowPassword] = useState(false);
   const [focused, setFocused] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // how this account signs in — a password, or Google / Apple (verified by signing in again)
+  const [provider, setProvider] = useState<'email' | 'google' | 'apple' | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [reauthed, setReauthed] = useState(false);
+  const [reauthing, setReauthing] = useState(false);
+  useEffect(() => {
+    void supabase.auth.getUser().then(({ data }) => {
+      const p = String(data.user?.app_metadata?.provider ?? 'email');
+      setProvider(p === 'google' || p === 'apple' ? p : 'email');
+      setUserId(data.user?.id ?? null);
+    });
+  }, []);
+  const verified = provider === 'email' ? password.length >= 6 : reauthed;
+
+  const reauth = async () => {
+    if (reauthing || !provider || provider === 'email') return;
+    setReauthing(true);
+    try {
+      const res = provider === 'google' ? await AuthService.signInWithGoogle() : await AuthService.signInWithApple();
+      if (res.user?.id && res.user.id === userId) {
+        void HapticFeedback.success();
+        setReauthed(true);
+      } else if (res.error || (res.user && res.user.id !== userId)) {
+        legacyAlert(t('s7'), t('reauthMismatch'));
+      }
+    } finally {
+      setReauthing(false);
+    }
+  };
 
   const runDelete = async () => {
     if (deleting) return;
@@ -73,55 +104,80 @@ export default function DeleteAccountScreen({ navigation }: any) {
           }}
           keyboardShouldPersistTaps="handled"
         >
-          {/* one simple screen: what goes, the password, hold to delete (no retention detour) */}
-          <SettingsGlassCard style={{ padding: APP_LAYOUT.cardPadding }}>
-            <Text style={title}>{t('s24')}</Text>
-            <View style={{ marginTop: APP_LAYOUT.cardStackGap, gap: 14 }}>
-              <ImpactRow icon="person-remove-outline" title={t('s26')} text={t('s27')} />
-              <ImpactRow icon="card-outline" title={t('s28')} text={t('s29')} />
-              <ImpactRow icon="chatbubbles-outline" title={t('s30')} text={t('s31')} />
+          {/* the headline: what this does, said once and calmly */}
+          <View style={styles.hero}>
+            <View style={[styles.heroIcon, { backgroundColor: lossRedAlpha(0.12) }]}>
+              <Ionicons name="person-remove-outline" size={26} color={colors.danger.main} />
             </View>
-          </SettingsGlassCard>
-
-          <View style={[styles.warn, { backgroundColor: lossRedAlpha(0.08), borderColor: lossRedAlpha(0.25) }]}>
-            <Ionicons name="alert-circle-outline" size={18} color={colors.danger.main} />
-            <Text style={[body, { flex: 1, color: colors.danger.main }]}>{t('s36')}</Text>
+            <Text style={[styles.heroTitle, { color: colors.text.primary }]}>{t('heroTitle')}</Text>
+            <Text style={[body, styles.heroSub]}>{t('heroSub')}</Text>
           </View>
 
-          <SettingsGlassCard style={{ padding: APP_LAYOUT.cardPadding }}>
-            <Text style={formFieldLabelStyle({ tokens, focused })}>{t('s41')}</Text>
-            <View
-              style={[
-                {
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  borderRadius: tokens.borderRadius.full,
-                  paddingHorizontal: APP_LAYOUT.cardPadding,
-                  minHeight: 52,
-                  marginBottom: 8,
-                },
-                formFieldShellStyle({ tokens, focused, error: false }),
-              ]}
-            >
-              <PasswordVisibilityToggle visible={showPassword} onToggle={() => setShowPassword((v) => !v)} />
-              <TextInput
-                value={password}
-                onChangeText={(v) => setPassword(sanitizePassword(v))}
-                keyboardType={PASSWORD_KEYBOARD}
-                secureTextEntry={!showPassword}
-                autoCapitalize="none"
-                onFocus={() => setFocused(true)}
-                onBlur={() => setFocused(false)}
-                style={[formFieldInputStyle(), { color: colors.text.primary }]}
-                placeholder={t('s42')}
-                placeholderTextColor={colors.text.tertiary}
-              />
-            </View>
-            <Text style={[body, { fontSize: 13, marginBottom: APP_LAYOUT.cardStackGap }]}>{t('pwHint')}</Text>
-
-            <HoldToDelete label={t('s43')} busyLabel={t('s44')} busy={deleting} onComplete={() => void runDelete()} />
-            <Text style={[body, { textAlign: 'center', marginTop: 10, fontSize: 13 }]}>{t('s45')}</Text>
+          <SettingsGlassCard style={{ padding: APP_LAYOUT.cardPadding, gap: 14 }}>
+            <ImpactRow icon="person-outline" title={t('s26')} text={t('s27')} />
+            <ImpactRow icon="card-outline" title={t('s28')} text={t('s29')} />
+            <ImpactRow icon="chatbubbles-outline" title={t('s30')} text={t('s31')} />
           </SettingsGlassCard>
+
+          {/* prove it's you — the hold stays locked until then */}
+          <SettingsGlassCard style={{ padding: APP_LAYOUT.cardPadding }}>
+            <Text style={title}>{t('verifyTitle')}</Text>
+            {provider === 'email' ? (
+              <>
+                <Text style={[body, { fontSize: 13, marginTop: 4, marginBottom: 12 }]}>{t('verifyPw')}</Text>
+                <View
+                  style={[
+                    { flexDirection: 'row', alignItems: 'center', borderRadius: tokens.borderRadius.full, paddingHorizontal: APP_LAYOUT.cardPadding, minHeight: 52 },
+                    formFieldShellStyle({ tokens, focused, error: false }),
+                  ]}
+                >
+                  <PasswordVisibilityToggle visible={showPassword} onToggle={() => setShowPassword((v) => !v)} />
+                  <TextInput
+                    value={password}
+                    onChangeText={(v) => setPassword(sanitizePassword(v))}
+                    keyboardType={PASSWORD_KEYBOARD}
+                    secureTextEntry={!showPassword}
+                    autoCapitalize="none"
+                    onFocus={() => setFocused(true)}
+                    onBlur={() => setFocused(false)}
+                    style={[formFieldInputStyle(), { color: colors.text.primary }]}
+                    placeholder={t('s42')}
+                    placeholderTextColor={colors.text.tertiary}
+                  />
+                </View>
+              </>
+            ) : provider ? (
+              <>
+                <Text style={[body, { fontSize: 13, marginTop: 4, marginBottom: 12 }]}>
+                  {t(provider === 'google' ? 'verifyGoogle' : 'verifyApple')}
+                </Text>
+                <Pressable
+                  onPress={() => void reauth()}
+                  disabled={reauthed || reauthing}
+                  style={[styles.reauthBtn, { backgroundColor: reauthed ? lossRedAlpha(0) : colors.background.cardSolid, borderColor: colors.border.divider }]}
+                  accessibilityRole="button"
+                >
+                  {reauthing ? (
+                    <ActivityIndicator size="small" color={colors.text.primary} />
+                  ) : (
+                    <Ionicons
+                      name={reauthed ? 'checkmark-circle' : provider === 'google' ? 'logo-google' : 'logo-apple'}
+                      size={20}
+                      color={reauthed ? tokens.colors.primary.main : colors.text.primary}
+                    />
+                  )}
+                  <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text.primary }}>
+                    {reauthed ? t('verified') : t(provider === 'google' ? 'reauthGoogle' : 'reauthApple')}
+                  </Text>
+                </Pressable>
+              </>
+            ) : (
+              <ActivityIndicator size="small" color={colors.text.secondary} />
+            )}
+          </SettingsGlassCard>
+
+          <HoldToDelete label={t('s43')} busyLabel={t('s44')} busy={deleting} disabled={!verified} onComplete={() => void runDelete()} />
+          <Text style={[body, { textAlign: 'center', fontSize: 13 }]}>{verified ? t('s45') : t('holdLocked')}</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -148,11 +204,13 @@ function HoldToDelete({
   label,
   busyLabel,
   busy,
+  disabled = false,
   onComplete,
 }: {
   label: string;
   busyLabel: string;
   busy: boolean;
+  disabled?: boolean;
   onComplete: () => void;
 }) {
   const { colors } = useDesignTokens();
@@ -163,7 +221,7 @@ function HoldToDelete({
   useEffect(() => () => anim.current?.stop(), []);
 
   const start = () => {
-    if (busy) return;
+    if (busy || disabled) return;
     void HapticFeedback.impactLight();
     anim.current?.stop();
     anim.current = Animated.timing(progress, {
@@ -192,11 +250,12 @@ function HoldToDelete({
     <Pressable
       onPressIn={start}
       onPressOut={cancel}
-      disabled={busy}
+      disabled={busy || disabled}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={[styles.hold, { borderColor: colors.danger.main }]}
+      accessibilityState={{ disabled: busy || disabled }}
+      style={[styles.hold, { borderColor: colors.danger.main, opacity: disabled && !busy ? 0.4 : 1 }]}
     >
       <Animated.View style={[styles.holdFill, { width: busy ? '100%' : fillWidth, backgroundColor: colors.danger.main }]} />
       <View style={styles.holdContent}>
@@ -210,6 +269,11 @@ function HoldToDelete({
 }
 
 const styles = StyleSheet.create({
+  hero: { alignItems: 'center', paddingTop: 8, paddingBottom: 4, gap: 8 },
+  heroIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  heroTitle: { fontSize: 22, fontWeight: '700', textAlign: 'center' },
+  heroSub: { textAlign: 'center', paddingHorizontal: 12 },
+  reauthBtn: { height: 50, borderRadius: 25, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   iconWrap: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   warn: {
     flexDirection: 'row-reverse',

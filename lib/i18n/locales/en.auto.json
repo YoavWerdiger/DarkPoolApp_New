@@ -1599,7 +1599,18 @@
     "s43": "Hold to delete account",
     "s44": "Deleting your account…",
     "s45": "Releasing early cancels the deletion",
-    "pwHint": "Signed up with Google or Apple? Leave it empty"
+    "pwHint": "Signed up with Google or Apple? Leave it empty",
+    "heroTitle": "Delete account",
+    "heroSub": "Your account and all its data will be deleted for good. This can’t be undone.",
+    "verifyTitle": "Verify it’s you",
+    "verifyPw": "Enter your account password.",
+    "verifyGoogle": "Sign in with Google again to confirm it’s you.",
+    "verifyApple": "Sign in with Apple again to confirm it’s you.",
+    "reauthGoogle": "Verify with Google",
+    "reauthApple": "Verify with Apple",
+    "verified": "Verified",
+    "holdLocked": "Verify your identity to delete",
+    "reauthMismatch": "That was a different account. Sign in with the account you want to delete."
   },
   "screens__Profile__SubscriptionPlansScreen": {
     "s1": "Payments coming soon",

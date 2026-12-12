@@ -60,6 +60,18 @@ serve(async (req) => {
   }
 
   const password = body.password ? String(body.password) : '';
+  // identity check before an irreversible delete:
+  //  · a password account → its password (verified below)
+  //  · Google / Apple → a fresh sign-in (the app re-authenticates right before; ≤ 10 min old)
+  const provider = String((authData.user.app_metadata as Record<string, unknown> | undefined)?.provider ?? 'email');
+  if (provider === 'email') {
+    if (!password) return json({ error: 'יש להזין את הסיסמה כדי למחוק את החשבון' }, 403);
+  } else {
+    const last = Date.parse(String(authData.user.last_sign_in_at ?? ''));
+    if (!Number.isFinite(last) || Date.now() - last > 10 * 60 * 1000) {
+      return json({ error: 'יש לאמת את החשבון מחדש לפני המחיקה' }, 403);
+    }
+  }
   if (password && email) {
     const userClient = createClient(url, anonKey, {
       auth: { autoRefreshToken: false, persistSession: false },

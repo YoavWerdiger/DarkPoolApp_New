@@ -21,7 +21,8 @@ import { HapticFeedback } from '../../utils/hapticFeedback';
 
 const AREA_H = 316;
 /** גובה המדרגה הנמוכה — מספיק למספר + שם בשתי שורות */
-const STEP_H = 74;
+// tall enough for number + label even with a larger system text size (the lowest step clipped «צעדים ראשונים»)
+const STEP_H = 82;
 const MARKER = 40;
 /** מרווח בין ראש המדרגה לדגל */
 const FLAG_GAP = 10;
@@ -101,9 +102,9 @@ function Step({
         ]}
       >
         <GlassBackdrop interactive radius={14} tint={reached ? `${fill}D9` : undefined} />
-        <Text style={[styles.stepNum, { color: fg }]}>{index + 1}</Text>
+        <Text style={[styles.stepNum, { color: fg }]} maxFontSizeMultiplier={1.2}>{index + 1}</Text>
         {/* one line, shrinks to fit — two lines («צעדים ראשונים») overflowed the lowest step */}
-        <Text style={[styles.stepLabel, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+        <Text style={[styles.stepLabel, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.2}>
           {shortLabel}
         </Text>
       </Pressable>

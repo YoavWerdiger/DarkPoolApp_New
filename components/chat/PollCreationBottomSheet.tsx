@@ -1,7 +1,7 @@
 import { UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { legacyAlert } from '../../utils/appDialog';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -99,6 +99,24 @@ export default function PollCreationBottomSheet({
   const [allowVoteChange, setAllowVoteChange] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [questionFocused, setQuestionFocused] = useState(false);
+  // the sheet shrinks to the space above the keyboard — the form shrinks with it and scrolls to the field
+  const [kbH, setKbH] = useState(0);
+  const scrollRef = useRef<ScrollView>(null);
+  const optionY = useRef<Record<number, number>>({});
+  const optionsTop = useRef(0);
+  useEffect(() => {
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', (e) => setKbH(e.endCoordinates.height));
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setKbH(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  const scrollToOption = (index: number) => {
+    const y = optionsTop.current + (optionY.current[index] ?? 0);
+    // after the keyboard animation, so the scroll lands in the shrunk area
+    setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, y - 80), animated: true }), 280);
+  };
 
   const trimmedQuestion = question.trim();
   const trimmedOptions = options.map((o) => o.trim());
@@ -133,7 +151,9 @@ export default function PollCreationBottomSheet({
           onPress: () => {
             resetForm();
             dismissKeyboard();
-            (animatedClose ?? onClose)();
+            // let the dialog's own window finish closing before the sheet's — two Modals dismissing in the
+            // same frame can leave iOS stuck under an invisible layer
+            setTimeout(() => (animatedClose ?? onClose)(), 280);
           },
         },
       ]);
@@ -265,7 +285,7 @@ export default function PollCreationBottomSheet({
   const { snapPoint, onContentLayout } = useChatFitContentSnap(0.8, 0.92, 0.4, `${visible}`);
   // הכותרת והכפתור קבועים; רק הטופס ביניהם נגלל — גובה מקסימלי = שיט 92% פחות ידית/כותרת/כפתור/ריפוד
   const formMaxH = Math.round(
-    Dimensions.get('window').height * 0.92 - 36 - 64 - (52 + 24) - Math.max(insets.bottom, 12) - 8,
+    Dimensions.get('window').height * 0.92 - 36 - 64 - (52 + 24) - (kbH > 0 ? kbH + 4 : Math.max(insets.bottom, 12)) - 8,
   );
   const field = (focused: boolean, multiline = false) => [
     formFieldShellStyle({ tokens, focused, multiline }),
@@ -293,7 +313,8 @@ export default function PollCreationBottomSheet({
         <ChatSheetTopoHeader title={i18n.t('auto.components__chat__PollCreationBottomSheet.s14')} onClose={handleClose} />
 
         <ScrollView
-          style={{ maxHeight: formMaxH }}
+          ref={scrollRef}
+          style={{ maxHeight: Math.max(140, formMaxH) }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
@@ -326,13 +347,18 @@ export default function PollCreationBottomSheet({
             {options.length}/{MAX_OPTIONS}
           </Text>
         </View>
-        <View style={styles.optionsList}>
+        <View style={styles.optionsList} onLayout={(e) => (optionsTop.current = e.nativeEvent.layout.y)}>
           {options.map((option, index) => {
             const showRemove = options.length > MIN_OPTIONS;
             const isLast = index === options.length - 1;
             return (
-              <View key={`poll-option-${index}`} style={[field(false), styles.optionShell]}>
+              <View
+                key={`poll-option-${index}`}
+                style={[field(false), styles.optionShell]}
+                onLayout={(e) => (optionY.current[index] = e.nativeEvent.layout.y)}
+              >
                 <TextInput
+                  onFocus={() => scrollToOption(index)}
                   value={option}
                   onChangeText={(text) => updateOption(index, text)}
                   placeholder={i18n.t('auto.components__chat__PollCreationBottomSheet.s18', { v0: index + 1 })}

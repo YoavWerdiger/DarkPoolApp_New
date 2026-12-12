@@ -62,7 +62,9 @@ export function useBottomSheetClose() {
   return useContext(BottomSheetCloseContext);
 }
 
-const BottomSheetImpl: React.FC<BottomSheetProps> = ({
+const BottomSheetImpl: React.FC<BottomSheetProps & { modalVisible?: boolean; onModalDismiss?: () => void }> = ({
+  modalVisible = true,
+  onModalDismiss,
   isOpen,
   onClose,
   snapPoints = DEFAULT_SNAP_POINTS,
@@ -766,7 +768,8 @@ const BottomSheetImpl: React.FC<BottomSheetProps> = ({
   // קשירה ל-isOpen הסתירה את Modal מיד וביטלה את אנימציית הסגירה.
   return (
     <Modal
-      visible
+      visible={modalVisible}
+      onDismiss={onModalDismiss}
       transparent
       animationType="none"
       statusBarTranslucent
@@ -787,15 +790,25 @@ const BottomSheetImpl: React.FC<BottomSheetProps> = ({
  */
 const BottomSheet: React.FC<BottomSheetProps> = (props) => {
   const [mounted, setMounted] = React.useState(props.isOpen);
+  // Close in two steps: first hide the native Modal (visible=false), then unmount it. Unmounting a Modal
+  // that is still presented (Fabric, iOS) left an invisible full-screen shell over the app that swallowed
+  // every tap — «the page froze» after closing a sheet (same issue the biometric lock hit).
+  const [modalVisible, setModalVisible] = React.useState(props.isOpen);
 
   React.useEffect(() => {
     if (props.isOpen) {
       setMounted(true);
+      setModalVisible(true);
       return;
     }
     if (!mounted) return;
-    const t = setTimeout(() => setMounted(false), SHEET_CLOSE_MS + 40);
-    return () => clearTimeout(t);
+    const hide = setTimeout(() => setModalVisible(false), SHEET_CLOSE_MS + 40);
+    // onDismiss (iOS) unmounts as soon as the Modal is gone; this is the fallback (Android has no onDismiss)
+    const unmount = setTimeout(() => setMounted(false), SHEET_CLOSE_MS + 40 + 400);
+    return () => {
+      clearTimeout(hide);
+      clearTimeout(unmount);
+    };
   }, [props.isOpen, mounted]);
 
   if (!mounted) return null;
@@ -803,6 +816,10 @@ const BottomSheet: React.FC<BottomSheetProps> = (props) => {
   return (
     <BottomSheetImpl
       {...props}
+      modalVisible={props.useModal === false ? true : modalVisible}
+      onModalDismiss={() => {
+        if (!props.isOpen) setMounted(false);
+      }}
       onClose={() => {
         // Optimistic: ההורה סוגר מיד; unmount רק אחרי SHEET_CLOSE_MS כדי לא להרוג את האנימציה.
         props.onClose?.();

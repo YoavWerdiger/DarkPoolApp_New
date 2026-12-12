@@ -12,7 +12,6 @@ import React, {
 } from 'react';
 import {
   Pressable,
-  Share,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -90,7 +89,6 @@ export function PostCard({
   isMine,
   onLike,
   onReply,
-  onShare,
   onDelete,
   canDelete,
   currentUserId,
@@ -103,7 +101,6 @@ export function PostCard({
   isMine: boolean;
   onLike: () => void;
   onReply: () => void;
-  onShare: () => void;
   onDelete: () => void;
   canDelete?: boolean;
   currentUserId?: string | null;
@@ -405,25 +402,7 @@ export function PostCard({
             ) : null}
           </TouchableOpacity>
 
-          <TouchableOpacity
-            onPress={onShare}
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: tokens.borderRadius.full,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: glassBg(tokens.colors.background.primary),
-            }}
-            accessibilityLabel={i18n.t('auto.screens__Tweets__TweetsFeed.s9')}
-          >
-            <GlassBackdrop interactive />
-            <Ionicons pointerEvents="none"
-              name="share-outline"
-              size={18}
-              color={tokens.colors.text.secondary}
-            />
-          </TouchableOpacity>
+          {/* no share button on tweets (by request) */}
         </View>
       </UICard>
     </View>
@@ -715,17 +694,6 @@ export default function TweetsFeed({ handleRef }: TweetsFeedProps) {
     }
   }, []);
 
-  const handleShare = useCallback(async (post: CommunityPost) => {
-    void HapticFeedback.selection();
-    try {
-      await Share.share({
-        message: `${post.author.displayName}:\n${post.body}`,
-      });
-    } catch {
-      /* cancelled */
-    }
-  }, []);
-
   const handleOpenReplies = useCallback((post: CommunityPost) => {
     void HapticFeedback.selection();
     setReplyPost(post);
@@ -823,7 +791,6 @@ export default function TweetsFeed({ handleRef }: TweetsFeedProps) {
               onFollowingChange={handleFollowingChange}
               onLike={() => void handleLike(item)}
               onReply={() => handleOpenReplies(item)}
-              onShare={() => void handleShare(item)}
               onDelete={() => handleDelete(item)}
               highlighted={item.id === highlightedPostId}
             />

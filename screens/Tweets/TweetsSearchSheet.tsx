@@ -1,6 +1,6 @@
 /** Tweets search: a sheet with a search field — results are the feed's own tweet cards (like, reply, share, follow). */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Share, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import BottomSheet from '../../components/ui/BottomSheet/BottomSheet';
 import { ChatSheetTopoHeader } from '../../components/chat/ChatBottomSheet';
 import { AppSearchField } from '../../components/ui/AppSearchField';
@@ -61,14 +61,6 @@ export default function TweetsSearchSheet({
     }
   }, []);
 
-  const onShare = useCallback(async (post: CommunityPost) => {
-    void HapticFeedback.selection();
-    try {
-      await Share.share({ message: `${post.author.displayName}:\n${post.body}` });
-    } catch {
-      /* cancelled */
-    }
-  }, []);
 
   // reset after the close animation, not mid-slide
   useEffect(() => {
@@ -152,7 +144,6 @@ export default function TweetsSearchSheet({
                 void HapticFeedback.selection();
                 onOpenPost(item);
               }}
-              onShare={() => void onShare(item)}
               onDelete={() => undefined}
             />
           )}

@@ -84,7 +84,8 @@ type TweetsFeedProps = {
   handleRef?: React.MutableRefObject<TweetsFeedHandle | null>;
 };
 
-function PostCard({
+/** The feed's tweet card — also used for tweets search results */
+export function PostCard({
   post,
   isMine,
   onLike,

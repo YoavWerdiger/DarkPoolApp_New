@@ -1,15 +1,16 @@
-/** Tweets search: a sheet with a search field — results by the post's text; tap one to open it with its replies. */
-import React, { useEffect, useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+/** Tweets search: a sheet with a search field — results are the feed's own tweet cards (like, reply, share, follow). */
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { FlatList, Share, StyleSheet, Text, View } from 'react-native';
 import BottomSheet from '../../components/ui/BottomSheet/BottomSheet';
 import { ChatSheetTopoHeader } from '../../components/chat/ChatBottomSheet';
 import { AppSearchField } from '../../components/ui/AppSearchField';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
 import { UI_DIR } from '../../lib/i18n/direction';
-import { TEXT_DIR } from '../../lib/i18n/language';
 import i18n from '../../lib/i18n';
-import { searchCommunityPosts } from '../../services/tweetsService';
+import { fetchFollowedUserIds, likeCommunityPost, searchCommunityPosts, unlikeCommunityPost } from '../../services/tweetsService';
+import { useAuth } from '../../context/AuthContext';
+import { PostCard } from './TweetsFeed';
 import type { CommunityPost } from '../../types/tweets.types';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 
@@ -29,6 +30,45 @@ export default function TweetsSearchSheet({
   const [results, setResults] = useState<CommunityPost[]>([]);
   const [loading, setLoading] = useState(false);
   const req = useRef(0);
+  const { user } = useAuth();
+  const [followed, setFollowed] = useState<Set<string>>(new Set());
+
+  // follow state for the cards' follow buttons
+  useEffect(() => {
+    if (!visible) return;
+    void fetchFollowedUserIds().then((ids) => setFollowed(new Set(ids))).catch(() => undefined);
+  }, [visible]);
+
+  const onFollowingChange = useCallback((userId: string, next: boolean) => {
+    setFollowed((prev) => {
+      const copy = new Set(prev);
+      if (next) copy.add(userId);
+      else copy.delete(userId);
+      return copy;
+    });
+  }, []);
+
+  const onLike = useCallback(async (post: CommunityPost) => {
+    const liked = post.likedByMe;
+    const flip = (p: CommunityPost, on: boolean) =>
+      p.id === post.id ? { ...p, likedByMe: on, likeCount: Math.max(0, p.likeCount + (on ? 1 : -1)) } : p;
+    setResults((prev) => prev.map((p) => flip(p, !liked)));
+    void (liked ? HapticFeedback.selection() : HapticFeedback.impactLight());
+    try {
+      await (liked ? unlikeCommunityPost(post.id) : likeCommunityPost(post.id));
+    } catch {
+      setResults((prev) => prev.map((p) => flip(p, liked)));
+    }
+  }, []);
+
+  const onShare = useCallback(async (post: CommunityPost) => {
+    void HapticFeedback.selection();
+    try {
+      await Share.share({ message: `${post.author.displayName}:\n${post.body}` });
+    } catch {
+      /* cancelled */
+    }
+  }, []);
 
   // reset after the close animation, not mid-slide
   useEffect(() => {
@@ -93,23 +133,25 @@ export default function TweetsSearchSheet({
           keyExtractor={(p) => p.id}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          contentContainerStyle={{ paddingBottom: 40 }}
-          ItemSeparatorComponent={() => <View style={[styles.divider, { backgroundColor: tokens.colors.border.divider }]} />}
+          // the cards carry their own side margins, as in the feed
+          style={styles.list}
+          contentContainerStyle={{ paddingTop: 8, paddingBottom: 40 }}
           renderItem={({ item }) => (
-            <Pressable
-              onPress={() => {
+            <PostCard
+              post={item}
+              isMine={!!user && item.userId === user.id}
+              canDelete={false}
+              currentUserId={user?.id}
+              following={followed.has(item.userId)}
+              onFollowingChange={onFollowingChange}
+              onLike={() => void onLike(item)}
+              onReply={() => {
                 void HapticFeedback.selection();
                 onOpenPost(item);
               }}
-              style={styles.row}
-            >
-              <Text style={[styles.author, { color: tokens.colors.text.primary }]} numberOfLines={1}>
-                {item.author.displayName}
-              </Text>
-              <Text style={[styles.body, { color: tokens.colors.text.secondary }]} numberOfLines={3}>
-                {item.body}
-              </Text>
-            </Pressable>
+              onShare={() => void onShare(item)}
+              onDelete={() => undefined}
+            />
           )}
         />
       </View>
@@ -121,8 +163,5 @@ const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: 16 },
   center: { paddingVertical: 20, alignItems: 'center' },
   empty: { textAlign: 'center', paddingVertical: 28, fontSize: 15 },
-  divider: { height: StyleSheet.hairlineWidth },
-  row: { paddingVertical: 12, gap: 4 },
-  author: { fontSize: 15, fontWeight: '600', textAlign: 'right', writingDirection: TEXT_DIR },
-  body: { fontSize: 14, lineHeight: 20, textAlign: 'right', writingDirection: TEXT_DIR },
+  list: { marginHorizontal: -16 },
 });

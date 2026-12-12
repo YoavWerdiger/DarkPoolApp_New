@@ -102,7 +102,8 @@ function Step({
       >
         <GlassBackdrop interactive radius={14} tint={reached ? `${fill}D9` : undefined} />
         <Text style={[styles.stepNum, { color: fg }]}>{index + 1}</Text>
-        <Text style={[styles.stepLabel, { color: fg }]} numberOfLines={2}>
+        {/* one line, shrinks to fit — two lines («צעדים ראשונים») overflowed the lowest step */}
+        <Text style={[styles.stepLabel, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {shortLabel}
         </Text>
       </Pressable>

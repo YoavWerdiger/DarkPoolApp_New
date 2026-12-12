@@ -6,7 +6,7 @@ import { ChatSheetTopoHeader } from '../../components/chat/ChatBottomSheet';
 import { AppSearchField } from '../../components/ui/AppSearchField';
 import { useDesignTokens } from '../../components/ui/DesignTokens';
 import { ActivityIndicator } from '../../components/ui/AppSpinner';
-import { UI_DIR } from '../../lib/i18n/direction';
+import { ROOT_DIR, UI_DIR } from '../../lib/i18n/direction';
 import i18n from '../../lib/i18n';
 import { fetchFollowedUserIds, likeCommunityPost, searchCommunityPosts, unlikeCommunityPost } from '../../services/tweetsService';
 import { useAuth } from '../../context/AuthContext';
@@ -120,8 +120,10 @@ export default function TweetsSearchSheet({
       contentPaddingBottom={0}
     >
       <View style={[styles.root, { direction: UI_DIR }]}>
-        <ChatSheetTopoHeader title={T('title')} onClose={onClose} />
-        <AppSearchField value={query} onChangeText={setQuery} placeholder={T('placeholder')} style={{ marginTop: 12, marginBottom: 6 }} />
+        <View style={styles.top}>
+          <ChatSheetTopoHeader title={T('title')} onClose={onClose} />
+          <AppSearchField value={query} onChangeText={setQuery} placeholder={T('placeholder')} style={{ marginTop: 12, marginBottom: 6 }} />
+        </View>
         {loading ? (
           <View style={styles.center}>
             <ActivityIndicator color={tokens.colors.primary.main} />
@@ -133,8 +135,9 @@ export default function TweetsSearchSheet({
           keyExtractor={(p) => p.id}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          // the cards carry their own side margins, as in the feed
-          style={styles.list}
+          // the cards carry their own side margins and are built on the app's root direction (as in the feed) —
+          // under the sheet's UI_DIR they came out mirrored
+          style={{ direction: ROOT_DIR }}
           contentContainerStyle={{ paddingTop: 8, paddingBottom: 40 }}
           renderItem={({ item }) => (
             <PostCard
@@ -160,8 +163,9 @@ export default function TweetsSearchSheet({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, paddingHorizontal: 16 },
+  // header + field get the side padding; the cards bring their own margins (as in the feed)
+  root: { flex: 1 },
+  top: { paddingHorizontal: 16 },
   center: { paddingVertical: 20, alignItems: 'center' },
   empty: { textAlign: 'center', paddingVertical: 28, fontSize: 15 },
-  list: { marginHorizontal: -16 },
 });

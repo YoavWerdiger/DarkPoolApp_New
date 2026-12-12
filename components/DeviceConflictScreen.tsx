@@ -1,7 +1,7 @@
 import i18n from '../lib/i18n';
 import { TEXT_DIR } from '../lib/i18n/language';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,7 +24,10 @@ export function DeviceConflictScreen({ onSignOut }: Props) {
   const tokens = useDesignTokens();
   const insets = useSafeAreaInsets();
 
+  // its own native window (Modal): as an overlay View the taps on «reconnect» were swallowed by the native
+  // tab bar / gesture handlers of the screens underneath — the button did nothing
   return (
+    <Modal visible animationType="fade" presentationStyle="overFullScreen" transparent statusBarTranslucent onRequestClose={() => undefined}>
     <Animated.View
       entering={FadeIn.duration(220)}
       style={[
@@ -46,6 +49,7 @@ export function DeviceConflictScreen({ onSignOut }: Props) {
         <UIButton title={i18n.t('auto.components__DeviceConflictScreen.s3')} variant="primary" size="lg" fullWidth onPress={onSignOut} />
       </View>
     </Animated.View>
+    </Modal>
   );
 }
 

@@ -887,20 +887,7 @@ function StoryViewerScreenInner() {
     return (
       <CubeFace key={id} index={i} p={p}>
         <View style={styles.mediaLayer} pointerEvents="none">
-          {/* רקע: אותה תמונה מטושטשת (כמו בפריוויו המדיה) במקום פסים שחורים */}
-          {story?.media_type === 'image' && isPlayableMediaUri(story.media_url) ? (
-            <>
-              <ExpoImage
-                source={{ uri: story.media_url }}
-                style={StyleSheet.absoluteFill}
-                contentFit="cover"
-                blurRadius={80}
-                cachePolicy="memory"
-                transition={0}
-              />
-              <View style={[StyleSheet.absoluteFill, styles.blurDim]} />
-            </>
-          ) : null}
+          {/* plain black around the picture — same as every media viewer in the app */}
           {story ? renderStoryMedia(story, active) : null}
           {story && (story.media_type !== 'text') && loaded[story.id] ? <StoryOverlays content={story.content} /> : null}
           {active && showMediaSpinner && spinnerDue && (

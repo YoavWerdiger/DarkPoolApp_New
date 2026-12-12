@@ -1267,21 +1267,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
   /* ═══════ PREVIEW PHASE ════════════════════════ */
   /* ═══════════════════════════════════════════════ */
   const renderPreview = () => (
-    <View style={[s.fullFlex, { backgroundColor: M.base }]}>
-      {/* רקע: אותה תמונה מטושטשת ומוכהה מסביב לחלון (כמו וואטסאפ/אינסטגרם) */}
-      {mediaType === 'image' && mediaUri ? (
-        <>
-          <ExpoImage
-            source={{ uri: mediaUri }}
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
-            blurRadius={40}
-            transition={0}
-            pointerEvents="none"
-          />
-          <View style={[StyleSheet.absoluteFill, s.previewBlurDim]} pointerEvents="none" />
-        </>
-      ) : null}
+    // plain black around the picture — same as the chat media viewer (no blurred copy of the image)
+    <View style={[s.fullFlex, { backgroundColor: '#000000' }]}>
       {/*
         Dismiss Pan wraps ONLY the media stack. Toolbars / share FAB are siblings
         so Android taps aren't stolen by the outer dismiss gesture.

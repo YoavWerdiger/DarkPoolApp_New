@@ -7,7 +7,6 @@ import { NewsScreenShell } from '../News/NewsScreenShell';
 import TweetsFeed, { type TweetsFeedHandle } from './TweetsFeed';
 import TweetsSearchSheet from './TweetsSearchSheet';
 import PostRepliesSheet from './PostRepliesSheet';
-import type { CommunityPost } from '../../types/tweets.types';
 import CreateCommunityPostSheet from './CreateCommunityPostSheet';
 import { DRAWER_MENU_BUTTON_SIZE, DayNavBlurButton } from '../../components/ui/DayNavBlurButton';
 import { useDesignTokens } from '../../components/ui/DesignTokens';

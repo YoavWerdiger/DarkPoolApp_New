@@ -542,6 +542,15 @@ const BottomSheetImpl: React.FC<BottomSheetProps> = ({
     [insets.bottom],
   );
 
+  // the system-bar fill rides down with the sheet — static, it stayed as a coloured strip in the
+  // bottom safe area while the sheet slid away (every sheet)
+  const systemBarFillStyle = useAnimatedStyle(() => {
+    'worklet';
+    const open = snapValues && snapValues.length ? snapValues[Math.min(currentSnapIndex.value, snapValues.length - 1)] : 0;
+    const dy = Math.max(0, translateY.value - open);
+    return { transform: [{ translateY: dy }], opacity: dy > 1 ? 0 : 1 };
+  }, [snapValues]);
+
   const fitContentSizeStyle = useAnimatedStyle(() => {
     if (!fitContent) return {};
     // מרימים את השיט מעל המקלדת בלי להגדיל אותו מעבר למסך — אחרת הראש נחתך והשדות נשארים מאחוריה.
@@ -629,11 +638,12 @@ const BottomSheetImpl: React.FC<BottomSheetProps> = ({
   const content = (
     <BottomSheetCloseContext.Provider value={handleCloseWithAnimation}>
       <Fragment>
-      <View
+      <Animated.View
         pointerEvents="none"
         style={[
           styles.systemBarFill,
           { height: systemBarFillHeight, backgroundColor: sheetFill },
+          systemBarFillStyle,
         ]}
       />
       <Pressable

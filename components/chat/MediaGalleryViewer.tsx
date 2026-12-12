@@ -44,6 +44,9 @@ export interface MediaGalleryItem {
   caption?: string;
   /** תמונה שכבר נטענה (הגריד בצ'אט) — מוצגת מיד עד שהמלאה נטענת */
   previewUrl?: string;
+  /** who sent this one / when — the top card follows the item on screen (gallery of many senders) */
+  senderName?: string;
+  timeLabel?: string;
 }
 
 interface MediaGalleryViewerProps {
@@ -65,14 +68,20 @@ function isDisplayableMediaUri(u: string | null | undefined): u is string {
 
 /** תמונה בעמוד הנוכחי — המחוות (זום / החלקה / משיכה לסגירה) אצל הצופה, על כל עמוד */
 function GalleryImagePage({ url, previewUrl }: { url: string; previewUrl?: string }) {
-  const [isLoading, setIsLoading] = useState(true);
+  // starts «not loading»: a prefetched / cached image draws at once (it used to flash a spinner on every swipe)
+  const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const loadedRef = useRef(false);
 
-  // כתובת חדשה (נתיב → URL חתום) — מתחילים טעינה נקייה; שגיאה מכתובת קודמת לא נשארת
   const displayable = isDisplayableMediaUri(url);
   useEffect(() => {
     setLoadError(false);
-    setIsLoading(true);
+    loadedRef.current = false;
+    // only a slow load shows the spinner / preview
+    const t = setTimeout(() => {
+      if (!loadedRef.current) setIsLoading(true);
+    }, 250);
+    return () => clearTimeout(t);
   }, [url]);
 
   return (
@@ -106,7 +115,12 @@ function GalleryImagePage({ url, previewUrl }: { url: string; previewUrl?: strin
           source={{ uri: url }}
           style={StyleSheet.absoluteFill}
           contentFit="contain"
-          onLoadEnd={() => setIsLoading(false)}
+          cachePolicy="memory-disk"
+          transition={0}
+          onLoadEnd={() => {
+            loadedRef.current = true;
+            setIsLoading(false);
+          }}
           onError={() => {
             setIsLoading(false);
             setLoadError(true);
@@ -365,6 +379,17 @@ export default function MediaGalleryViewer({
 
   const toggleChrome = useCallback(() => setChromeVisible((open) => !open), []);
 
+  // load ahead: the two images on each side are fetched before you swipe to them
+  useEffect(() => {
+    if (!visible) return;
+    const urls = [-2, -1, 1, 2]
+      .map((o) => mediaItems[currentIndex + o])
+      .filter((m): m is MediaGalleryItem => !!m && m.type === 'image')
+      .map((m) => resolveUri(m))
+      .filter((u) => isDisplayableMediaUri(u));
+    if (urls.length) void Image.prefetch(urls, 'memory-disk').catch(() => undefined);
+  }, [visible, currentIndex, mediaItems, signedUrls]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const { zoomGesture, animatedStyle, backdropStyle, prevPagerStyle, nextPagerStyle } = useMediaZoomGestures({
     resetKey: visible ? `${currentIndex}:${currentItem?.id ?? ''}` : false,
     width: SCREEN_WIDTH,
@@ -456,25 +481,6 @@ export default function MediaGalleryViewer({
     return <GalleryImagePage key={item.id} url={uri} previewUrl={item.previewUrl} />;
   };
 
-  /** שכן (קודם/הבא) צמוד לצד המסך — נע יחד עם הגרירה; סרטון: רקע שחור + סמל ניגון */
-  const renderNeighbor = (item: MediaGalleryItem | undefined, pagerStyle: typeof prevPagerStyle) => {
-    if (!item) return null;
-    const uri = item.type === 'image' ? resolveUri(item) : null;
-    const preview = item.previewUrl && isDisplayableMediaUri(item.previewUrl) ? item.previewUrl : null;
-    const src = isDisplayableMediaUri(uri) ? uri : preview;
-    return (
-      <Animated.View pointerEvents="none" style={[styles.neighbor, pagerStyle]}>
-        {item.type === 'video' ? (
-          <View style={[StyleSheet.absoluteFill, styles.videoPage, styles.neighborVideo]}>
-            <Ionicons name="play-circle" size={64} color={whiteAlpha(0.7)} />
-          </View>
-        ) : src ? (
-          <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="contain" />
-        ) : null}
-      </Animated.View>
-    );
-  };
-
   if (!visible || !mediaItems || mediaItems.length === 0) return null;
 
   const caption = currentItem?.caption?.trim();
@@ -493,14 +499,28 @@ export default function MediaGalleryViewer({
             uri={currentItem?.type === 'image' && isDisplayableMediaUri(resolveUri(currentItem)) ? resolveUri(currentItem) : undefined}
             style={backdropStyle}
           />
-          {renderNeighbor(mediaItems[currentIndex - 1], prevPagerStyle)}
-          {renderNeighbor(mediaItems[currentIndex + 1], nextPagerStyle)}
           {currentItem ? (
             <GestureDetector gesture={zoomGesture}>
               <Animated.View style={styles.fullMedia} collapsable={false}>
-                <Animated.View key={currentItem.id} style={[StyleSheet.absoluteFill, animatedStyle]}>
-                  {renderCurrent(currentItem)}
-                </Animated.View>
+                {[-1, 0, 1].map((off) => {
+                  const item = mediaItems[currentIndex + off];
+                  if (!item) return null;
+                  const style = off === 0 ? [StyleSheet.absoluteFill, animatedStyle] : [styles.neighbor, off < 0 ? prevPagerStyle : nextPagerStyle];
+                  // images: the same page component in every role (key = item) — swiping moves it, never reloads it
+                  return (
+                    <Animated.View key={item.id} pointerEvents={off === 0 ? 'auto' : 'none'} style={style}>
+                      {item.type === 'image'
+                        ? <GalleryImagePage url={resolveUri(item)} previewUrl={item.previewUrl} />
+                        : off === 0
+                          ? renderCurrent(item)
+                          : (
+                            <View style={[StyleSheet.absoluteFill, styles.videoPage, styles.neighborVideo]}>
+                              <Ionicons name="play-circle" size={64} color={whiteAlpha(0.7)} />
+                            </View>
+                          )}
+                    </Animated.View>
+                  );
+                })}
               </Animated.View>
             </GestureDetector>
           ) : null}
@@ -514,8 +534,8 @@ export default function MediaGalleryViewer({
           caption={caption}
           counter={mediaItems.length > 1 ? `${currentIndex + 1} / ${mediaItems.length}` : undefined}
           onClose={onClose}
-          title={senderName}
-          timeLabel={timeLabel}
+          title={currentItem?.senderName ?? senderName}
+          timeLabel={currentItem?.timeLabel ?? timeLabel}
           onReply={onReply && currentItem ? () => onReply(currentItem) : undefined}
           onShare={() => { void handleShare(); }}
           videoSlot={currentItem?.type === 'video' ? (

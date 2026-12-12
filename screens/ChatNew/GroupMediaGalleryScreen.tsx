@@ -1,3 +1,4 @@
+import { appLocale } from '../../lib/i18n/locale';
 import i18n from '../../lib/i18n';
 // ============================================
 // Group Media Gallery — WhatsApp-style grid + swipe preview
@@ -45,6 +46,7 @@ interface GalleryMediaItem {
   type: 'image' | 'video';
   createdAt: string;
   caption?: string;
+  senderName?: string;
 }
 
 const PAGE_SIZE = 60;
@@ -100,6 +102,7 @@ export default function GroupMediaGalleryScreen() {
       thumbnail: msg.media_thumbnail_url || (msg.message_type === 'video' ? '' : msg.media_url),
       type: (msg.message_type === 'video' ? 'video' : 'image') as 'image' | 'video',
       createdAt: msg.created_at,
+      senderName: msg.sender?.display_name ?? undefined,
       caption: typeof msg.content === 'string' && msg.content.trim() ? msg.content.trim() : undefined,
     }));
   }, []);
@@ -197,6 +200,11 @@ export default function GroupMediaGalleryScreen() {
         url: item.url,
         type: item.type,
         caption: item.caption,
+        // who sent it and when — the viewer's top card follows the image on screen
+        senderName: item.senderName,
+        timeLabel: item.createdAt
+          ? new Date(item.createdAt).toLocaleString(appLocale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
+          : undefined,
         // התמונה הממוזערת מהרשת — מוצגת מיד עד שהמלאה נטענת
         previewUrl: item.type === 'image' ? signedThumbs[item.id] : undefined,
       })),

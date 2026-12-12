@@ -1,5 +1,5 @@
 import i18n from '../../lib/i18n';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { TEXT_DIR } from '../../lib/i18n/language';
 import {
@@ -94,6 +94,17 @@ const RegistrationIntroQuestionScreen = ({ navigation, config }: Props) => {
 
   const canContinue = config.optional ? true : selected.length > 0;
   const displayMode = config.displayMode || 'list';
+  // a horizontal slider (portfolio size etc.): dragging its knob sideways was taken as the swipe-back
+  // gesture and closed the step — back stays on the header arrow here
+  const hasHorizontalSlider =
+    displayMode === 'sliderLevel' ||
+    displayMode === 'sliderIcon' ||
+    displayMode === 'sliderMoney' ||
+    displayMode === 'sliderGauge';
+  useEffect(() => {
+    if (!hasHorizontalSlider) return;
+    navigation.setOptions({ gestureEnabled: false });
+  }, [hasHorizontalSlider, navigation]);
 
   const handleNext = () => {
     if (!canContinue) return;

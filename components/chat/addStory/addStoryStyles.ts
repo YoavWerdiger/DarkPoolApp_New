@@ -353,6 +353,11 @@ export const s = StyleSheet.create({
     width: SW,
     backgroundColor: M.base,
   },
+  // the story frame in the edit stage — rounded like Instagram's
+  storyFrameRound: {
+    borderRadius: 18,
+    overflow: 'hidden',
+  },
   overlayLayer: {
     backgroundColor: 'transparent',
     // בזמן גרירה לפח (בתחתית המסך, מתחת לחלון) הטקסט נשאר גלוי

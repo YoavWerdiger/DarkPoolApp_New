@@ -5,7 +5,7 @@ import { ROOT_DIR, dirIcon } from '../../lib/i18n/direction';
 import { getStoredLanguage, isRtlLanguage } from '../../lib/i18n/language';
 import i18n from '../../lib/i18n';
 import { legacyAlert } from '../../utils/appDialog';
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { logger } from '../../utils/logger';
 import { KeyboardAvoidingView as KCKeyboardAvoidingView, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import { I18nManager, View, Text, TouchableOpacity, StyleSheet, Modal, Pressable, Image, Dimensions, TextInput, KeyboardAvoidingView, Platform, ScrollView, FlatList, Animated, Keyboard } from 'react-native';
@@ -20,7 +20,7 @@ import { stableCameraPreviewFrame } from '../../lib/cameraFrame';
 import { InAppGalleryPanel, type InAppGalleryPick } from './InAppGalleryPanel';
 import { HapticFeedback } from '../../utils/hapticFeedback';
 import { Image as ExpoImage } from 'expo-image';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import {
   peekMediaRecents,
@@ -110,6 +110,13 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
   const [mode, setMode] = useState<ScreenMode>('camera');
   const [phase, setPhase] = useState<ScreenPhase>('capture');
   const cameraFrame = stableCameraPreviewFrame();
+  // the edit / share stage is a full story frame like Instagram: 9:16 from just under the status bar,
+  // leaving a band at the bottom for the share button (the camera window above stays 2:3)
+  const storyFrame = useMemo(() => {
+    const top = (initialWindowMetrics?.insets.top || 47) + 6;
+    const bottomBand = (initialWindowMetrics?.insets.bottom ?? 34) + 76;
+    return { top, height: Math.min(Math.round((SW * 16) / 9), SH - top - bottomBand) };
+  }, []);
   const tokens = useDesignTokens();
   // the edit stage's chrome follows the theme: white on dark glass, ink on light glass
   const chromeInk = useIsDarkCanvas() ? M.text : tokens.colors.text.primary;
@@ -833,11 +840,13 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
       // Always send overlays/drawings as JSON alongside the raw media.
       // The viewer re-renders them on top at view time. This is reliable across
       // image/video, Reanimated, SVG, RN new architecture and older devices.
-      const overlayContent: string | undefined = (hasOverlays || hasDrawings)
+      // the frame size always goes with the story (even with no text / drawing) — the viewer shows it in
+      // the same 9:16 frame, filled, exactly as it looked here
+      const overlayContent: string | undefined = mediaType === 'image' || mediaType === 'video'
         ? JSON.stringify({
             v: 2,
             canvasWidth: SW,
-            canvasHeight: cameraFrame.height,
+            canvasHeight: storyFrame.height,
             overlays: overlays.map(o => ({
               type: o.type || 'text',
               text: o.text,
@@ -1277,7 +1286,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
         <View
           ref={captureAreaRef}
           // אותו חלון כמו המצלמה (cameraPreviewFrame) — לא מסך מלא
-          style={[s.previewFrame, { top: cameraFrame.top, height: cameraFrame.height }]}
+          style={[s.previewFrame, s.storyFrameRound, { top: storyFrame.top, height: storyFrame.height }]}
           collapsable={false}
         >
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -1288,7 +1297,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
               <View
                 pointerEvents="none"
                 collapsable={false}
-                style={[s.recordedVideo, { height: cameraFrame.height }]}
+                style={[s.recordedVideo, { height: storyFrame.height }]}
                 onLayout={(e) => {
                   const { width, height } = e.nativeEvent.layout;
                   if (width > 0 && height > 0) setVideoFrameReady(true);
@@ -1299,7 +1308,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
                     key={`${mediaUri}-${videoAttempt}`}
                     pointerEvents="none"
                     source={{ uri: mediaUri! }}
-                    style={[s.recordedVideoFill, { height: cameraFrame.height }]}
+                    style={[s.recordedVideoFill, { height: storyFrame.height }]}
                     useNativeControls={false}
                     resizeMode={ResizeMode.CONTAIN}
                     shouldPlay
@@ -1334,7 +1343,7 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
       {/* טקסטים ואימוג'י בשכבה נפרדת מעל החלון (אותו מיקום וגודל) — מחוץ ל-Pan של הסגירה,
           אחרת בתוך חלון קטן הוא «גונב» את הגרירה ואי אפשר להזיז אותם */}
       <View
-        style={[s.previewFrame, s.overlayLayer, { top: cameraFrame.top, height: cameraFrame.height }]}
+        style={[s.previewFrame, s.overlayLayer, { top: storyFrame.top, height: storyFrame.height }]}
         pointerEvents={drawMode ? 'none' : 'box-none'}
       >
         {overlays.map((item) => (
@@ -1346,8 +1355,8 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
             onRequestDelete={handleOverlayDelete}
             onCommitPosition={handleOverlayCommitPosition}
             trashY={trashCenterY(insets.bottom)}
-            canvasH={cameraFrame.height}
-            canvasTop={cameraFrame.top}
+            canvasH={storyFrame.height}
+            canvasTop={storyFrame.top}
           />
         ))}
       </View>

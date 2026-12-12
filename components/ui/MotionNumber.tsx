@@ -86,7 +86,9 @@ type Props = {
   symbol?: string;
 };
 
-export function MotionNumber({ scrubValue, scrubActive, value, style, upColor, downColor, decimals = 0, symbol = '$' }: Props) {
+export function MotionNumber({ scrubValue, scrubActive, value: rawValue, style, upColor, downColor, decimals = 0, symbol = '$' }: Props) {
+  // NaN / Infinity would print «$NaN.NaN» across the slots
+  const value = Number.isFinite(rawValue) ? rawValue : 0;
   const restSV = useSharedValue(value);
   useEffect(() => {
     restSV.value = value;
@@ -132,13 +134,16 @@ export function MotionNumber({ scrubValue, scrubActive, value, style, upColor, d
   const onMeasure = useCallback(
     (i: number) => (e: LayoutChangeEvent) => {
       measured[i] = e.nativeEvent.layout.width;
-      if (measured.every((w) => w > 0)) {
+      // a digit narrower than a third of the font size is a bad measurement (mid-layout) — wait for the real one,
+      // otherwise every slot clips its glyph to a sliver («$ ' ( ( ( (»)
+      const minDigit = (style.fontSize ?? 32) * 0.33;
+      if (measured.every((w) => w > 0) && measured[0] >= minDigit) {
         // the table goes to the UI thread before the slots render (they read it on mount)
         widthsSV.value = [...measured];
         setWidths([...measured]);
       }
     },
-    [measured, widthsSV]
+    [measured, widthsSV, style.fontSize]
   );
   useEffect(() => {
     if (widths) widthsSV.value = widths;

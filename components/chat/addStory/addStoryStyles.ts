@@ -211,20 +211,20 @@ export const s = StyleSheet.create({
   lensText: { color: M.text, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
   lensTextActive: { color: '#FFD60A', fontSize: 13 },
   kindRow: { alignItems: 'center', marginBottom: 14 },
-  // Photo · Video as a bordered glass track, a bit taller than the old text row
-  kindTrack: {
-    flexDirection: 'row',
-    gap: 2,
-    padding: 3,
-    borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: CHROME_LINE,
-    backgroundColor: GLASS_TINT,
-    overflow: 'hidden',
+  // Photo · Video — plain labels over the live preview like the system camera (no second pill under
+  // the camera/text switcher; a light glass track also hid the white label in light mode)
+  kindTrack: { flexDirection: 'row', gap: 22 },
+  kindItem: { height: 30, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
+  kindItemActive: {},
+  kindText: {
+    color: 'rgba(255,255,255,0.78)',
+    fontSize: 14,
+    fontWeight: '600',
+    letterSpacing: 0.3,
+    textShadowColor: 'rgba(0,0,0,0.55)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
-  kindItem: { height: 34, paddingHorizontal: 16, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  kindItemActive: { backgroundColor: whiteAlpha(0.18) },
-  kindText: { color: 'rgba(255,255,255,0.6)', fontSize: 14, fontWeight: '600', letterSpacing: 0.3 },
   kindTextActive: { color: '#FFD60A' },
   recTimerWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 60 },
   recTimer: { backgroundColor: M.record, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },

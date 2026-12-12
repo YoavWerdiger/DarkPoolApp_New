@@ -1136,7 +1136,6 @@ export default function AddStoryFullScreen({ visible, onClose, onAdded, presenta
             {!isRecording ? (
               <View style={s.kindRow} pointerEvents="box-none">
                 <View style={s.kindTrack}>
-                <GlassFill themed />
                 {(['photo', 'video'] as const).map((k) => (
                   <TouchableOpacity
                     key={k}

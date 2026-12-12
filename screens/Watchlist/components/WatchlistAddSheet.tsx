@@ -76,12 +76,21 @@ export function WatchlistAddSheet({ visible, onClose, existingSymbols, onAdd, ti
 
   const q = query.trim().toLowerCase();
 
+  // reset only after the close animation (resetting mid-slide made the content jump),
+  // and mount the long list only once the open animation is done (it stuttered the slide)
+  const [listReady, setListReady] = useState(false);
   useEffect(() => {
     if (!visible) {
-      setQuery('');
-      setAddedNow(new Set());
-      setMarket([]);
+      const t1 = setTimeout(() => {
+        setQuery('');
+        setAddedNow(new Set());
+        setMarket([]);
+        setListReady(false);
+      }, 360);
+      return () => clearTimeout(t1);
     }
+    const t2 = setTimeout(() => setListReady(true), 280);
+    return () => clearTimeout(t2);
   }, [visible]);
 
   // חיפוש בכל השוק (debounce) — מתווסף מתחת לתוצאות מהרשימה המוכרת
@@ -220,12 +229,12 @@ export function WatchlistAddSheet({ visible, onClose, existingSymbols, onAdd, ti
         ) : null}
 
         <SectionList
-          sections={sections}
+          sections={listReady ? sections : []}
           keyExtractor={(r, i) => `${r.symbol}-${i}`}
           stickySectionHeadersEnabled={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          initialNumToRender={14}
+          initialNumToRender={10}
           windowSize={7}
           showsVerticalScrollIndicator={false}
           style={styles.list}

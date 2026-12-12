@@ -3693,7 +3693,12 @@
     "s26": "Updating prices…",
     "s27": "Add 1 stock",
     "s28": "Add {{v0}} stocks",
-    "s29": "Remove"
+    "s29": "Remove",
+    "searchTicker": "Search a ticker",
+    "addAskTitle": "Add {{v0}} to your watchlist?",
+    "addAskBody": "Alerts can only be set on tickers in your watchlist.",
+    "addAskYes": "Add",
+    "addAskNo": "Not now"
   },
   "screens__News__SplitsTab": {
     "s1": "Reverse split - every {{v0}} shares become {{v1}} share",
@@ -3803,7 +3808,9 @@
     "s34": "Remove from list",
     "s35": "Add",
     "s36": "Remove {{v0}}",
-    "s37": "No active threshold"
+    "s37": "No active threshold",
+    "addToList": "Add to watchlist",
+    "addForAlerts": "Add to the list to set alerts"
   },
   "components__AppLaunchScreen": {
     "s1": "DarkPool is loading"

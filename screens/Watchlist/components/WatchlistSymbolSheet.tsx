@@ -82,6 +82,10 @@ type Props = {
     entryPrice?: number | null;
     notes?: string | null;
   }) => void;
+  /** a ticker from search that isn't in the list: chart + data only — alerts / notes need it added */
+  previewOnly?: boolean;
+  /** add the previewed ticker (ask = through the «add it?» dialog, from an alert tap) */
+  onRequestAdd?: (ask: boolean) => void | Promise<void>;
 };
 
 /** שיט גבוה (גרף + נתונים + התראות). fitContent + snap = מעוגן לתחתית. */
@@ -125,6 +129,8 @@ export function WatchlistSymbolSheet({
   onSaveNotes,
   onRemove,
   onPatch,
+  previewOnly = false,
+  onRequestAdd,
 }: Props) {
   const tokens = useDesignTokens();
   const symbol = row?.item?.symbol ?? '';
@@ -155,6 +161,8 @@ export function WatchlistSymbolSheet({
           onSaveNotes={onSaveNotes}
           onRemove={onRemove}
           onPatch={onPatch}
+          previewOnly={previewOnly}
+          onRequestAdd={onRequestAdd}
         />
       ) : null}
     </BottomSheet>
@@ -170,7 +178,11 @@ function Body({
   onSaveNotes,
   onRemove,
   onPatch,
+  previewOnly = false,
+  onRequestAdd,
 }: {
+  previewOnly?: boolean;
+  onRequestAdd?: (ask: boolean) => void | Promise<void>;
   row: WatchlistRowData;
   symbol: string;
   notes: string;
@@ -648,6 +660,7 @@ function Body({
 
         <View>
           <Text style={styles.groupHeading}>{i18n.t('auto.screens__Watchlist__components__WatchlistSymbolSheet.s18')}</Text>
+          <View>
           <UICard variant="soft" glassIntensity="subtle" padding="none">
             <AlertSwitchRow
               icon="notifications-outline"
@@ -737,8 +750,22 @@ function Body({
               />
             </View>
           </UICard>
+          {previewOnly ? (
+            // not in the list yet: alerts live on list items — the first tap offers to add it
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={() => {
+                void HapticFeedback.selection();
+                void onRequestAdd?.(true);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t('auto.screens__Watchlist__components__WatchlistSymbolSheet.addForAlerts')}
+            />
+          ) : null}
+          </View>
         </View>
 
+        {previewOnly ? null : (
         <View>
           <Text style={styles.groupHeading}>{i18n.t('auto.screens__Watchlist__components__WatchlistSymbolSheet.s31')}</Text>
           <TextInput
@@ -751,9 +778,22 @@ function Body({
             textAlignVertical="top"
           />
         </View>
+        )}
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: footerPadBottom }]}>
+        {previewOnly ? (
+          <UIButton
+            title={i18n.t('auto.screens__Watchlist__components__WatchlistSymbolSheet.addToList')}
+            variant="primary"
+            fullWidth
+            onPress={() => {
+              void HapticFeedback.medium();
+              void onRequestAdd?.(false);
+            }}
+          />
+        ) : (
+        <>
         <UIButton
           title={i18n.t('auto.screens__Watchlist__components__WatchlistSymbolSheet.s33')}
           variant="primary"
@@ -778,6 +818,8 @@ function Body({
         >
           <Text style={styles.removeText}>{i18n.t('auto.screens__Watchlist__components__WatchlistSymbolSheet.s34')}</Text>
         </Pressable>
+        </>
+        )}
       </View>
     </View>
   );

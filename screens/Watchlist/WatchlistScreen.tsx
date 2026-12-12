@@ -33,6 +33,7 @@ import { useMainTabsHeight } from '../../hooks/useMainTabsHeight';
 import { dispatchOpenMainDrawer, type DrawerParentNavigation } from '../../navigation/mainDrawerNav';
 import { triggerDrawerMenuHaptic, HapticFeedback } from '../../utils/hapticFeedback';
 import { legacyAlert, showAppConfirm, showAppDialog } from '../../utils/appDialog';
+import { getQuote } from '../../services/portfolios/portfolioPriceFeed';
 import { useWatchlist } from '../../hooks/useWatchlist';
 import { SUGGESTED_WATCHLIST_SYMBOLS, type WatchlistRowData } from '../../services/watchlist/watchlistTypes';
 import { WatchlistColumnHeader } from './components/WatchlistColumnHeader';
@@ -147,6 +148,10 @@ export default function WatchlistScreen() {
   );
   const [newListName, setNewListName] = useState('');
   const [notesTarget, setNotesTarget] = useState<WatchlistRowData | null>(null);
+  // search: a ticker that isn't in the list opens the same sheet as a preview (chart + data)
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [previewRow, setPreviewRow] = useState<WatchlistRowData | null>(null);
+  const [pendingAdd, setPendingAdd] = useState<string | null>(null);
   const [notesDraft, setNotesDraft] = useState('');
   const notesDraftRef = useRef('');
   notesDraftRef.current = notesDraft;
@@ -257,6 +262,91 @@ export default function WatchlistScreen() {
     },
     [removeSymbol]
   );
+
+  const openSearchResult = useCallback(
+    async (pick: { symbol: string; name: string }) => {
+      const sym = pick.symbol.toUpperCase();
+      const inList = rows.find((r) => r.item.symbol.toUpperCase() === sym);
+      if (inList) {
+        await new Promise((r) => setTimeout(r, 380));
+        setNotesTarget(inList);
+        setNotesDraft(inList.item.notes ?? '');
+        return;
+      }
+      // let the search sheet finish closing first — two native sheets mid-swap don't present
+      const [q] = await Promise.all([getQuote(sym).catch(() => null), new Promise((r) => setTimeout(r, 380))]);
+      const prev = q?.previous_close ?? null;
+      const price = q?.price ?? null;
+      setPreviewRow({
+        item: {
+          id: `preview-${sym}`, watchlist_id: activeWatchlistId ?? '', user_id: '', symbol: sym, company_name: pick.name ?? null,
+          notes: null, sort_order: 0, created_at: new Date().toISOString(), entry_price: null, target_price: null,
+          alert_above: null, alert_below: null, alert_change_pct: null, alert_above_prices: [], alert_below_prices: [], alert_change_pcts: [],
+          alerts_enabled: false, alert_day_high: false, alert_week_high: false, alert_week_low: false, alert_52w_high: false, alert_52w_low: false,
+          alert_entry_gain_pct: null, alert_entry_loss_pct: null, alert_entry_gain_pcts: [], alert_entry_loss_pcts: [],
+          alert_target_hit: false, alert_earnings: false,
+        } as WatchlistRowData['item'],
+        price,
+        previousClose: prev,
+        open: q?.open ?? null,
+        dayHigh: q?.day_high ?? null,
+        dayLow: q?.day_low ?? null,
+        volume: q?.volume ?? null,
+        change: price != null && prev ? price - prev : null,
+        changePct: price != null && prev ? ((price - prev) / prev) * 100 : null,
+        currency: q?.currency ?? 'USD',
+        asOf: q?.as_of ?? null,
+        isLive: false,
+        vsEntryPct: null,
+        vsTargetPct: null,
+        earningsDate: null,
+        earningsSession: null,
+        weekHigh: null,
+        weekLow: null,
+        high52: null,
+        low52: null,
+      });
+    },
+    [rows, activeWatchlistId],
+  );
+
+  // add the previewed ticker (from the button, or — asked — when the user reaches for its alerts)
+  const addPreview = useCallback(
+    async (ask: boolean) => {
+      const row = previewRow;
+      if (!row) return;
+      const sym = row.item.symbol;
+      if (ask) {
+        const choice = await showAppDialog({
+          title: i18n.t('auto.screens__Watchlist__WatchlistScreen.addAskTitle', { v0: sym }),
+          message: i18n.t('auto.screens__Watchlist__WatchlistScreen.addAskBody'),
+          type: 'info',
+          buttons: [
+            { text: i18n.t('auto.screens__Watchlist__WatchlistScreen.addAskYes'), style: 'default' },
+            { text: i18n.t('auto.screens__Watchlist__WatchlistScreen.addAskNo'), style: 'cancel' },
+          ],
+        });
+        if (choice !== 0) return;
+      }
+      try {
+        await addSymbol(sym, row.item.company_name);
+        // the sheet switches to the real list item once it's in (alerts / notes then save on it)
+        setPendingAdd(sym);
+      } catch {
+        legacyAlert(i18n.t('auto.screens__Watchlist__WatchlistScreen.s1'), i18n.t('auto.screens__Watchlist__WatchlistScreen.s3'));
+      }
+    },
+    [previewRow, addSymbol],
+  );
+  useEffect(() => {
+    if (!pendingAdd) return;
+    const real = rows.find((r) => r.item.symbol.toUpperCase() === pendingAdd && !r.item.id.startsWith('temp-'));
+    if (!real) return;
+    setPendingAdd(null);
+    setPreviewRow(null);
+    setNotesTarget(real);
+    setNotesDraft(real.item.notes ?? '');
+  }, [pendingAdd, rows]);
 
   const handleRowPress = useCallback((row: WatchlistRowData) => {
     setNotesTarget(row);
@@ -619,6 +709,18 @@ export default function WatchlistScreen() {
             ) : undefined
           }
           rightAccessory={
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            {/* search any ticker — opens its sheet (a preview if it isn't in the list) */}
+            <DayNavBlurButton
+              onPress={() => {
+                void HapticFeedback.selection();
+                setSearchOpen(true);
+              }}
+              size={DRAWER_MENU_BUTTON_SIZE}
+              accessibilityLabel={i18n.t('auto.screens__Watchlist__WatchlistScreen.searchTicker')}
+            >
+              <Ionicons name="search" size={22} color={tokens.colors.text.primary} />
+            </DayNavBlurButton>
             <DayNavBlurButton
               onPress={() => {
                 void HapticFeedback.selection();
@@ -631,6 +733,7 @@ export default function WatchlistScreen() {
             >
               <Ionicons name="add" size={26} color="#FFFFFF" />
             </DayNavBlurButton>
+            </View>
           }
         />
         <View style={[styles.body, { marginBottom: Math.max(0, mainTabsHeight - 12) }]}>
@@ -780,12 +883,28 @@ export default function WatchlistScreen() {
         }}
       />
 
+      <WatchlistAddSheet
+        visible={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        existingSymbols={existingSymbols}
+        onAdd={() => {}}
+        title={i18n.t('auto.screens__Watchlist__WatchlistScreen.searchTicker')}
+        onSelect={(pick) => {
+          void openSearchResult(pick);
+        }}
+      />
+
       <WatchlistSymbolSheet
-        visible={!!notesTarget}
-        row={notesTarget}
+        visible={!!notesTarget || !!previewRow}
+        row={notesTarget ?? previewRow}
+        previewOnly={!notesTarget && !!previewRow}
+        onRequestAdd={addPreview}
         notes={notesDraft}
         onChangeNotes={setNotesDraft}
-        onClose={() => setNotesTarget(null)}
+        onClose={() => {
+          setNotesTarget(null);
+          setPreviewRow(null);
+        }}
         onSaveNotes={() => {
           void saveNotes();
         }}

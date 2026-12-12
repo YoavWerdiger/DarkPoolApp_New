@@ -12,6 +12,8 @@
 export type DailyOpenPoint = {
   date: string;
   open?: number | null;
+  /** the shared daily cache (market_daily_prices) keeps closes only — used when there's no open */
+  close?: number | null;
 };
 
 function usablePrice(raw: number | null | undefined): number | null {
@@ -91,7 +93,8 @@ export function pickDailyOpenOnDate(
 
   for (const point of points) {
     const day = isoDayKey(point.date);
-    const open = usablePrice(point.open);
+    // open of the day; the shared cache has closes only (since 7.12 every congress return came out empty)
+    const open = usablePrice(point.open) ?? usablePrice(point.close);
     if (!day || open == null) continue;
     if (day === target) {
       exact = open;

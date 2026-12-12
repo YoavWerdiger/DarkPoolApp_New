@@ -67,7 +67,7 @@ export function WatchlistAddSheet({ visible, onClose, existingSymbols, onAdd, ti
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(tokens), [tokens]);
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('popular');
+  const [filter, setFilter] = useState<Filter>('all');
   const [adding, setAdding] = useState<string | null>(null);
   const [addedNow, setAddedNow] = useState<ReadonlySet<string>>(new Set());
   const [market, setMarket] = useState<Row[]>([]);
@@ -174,7 +174,7 @@ export function WatchlistAddSheet({ visible, onClose, existingSymbols, onAdd, ti
     [adding, isIn, onAdd, onRemove, onSelect, onClose],
   );
 
-  const chips: Filter[] = ['popular', 'all', ...STOCK_SECTORS];
+  const chips: Filter[] = ['all', 'popular', ...STOCK_SECTORS];
   const chipLabel = (f: Filter) => (f === 'popular' ? t('s4') : f === 'all' ? t('s5') : t(SECTOR_KEY[f]));
   const noResults = !!q && !marketLoading && sections.length === 0;
 

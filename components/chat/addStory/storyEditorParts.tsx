@@ -689,11 +689,13 @@ export const editorStyles = StyleSheet.create({
     paddingHorizontal: 24,
     zIndex: 31,
   },
+  // a fixed width while typing: an auto-width multiline field grew one measure behind the text on iOS —
+  // the line ran off the edge, then snapped to two lines and back on every keystroke
   inputPreview: {
-    maxWidth: SW * 0.85,
-    minWidth: 100,
+    width: SW * 0.85,
   },
   input: {
+    width: '100%',
     textAlign: 'center',
     minHeight: 50,
     textShadowColor: StaticDesignTokens.colors.backdrop,

@@ -4175,7 +4175,8 @@
     "s5": "Play",
     "s6": "Add a caption...",
     "s7": "Send",
-    "s8": "Send to more groups"
+    "s8": "Send to more groups",
+    "hd": "HD quality"
   },
   "components__chat__PollResults": {
     "s1": "vote",
@@ -5715,5 +5716,16 @@
     "title": "Search posts",
     "placeholder": "Search a word, a ticker...",
     "empty": "No posts found"
+  },
+  "components__chat__ChatImageEditor": {
+    "crop": "Crop",
+    "sticker": "Sticker",
+    "text": "Text",
+    "draw": "Draw",
+    "done": "Done",
+    "cancel": "Cancel",
+    "undo": "Undo",
+    "clear": "Clear",
+    "rotate": "Rotate"
   }
 }

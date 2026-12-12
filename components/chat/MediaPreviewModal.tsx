@@ -24,6 +24,8 @@ import { Image as ExpoImage } from 'expo-image';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { X, Play, Pause } from '../ui/icons';
+import { Brush, Crop, Smile, Type } from 'lucide-react-native';
+import ChatImageEditor, { type ChatEditTool } from './ChatImageEditor';
 import { Audio, Video, ResizeMode, type AudioSoundHandle } from '../../lib/expoAvSafe';
 import { MediaFile } from '../../services/mediaService';
 import { logger } from '../../utils/logger';
@@ -106,6 +108,8 @@ function MediaPreviewBody({
   const [emojiOpen, setEmojiOpen] = useState(false);
   
   const [localFiles, setLocalFiles] = useState(mediaFiles);
+  // WhatsApp-style tools on a photo: HD + the editor (crop / sticker / text / draw)
+  const [editTool, setEditTool] = useState<ChatEditTool | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [captions, setCaptions] = useState<Record<string, string>>(() =>
     initialCaption?.trim() && mediaFiles[0] ? { [mediaFiles[0].id]: initialCaption } : {},
@@ -748,9 +752,67 @@ function MediaPreviewBody({
             ) : (
               <View style={styles.iconBtn} />
             )}
-            {/* בלי כפתור מחיקה נוסף — X סוגר; יציאה מקובץ בודד דרך הסגירה */}
-            <View style={styles.iconBtn} />
+            {/* photo tools (end side): HD, crop, sticker, text, draw — else a spacer to keep the counter centred */}
+            {currentMedia.type === 'image' ? (
+              <View style={styles.toolsRow}>
+                <Pressable
+                  onPress={() => {
+                    void HapticFeedback.selection();
+                    setLocalFiles((prev) => prev.map((f, i) => (i === currentIndex ? { ...f, hd: !f.hd } : f)));
+                  }}
+                  style={[styles.iconBtn, styles.themeBtn, { backgroundColor: currentMedia.hd ? tokens.colors.text.primary : mediaGlassBg(tokens.colors.background.cardSolid) }]}
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: !!currentMedia.hd }}
+                  accessibilityLabel={i18n.t('auto.components__chat__MediaPreviewModal.hd')}
+                >
+                  {currentMedia.hd ? null : <GlassBackdrop interactive radius={22} tint={mediaGlass} />}
+                  <View style={[styles.hdBadge, { borderColor: currentMedia.hd ? tokens.colors.background.primary : tokens.colors.text.primary }]}>
+                    <Text style={[styles.hdText, { color: currentMedia.hd ? tokens.colors.background.primary : tokens.colors.text.primary }]}>HD</Text>
+                  </View>
+                </Pressable>
+                {([
+                  ['crop', Crop, 'crop'],
+                  ['sticker', Smile, 'sticker'],
+                  ['text', Type, 'text'],
+                  ['draw', Brush, 'draw'],
+                ] as const).map(([tool, Icon, key]) => (
+                  <Pressable
+                    key={tool}
+                    onPress={() => {
+                      void HapticFeedback.selection();
+                      setEditTool(tool);
+                    }}
+                    style={[styles.iconBtn, styles.themeBtn, { backgroundColor: mediaGlassBg(tokens.colors.background.cardSolid) }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={i18n.t(`auto.components__chat__ChatImageEditor.${key}`)}
+                  >
+                    <GlassBackdrop interactive radius={22} tint={mediaGlass} />
+                    <Icon size={20} color={tokens.colors.text.primary} strokeWidth={2} />
+                  </Pressable>
+                ))}
+              </View>
+            ) : (
+              <View style={styles.iconBtn} />
+            )}
           </View>
+
+          {editTool && currentMedia.type === 'image' ? (
+            <ChatImageEditor
+              visible
+              uri={currentMedia.uri}
+              width={currentMedia.width}
+              height={currentMedia.height}
+              initialTool={editTool}
+              onCancel={() => setEditTool(null)}
+              onDone={({ uri, width, height }) => {
+                // the edited file replaces the photo; its old local thumb no longer matches
+                setLocalFiles((prev) =>
+                  prev.map((f, i) => (i === currentIndex ? { ...f, uri, width, height, thumbnail_url: undefined, size: undefined } : f)),
+                );
+                setEditTool(null);
+              }}
+            />
+          ) : null}
 
           <Animated.View style={[styles.captionDock, captionLift]} pointerEvents="box-none">
             <Animated.View style={stayBehindKeyboard} pointerEvents="box-none">
@@ -979,6 +1041,22 @@ const styles = StyleSheet.create({
   themeBtn: {
     borderRadius: 22,
     overflow: 'hidden',
+  },
+  toolsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  hdBadge: {
+    borderWidth: 1.6,
+    borderRadius: 5,
+    paddingHorizontal: 3,
+    paddingVertical: 1,
+  },
+  hdText: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.2,
   },
   counterText: {
     ...CHAT_TYPE.groupLabel,

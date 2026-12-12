@@ -27,6 +27,8 @@ export interface MediaFile {
   width?: number;
   height?: number;
   waveformData?: number[];
+  /** «HD» in the send preview — upload at a larger size and higher quality */
+  hd?: boolean;
 }
 
 export interface MediaMetadata {

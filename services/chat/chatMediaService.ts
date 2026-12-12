@@ -29,6 +29,9 @@ const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB — גודל הקובץ שעו�
 const MAX_IMAGE_SOURCE_SIZE = 30 * 1024 * 1024; // 30MB
 /** צלע ארוכה מקסימלית לתמונת צ'אט — "HD" כמו WhatsApp; מסך טלפון לא מציג יותר */
 const IMAGE_MAX_EDGE = 2048;
+/** «HD» send: the long edge and JPEG quality */
+const IMAGE_HD_MAX_EDGE = 4096;
+const IMAGE_HD_JPEG_QUALITY = 0.92;
 /** איכות JPEG לתמונות/צילומים — ללא הבדל נראה לעין, ~פי 2 קטן מ-0.92+ */
 const IMAGE_JPEG_QUALITY = 0.82;
 /** מקור PNG (צילומי מסך/טקסט) — איכות גבוהה יותר כדי שטקסט יישאר חד */
@@ -182,7 +185,9 @@ type PreparedImage = { base64: string; width: number; height: number; size: numb
 export async function prepareImageForUpload(
   uri: string,
   sourceBytes: number,
+  hd = false,
 ): Promise<PreparedImage> {
+  const maxEdge = hd ? IMAGE_HD_MAX_EDGE : IMAGE_MAX_EDGE;
   const ext = (uri.split('?')[0].split('.').pop() || '').toLowerCase();
   const isJpeg = ext === 'jpg' || ext === 'jpeg';
   const isGraphics = ext === 'png' || ext === 'gif' || ext === 'webp';
@@ -195,7 +200,7 @@ export async function prepareImageForUpload(
     const srcW = decoded.width;
     const srcH = decoded.height;
     const longEdge = Math.max(srcW, srcH);
-    const needsResize = longEdge > IMAGE_MAX_EDGE;
+    const needsResize = longEdge > maxEdge;
 
     if (!needsResize && isJpeg && sourceBytes > 0 && sourceBytes <= IMAGE_PASSTHROUGH_MAX_BYTES) {
       const base64 = await FileSystem.readAsStringAsync(uri, { encoding: 'base64' });
@@ -205,13 +210,13 @@ export async function prepareImageForUpload(
     let target = decoded;
     if (needsResize) {
       resizeCtx = ImageManipulator.ImageManipulator.manipulate(decoded);
-      resizeCtx.resize(srcW >= srcH ? { width: IMAGE_MAX_EDGE } : { height: IMAGE_MAX_EDGE });
+      resizeCtx.resize(srcW >= srcH ? { width: maxEdge } : { height: maxEdge });
       resized = await resizeCtx.renderAsync();
       target = resized;
     }
 
     const saved = await target.saveAsync({
-      compress: isGraphics ? IMAGE_JPEG_QUALITY_GRAPHICS : IMAGE_JPEG_QUALITY,
+      compress: hd ? IMAGE_HD_JPEG_QUALITY : isGraphics ? IMAGE_JPEG_QUALITY_GRAPHICS : IMAGE_JPEG_QUALITY,
       format: ImageManipulator.SaveFormat.JPEG,
       base64: true,
     });
@@ -249,7 +254,7 @@ export async function uploadImage(
   uri: string,
   groupId: string,
   onProgress?: (progress: ChatMediaUploadProgress) => void,
-  options?: { localThumbnailUri?: string | null },
+  options?: { localThumbnailUri?: string | null; hd?: boolean },
 ): Promise<{ 
   url: string | null; 
   thumbnail_url: string | null;
@@ -292,7 +297,7 @@ export async function uploadImage(
     const [compressedResult, thumbBase64Result] = await Promise.all([
       (async (): Promise<PreparedImage> => {
         try {
-          return await prepareImageForUpload(uri, fileInfo.size || 0);
+          return await prepareImageForUpload(uri, fileInfo.size || 0, !!options?.hd);
         } catch (prepError) {
           logger.warn('ChatMedia', 'image compression failed, uploading original', prepError);
           const base64 = await FileSystem.readAsStringAsync(uri, { encoding: 'base64' });

@@ -976,6 +976,7 @@ function ChatInputImpl({
           if (mediaFile.type === 'image') {
             uploadResult = await chatMediaService.uploadImage(mediaFile.uri, groupId, onProgress, {
               localThumbnailUri: mediaFile.thumbnail_url,
+              hd: mediaFile.hd,
             });
           } else if (mediaFile.type === 'video') {
             uploadResult = await uploadVideoOrResume(mediaFile.uri, onProgress);
@@ -1135,6 +1136,7 @@ function ChatInputImpl({
           if (mediaFile.type === 'image') {
             uploadResult = await chatMediaService.uploadImage(mediaFile.uri, groupId, onProgress, {
               localThumbnailUri: mediaFile.thumbnail_url,
+              hd: mediaFile.hd,
             });
           } else if (mediaFile.type === 'video') {
             uploadResult = await uploadVideoOrResume(mediaFile.uri, onProgress);

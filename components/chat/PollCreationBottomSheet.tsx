@@ -365,7 +365,7 @@ export default function PollCreationBottomSheet({
               void HapticFeedback.selection();
               addOption();
             }}
-            style={[styles.addChip, { backgroundColor: tokens.colors.background.cardSolid }]}
+            style={[styles.addChip, { borderColor: tokens.colors.border.divider }]}
             accessibilityRole="button"
           >
             <Ionicons name="add" size={16} color={tokens.colors.text.secondary} />
@@ -473,9 +473,9 @@ const styles = StyleSheet.create({
     writingDirection: 'ltr',
     fontVariant: ['tabular-nums'],
   },
-  // כמו שדות «קבוצה חדשה»
+  // rounded all the way through: the question a soft card, each option a pill (like the segment below)
   fieldShell: {
-    borderRadius: 16,
+    borderRadius: 22,
     paddingHorizontal: APP_LAYOUT.cardPadding,
   },
   textArea: {
@@ -490,20 +490,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    borderRadius: 999,
+    paddingHorizontal: 20,
   },
   optionInput: {
     flex: 1,
-    minHeight: 48,
+    minHeight: 52,
   },
+  // «add option» — the next empty pill in the list, dashed
   addChip: {
-    alignSelf: 'flex-start',
+    alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
-    marginTop: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    marginTop: 10,
+    height: 52,
     borderRadius: 999,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
   },
   addChipText: {
     fontSize: APP_TYPE.cardSubtitle.fontSize,
@@ -526,7 +531,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
+    height: 44,
     borderRadius: 999,
   },
   segmentText: {
@@ -540,8 +545,8 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: 26,
     paddingVertical: 14,
-    paddingHorizontal: APP_LAYOUT.cardPadding,
-    borderRadius: 16,
+    paddingHorizontal: 20,
+    borderRadius: 22,
   },
   toggleCopy: {
     flex: 1,

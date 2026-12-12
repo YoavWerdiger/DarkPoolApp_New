@@ -1598,7 +1598,8 @@
     "s42": "Your account password",
     "s43": "Hold to delete account",
     "s44": "Deleting your account…",
-    "s45": "Releasing early cancels the deletion"
+    "s45": "Releasing early cancels the deletion",
+    "pwHint": "Signed up with Google or Apple? Leave it empty"
   },
   "screens__Profile__SubscriptionPlansScreen": {
     "s1": "Payments coming soon",

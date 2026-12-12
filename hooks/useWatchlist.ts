@@ -218,7 +218,8 @@ export function useWatchlist() {
     queryKey: appQueryKeys.watchlistQuotes(symbolsKey),
     queryFn: async () => {
       if (symbols.length === 0) return {} as Record<string, PriceQuote>;
-      const map = await getQuotes(symbols);
+      // full quotes — volume / open / high / low (the DB price cache has none; volume showed 0)
+      const map = await getQuotes(symbols, { full: true });
       const obj: Record<string, PriceQuote> = {};
       map.forEach((q, sym) => {
         obj[sym] = q;

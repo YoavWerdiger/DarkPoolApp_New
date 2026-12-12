@@ -273,16 +273,17 @@ async function loadQuoteFromSupabase(symbol: string): Promise<PriceQuote | null>
  *   3. Finnhub
  *   4. Yahoo Finance (fallback)
  */
-export async function getQuote(symbol: string): Promise<PriceQuote | null> {
+export async function getQuote(symbol: string, opts: { full?: boolean } = {}): Promise<PriceQuote | null> {
   const now = Date.now();
   const sym = symbol.toUpperCase();
 
+  // full = the day's volume / open / high / low too (the watchlist) — the shared DB cache only keeps price
   const cached = memQuoteCache.get(sym);
-  if (cached && now - cached.fetchedAt < QUOTE_CACHE_TTL_MS) {
+  if (cached && now - cached.fetchedAt < QUOTE_CACHE_TTL_MS && (!opts.full || cached.quote.volume != null)) {
     return cached.quote;
   }
 
-  const fromDb = await loadQuoteFromSupabase(sym);
+  const fromDb = opts.full ? null : await loadQuoteFromSupabase(sym);
   if (fromDb) {
     memQuoteCache.set(sym, { quote: fromDb, fetchedAt: now });
     return fromDb;
@@ -315,13 +316,14 @@ export async function getQuote(symbol: string): Promise<PriceQuote | null> {
 
 /** שליפת quotes במרובה – batched */
 export async function getQuotes(
-  symbols: string[]
+  symbols: string[],
+  opts: { full?: boolean } = {}
 ): Promise<Map<string, PriceQuote>> {
   const map = new Map<string, PriceQuote>();
   const unique = Array.from(new Set(symbols.map((s) => s.toUpperCase())));
   await Promise.all(
     unique.map(async (sym) => {
-      const q = await getQuote(sym);
+      const q = await getQuote(sym, opts);
       if (q) map.set(sym, q);
     })
   );

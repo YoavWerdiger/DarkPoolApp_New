@@ -9,7 +9,7 @@ import { appLocale } from '../../lib/i18n/locale';
  * Others get the follow CTA with report / block side by side under it; your own sheet offers «עריכת פרופיל».
  */
 import React, { useRef, useCallback, useEffect, useMemo, useState } from 'react';
-import { Dimensions, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
@@ -21,10 +21,9 @@ import BottomSheet, { BOTTOM_SHEET_EDGE_HANDLE_HEIGHT } from '../../components/u
 import UIButton from '../../components/ui/UIButton';
 import { SkeletonBox } from '../../components/ui/SkeletonLoader';
 import { UserBadges, badgeSizeForLineHeight } from '../../components/ui/badges/UserBadges';
-import { RankMarkIcon } from '../../components/ui/badges/RankMarkIcon';
 import { RankSheet } from '../../components/ui/badges/RankSheet';
 import AvatarRankRing from '../../components/profile/AvatarRankRing';
-import { formatPaidTenure, rankColor, rankProgress, type RankMetal } from '../../components/ui/badges/userRank';
+import { rankColor, rankProgress, type RankMetal } from '../../components/ui/badges/userRank';
 import { useUserBadges } from '../../hooks/useUserBadges';
 import {
   fetchPublicUserProfile,
@@ -232,14 +231,7 @@ export default function PublicProfileScreen({ route, navigation }: any) {
                 </Text>
                 <UserBadges userId={userId} size={badgeSizeForLineHeight(APP_TYPE.screenTitle.lineHeight)} />
               </View>
-              {/* rank — one quiet line under the name (tap → the ranks) */}
-              {progress && metalColor ? (
-                <TouchableOpacity onPress={openRanks} activeOpacity={0.7} style={styles.rankLine} accessibilityRole="button">
-                  <RankMarkIcon metal={progress.rank.metal} size={18} />
-                  <Text style={[styles.rankLineName, { color: metalColor }]}>{RANK_NAMES[progress.rank.metal]}</Text>
-                  <Text style={styles.rankLineMeta}>· {formatPaidTenure(badges?.paidDays ?? 0)}</Text>
-                </TouchableOpacity>
-              ) : null}
+              {/* the rank and tenure live in the avatar ring — tapping it opens them (no second line here) */}
 
               {/* followers / following — number over label, like Instagram */}
               <View style={styles.statsRow}>
